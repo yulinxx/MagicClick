@@ -374,6 +374,9 @@
         /** 开始一局（可传 forceFighter 强制战斗机模式） */
         exports.startGame = function (forceFighter) {
             spawn.stopContinuousSpawn();
+            // 上一局的飞行物（含暂停时被冻结的节点）必须一并清掉，否则重开/换档会留下
+            // 不可回收但仍绑定点击的旧泡泡，可能参与新一局的判定。
+            spawn.clearFlyingItems();
             // 静态玩法层在重开/换主题时必须先移除，避免上一批残留
             App.get('staticLayout')?.stop?.();
             audio.forceStop();
