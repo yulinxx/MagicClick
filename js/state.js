@@ -77,6 +77,9 @@
             emojiScaleValue: { min: 8, max: 30 }
         };
 
+        // 飞行物大小从旧刻度 7~14 迁到新刻度 8~30；只允许迁移一次，避免每次 loadPrefs 重复翻倍
+        const EMOJI_SCALE_MIGRATION_KEY = 'funnytype_emoji_scale_v2';
+
         const SCALE_LABELS = ['极小', '小', '中', '大', '很大', '巨大'];
         const SPEED_LABELS = ['很慢', '慢', '中', '快', '很快'];
 
@@ -244,6 +247,7 @@
 
         /** 从 localStorage 恢复持久化配置（与 savePref 对应） */
         exports.loadPrefs = function () {
+            const emojiMigrated = utils.storageGet(EMOJI_SCALE_MIGRATION_KEY) === '1';
             Object.keys(STATE_STRUCTURE).forEach(key => {
                 const def = STATE_STRUCTURE[key];
                 if (!def.storage) return;
@@ -254,13 +258,14 @@
                 else if (def.type === 'boolean') v = raw === 'true';
                 else v = raw;
                 // 飞行物大小滑块旧范围 7~14 → 新范围 8~30（默认放大一倍）：
-                // 老用户本地存的是旧刻度，×2 迁移，避免升级后感觉"没变大"
-                if (key === 'emojiScaleValue' && v <= 14) {
+                // 老用户本地存的是旧刻度，×2 迁移；用一次性标记避免新刻度被反复翻倍
+                if (key === 'emojiScaleValue' && !emojiMigrated && v <= 14) {
                     v = Math.min(30, v * 2);
                     utils.storageSet(def.storage, String(v));
                 }
                 if (validateKey(key, v)) _state[key] = v;
             });
+            if (!emojiMigrated) utils.storageSet(EMOJI_SCALE_MIGRATION_KEY, '1');
         };
 
         /** 把 gameState 暴露到 window 兼容旧代码（过渡用） */
