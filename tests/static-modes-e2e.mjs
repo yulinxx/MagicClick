@@ -222,7 +222,40 @@ const PAGE_HELPERS = `window.__ftest = {
     };
   },
   layerExists() { return !!document.querySelector('#static-layer'); },
-  clearPlayStyle() { localStorage.removeItem('funnytype_play_style'); }
+  clearPlayStyle() { localStorage.removeItem('funnytype_play_style'); },
+  flyIds() { return [...document.querySelectorAll('#flying-items .flying-item')].map(e => e.dataset.flyId); },
+  rememberFlyers() {
+    window.__oldFlyers = [...document.querySelectorAll('#flying-items .flying-item')];
+    return window.__oldFlyers.length;
+  },
+  staleFlyers() {
+    return (window.__oldFlyers || []).filter(el => el.isConnected).length;
+  },
+  tapWrongStaticToken() {
+    const data = App.get('staticModes').getOrderData();
+    if (!data || !data.distractors || !data.distractors.length) return false;
+    const wanted = new Set(data.distractors.map(d => d.text));
+    const t = [...document.querySelectorAll('.static-token')].find(x => !x.classList.contains('in-slot') && wanted.has(x.dataset.text));
+    if (!t) return false;
+    t.click();
+    return true;
+  },
+  enterDistinct(lang, topicId) {
+    App.get('ui').showLanguageMenu(lang);
+    const topic = window.topicsByLanguage[lang].find(t => t.id === topicId);
+    const items = topic.items.filter(it => new Set(String(it.text)).size === String(it.text).length);
+    App.get('game').enterTopic(Object.assign({}, topic, { items }));
+    return items.length;
+  },
+  finishByForce() {
+    const st = App.get('state');
+    st.set('correctOnce', st.get('targetTotal'));
+    App.get('game').endGame();
+    return {
+      score: document.getElementById('end-score').textContent,
+      title: document.getElementById('end-title').textContent
+    };
+  }
 };`;
 
 async function main() {
@@ -397,7 +430,96 @@ async function main() {
             && !(await cdp.eval('__ftest.layerExists()')),
             { mode: dynMode, first: fly1, second: fly2, sharedMoved });
 
-        // ---- 6. 控制台零错误 ----
+        // ---- 6. 回归：重开本关不残留上一局飞行物 ----
+        await cdp.eval(`App.get('state').savePref('playStyle','dynamic'); __ftest.enter('en','en-words');`);
+        await cdp.waitFor('__ftest.flyIds().length > 0', 6000, 'dynamic bubbles before restart');
+        const ghostBefore = await cdp.eval('__ftest.rememberFlyers()');
+        const ghostBeforeIds = await cdp.eval('__ftest.flyIds()');
+        await cdp.eval(`document.getElementById('btn-toggle-pause').click()`);
+        await sleep(250);
+        await cdp.eval(`document.getElementById('btn-start-in-pause').click()`);
+        await sleep(600);
+        const staleFlyers = await cdp.eval('__ftest.staleFlyers()');
+        const ghostAfterIds = await cdp.eval('__ftest.flyIds()');
+        check('重开本关：上一局飞行物已清空，不残留可点击旧节点',
+            ghostBefore > 0 && staleFlyers === 0,
+            { beforeCount: ghostBefore, beforeIds: ghostBeforeIds, afterIds: ghostAfterIds, staleFlyers });
+
+        // ---- 7. 回归：静态点击拼句点错计入准确率 ----
+        await cdp.eval(`App.get('state').savePref('playStyle','static'); App.get('state').savePref('orderedStyle','tap'); __ftest.enter('zh','zh-words');`);
+        await sleep(400);
+        const tapWrongClicked = await cdp.eval('__ftest.tapWrongStaticToken()');
+        await sleep(120);
+        const tapEnd = await cdp.eval('__ftest.finishByForce()');
+        check('静态点击拼句：点错被计入准确率（不再恒 100）',
+            tapWrongClicked && tapEnd.score !== '100 / 100' && /点错 1 次/.test(tapEnd.title),
+            { clicked: tapWrongClicked, end: tapEnd });
+
+        // ---- 8. 回归：静态拖拽拼句错序计入准确率 ----
+        await cdp.eval(`App.get('state').savePref('playStyle','static'); App.get('state').savePref('orderedStyle','drag'); __ftest.enterDistinct('zh','zh-words');`);
+        await sleep(400);
+        const reversedPlaced = await cdp.eval('__ftest.placeReversed()');
+        await sleep(250);
+        const dragEnd = await cdp.eval('__ftest.finishByForce()');
+        check('静态拖拽拼句：错序被计入准确率（不再恒 100）',
+            reversedPlaced && dragEnd.score !== '100 / 100' && /点错 1 次/.test(dragEnd.title),
+            { placed: reversedPlaced, end: dragEnd });
+
+        // ---- 9. 回归：简繁开关关闭后不出现繁体，标签随开关更新 ----
+        const tradOff = await cdp.eval(`(() => {
+            const st = App.get('state');
+            const modes = App.get('modes');
+            st.savePref('tradMode', false);
+            __ftest.enter('zh','zh-chars');
+            let anyTrad = false;
+            for (let i = 0; i < 60; i++) {
+                modes.initForTarget(st.get('currentTarget') || { text: '爱' }, st.get('currentTopic'));
+                if (modes.isTraditionalQuestion()) anyTrad = true;
+            }
+            return { anyTrad, shown: modes.displayTextFor({ text: '爱' }) };
+        })()`);
+        check('简繁关闭：连续 60 题不出现繁体，爱仍保持简体',
+            tradOff.anyTrad === false && tradOff.shown === '爱',
+            tradOff);
+
+        const tradLabels = await cdp.eval(`(() => {
+            const st = App.get('state');
+            const ui = App.get('ui');
+            st.savePref('tradMode', true);
+            ui.showLanguageMenu('zh');
+            const on = document.getElementById('trad-label').textContent;
+            const toggle = document.getElementById('trad-toggle');
+            toggle.checked = false;
+            toggle.dispatchEvent(new Event('change', { bubbles: true }));
+            const off = document.getElementById('trad-label').textContent;
+            return { on, off };
+        })()`);
+        check('简繁标签：开启显示“繁体”，关闭显示“简体”',
+            tradLabels.on === '繁体' && tradLabels.off === '简体',
+            tradLabels);
+
+        // ---- 10. 回归：飞行物大小迁移只执行一次 ----
+        const emojiMigrate = await cdp.eval(`(() => {
+            const st = App.get('state');
+            localStorage.removeItem('funnytype_emoji_scale_v2');
+            localStorage.setItem('funnytype_emoji', '8');
+            st.loadPrefs();
+            const first = st.get('emojiScaleValue');
+            st.loadPrefs();
+            const second = st.get('emojiScaleValue');
+            st.savePref('emojiScaleValue', 8);
+            st.loadPrefs();
+            const third = st.get('emojiScaleValue');
+            const marker = localStorage.getItem('funnytype_emoji_scale_v2');
+            st.savePref('emojiScaleValue', 20);
+            return { first, second, third, marker };
+        })()`);
+        check('飞行物大小迁移：旧值只翻倍一次，新值刷新不再翻倍',
+            emojiMigrate.first === 16 && emojiMigrate.second === 16
+            && emojiMigrate.third === 8 && emojiMigrate.marker === '1',
+            emojiMigrate);
+
+        // ---- 11. 控制台零错误 ----
         check('控制台零错误', cdp.errors.length === 0, cdp.errors);
     } finally {
         try { chrome.kill('SIGKILL'); } catch (e) {}
