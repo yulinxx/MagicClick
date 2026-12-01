@@ -945,6 +945,8 @@
             }
 
             // 点错：抖一下并重播目标，但 index / 已填槽位 / 已用 token 全部保留
+            const g = game();
+            if (g && typeof g.noteWrongClick === 'function') g.noteWrongClick();
             showWrong(token);
         }
 
@@ -1432,6 +1434,8 @@
             if (!ctx.wrongChecked) {
                 ctx.wrongChecked = true;
                 ctx.slots.forEach(s => s.classList.add('wrong'));
+                const g = game();
+                if (g && typeof g.noteWrongClick === 'function') g.noteWrongClick();
                 const utilsGame = App.get('utilsGame');
                 const effects = App.get('effects');
                 const audio = App.get('audio');

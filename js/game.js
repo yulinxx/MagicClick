@@ -721,6 +721,14 @@
         exports.fadeOutFlying = fadeOutFlying;
 
         /**
+         * 记录一次“主动点错”，与 dynamic 点错泡泡使用同一口径。
+         * 静态排序（点击/拖拽）不经过 handleFlyingClick，需显式上报。
+         */
+        exports.noteWrongClick = function () {
+            _wrongClicks += 1;
+        };
+
+        /**
          * 命中反馈：先放大定格（独立 scale 属性，与飞行 transform 动画叠加），
          * 保持约 240ms 后再淡出移除。仅用于 find / static-find（含静态点选）。
          * 全程非阻塞：总时长 ~680ms，短于 850ms 的换题计时。
