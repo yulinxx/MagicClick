@@ -1,0 +1,341 @@
+// ====== ui.js — DOM 操作、屏幕切换、设置面板 ======
+(function () {
+    'use strict';
+
+    App.register('ui', function (exports, App) {
+        const utils = App.get('utils');
+        const state = App.get('state');
+        const config = App.get('config');
+        const events = App.get('events');
+
+        /** 屏幕切换 */
+        exports.showScreen = function (id) {
+            utils.qsa('.overlay, .settings-panel').forEach(el => el.classList.add('hidden'));
+            utils.qsa('.screen').forEach(s => s.classList.remove('active'));
+            const target = utils.$(id);
+            if (target) target.classList.add('active');
+            events.emit('screen:change', id);
+        };
+
+        /** 回到欢迎页 */
+        exports.goHome = function () {
+            state.set('language', null);
+            state.set('currentTopic', null);
+            exports.updateCoinDisplay();
+            exports.showScreen('welcome-screen');
+        };
+
+        /** 选择语言后显示主题菜单 */
+        // 战斗机模式是一次性选择：进入后自动复位，退出不会影响普通模式下一次开局
+        let _fighterPreferred = false;
+        const LEVEL_LABELS = ['入门', '进阶', '挑战', '高手', '大师'];
+        function levelLabel(difficulty) {
+            const idx = Math.max(0, Math.min(LEVEL_LABELS.length - 1, (Number(difficulty) || 1) - 1));
+            return LEVEL_LABELS[idx];
+        }
+
+        /** 同步「动态 / 静态」玩法切换按钮的选中态 */
+        function syncPlayStyleButtons() {
+            const current = state.get('playStyle') || 'dynamic';
+            document.querySelectorAll('.play-style-btn').forEach(btn => {
+                const active = btn.getAttribute('data-play-style') === current;
+                btn.classList.toggle('active', active);
+                btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+            });
+        }
+
+        exports.showLanguageMenu = function (lang) {
+            state.set('language', lang);
+            const title = utils.$('language-title');
+            const topicGrid = utils.$('topic-grid');
+            const tradSwitch = utils.$('trad-switch');
+            topicGrid.innerHTML = '';
+            syncPlayStyleButtons();
+
+            if (lang === 'en') {
+                title.textContent = '🇬🇧 Choose a Topic';
+                tradSwitch.classList.add('hidden');
+            } else {
+                title.textContent = '🇨🇳 选择学习内容';
+                tradSwitch.classList.remove('hidden');
+                utils.$('trad-toggle').checked = state.get('tradMode');
+            }
+
+            // data.js 里全局暴露的 topicsByLanguage
+            const groups = window.topicsByLanguage || {};
+            const topics = groups[lang] || [];
+
+            // 玩法模式开关：开启后点任意主题即进入战斗机模式
+            if (topics.length > 0) {
+                const modeRow = document.createElement('div');
+                modeRow.style.cssText = 'grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:3px;margin:0 0 6px;';
+                const modeBtn = document.createElement('button');
+                modeBtn.type = 'button';
+                modeBtn.id = 'fighter-mode-toggle';
+                modeBtn.style.cssText = 'padding:9px 18px;border-radius:999px;border:3px solid #FFD166;background:#fff;font:inherit;font-weight:700;color:#444;cursor:pointer;';
+                const hint = document.createElement('div');
+                hint.textContent = '开启后点任意主题开战；退出后自动恢复普通模式';
+                hint.style.cssText = 'font-size:.76em;color:#777;';
+                const syncModeBtn = () => {
+                    modeBtn.textContent = `✈️ 战斗机模式：${_fighterPreferred ? '开' : '关'}`;
+                    modeBtn.style.background = _fighterPreferred ? '#FFF3CD' : '#fff';
+                };
+                modeBtn.addEventListener('click', () => {
+                    _fighterPreferred = !_fighterPreferred;
+                    syncModeBtn();
+                });
+                syncModeBtn();
+                modeRow.appendChild(modeBtn);
+                modeRow.appendChild(hint);
+                topicGrid.appendChild(modeRow);
+            }
+
+            const levels = config.LEVELS || [];
+            // 这三个主题收敛为单一入口卡，进游戏后默认入门档，右下角再切换档位
+            const COLLAPSED_LEVEL_TOPICS = new Set(['zh-pinyin', 'zh-chars', 'en-words']);
+            topics.forEach(topic => {
+                const topicLevels = levels.filter(l => l.categoryId === topic.id);
+                let variants;
+                if (COLLAPSED_LEVEL_TOPICS.has(topic.id)) {
+                    const entryLevel = topicLevels.find(l => (Number(l.difficulty) || 1) === 1) || topicLevels[0] || null;
+                    variants = [entryLevel];
+                } else {
+                    // 同主题多档位时展开为多张卡，菜单可直接选难度；单档/无档保持原样
+                    variants = topicLevels.length > 1 ? topicLevels : [null];
+                }
+                variants.forEach(level => {
+                    const card = document.createElement('div');
+                    card.className = 'topic-card';
+                    const collapsed = COLLAPSED_LEVEL_TOPICS.has(topic.id);
+                    const badge = (level && !collapsed)
+                        ? `<span class="topic-level" style="display:block;font-size:.72em;color:#FF7043;margin-top:3px;">${levelLabel(level.difficulty)}</span>`
+                        : '';
+                    card.innerHTML = `<span class="topic-icon">${topic.icon}</span><span class="topic-name">${topic.name}${badge}</span>`;
+                    // 点击进入主题 — 通过 game 模块
+                    card.addEventListener('click', () => {
+                        const game = App.get('game');
+                        if (game && game.enterTopic) {
+                            const useFighter = _fighterPreferred;
+                            _fighterPreferred = false;
+                            game.enterTopic(topic, level, useFighter);
+                        } else {
+                            console.error('游戏模块未就绪，无法开始游戏');
+                        }
+                    });
+                    topicGrid.appendChild(card);
+                });
+            });
+            if (topics.length === 0) {
+                console.warn(`语言 ${lang} 没有找到话题数据`);
+            }
+
+            exports.updateCoinDisplay();
+            exports.showScreen('language-menu');
+            events.emit('language:change', lang);
+        };
+
+        /** 更新当前激活屏幕里所有金币显示 */
+        exports.updateCoinDisplay = function () {
+            const active = document.querySelector('.screen.active');
+            if (!active) return;
+            const coinValue = state.get('coins');
+            // 只更新数字节点，不能写 .coin-display 容器（会把图标和子节点一起清掉）
+            ['welcome-coins', 'menu-coins', 'game-coins'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el && active.contains(el)) el.textContent = coinValue;
+            });
+            active.querySelectorAll('.coin-value').forEach(el => { el.textContent = coinValue; });
+        };
+
+        /** 更新游戏内显示（目标进度） */
+        exports.updateGameDisplay = function () {
+            const total = state.get('targetTotal') || config.TARGET_TOTAL;
+            const scoreEl = utils.$('game-score');
+            const totalEl = utils.$('game-total');
+            if (scoreEl) scoreEl.textContent = state.get('correctOnce');
+            if (totalEl) totalEl.textContent = total;
+        };
+
+        /** 初始化 — 绑定一次性 DOM 事件 */
+        exports.init = function () {
+            // 欢迎屏
+            const btnEn = document.getElementById('btn-en');
+            const btnZh = document.getElementById('btn-zh');
+            if (btnEn) btnEn.addEventListener('click', () => exports.showLanguageMenu('en'));
+            if (btnZh) btnZh.addEventListener('click', () => exports.showLanguageMenu('zh'));
+
+            // 语言菜单的 🏠 首页按钮 → 回欢迎页（此前从未绑定，点击无反应）
+            const btnHome = document.getElementById('btn-home-menu');
+            if (btnHome) btnHome.addEventListener('click', exports.goHome);
+
+            // 语言菜单里的 ⚙️ 设置浮按钮 → 打开设置面板（此前完全未绑定，点击无反应）
+            const btnSettings = document.getElementById('btn-settings-from-menu');
+            if (btnSettings) btnSettings.addEventListener('click', () => exports.openSettingsPanel());
+
+            // 玩法呈现切换：动态流水线 / 静态点选 + 拖拽排序
+            document.querySelectorAll('.play-style-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const value = btn.getAttribute('data-play-style');
+                    if (!value || value === state.get('playStyle')) return;
+                    try {
+                        state.savePref('playStyle', value);
+                    } catch (err) {
+                        console.error(err);
+                        return;
+                    }
+                    syncPlayStyleButtons();
+                });
+            });
+            syncPlayStyleButtons();
+
+            // 静态拼句操作方式已移到游戏内右下角的「呈现方式」控件
+
+            // 设置面板关闭按钮 → 按来源恢复（游戏中被设置暂停的，关闭后继续）
+            const btnCloseSettings = document.getElementById('btn-close-settings');
+            if (btnCloseSettings) btnCloseSettings.addEventListener('click', exports.closeSettingsPanel);
+
+            // 简繁体切换
+            const tradToggle = utils.$('trad-toggle');
+            if (tradToggle) {
+                tradToggle.addEventListener('change', e => {
+                    try { state.savePref('tradMode', e.target.checked); } catch (err) { console.error(err); }
+                });
+            }
+
+            // 设置按钮（菜单里的浮动按钮）
+            const showSettingsBtn = document.querySelector('[onclick="showSettingsFromMenu()"]');
+            // 兼容 onclick 字符串 — 直接 removeAttribute 然后重绑
+            document.querySelectorAll('[onclick]').forEach(el => {
+                const handler = el.getAttribute('onclick');
+                el.removeAttribute('onclick');
+                if (handler.includes('goHome')) {
+                    el.addEventListener('click', exports.goHome);
+                } else if (handler.includes('showLanguageMenu')) {
+                    const match = handler.match(/'([a-z]+)'/);
+                    if (match) el.addEventListener('click', () => exports.showLanguageMenu(match[1]));
+                } else if (handler.includes('showSettingsFromMenu')) {
+                    el.addEventListener('click', exports.openSettingsPanel);
+                } else if (handler.includes('startGame')) {
+                    el.addEventListener('click', () => App.get('game').startGame());
+                } else if (handler.includes('togglePause')) {
+                    el.addEventListener('click', () => App.get('game').togglePause());
+                } else if (handler.includes('exitGame')) {
+                    el.addEventListener('click', () => App.get('game').exitGame());
+                } else if (handler.includes('replayTarget')) {
+                    el.addEventListener('click', () => App.get('game').replayTarget());
+                }
+            });
+
+            // 事件订阅：金币变化自动更新 UI
+            events.on('coins:change', exports.updateCoinDisplay);
+
+            state.applyScales();
+            App.get('audio').loadVoices();
+        };
+
+        /** 标记本次设置面板是否由「游戏中打开」触发暂停，关闭时据此恢复 */
+        let _settingsPausedGame = false;
+
+        /** 打开设置面板（菜单里的那个 settings-panel）— 进入即暂停 */
+        exports.openSettingsPanel = function () {
+            const panel = utils.$('settings-panel');
+            if (!panel) return;
+
+            const game = App.get('game');
+            const shouldPause = !!(state.get('gameActive') && !state.get('paused'));
+            if (shouldPause && game && game.pauseForSettings) game.pauseForSettings();
+            _settingsPausedGame = shouldPause;
+
+            const bindSlider = (slider, key, labelId, applyScales) => {
+                if (!slider) return;
+                slider.value = state.get(key);
+                const label = utils.$(labelId);
+                if (label) label.textContent = state.getSettingLabel(key, state.get(key));
+                slider.oninput = e => {
+                    const v = parseInt(e.target.value, 10);
+                    try {
+                        state.savePref(key, v);
+                    } catch (err) {
+                        console.error(err);
+                        return;
+                    }
+                    if (applyScales) state.applyScales();
+                    if (label) label.textContent = state.getSettingLabel(key, v);
+                };
+            };
+            bindSlider(utils.$('count-slider'), 'itemCount', 'count-value', false);
+            bindSlider(utils.$('speed-slider'), 'speedLevel', 'speed-value', false);
+            bindSlider(utils.$('font-slider'), 'fontScaleValue', 'font-value', true);
+            bindSlider(utils.$('emoji-slider'), 'emojiScaleValue', 'emoji-value', true);
+
+            const vsel = utils.$('voice-select');
+            if (vsel) {
+                vsel.innerHTML = '';
+                Object.values(config.VOICE_PROFILES).forEach(p => {
+                    const opt = document.createElement('option');
+                    opt.value = p.id;
+                    opt.textContent = p.label;
+                    if (p.id === state.get('voiceProfile')) opt.selected = true;
+                    vsel.appendChild(opt);
+                });
+                vsel.onchange = e => {
+                    try { state.savePref('voiceProfile', e.target.value); } catch (err) { console.error(err); }
+                };
+            }
+
+            panel.classList.remove('hidden');
+        };
+
+        /** 关闭设置面板 — 若是设置触发的暂停，关闭后恢复；否则只隐藏 */
+        exports.closeSettingsPanel = function () {
+            utils.$('settings-panel')?.classList.add('hidden');
+            if (_settingsPausedGame) {
+                const game = App.get('game');
+                if (game && game.resumeFromSettings) game.resumeFromSettings();
+            }
+            _settingsPausedGame = false;
+        };
+
+        /** 新开一局时清除「设置触发暂停」标记，避免旧来源误恢复 */
+        exports.cancelSettingsPause = function () {
+            _settingsPausedGame = false;
+        };
+
+        /** 暂停面板里的实时设置 — 同步 state 值；不打开通用 settings-panel */
+        exports.openGameSettings = function () {
+            const pairs = [
+                ['pause-count-slider', 'itemCount', 'pause-count-value'],
+                ['pause-speed-slider', 'speedLevel', 'pause-speed-value'],
+                ['pause-font-slider', 'fontScaleValue', 'pause-font-value'],
+                ['pause-emoji-slider', 'emojiScaleValue', 'pause-emoji-value']
+            ];
+            pairs.forEach(([sliderId, key, labelId]) => {
+                const slider = utils.$(sliderId);
+                if (slider) slider.value = state.get(key);
+                const label = utils.$(labelId);
+                if (label) label.textContent = state.getSettingLabel(key, state.get(key));
+            });
+
+            const pvsel = utils.$('pause-voice-select');
+            if (pvsel) {
+                pvsel.innerHTML = '';
+                Object.values(config.VOICE_PROFILES).forEach(p => {
+                    const opt = document.createElement('option');
+                    opt.value = p.id;
+                    opt.textContent = p.label;
+                    if (p.id === state.get('voiceProfile')) opt.selected = true;
+                    pvsel.appendChild(opt);
+                });
+                pvsel.onchange = e => {
+                    try { state.savePref('voiceProfile', e.target.value); } catch (err) { console.error(err); }
+                };
+            }
+        };
+
+        // 兼容旧全局 — 原代码有引用 goHome / showLanguageMenu / openSettingsPanel
+        window.goHome = exports.goHome;
+        window.showLanguageMenu = exports.showLanguageMenu;
+        window.showSettingsFromMenu = exports.openSettingsPanel;
+
+    });
+})();

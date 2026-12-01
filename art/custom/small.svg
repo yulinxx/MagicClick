@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" role="img" aria-label="小">
+  <circle cx="18" cy="21" r="15" fill="#FFF6E5" stroke="#FDCB58" stroke-width="1.2" stroke-dasharray="2 2.5"/>
+  <g transform="translate(18 21) scale(.42) translate(-18 -20)">
+    <path d="M18 11c-4-3-10-2-12 3-3 7 1 16 7 17 2 .5 3.5-.5 5-.5s3 1 5 .5c6-1 10-10 7-17-2-5-8-6-12-3z" fill="#DD2E44"/>
+    <path d="M18 11c0-4 2-7 5-8" fill="none" stroke="#662113" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M21 6c4-4 10-4 12-2-2 4-7 5-12 2z" fill="#77B255"/>
+  </g>
+</svg>

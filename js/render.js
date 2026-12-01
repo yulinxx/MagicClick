@@ -1,0 +1,62 @@
+// ====== render.js — 将 item 渲染成 HTML 字符串（ruby 拼音、pair 对等）======
+(function () {
+    'use strict';
+
+    App.register('render', function (exports) {
+
+        /**
+         * 生成 <ruby> 带拼音的 HTML
+         * @param {string} text 汉字/字符
+         * @param {string} pinyin 拼音（空格分隔，或整体）
+         */
+        exports.makeRuby = function (text, pinyin) {
+            const chars = text.split('');
+            const pinyins = pinyin.trim().split(/\s+/);
+            if (chars.length === pinyins.length && chars.length > 0) {
+                // 每个字独立一个 <ruby>：单个 ruby 内放多个 rb/rt 时，
+                // 部分浏览器会把每个字渲染成独立一行（竖排），独立 ruby 才能稳定横排
+                return chars.map((c, i) => `<ruby>${c}<rt>${pinyins[i]}</rt></ruby>`).join('');
+            }
+            return `<ruby>${text}<rt>${pinyin}</rt></ruby>`;
+        };
+
+        /**
+         * 把 item 渲染成 label（目标大字 or 飞行物下方标签）
+         * @param {object} item 数据项
+         * @param {string} [displayText] 覆盖显示文字（如繁体转换后）
+         */
+        exports.itemToLabelHTML = function (item, displayText) {
+            // pair 模式 — 左右对照
+            if (item.left && item.right) {
+                const leftRuby = item.leftPinyin ? exports.makeRuby(item.left, item.leftPinyin) : item.left;
+                const rightRuby = item.rightPinyin ? exports.makeRuby(item.right, item.rightPinyin) : item.right;
+                return `<span class="pair-label">${leftRuby} ↔ ${rightRuby}</span>`;
+            }
+            // 普通 item
+            const pinyin = item.pinyin;
+            if (pinyin) {
+                return exports.makeRuby(displayText || item.text, pinyin);
+            }
+            return `<span>${displayText || item.text}</span>`;
+        };
+
+        // 兼容旧全局
+        window.makeRuby = exports.makeRuby;
+        window.itemToLabelHTML = exports.itemToLabelHTML;
+
+        /**
+         * v2.6：汉字字符统一渲染（两行：上=汉字，下=拼音）
+         * @param {string} char 汉字字符，如 "一"
+         * @param {string} pinyin 拼音（含声调），如 "yī"
+         * @returns {string} HTML 字符串
+         */
+        exports.renderHanziWithPinyin = function (char, pinyin) {
+            const c = char || '';
+            const p = pinyin || '';
+            const pinyinHtml = p ? `<span class="hanzi-pinyin">${p}</span>` : '';
+            return `<div class="hanzi-cell"><span class="hanzi-char">${c}</span>${pinyinHtml}</div>`;
+        };
+        window.renderHanziWithPinyin = exports.renderHanziWithPinyin;
+
+    });
+})();

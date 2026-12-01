@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FunnyType 图形载体小样对比 · Twemoji / OpenMoji / Noto</title>
+<style>
+  :root{
+    --ink:#2b2b2b;
+    --muted:#6b625a;
+    --paper:#fff8ee;
+    --card:#ffffff;
+    --line:#eadfce;
+    --coral:#f2544b;
+    --teal:#3ec1c9;
+    --yellow:#f7c948;
+    --green:#6cc24a;
+    --blue:#4a90e2;
+    --radius:20px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.6;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:36px 22px 64px}
+  header.hero{
+    background:linear-gradient(135deg,#fff 0%,#fffaf2 60%,#eefbfb 100%);
+    border:1px solid var(--line);
+    border-radius:28px;
+    padding:30px 32px 26px;
+    box-shadow:0 14px 40px rgba(83,61,38,.08);
+  }
+  .eyebrow{
+    display:inline-block;
+    font-size:12px;
+    letter-spacing:.14em;
+    color:#fff;
+    background:var(--coral);
+    border-radius:999px;
+    padding:4px 12px;
+    margin-bottom:14px;
+  }
+  h1{margin:0 0 10px;font-size:clamp(26px,4vw,40px);line-height:1.2;letter-spacing:-.02em}
+  .lede{margin:0;color:var(--muted);max-width:860px}
+  .verdict{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:12px;
+    margin-top:22px;
+  }
+  .verdict div{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:14px 16px;
+    font-size:14px;
+  }
+  .verdict b{display:block;font-size:13px;color:var(--muted);font-weight:600;margin-bottom:2px}
+  .verdict strong{font-size:16px}
+  .ok{color:#2f8f46}
+  .warn{color:#b26a00}
+  .no{color:#b33a32}
+
+  section{margin-top:34px}
+  h2{font-size:clamp(20px,2.6vw,26px);margin:0 0 6px}
+  .sub{margin:0 0 16px;color:var(--muted);font-size:14px}
+
+  .panel{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:0 10px 30px rgba(83,61,38,.06);
+    overflow:hidden;
+  }
+  .scroll{overflow-x:auto}
+  table{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
+  th,td{padding:12px 10px;text-align:center;border-bottom:1px solid #f1e8da;vertical-align:middle}
+  thead th{
+    position:sticky;top:0;z-index:2;
+    background:#fffdf8;
+    font-size:13px;
+    color:var(--muted);
+    font-weight:600;
+    border-bottom:1px solid var(--line);
+  }
+  thead th:first-child{text-align:left;padding-left:18px}
+  tbody th{
+    text-align:left;padding-left:18px;font-size:14px;font-weight:600;white-space:nowrap;
+    background:#fffdf9;
+  }
+  tbody tr:hover td,tbody tr:hover th{background:#fffaf0}
+  .cell{display:flex;flex-direction:column;align-items:center;gap:4px}
+  .cell small{font-size:11px;color:var(--muted);white-space:nowrap}
+  .emoji{
+    width:64px;height:64px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:52px;line-height:1;
+    font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
+  }
+  .icon{width:64px;height:64px;display:block}
+  .tag{
+    display:inline-block;font-size:11px;border-radius:999px;padding:2px 8px;
+    background:#f4f0e8;color:var(--muted);white-space:nowrap;
+  }
+  .tag.best{background:#e7f7ea;color:#2f8f46}
+  .tag.risk{background:#fff2df;color:#b26a00}
+  .tag.bad{background:#fdeceb;color:#b33a32}
+
+  .sizes{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+    gap:14px;
+  }
+  .size-card{
+    background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;
+  }
+  .size-card h3{margin:0 0 2px;font-size:15px}
+  .size-card p{margin:0 0 12px;color:var(--muted);font-size:12px}
+  .size-row{display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap}
+  .size-item{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--muted);font-size:11px}
+  .s24{width:24px;height:24px}
+  .s48{width:48px;height:48px}
+  .s96{width:96px;height:96px}
+  .e24{font-size:20px;line-height:24px}
+  .e48{font-size:42px;line-height:48px}
+  .e96{font-size:84px;line-height:96px}
+  .emoji-mini{display:flex;align-items:center;justify-content:center;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;width:96px}
+
+  .custom-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .custom-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;text-align:center}
+  .custom-card img{width:88px;height:88px}
+  .custom-card h3{margin:8px 0 2px;font-size:16px}
+  .custom-card p{margin:0;color:var(--muted);font-size:12px}
+  .empty{color:#b33a32;font-size:12px}
+
+  .sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+  .set-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px}
+  .set-card h3{margin:0;font-size:17px}
+  .set-card .lic{font-size:12px;color:var(--muted);margin:2px 0 10px}
+  .set-card dl{display:grid;grid-template-columns:74px 1fr;gap:4px 10px;margin:0;font-size:13px}
+  .set-card dt{color:var(--muted)}
+  .set-card dd{margin:0}
+
+  .notes{
+    background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px 24px;
+  }
+  .notes ol{margin:0;padding-left:20px}
+  .notes li{margin:8px 0}
+  footer{margin-top:34px;color:var(--muted);font-size:12px;text-align:center}
+  code{background:#f4f0e8;border-radius:6px;padding:1px 6px;font-size:12px}
+  @media (max-width:760px){
+    .verdict{grid-template-columns:1fr}
+    .custom-grid{grid-template-columns:1fr}
+    header.hero{padding:24px 20px}
+    .wrap{padding:20px 14px 48px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <span class="eyebrow">风格与可行性小样 · 2026-11-30</span>
+    <h1>图形载体候选对比：Twemoji、OpenMoji、Noto</h1>
+    <p class="lede">
+      同一批高频词，在「当前系统 emoji」与三套开源 SVG 图形集下并排展示。左侧为 macOS 上当前 emoji 的实际观感；
+      右侧为可离线打包的 SVG。重点看三件事：语义是否一眼可辨、跨端是否稳定、体积与许可证是否可控。
+    </p>
+    <div class="verdict">
+      <div><b>推荐主集合</b><strong class="ok">Twemoji（CC BY 4.0）</strong><br>36×36 扁平彩色，单图约 0.4–3 KB，212/212 个实际用到的 emoji 全覆盖。</div>
+      <div><b>推荐补充</b><strong class="ok">自绘「大 / 小 / 中」3 图</strong><br>所有现成集合都只能间接表达抽象概念；仅对这 3 项做最小补丁，不铺全套。</div>
+      <div><b>不选 OpenMoji / Noto 作主集</b><strong class="warn">体积与细节成本</strong><br>OpenMoji 为 CC BY-SA（传染性 share-alike）；Noto 虽为 Apache-2.0，但单图更大、细节更多。</div>
+    </div>
+  </header>
+
+  <section>
+    <h2>10 个代表词并排对比</h2>
+    <p class="sub">当前 emoji 使用 macOS 系统字体渲染；候选图均为本地 SVG 文件，不依赖网络。图标统一按 64×64 显示。</p>
+    <div class="panel scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>词条</th>
+            <th>当前 emoji<br><span class="tag">系统字体</span></th>
+            <th>Twemoji<br><span class="tag best">CC BY 4.0</span></th>
+            <th>OpenMoji<br><span class="tag risk">CC BY-SA 4.0</span></th>
+            <th>Noto Emoji<br><span class="tag">Apache-2.0</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>苹果 / apple</th>
+            <td><div class="cell"><span class="emoji">🍎</span></div></td>
+            <td><div class="cell"><img class="icon" src="vendor/twemoji/1f34e.svg" alt="Twemoji 苹果"><small>1f34e.svg</small></div></td>
+            <td><div class="cell"><img class="icon" src="vendor/openmoji/1F34E.svg" alt="OpenMoji 苹果"><small>1F34E.svg</small></div></td>
+            <td><div class="cell"><img class="icon" src="vendor/noto/emoji_u1f34e.svg" alt="Noto 苹果"><small>emoji_u1f34e.svg</small></div></td>
+          </tr>
+          <tr>
+            <th>猫 / cat</th>
+            <td><div class="cell"><span class="emoji">🐱</span></div></td>
+            <td><div class="cell"><img class="icon" src="vendor/twemoji/1f431.svg" alt="Twemoji 猫"><small>1f431.svg</small></div></td>
+            <td><div class="cell"><img class="icon" src="vendor/openmoji/1F431.svg" alt="OpenMoji 猫"><small>1F431.svg</small></div></td>
+            <td><div class="cell"><img class="icon" src="vendor/noto/emoji_u1f431.svg" alt="Noto 猫"><small>emoji_u1f431.svg</small></div></td>
+          </tr>
+          <tr>
+            <th>大象 / elephant</th>
+            <td><div class="cell"><span class="emoji">🐘</span></div></td>
+            <td><div class="cell"><img class="icon" src="vendor/twemoji/1f418.svg" alt="Twemoji 大象"><small>1f418.svg</small></div></td>
+            <td><div class="cell"><img class="icon" src="vendor/openmoji/1F418.svg" alt="OpenMoji 大象"><small>1F418.svg</small></div></td>
+            <td><div class="cell"><img class="icon" src="vendor/noto/emoji_u1f418.svg" alt="Noto 大象"><small>emoji_u1f418.svg</small></div></td>
+          </tr>
+          <tr>
+            <th>房子 / house</th>
+            <td><div class="cell"><span class="emoji">🏠</span></div></td>
+            <td><div class="cell"><img class="icon" src="vendor/twemoji/1f3e0.svg" alt="Twemoji 房子"><small>1f3e0.svg</small></div></td>
+            <td><div class="cell"><img class="icon" src="vendor/openmoji/1F3E0.svg" alt="OpenMoji 房子"><small>1F3E0.svg</small></div></td>
+            <td><div class="cell"><img class="icon" src="vendor/noto/emoji_u1f3e0.svg" alt="Noto 房子"><small>emoji_u1f3e0.svg</small></div></td>
+          </tr>
+          <tr>
+            <th>汽车 / car</th>
+            <td><div class="cell"><span class="emoji">🚗</span></div></td>
+            <td><div class="cell"><img class="icon" src="vendor/twemoji/1f697.svg" alt="Twemoji 汽车"><small>1f697.svg</small></div></td>
+            <td><div class="cell"><img class="icon" src="vendor/openmoji/1F697.svg" alt="OpenMoji 汽车"><small>1F697.svg</small></div></td>
+            <td><div class="cell"><img class="icon" src="vendor/noto/emoji_u1f697.svg" alt="Noto 汽车"><small>emoji_u1f697.svg</small></div></td>
+          </tr>
+          <tr>
+            <th>书 / book</th>
+            <td><div class="cell"><span class="emoji">📚</span></div></td>
+            <td><div class="cell"><img class="icon" src="vendor/twemoji/1f4da.svg" alt="Twemoji 书"><small>1f4da.svg</small></div></td>
+            <td><div class="cell"><img class="icon" src="vendor/openmoji/1F4DA.svg" alt="OpenMoji 书"><small>1F4DA.svg</small></div></td>
+            <td><div class="cell"><img class="icon" src="vendor/noto/emoji_u1f4da.svg" alt="Noto 书"><small>emoji_u1f4da.svg</small></div></td>
+          </tr>
+          <tr>
+            <th>铅笔 / pencil</th>
+            <td><div class="cell"><span class="emoji">✏️</span></div></td>
+            <td><div class="cell"><img class="icon" src="vendor/twemoji/270f.svg" alt="Twemoji 铅笔"><small>270f.svg</small></div></td>
+            <td><div class="cell"><img class="icon" src="vendor/openmoji/270F.svg" alt="OpenMoji 铅笔"><small>270F.svg</small></div></td>
+            <td><div class="cell"><img class="icon" src="vendor/noto/emoji_u270f.svg" alt="Noto 铅笔"><small>emoji_u270f.svg</small></div></td>
+          </tr>
+          <tr>
+            <th>雨伞 / umbrella</th>
+            <td><div class="cell"><span class="emoji">☂️</span></div></td>
+            <td><div class="cell"><img class="icon" src="vendor/twemoji/2602.svg" alt="Twemoji 雨伞"><small>2602.svg</small></div></td>
+            <td><div class="cell"><img class="icon" src="vendor/openmoji/2602.svg" alt="OpenMoji 雨伞"><small>2602.svg</small></div></td>
+            <td><div class="cell"><img class="icon" src="vendor/noto/emoji_u2602.svg" alt="Noto 雨伞"><small>emoji_u2602.svg</small></div></td>
+          </tr>
+          <tr>
+            <th>熊 / bear</th>
+            <td><div class="cell"><span class="emoji">🐻</span></div></td>
+            <td><div class="cell"><img class="icon" src="vendor/twemoji/1f43b.svg" alt="Twemoji 熊"><small>1f43b.svg</small></div></td>
+            <td><div class="cell"><img class="icon" src="vendor/openmoji/1F43B.svg" alt="OpenMoji 熊"><small>1F43B.svg</small></div></td>
+            <td><div class="cell"><img class="icon" src="vendor/noto/emoji_u1f43b.svg" alt="Noto 熊"><small>emoji_u1f43b.svg</small></div></td>
+          </tr>
+          <tr>
+            <th>蛋糕 / cake</th>
+            <td><div class="cell"><span class="emoji">🍰</span></div></td>
+            <td><div class="cell"><img class="icon" src="vendor/twemoji/1f370.svg" alt="Twemoji 蛋糕"><small>1f370.svg</small></div></td>
+            <td><div class="cell"><img class="icon" src="vendor/openmoji/1F370.svg" alt="OpenMoji 蛋糕"><small>1F370.svg</small></div></td>
+            <td><div class="cell"><img class="icon" src="vendor/noto/emoji_u1f370.svg" alt="Noto 蛋糕"><small>emoji_u1f370.svg</small></div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>同一图形，小 / 中 / 大三档</h2>
+    <p class="sub">重点看「文字呈现型 emoji」（✏️、☂️）与 ZWJ 组合在系统字体下的不稳定性；SVG 在三档尺寸下轮廓与颜色保持一致。左列为当前 emoji，右列为 Twemoji。</p>
+    <div class="sizes">
+      <div class="size-card">
+        <h3>铅笔 ✏️</h3>
+        <p>VS16 文字呈现型 emoji，老系统可能显示为黑白字形。</p>
+        <div class="size-row">
+          <div class="size-item"><span class="emoji-mini e24">✏️</span><span>24</span></div>
+          <div class="size-item"><span class="emoji-mini e48">✏️</span><span>48</span></div>
+          <div class="size-item"><span class="emoji-mini e96">✏️</span><span>96</span></div>
+          <div class="size-item"><img class="s24" src="vendor/twemoji/270f.svg" alt="Twemoji 铅笔 24"><span>24</span></div>
+          <div class="size-item"><img class="s48" src="vendor/twemoji/270f.svg" alt="Twemoji 铅笔 48"><span>48</span></div>
+          <div class="size-item"><img class="s96" src="vendor/twemoji/270f.svg" alt="Twemoji 铅笔 96"><span>96</span></div>
+        </div>
+      </div>
+      <div class="size-card">
+        <h3>雨伞 ☂️</h3>
+        <p>同样是默认文字呈现，部分 Android 机型会渲染成细线符号。</p>
+        <div class="size-row">
+          <div class="size-item"><span class="emoji-mini e24">☂️</span><span>24</span></div>
+          <div class="size-item"><span class="emoji-mini e48">☂️</span><span>48</span></div>
+          <div class="size-item"><span class="emoji-mini e96">☂️</span><span>96</span></div>
+          <div class="size-item"><img class="s24" src="vendor/twemoji/2602.svg" alt="Twemoji 雨伞 24"><span>24</span></div>
+          <div class="size-item"><img class="s48" src="vendor/twemoji/2602.svg" alt="Twemoji 雨伞 48"><span>48</span></div>
+          <div class="size-item"><img class="s96" src="vendor/twemoji/2602.svg" alt="Twemoji 雨伞 96"><span>96</span></div>
+        </div>
+      </div>
+      <div class="size-card">
+        <h3>猫 🐱</h3>
+        <p>常规彩色 emoji，跨端差异主要是画风，不是缺字。</p>
+        <div class="size-row">
+          <div class="size-item"><span class="emoji-mini e24">🐱</span><span>24</span></div>
+          <div class="size-item"><span class="emoji-mini e48">🐱</span><span>48</span></div>
+          <div class="size-item"><span class="emoji-mini e96">🐱</span><span>96</span></div>
+          <div class="size-item"><img class="s24" src="vendor/twemoji/1f431.svg" alt="Twemoji 猫 24"><span>24</span></div>
+          <div class="size-item"><img class="s48" src="vendor/twemoji/1f431.svg" alt="Twemoji 猫 48"><span>48</span></div>
+          <div class="size-item"><img class="s96" src="vendor/twemoji/1f431.svg" alt="Twemoji 猫 96"><span>96</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>最小手绘补丁：大 / 小 / 中</h2>
+    <p class="sub">这 3 个汉字表示相对概念，三套开源集合都没有「大字 / 小字 / 中字」这种直接图形。保留 3 个自绘 SVG 作为补丁，不扩散到其它词条。当前 data.js 快照中这 3 条的 emoji 字段为空；X 也为空，但属于数据侧待补，不用手绘补。</p>
+    <div class="custom-grid">
+      <div class="custom-card">
+        <img src="custom/big.svg" alt="自绘 大">
+        <h3>大</h3>
+        <p>大苹果占满画布，以体量表达「大」。<br><span class="empty">当前 emoji：空</span></p>
+      </div>
+      <div class="custom-card">
+        <img src="custom/small.svg" alt="自绘 小">
+        <h3>小</h3>
+        <p>小苹果 + 虚线参照圈，用留白表达「小」。<br><span class="empty">当前 emoji：空</span></p>
+      </div>
+      <div class="custom-card">
+        <img src="custom/middle.svg" alt="自绘 中">
+        <h3>中</h3>
+        <p>三个苹果中间高亮，用位置表达「中」。<br><span class="empty">当前 emoji：空</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>四套候选的硬指标</h2>
+    <p class="sub">覆盖口径：以 2026-11-30 15:22 的 data.js 快照为准，find 模式共 321 条，去重后 212 个非空 emoji；另有 4 条（X、大、小、中）emoji 为空。</p>
+    <div class="sets">
+      <div class="set-card">
+        <h3>Twemoji</h3>
+        <p class="lic">图形 CC BY 4.0 · 代码 MIT · jdecked/twemoji</p>
+        <dl>
+          <dt>条目</dt><dd>3,720 个 SVG（npm 15.0.0）</dd>
+          <dt>画布</dt><dd>36 × 36，扁平无渐变</dd>
+          <dt>体积</dt><dd>约 0.4–3 KB / 图</dd>
+          <dt>覆盖</dt><dd><strong class="ok">212/212</strong> 个去重 emoji</dd>
+          <dt>商用</dt><dd>允许；需署名，无 share-alike</dd>
+        </dl>
+      </div>
+      <div class="set-card">
+        <h3>OpenMoji</h3>
+        <p class="lic">CC BY-SA 4.0 · hfg-gmuend/openmoji</p>
+        <dl>
+          <dt>条目</dt><dd>4,495 个彩色 SVG（npm 17.0.0）</dd>
+          <dt>画布</dt><dd>72 × 72，手绘描边感</dd>
+          <dt>体积</dt><dd>约 1.7–4.4 KB / 图</dd>
+          <dt>覆盖</dt><dd><strong class="ok">212/212</strong> 个去重 emoji</dd>
+          <dt>商用</dt><dd>允许；署名 + 衍生作品同许可</dd>
+        </dl>
+      </div>
+      <div class="set-card">
+        <h3>Noto Emoji</h3>
+        <p class="lic">Apache-2.0（2D/svg）· googlefonts/noto-emoji</p>
+        <dl>
+          <dt>条目</dt><dd>3,750 个 SVG（2D/svg）</dd>
+          <dt>画布</dt><dd>128 × 128，细节/渐变较多</dd>
+          <dt>体积</dt><dd>约 2–61 KB / 图</dd>
+          <dt>覆盖</dt><dd><strong class="ok">212/212</strong> 个去重 emoji</dd>
+          <dt>商用</dt><dd>允许；须附版权与 Apache-2.0 许可</dd>
+        </dl>
+      </div>
+      <div class="set-card">
+        <h3>图标系（Tabler / Iconoir / Phosphor）</h3>
+        <p class="lic">均为 MIT · 单色线性图标</p>
+        <dl>
+          <dt>条目</dt><dd>约 6,581 / 1,671 / 9,072</dd>
+          <dt>画布</dt><dd>24 × 24，线条为主</dd>
+          <dt>体积</dt><dd>约 0.3–2 KB / 图</dd>
+          <dt>覆盖</dt><dd><strong class="warn">约 115 / 85 / 108</strong>（270 条语义词，估算）</dd>
+          <dt>商用</dt><dd>允许，署名要求低</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>看这张页时要注意</h2>
+    <div class="notes">
+      <ol>
+        <li>当前 emoji 一列用的是 macOS 系统字体。换到 Windows、Android、旧版 Linux，同一串 emoji 的画风、粗细、甚至是否有字形都会变化；这正是要替换载体的原因。</li>
+        <li>Twemoji 的 36×36 viewBox 意味着它是「为小尺寸优化」的：放到 96 px 仍干净，但不会有大插画的细节。它解决的是「稳定、统一、全覆盖」，不是「定制插画」。</li>
+        <li>OpenMoji 的手绘描边更接近「儿童插画」，但 CC BY-SA 4.0 的 share-alike 会约束衍生图形；若团队不接受该义务，不应作为主集。</li>
+        <li>Noto 的 128×128 图形最精细，但单图可达 60 KB；257+ 个词条的总体积、请求数与首屏解码成本都明显高于 Twemoji。</li>
+        <li>图标集（Tabler/Iconoir/Phosphor）是单色线稿，覆盖也集中在抽象动作/UI 符号，无法承担「动物、食物、人物」的彩色卡通语义。</li>
+      </ol>
+    </div>
+  </section>
+
+  <footer>
+    本地静态预览 · 无构建、无网络依赖 · 图片路径：<code>art/vendor/</code> · 许可证与逐文件来源见 <code>art/vendor/LICENSES.md</code> 与 <code>art/vendor/MANIFEST.csv</code>
+  </footer>
+</div>
+</body>
+</html>

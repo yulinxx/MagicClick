@@ -1,0 +1,114 @@
+// ====== progress.js — v2.0/P1 关卡进度 + 易错词（本地）=====
+// 关卡星级 / 最高分 / 通关记录 + 用户易错词本（localStorage 持久化）
+
+(function () {
+    'use strict';
+
+    App.register('progress', function (exports, App) {
+        const utils = App.get('utils');
+        const state = App.get('state');
+        const events = App.get('events');
+
+        const KEYS = {
+            stars:   'funnytype_level_stars',
+            best:    'funnytype_level_best',
+            cleared: 'funnytype_level_cleared',
+            easy:    'funnytype_easy_words'
+        };
+
+        function loadMap(key) {
+            const raw = utils.storageGet(key, null);
+            try {
+                const v = raw ? JSON.parse(raw) : null;
+                return (v && typeof v === 'object') ? v : {};
+            } catch (e) { return {}; }
+        }
+        function saveMap(key, obj) { utils.storageSet(key, JSON.stringify(obj || {})); }
+
+        function loadArr(key) {
+            const raw = utils.storageGet(key, null);
+            try {
+                const v = raw ? JSON.parse(raw) : null;
+                return Array.isArray(v) ? v : [];
+            } catch (e) { return []; }
+        }
+        function saveArr(key, arr) { utils.storageSet(key, JSON.stringify(arr || [])); }
+
+        /** 初始化：从 localStorage 恢复进度到 state */
+        exports.init = function () {
+            state.set('levelStars', loadMap(KEYS.stars));
+            state.set('levelBest', loadMap(KEYS.best));
+            state.set('levelCleared', loadMap(KEYS.cleared));
+            state.set('easyWords', loadArr(KEYS.easy));
+        };
+
+        /** 某关卡的进度状态 */
+        exports.getLevelState = function (levelId) {
+            const starsMap = state.get('levelStars') || {};
+            const bestMap = state.get('levelBest') || {};
+            const clearedMap = state.get('levelCleared') || {};
+            return {
+                cleared: !!(levelId && clearedMap[levelId]),
+                stars: (levelId && starsMap[levelId]) || 0,
+                bestScore: (levelId && bestMap[levelId]) || 0
+            };
+        };
+
+        /** 记录一局结果：更新星级 / 最高分 / 通关 */
+        exports.recordResult = function (levelId, result) {
+            if (!levelId) return null;
+            const percent = (result && result.percent) || 0;
+            const stars = percent >= 90 ? 3 : (percent >= 70 ? 2 : (percent >= 50 ? 1 : 0));
+            const starsMap = state.get('levelStars') || {};
+            const bestMap = state.get('levelBest') || {};
+            const clearedMap = state.get('levelCleared') || {};
+
+            starsMap[levelId] = Math.max(starsMap[levelId] || 0, stars);
+            bestMap[levelId] = Math.max(bestMap[levelId] || 0, (result && result.bestScore != null) ? result.bestScore : percent);
+            clearedMap[levelId] = !!(result && (result.pass || (result.correctOnce != null && result.correctOnce >= (result.total || 0))));
+
+            saveMap(KEYS.stars, starsMap);
+            saveMap(KEYS.best, bestMap);
+            saveMap(KEYS.cleared, clearedMap);
+            state.set('levelStars', starsMap);
+            state.set('levelBest', bestMap);
+            state.set('levelCleared', clearedMap);
+
+            events.emit('progress:update', { levelId, stars, bestScore: bestMap[levelId], cleared: !!clearedMap[levelId] });
+            return { levelId, stars, bestScore: bestMap[levelId], cleared: !!clearedMap[levelId] };
+        };
+
+        /** 解锁（预留：会员付费解锁由用户体系驱动） */
+        exports.unlockLevels = function (subjectId, categoryId, difficulty) {
+            // P1：本地演示 — 按难度阈值的关卡默认可玩；付费解锁逻辑留待 user/tier 阶段
+            return true;
+        };
+
+        /** 添加用户易错词 */
+        exports.addEasyWord = function (word) {
+            const list = state.get('easyWords') || [];
+            if (!word) return false;
+            const w = String(word);
+            if (list.includes(w)) return false;
+            list.push(w);
+            saveArr(KEYS.easy, list);
+            state.set('easyWords', list);
+            events.emit('progress:easyword', { word });
+            return true;
+        };
+
+        /** 移除用户易错词 */
+        exports.removeEasyWord = function (word) {
+            const list = (state.get('easyWords') || []).filter(w => w !== word);
+            saveArr(KEYS.easy, list);
+            state.set('easyWords', list);
+            return list;
+        };
+
+        exports.getEasyWords = function () { return state.get('easyWords') || []; };
+
+        // 兼容旧全局
+        window.progress = exports;
+
+    });
+})();

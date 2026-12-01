@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" role="img" aria-label="中">
+  <g opacity=".45">
+    <g transform="translate(6.5 20) scale(.42) translate(-18 -20)">
+      <path d="M18 11c-4-3-10-2-12 3-3 7 1 16 7 17 2 .5 3.5-.5 5-.5s3 1 5 .5c6-1 10-10 7-17-2-5-8-6-12-3z" fill="#F4900C"/>
+      <path d="M18 11c0-4 2-7 5-8" fill="none" stroke="#662113" stroke-width="2.2" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(29.5 20) scale(.42) translate(-18 -20)">
+      <path d="M18 11c-4-3-10-2-12 3-3 7 1 16 7 17 2 .5 3.5-.5 5-.5s3 1 5 .5c6-1 10-10 7-17-2-5-8-6-12-3z" fill="#F4900C"/>
+      <path d="M18 11c0-4 2-7 5-8" fill="none" stroke="#662113" stroke-width="2.2" stroke-linecap="round"/>
+    </g>
+  </g>
+  <g transform="translate(18 21) scale(.62) translate(-18 -20)">
+    <path d="M18 11c-4-3-10-2-12 3-3 7 1 16 7 17 2 .5 3.5-.5 5-.5s3 1 5 .5c6-1 10-10 7-17-2-5-8-6-12-3z" fill="#DD2E44"/>
+    <path d="M18 11c0-4 2-7 5-8" fill="none" stroke="#662113" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M21 6c4-4 10-4 12-2-2 4-7 5-12 2z" fill="#77B255"/>
+    <ellipse cx="12" cy="17" rx="2" ry="3" transform="rotate(-20 12 17)" fill="#fff" opacity=".5"/>
+  </g>
+  <path d="M18 2.5l2 3.2h-4z" fill="#FDCB58"/>
+</svg>

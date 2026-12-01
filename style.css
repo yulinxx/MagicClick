@@ -1,0 +1,1985 @@
+/* ====== 全局样式 ====== */
+:root {
+    --font-scale: 1;
+    --emoji-scale: 1;
+    /* 统一的泡泡文字倍率：动态飞行物 / 静态泡泡 / 拖拽 token 共用；
+       家长侧「文字大小」仍通过 --font-scale 在此基线之上继续相乘 */
+    --bubble-text-scale: 2;
+    /* 载体图形 / 文字字号比例：动态卡片与静态泡泡共用同一个系数，
+       改这一处即可整体调整「图 : 文」比例（默认 1.4 ≈ 文字行高） */
+    --carrier-ratio: 1.4;
+}
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+}
+
+html, body {
+    touch-action: manipulation;     /* 关键：消除 300ms 点击延迟 */
+    -webkit-user-callout: none;
+    -webkit-user-select: none;
+    overscroll-behavior: none;
+}
+
+/* ====== 英文字体：Andika（SIL OFL 1.1，本地自托管）======
+   识字字体：小写 t 带底部弯钩（不是十字）、单层 a/g、I/l/1 可区分。
+   仅覆盖拉丁字母与拼音声调字符；汉字不在 unicode-range 内，自动回退中文字体。
+   字体文件与许可证见 assets/fonts/（OFL.txt）。 */
+@font-face {
+    font-family: 'Andika';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('assets/fonts/andika-regular-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Andika';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('assets/fonts/andika-regular-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: 'Andika';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('assets/fonts/andika-bold-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Andika';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('assets/fonts/andika-bold-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+body {
+    /* Andika 在前：拉丁字母与拼音走本地识字字体；汉字无对应字形，回退到中文字体 */
+    font-family: 'Andika', 'Comic Sans MS', 'Chalkboard SE', 'Marker Felt', 'PingFang SC', 'Microsoft YaHei', cursive, sans-serif;
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;   /* 移动端浏览器工具栏可见时取真实可用高度；不支持 dvh 时回退 100vh */
+    background: linear-gradient(135deg, #FFE4E1 0%, #E0FFFF 50%, #FFF0F5 100%);
+}
+
+.screen {
+    display: none;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    position: relative;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.screen.active {
+    display: flex;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* ====== 欢迎页面 ====== */
+.welcome-content {
+    text-align: center;
+    z-index: 2;
+}
+
+.welcome-content h1 {
+    font-size: clamp(2rem, 8vw, 4rem);
+    color: #FF6B6B;
+    text-shadow: 3px 3px 0 #FFE66D, 6px 6px 0 rgba(0,0,0,0.1);
+    margin-bottom: 1rem;
+    animation: bounce 2s infinite;
+}
+
+.subtitle {
+    font-size: clamp(1rem, 4vw, 1.5rem);
+    color: #4ECDC4;
+    font-weight: bold;
+    margin-bottom: 2rem;
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+}
+
+.bounce-in {
+    animation: bounceIn 0.8s ease-out;
+}
+
+@keyframes bounceIn {
+    0% { transform: scale(0.3); opacity: 0; }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+.main-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    align-items: center;
+}
+
+.big-btn {
+    font-family: inherit;
+    font-size: clamp(1.2rem, 5vw, 2rem);
+    font-weight: bold;
+    padding: 1.2rem 3rem;
+    border: 5px solid #fff;
+    border-radius: 50px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    box-shadow: 0 6px 0 rgba(0,0,0,0.15), 0 10px 20px rgba(0,0,0,0.2);
+    transition: all 0.15s;
+    min-width: 280px;
+    justify-content: center;
+}
+
+.big-btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 rgba(0,0,0,0.15);
+}
+
+.big-btn.red {
+    background: linear-gradient(135deg, #FF6B6B, #FF8E8E);
+    color: white;
+}
+
+.english-btn {
+    background: linear-gradient(135deg, #4ECDC4, #44A08D);
+    color: white;
+}
+
+.chinese-btn {
+    background: linear-gradient(135deg, #FF6B6B, #FF8E53);
+    color: white;
+}
+
+.btn-emoji {
+    font-size: clamp(1.5rem, 6vw, 2.5rem);
+}
+
+.floating-decor {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.decor-item {
+    position: absolute;
+    font-size: clamp(2rem, 5vw, 3rem);
+    animation: float 4s ease-in-out infinite;
+}
+
+.decor-item:nth-child(1) { top: 10%; left: 5%; animation-delay: 0s; }
+.decor-item:nth-child(2) { top: 20%; right: 10%; animation-delay: 0.5s; }
+.decor-item:nth-child(3) { bottom: 25%; left: 8%; animation-delay: 1s; }
+.decor-item:nth-child(4) { top: 40%; right: 5%; animation-delay: 1.5s; }
+.decor-item:nth-child(5) { bottom: 15%; right: 15%; animation-delay: 2s; }
+
+@keyframes float {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    25% { transform: translateY(-20px) rotate(5deg); }
+    75% { transform: translateY(10px) rotate(-5deg); }
+}
+
+/* ====== 金币显示 ====== */
+.coin-display {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: linear-gradient(135deg, #FFD700, #FFA500);
+    border: 3px solid #fff;
+    border-radius: 30px;
+    padding: 10px 20px;
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #8B4513;
+    box-shadow: 0 4px 15px rgba(255, 215, 0, 0.5);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 100;
+}
+
+.coin-display.small {
+    position: static;
+    padding: 8px 15px;
+    font-size: 1.2rem;
+}
+
+.coin-icon {
+    animation: spin 2s linear infinite;
+}
+
+@keyframes spin {
+    0%, 100% { transform: scaleX(1); }
+    50% { transform: scaleX(-1); }
+}
+
+.coin-label {
+    font-size: 0.9rem;
+}
+
+/* ====== 返回按钮 ====== */
+.back-btn {
+    font-family: inherit;
+    font-size: 1rem;
+    background: #fff;
+    border: 3px solid #4ECDC4;
+    color: #4ECDC4;
+    padding: 10px 20px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.2s;
+}
+
+.back-btn:hover {
+    background: #4ECDC4;
+    color: white;
+}
+
+.back-btn.small-back {
+    position: static;       /* 🆕 在 game-header flex 流内正常排列（绝对定位会被金币/分数胶囊盖住） */
+    padding: 8px 15px;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+}
+
+/* ====== 语言菜单 ====== */
+.menu-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 20px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 50;
+}
+
+.menu-title {
+    font-size: clamp(1.5rem, 6vw, 2.5rem);
+    color: #FF6B6B;
+    text-shadow: 2px 2px 0 #FFE66D;
+    margin-top: 60px;
+    margin-bottom: 30px;
+}
+
+.topic-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 15px;
+    padding: 20px;
+    width: 100%;
+    max-width: 800px;
+    max-height: 70vh;
+    overflow-y: auto;
+}
+
+.topic-card {
+    background: white;
+    border: 4px solid #4ECDC4;
+    border-radius: 20px;
+    padding: 20px 10px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.topic-card:hover {
+    transform: translateY(-5px) scale(1.05);
+    box-shadow: 0 8px 25px rgba(78, 205, 196, 0.4);
+}
+
+.topic-card:active {
+    transform: scale(0.95);
+}
+
+.topic-icon {
+    font-size: calc(clamp(2.5rem, 6vw, 3.5rem) * var(--emoji-scale));
+    display: block;
+    margin-bottom: 10px;
+}
+
+.topic-name {
+    font-size: calc(clamp(1.1rem, 3vw, 1.8rem) * var(--font-scale));
+    font-weight: bold;
+    color: #333;
+    display: block;
+}
+
+/* ====== 简繁体切换 ====== */
+.trad-switch {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: white;
+    border: 3px solid #FFE66D;
+    border-radius: 30px;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.switch-label {
+    position: relative;
+    display: inline-block;
+    width: 60px;
+    height: 30px;
+}
+
+.switch-label input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.switch-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    transition: .4s;
+    border-radius: 30px;
+}
+
+.switch-slider:before {
+    position: absolute;
+    content: "";
+    height: 22px;
+    width: 22px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    transition: .4s;
+    border-radius: 50%;
+}
+
+input:checked + .switch-slider {
+    background-color: #FF6B6B;
+}
+
+input:checked + .switch-slider:before {
+    transform: translateX(30px);
+}
+
+#trad-label {
+    font-weight: bold;
+    color: #666;
+}
+
+/* ====== 设置面板 ====== */
+.settings-panel {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: white;
+    border: 5px solid #4ECDC4;
+    border-radius: 30px;
+    padding: 30px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    /* 🆕 v2.6：必须高于 .overlay（z-500）— 暂停时打开设置面板，按钮才可点击 */
+    z-index: 600;
+    min-width: 300px;
+}
+
+.settings-content h3 {
+    text-align: center;
+    color: #FF6B6B;
+    font-size: 1.5rem;
+    margin-bottom: 20px;
+}
+
+/* 设置面板关闭按钮 — 44px 触控目标，关闭后按来源恢复暂停 */
+.settings-close-btn {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 3px solid #FFE66D;
+    background: #fff;
+    color: #555;
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.setting-row {
+    margin-bottom: 20px;
+}
+
+.setting-row label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 10px;
+    font-size: 1.1rem;
+    color: #333;
+}
+
+.setting-row input[type="range"] {
+    width: 100%;
+    height: 10px;
+    border-radius: 5px;
+    background: #ddd;
+    outline: none;
+}
+
+.setting-row input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 25px;
+    height: 25px;
+    background: #4ECDC4;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 3px solid white;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+.start-btn {
+    width: 100%;
+    font-family: inherit;
+    font-size: 1.3rem;
+    font-weight: bold;
+    padding: 15px;
+    background: linear-gradient(135deg, #4ECDC4, #44A08D);
+    color: white;
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #3D8B7A;
+    transition: all 0.1s;
+}
+
+.start-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 3px 0 #3D8B7A;
+}
+
+/* ====== 声音下拉 ====== */
+.voice-select {
+    font-family: inherit;
+    font-size: 1.05rem;
+    font-weight: bold;
+    padding: 10px 14px;
+    border: 3px solid #4ECDC4;
+    border-radius: 12px;
+    background: white;
+    color: #333;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+    margin: 6px 0;
+}
+.voice-select:hover, .voice-select:focus {
+    border-color: #FF6B6B;
+}
+.voice-test-btn {
+    font-family: inherit;
+    font-size: 0.9rem;
+    padding: 8px 14px;
+    background: linear-gradient(135deg, #FFE66D, #FFC107);
+    border: 2px solid #fff;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: bold;
+    color: #8B4513;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+    display: block;
+    margin-top: 8px;
+}
+.voice-test-btn:active { transform: translateY(2px); }
+
+/* ====== 游戏界面 ====== */
+#game-screen {
+    background: linear-gradient(180deg, #87CEEB 0%, #E0F7FA 60%, #90EE90 100%);
+}
+
+.game-header {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: 10px 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 10;
+    background: rgba(255,255,255,0.3);
+    backdrop-filter: blur(5px);
+    box-sizing: border-box;
+    gap: 8px;
+}
+
+.game-info {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    min-width: 0;          /* 🆕 允许 flex 子元素收缩 */
+    flex-wrap: nowrap;
+}
+
+.game-info .coin-display.small {
+    flex-shrink: 0;
+}
+
+.score-display {
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: #FF6B6B;
+    background: white;
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 3px solid #FFE66D;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.settings-btn {
+    font-size: 1.7rem;
+    background: white;
+    border: 3px solid #FFE66D;
+    border-radius: 50%;
+    width: 54px;
+    height: 54px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+/* ====== 舞台 ====== */
+.stage {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+}
+
+/* 暂停态：舞台内所有 CSS 动画（飞行物/特效/装饰）统一冻结，不只依赖逐个元素的 inline 状态 */
+#game-screen.game-paused .stage *,
+#game-screen.game-paused .fx-temp {
+    animation-play-state: paused !important;
+}
+
+.sky-gradient {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 60%;
+    background: linear-gradient(180deg, #87CEEB, #B0E0E6, transparent);
+}
+
+.clouds {
+    position: absolute;
+    width: 100%;
+    height: 50%;
+    top: 0;
+    pointer-events: none;
+}
+
+.cloud {
+    position: absolute;
+    font-size: 4rem;
+    opacity: 0.8;
+    animation: cloudMove 30s linear infinite;
+}
+
+.cloud:nth-child(1) { top: 10%; left: 10%; animation-duration: 45s; }
+.cloud:nth-child(2) { top: 20%; left: 50%; font-size: 3rem; animation-duration: 60s; animation-delay: -20s; }
+.cloud:nth-child(3) { top: 5%; left: 80%; animation-duration: 50s; animation-delay: -30s; }
+
+@keyframes cloudMove {
+    from { transform: translateX(100vw); }
+    to { transform: translateX(-200px); }
+}
+
+/* ====== 飞行物 ====== */
+.flying-item {
+    position: absolute;
+    left: 100%;                 /* ← 关键修复：锚定到屏幕右边外 */
+    /* emoji 装饰最多放大 1.25 倍（放太大会挤压上下轨道），真正的文字标签由 --emoji-scale 放大 */
+    font-size: calc(clamp(3.5rem, 9vw, 6rem) * min(var(--emoji-scale, 1), 1.25));
+    cursor: pointer;
+    transition: transform 0.1s;
+    z-index: 5;
+    animation: flyLeft linear forwards;
+    filter: drop-shadow(0 5px 10px rgba(0,0,0,0.2));
+}
+
+/* 当前正确的拼句 token 恒定置顶：成批补发的干扰项会与它重叠，
+   后生成的泡泡默认盖在上面会把它挡住（在屏却点不到）。 */
+.flying-item[data-is-need="true"] {
+    z-index: 8;
+}
+
+.flying-item:hover {
+    transform: scale(1.1);
+}
+
+.flying-item:active {
+    transform: scale(0.9);
+}
+
+/* 桌面屏幕宽，emoji 本身已够大，不再跟随放大（否则挤压上下轨道） */
+@media (min-width: 601px) {
+    .flying-item {
+        font-size: calc(clamp(3.5rem, 9vw, 6rem) * 1);
+    }
+}
+
+/* ====== 找一找：emoji + 单词横向卡片（更紧凑，5 个也不重叠） ====== */
+.flying-item.find-card {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1rem;   /* 容器字号不再影响 emoji/标签 */
+}
+
+.flying-item.find-card .flying-emoji {
+    /* 载体 = 1.4 × 标签实际字号：文字放大时图形同比例放大。
+       --emoji-scale 默认 2.0，乘 0.5 归一到「1.4 倍」基线，滑块仍可整体调整大小 */
+    font-size: var(--find-carrier-size);
+    line-height: 1;
+    flex: none;
+}
+
+/* ====== 飞行物载体（visuals.js 输出：泡泡壳 + emoji）======
+   1em 跟随 .flying-emoji 字号，即继续受 --emoji-scale 控制；
+   全部为普通流内元素，不绝对定位，容器 rect 与视觉始终一致。 */
+.flying-item.find-card .carrier-stack {
+    display: inline-grid;
+    width: 1em;
+    height: 1em;
+    place-items: center;
+    line-height: 1;
+}
+.flying-item.find-card .carrier-stack > * {
+    grid-area: 1 / 1;
+}
+.flying-item.find-card .carrier-bubble {
+    width: 1em;
+    height: 1em;
+    display: block;
+}
+.flying-item.find-card .carrier-emoji {
+    font-size: 0.9em;
+    line-height: 1;
+}
+
+/* ====== 载体素材：本地 Twemoji SVG（与泡壳同尺寸 1em）======
+   加载失败时隐藏破图并露出 emoji 字符兜底（visuals.js 捕获 error 事件）。 */
+.carrier-img {
+    width: 1em;
+    height: 1em;
+    display: block;
+}
+.carrier-stack--art .carrier-emoji {
+    display: none;
+}
+.carrier-stack--art.carrier-art-failed .carrier-emoji {
+    display: inline;
+}
+
+.flying-item.find-card .flying-label {
+    position: static;
+    transform: none;
+    bottom: auto;
+    left: auto;
+    background: rgba(255, 255, 255, 0.95);
+    padding: 4px 12px;
+    border-radius: 12px;
+    border: 3px solid #FFE66D;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    /* 英文单词强制单行：任何视口都不换行，放不下时由 JS 写 --find-label-fit 缩字号 */
+    white-space: nowrap;
+    max-width: calc(100vw - 24px);
+}
+
+/* 找一找卡片文字统一基线：
+   汉字 ruby、以及拉丁字母/英文单词/拼音的普通 span 共用同一字号倍率。
+   之前普通 span 只在「标签是唯一子节点」时放大，带 emoji 载体的字母/单词/拼音
+   会回落到 .find-card 的 1rem（实测仅 16px），与汉字卡形成明显落差。 */
+.flying-item.find-card {
+    --find-label-font: clamp(1.2rem, 3.2vw, 2rem);
+    /* 单行自适应：--find-label-fit 由 visuals.fitTextToWidth 在渲染后按真实宽度写入（0.5–1） */
+    --find-label-size: calc(var(--find-label-font) * var(--font-scale) * var(--bubble-text-scale, 1) * var(--find-label-fit, 1));
+    /* 载体 = 1.4 × 标签实际字号：文字放大时图形同比例放大。
+       --emoji-scale 默认 2.0，乘 0.5 归一到「1.4 倍」基线，滑块仍可整体调整大小 */
+    --find-carrier-size: calc(var(--find-label-size) * var(--carrier-ratio, 1.4) * var(--emoji-scale, 1) * 0.5);
+}
+.flying-item.find-card .flying-label ruby,
+.flying-item.find-card .flying-label > span {
+    font-size: var(--find-label-size);
+}
+.flying-item.find-card .flying-label ruby {
+    padding: 0;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+}
+
+/* 纯文字字母卡（无 emoji 载体）：沿用同一基线，不再单独用更大的字号。
+   > span 排除汉字卡（其标签子节点为 ruby），不影响汉字、词语与有图卡片。 */
+.flying-item.find-card .flying-label:only-child > span {
+    font-size: var(--find-label-size);
+    line-height: 1.15;
+    font-weight: 700;
+}
+
+/* ====== flying-item 文字标签（支持 ruby 拼音）====== */
+.flying-item::after {
+    /* 不再用 data-text 伪元素 — 改成 JS 渲染到 DOM 里，支持 ruby */
+    display: none;
+}
+
+/* 飞行物下方的标签容器（JS 创建） */
+.flying-label {
+    position: absolute;
+    bottom: -75px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    z-index: 6;
+    white-space: nowrap;
+}
+
+.flying-label ruby {
+    font-size: calc(clamp(1.4rem, 4vw, 2.4rem) * var(--font-scale) * var(--bubble-text-scale, 1));
+    font-weight: bold;
+    color: #333;
+    background: rgba(255,255,255,0.95);
+    padding: 4px 14px;
+    border-radius: 12px;
+    border: 3px solid #FFE66D;
+    line-height: 1.3;
+    display: inline-flex;
+}
+
+.flying-label rb {
+    padding: 0 1px;
+}
+
+.flying-label rt {
+    font-size: 0.5em;          /* 拼音字号是汉字的一半 */
+    font-weight: normal;
+    color: #2196F3;           /* 蓝色拼音，醒目 */
+    line-height: 1.1;
+    font-family: 'Andika', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+.flying-label.ruby-label rt {
+    visibility: visible;
+}
+
+/* ruby 横排已在下方统一定义，此处不重复 */
+
+/* ====== v2.6：汉字两行渲染（上=汉字，下=拼音）====== */
+.hanzi-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.15;
+}
+
+.hanzi-char {
+    display: block;
+    font-weight: bold;
+}
+
+.hanzi-pinyin {
+    display: block;
+    font-size: 0.45em;
+    font-weight: normal;
+    color: #2196F3;
+    line-height: 1;
+    font-family: 'Andika', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+/* v2.6：答案槽显示"字 + 拼音" */
+.phrase-slot .slot-pinyin {
+    display: block;
+    font-size: 0.55em;
+    color: #1976D2;
+    margin-top: 2px;
+}
+
+/* v2.6：拆字/成语飞行物命中盒 ≥44px（两行渲染后容器自适应） */
+.flying-label.phrase-single-char {
+    min-height: 44px;
+}
+
+@keyframes flyLeft {
+    from { transform: translateX(0); }
+    to { transform: translateX(calc(-100vw - 200px)); }
+}
+
+/* ====== 目标提示（左上角，放大） ====== */
+.target-display {
+    position: absolute;
+    top: 65px;              /* 紧贴 header 下方 */
+    left: 15px;             /* 🆕 左上角，不居中 */
+    transform: none;        /* 🆕 不要 translateX(-50%) */
+    z-index: 20;
+    max-width: 70vw;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+/* 🆕 提示词播报后 2s 自动淡出，下次播报再出现 */
+.target-display.hint-hidden .target-text,
+.target-display.hint-hidden .target-label {
+    opacity: 0;
+    max-height: 0;
+    width: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    transition: opacity 0.35s ease, max-height 0.35s ease, margin 0.35s ease;
+}
+.target-display.hint-hidden .target-box {
+    padding: 8px 12px;
+    background: rgba(255, 107, 107, 0.85);
+    transition: padding 0.35s ease, background 0.35s ease;
+}
+.target-display.hint-hidden .replay-btn {
+    animation: softPulse 1.2s ease-in-out infinite;
+}
+
+
+/* 拼一拼模式下目标框让位给槽位面板（面板自带重听按钮） */
+#game-screen.phrase-mode .target-display {
+    display: none;
+}
+
+.target-box {
+    background: linear-gradient(135deg, #FF6B6B, #FF8E8E);
+    border: 4px solid white;
+    border-radius: 20px;       /* 🆕 更圆 */
+    padding: 10px 20px;        /* 🆕 padding 缩小 */
+    text-align: center;
+    box-shadow: 0 6px 20px rgba(255, 107, 107, 0.5);
+    animation: pulse 1s ease-in-out infinite;
+    display: inline-block;      /* 🆕 inline-block 内容多大就多大 */
+    max-width: 95%;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+.target-label {
+    display: block;
+    color: white;
+    font-size: calc(clamp(0.9rem, 2.2vw, 1.2rem) * var(--font-scale));
+    margin-bottom: 3px;
+    transition: opacity 0.35s ease, max-height 0.35s ease, margin 0.35s ease;
+    max-height: 60px;
+}
+
+.target-text {
+    display: inline-block;     /* 🆕 inline-block 允许横排 */
+    font-size: calc(clamp(2.5rem, 10vw, 5rem) * var(--font-scale));   /* 🆕 左上角提示放大 */
+    font-weight: bold;
+    color: white;
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+    margin-bottom: 8px;
+    white-space: nowrap;       /* 🆕 强制不换行 */
+    max-width: 90%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: opacity 0.35s ease, max-height 0.35s ease, margin 0.35s ease;
+    max-height: 200px;
+}
+
+/* ruby 元素横排！每个字+拼音作为一个 inline-block */
+.target-text ruby {
+    display: inline-block;
+    margin: 0 2px;
+    vertical-align: top;
+}
+/* 每个字是独立 ruby（见 render.makeRuby），拼音 block 显示在字下方 */
+.target-text rt {
+    display: block;
+    font-size: 0.45em;
+    line-height: 1;
+    color: rgba(255,255,255,0.85);
+    font-weight: normal;
+}
+
+.replay-btn {
+    font-family: inherit;
+    font-size: calc(clamp(1rem, 2.5vw, 1.5rem) * var(--font-scale));
+    background: white;
+    border: none;
+    border-radius: 22px;
+    padding: 6px 18px;
+    cursor: pointer;
+    color: #FF6B6B;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.replay-btn:active {
+    transform: scale(0.95);
+}
+
+/* ====== 底部模式提示（始终可见，告诉孩子当前玩法） ====== */
+.mode-hint {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 80;
+    padding: 7px 18px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    font-size: calc(clamp(0.85rem, 2.3vw, 1.1rem) * var(--font-scale));
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(4px);
+}
+
+/* ====== 爆炸效果 ====== */
+.explosion {
+    position: absolute;
+    font-size: 4rem;
+    pointer-events: none;
+    animation: explode 0.6s ease-out forwards;
+    z-index: 50;
+}
+
+@keyframes explode {
+    0% { transform: scale(0.5); opacity: 1; }
+    50% { transform: scale(1.5); opacity: 1; }
+    100% { transform: scale(2); opacity: 0; }
+}
+
+.coin-burst {
+    position: absolute;
+    pointer-events: none;
+    z-index: 50;
+}
+
+.coin-particle {
+    position: absolute;
+    font-size: 1.5rem;
+    animation: coinFly 1s ease-out forwards;
+}
+
+@keyframes coinFly {
+    0% { transform: translate(0, 0) scale(1); opacity: 1; }
+    100% { transform: translate(var(--tx), var(--ty)) scale(0.3); opacity: 0; }
+}
+
+/* ====== 遮罩层 ====== */
+.overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 500;
+}
+
+.pause-content, .end-content {
+    background: white;
+    border: 5px solid #4ECDC4;
+    border-radius: 30px;
+    padding: 40px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    align-items: center;
+    animation: bounceIn 0.5s ease-out;
+}
+
+.pause-content h2, .end-content h2 {
+    color: #FF6B6B;
+    font-size: 2rem;
+}
+
+.end-stats {
+    display: flex;
+    gap: 30px;
+    margin: 20px 0;
+}
+
+.stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+.stat-emoji {
+    font-size: 2.5rem;
+}
+
+.stat-item span:nth-child(2) {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #4ECDC4;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    color: #666;
+}
+
+/* ====== 屏幕震动 ====== */
+.shake {
+    animation: shake 0.3s;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translate(0, 0); }
+    25% { transform: translate(-10px, 5px); }
+    50% { transform: translate(10px, -5px); }
+    75% { transform: translate(-5px, 10px); }
+}
+
+/* ====== 响应式 ====== */
+@media (max-width: 600px) {
+    .topic-grid {
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        padding: 10px;
+    }
+    
+    .topic-card {
+        padding: 15px 5px;
+    }
+    
+    .topic-icon {
+        font-size: 2rem;
+    }
+    
+    .topic-name {
+        font-size: 0.9rem;
+    }
+    
+    .big-btn {
+        min-width: 240px;
+        padding: 1rem 2rem;
+    }
+    
+    .coin-display {
+        padding: 8px 15px;
+        font-size: 1.2rem;
+    }
+    
+    .target-box {
+        padding: 10px 20px;
+    }
+    
+    .flying-item::after {
+        font-size: 0.8rem;
+        bottom: -25px;
+    }
+}
+
+/* ====== 滚动条美化 ====== */
+::-webkit-scrollbar {
+    width: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #4ECDC4;
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #44A08D;
+}
+
+/* ====== 皮肤/场景 主题 ====== */
+
+/* 皮肤容器 */
+.stage.skin-sky #game-screen,
+#game-screen.skin-sky { background: linear-gradient(180deg, #87CEEB 0%, #E0F7FA 60%, #90EE90 100%); }
+
+/* 天空/飞机 默认 — 不需要额外覆盖 */
+
+/* 海洋/船 */
+#game-screen.skin-ocean { background: linear-gradient(180deg, #1E90FF 0%, #00BFFF 40%, #006994 70%, #003366 100%); }
+.skin-ocean .sky-gradient { background: linear-gradient(180deg, #87CEEB, #B0E0E6, transparent); }
+.skin-ocean .cloud { opacity: 0.5; }
+.skin-ocean .target-box { background: linear-gradient(135deg, #1E90FF, #00BFFF); box-shadow: 0 8px 25px rgba(30, 144, 255, 0.6); }
+
+/* 森林/动物 */
+#game-screen.skin-forest { background: linear-gradient(180deg, #87CEEB 0%, #98D8C8 30%, #7CB342 60%, #33691E 100%); }
+.skin-forest .sky-gradient { background: linear-gradient(180deg, #87CEEB, #B2DFDB, transparent); }
+.skin-forest .target-box { background: linear-gradient(135deg, #66BB6A, #388E3C); box-shadow: 0 8px 25px rgba(56, 142, 60, 0.6); }
+
+/* 太空 */
+#game-screen.skin-space { background: linear-gradient(180deg, #0D0D2B 0%, #1A1A4E 50%, #2D1B4E 100%); }
+.skin-space .sky-gradient { background: linear-gradient(180deg, #1A1A4E, #2D1B4E, transparent); }
+.skin-space .cloud { opacity: 0.3; color: #FFD700; }
+.skin-space .target-box { background: linear-gradient(135deg, #9C27B0, #6A1B9A); box-shadow: 0 8px 25px rgba(156, 39, 176, 0.6); }
+.skin-space .target-text { text-shadow: 2px 2px 0 #FFD700; }
+
+/* 糖果/粉色世界 */
+#game-screen.skin-candy { background: linear-gradient(180deg, #FFB6C1 0%, #FFC0CB 40%, #FFE4E1 70%, #FFF0F5 100%); }
+.skin-candy .sky-gradient { background: linear-gradient(180deg, #FFB6C1, #FFC0CB, transparent); }
+.skin-candy .target-box { background: linear-gradient(135deg, #FF69B4, #FF1493); box-shadow: 0 8px 25px rgba(255, 20, 147, 0.5); }
+.skin-candy .flying-item::after { border-color: #FF69B4; }
+
+/* 沙漠 */
+#game-screen.skin-desert { background: linear-gradient(180deg, #87CEEB 0%, #F5DEB3 40%, #DEB887 70%, #D2691E 100%); }
+.skin-desert .sky-gradient { background: linear-gradient(180deg, #FFD89B, #F5DEB3, transparent); }
+.skin-desert .cloud { color: #FF8C00; }
+.skin-desert .target-box { background: linear-gradient(135deg, #FF8C00, #FF6347); box-shadow: 0 8px 25px rgba(255, 140, 0, 0.5); }
+
+/* 雪地 */
+#game-screen.skin-snow { background: linear-gradient(180deg, #B0E0E6 0%, #E0FFFF 40%, #F0FFFF 70%, #FFFFFF 100%); }
+.skin-snow .sky-gradient { background: linear-gradient(180deg, #B0E0E6, #E0FFFF, transparent); }
+.skin-snow .cloud { color: #FFFFFF; }
+.skin-snow .target-box { background: linear-gradient(135deg, #4682B4, #5F9EA0); box-shadow: 0 8px 25px rgba(70, 130, 180, 0.5); }
+
+/* ====== 飞行物运动变体 ====== */
+/* 小兔子跳 */
+.flying-item.creature-hop { animation: hopLeft linear forwards; }
+@keyframes hopLeft {
+    0%   { transform: translateX(0) translateY(0); }
+    20%  { transform: translateX(calc(-20vw - 40px)) translateY(-30px); }
+    40%  { transform: translateX(calc(-40vw - 80px)) translateY(10px); }
+    60%  { transform: translateX(calc(-60vw - 120px)) translateY(-40px); }
+    80%  { transform: translateX(calc(-80vw - 160px)) translateY(5px); }
+    100% { transform: translateX(calc(-100vw - 200px)) translateY(0); }
+}
+
+/* 小熊走 — X 必须单调向左；曾经 0%,100% 同写 translateX(0) 导致走到一半原路退回（用户 bug） */
+.flying-item.creature-walk { animation: walkLeft linear forwards; }
+@keyframes walkLeft {
+    0%   { transform: translateX(0) rotate(-3deg); }
+    50%  { transform: translateX(calc(-50vw - 100px)) rotate(3deg); }
+    100% { transform: translateX(calc(-100vw - 200px)) rotate(-3deg); }
+}
+
+/* 鱼游 */
+.flying-item.creature-swim { animation: swimLeft linear forwards; }
+@keyframes swimLeft {
+    0%   { transform: translateX(0) translateY(0) scaleX(1); }
+    25%  { transform: translateX(calc(-25vw - 50px)) translateY(15px) scaleX(1); }
+    50%  { transform: translateX(calc(-50vw - 100px)) translateY(-10px) scaleX(0.95); }
+    75%  { transform: translateX(calc(-75vw - 150px)) translateY(10px) scaleX(1); }
+    100% { transform: translateX(calc(-100vw - 200px)) translateY(0) scaleX(1); }
+}
+
+/* 鸟飞 */
+.flying-item.creature-fly { animation: flyBird linear forwards; }
+@keyframes flyBird {
+    0%   { transform: translateX(0) translateY(0); }
+    30%  { transform: translateX(calc(-30vw - 60px)) translateY(-25px); }
+    60%  { transform: translateX(calc(-60vw - 120px)) translateY(20px); }
+    100% { transform: translateX(calc(-100vw - 200px)) translateY(0); }
+}
+
+/* ====== 语言菜单里的设置浮动按钮 ====== */
+.settings-float-btn {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: bold;
+    background: white;
+    color: #FF6B6B;
+    border: 3px solid #FFE66D;
+    border-radius: 40px;
+    padding: 12px 20px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    z-index: 60;
+    transition: all 0.2s;
+}
+.settings-float-btn:hover {
+    background: #FFE66D;
+    transform: scale(1.05);
+}
+.settings-float-btn:active {
+    transform: scale(0.95);
+}
+
+/* 顺序模式：已点过的正确飞行物变暗 */
+.flying-item.already-clicked {
+    opacity: 0.25;
+    pointer-events: none;
+    filter: grayscale(0.5);
+}
+
+/* ====== 🆕 战斗机模式 ====== */
+#fighter-container {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 50;
+    display: none;
+}
+#fighter-container.active {
+    display: block;
+    pointer-events: none;
+}
+.fighter {
+    position: absolute;
+    bottom: 3%;
+    transform: translateX(-50%);
+    font-size: clamp(3rem, 8vw, 5rem);
+    transition: left 0.08s ease-out;
+    z-index: 60;
+    pointer-events: none;
+    filter: drop-shadow(0 4px 10px rgba(0,0,0,0.4));
+}
+.fighter-icon {
+    animation: fighter-hover 1.5s ease-in-out infinite;
+}
+@keyframes fighter-hover {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+.fighter-dot {
+    position: absolute;
+    bottom: 12%;
+    transform: translateX(-50%);
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: #FF3B30;
+    box-shadow: 0 0 20px 5px rgba(255,59,48,0.8);
+    opacity: 0.8;
+}
+.missile {
+    position: absolute;
+    bottom: 8%;
+    transform: translateX(-50%);
+    width: 14px; height: 36px;
+    background: linear-gradient(180deg, #FFD700, #FF6B00, #CC0000);
+    border-radius: 8px 8px 4px 4px;
+    z-index: 55;
+    pointer-events: none;
+    box-shadow: 0 0 15px rgba(255,200,0,0.9), 0 0 30px rgba(255,100,0,0.5);
+}
+.missile::after {
+    content: '🔥';
+    position: absolute;
+    bottom: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 1.2rem;
+}
+
+.fighter-hint {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0,0,0,0.75);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 16px;
+    font-size: 1.3rem;
+    z-index: 300;
+    pointer-events: none;
+    animation: hintPulse 1.5s ease-in-out infinite;
+}
+@keyframes hintPulse {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.9; }
+    50% { transform: translate(-50%, -50%) scale(1.05); opacity: 1; }
+}
+
+/* 只缩放、不位移的脉冲（用于左上角提示框内元素 / 槽位） */
+@keyframes softPulse {
+    0%, 100% { transform: scale(1); opacity: 0.92; }
+    50% { transform: scale(1.06); opacity: 1; }
+}
+
+@keyframes bounceIn {
+    0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+    50% { transform: translate(-50%, -50%) scale(1.2); }
+    100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+
+/* ====== 🆕 拆字模式槽位面板（左上角第一位，放大） ====== */
+#phrase-slot-panel {
+    position: absolute;
+    top: 65px;             /* 左上角 */
+    left: 15px;            /* 左上角 */
+    right: auto;
+    transform: none;
+    z-index: 95;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: nowrap;
+    padding: 8px 14px;
+    background: rgba(255,255,255,0.85);
+    border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    max-width: 70vw;
+}
+
+.phrase-slot {
+    min-width: clamp(1.9rem, 5.5vw, 2.8rem);
+    min-height: clamp(2.2rem, 6vw, 3.2rem);
+    padding: 2px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(1.1rem, 3.5vw, 1.8rem);   /* 🆕 放大 */
+    font-weight: bold;
+    border-radius: 10px;
+    border: 1.5px dashed #999;
+    background: rgba(255,255,255,0.9);
+    color: #666;
+    transition: all 0.2s;
+    line-height: 1.05;
+}
+
+.phrase-slot .slot-char { display: block; }
+.phrase-slot .slot-pinyin {
+    display: block;
+    font-size: 0.5em;
+    font-weight: normal;
+    color: #1976D2;
+    margin-top: 1px;
+    line-height: 1;
+}
+
+.phrase-slot.done {
+    background: #4CAF50;
+    color: white;
+    border: 3px solid #388E3C;
+    box-shadow: 0 4px 12px rgba(76,175,80,0.4);
+}
+.phrase-slot.done .slot-pinyin { color: #E8F5E9; }
+
+.phrase-slot.current {
+    background: #FFEB3B;
+    color: #333;
+    border: 3px solid #FFC107;
+    box-shadow: 0 4px 20px rgba(255,193,7,0.6);
+    animation: softPulse 0.8s ease-in-out infinite;
+}
+
+.phrase-slot.pending {
+    background: rgba(255,255,255,0.9);
+    color: #666;
+    border: 3px dashed #bbb;
+}
+
+.phrase-counter {
+    font-size: clamp(1rem, 3vw, 1.5rem);
+    margin-left: 8px;
+    color: #FF8F00;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.build-replay-btn {
+    font-family: inherit;
+    font-size: clamp(1rem, 3vw, 1.35rem);
+    line-height: 1;
+    margin-left: 6px;
+    padding: 6px 10px;
+    border: none;
+    border-radius: 999px;
+    background: #FF6B6B;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(255, 107, 107, 0.45);
+}
+.build-replay-btn:active { transform: scale(0.94); }
+
+/* ====== 📱 手机端：目标提示整体缩小，避免遮挡游戏区 ====== */
+@media (max-width: 600px) {
+    .target-display {
+        top: 58px;
+        left: 8px;
+        max-width: 68vw;
+    }
+    /* 拆字模式下槽位面板占住左上角，目标框下移 */
+    #game-screen.phrase-mode .target-display {
+        top: 104px;
+    }
+    .target-box {
+        padding: 3px 8px;
+        border-width: 2px;
+        border-radius: 12px;
+        max-width: 100%;
+        animation: none;              /* 去掉脉冲放大，减少干扰 */
+    }
+    .target-label {
+        display: none;                /* 手机省空间，不显示"听一听，找到" */
+    }
+    .target-text {
+        font-size: calc(clamp(1.3rem, 5vw, 1.9rem) * var(--font-scale));
+        margin-bottom: 2px;
+        max-width: 100%;
+        line-height: 1.1;
+    }
+    .target-text ruby {
+        margin: 0 1px;
+    }
+    .target-text rb {
+        font-size: 1em;
+    }
+    .target-text rt {
+        font-size: 0.5em;
+    }
+    .replay-btn {
+        font-size: calc(clamp(0.7rem, 2.6vw, 0.9rem) * var(--font-scale));
+        padding: 2px 10px;
+        border-radius: 12px;
+    }
+
+    /* 拆字槽位面板同样缩小，避免与目标框争空间 */
+    #phrase-slot-panel {
+        top: 108px;
+        left: 8px;
+        padding: 4px 8px;
+        gap: 3px;
+        max-width: calc(100vw - 128px);
+    }
+    /* 手机上“换一个”缩小并让到槽位面板右侧 */
+    #skip-target-btn {
+        top: 108px !important;
+        right: 8px !important;
+        padding: 8px 12px !important;
+        font-size: 1rem !important;
+    }
+    /* 装饰性皮肤徽章在手机上隐藏，避免和底部模式提示重叠 */
+    #skin-badge { display: none !important; }
+    .mode-hint { bottom: 10px; font-size: 0.9rem; padding: 6px 14px; }
+    .phrase-slot {
+        min-width: clamp(1.5rem, 5vw, 2rem);
+        min-height: clamp(1.8rem, 5.5vw, 2.4rem);
+        padding: 1px 4px;
+        font-size: clamp(0.85rem, 3vw, 1.15rem);
+        border-radius: 6px;
+    }
+    .phrase-slot .slot-pinyin { font-size: 0.48em; }
+    .phrase-counter { font-size: 0.95rem; margin-left: 4px; }
+    #phrase-slot-panel > div:last-child {
+        font-size: 1.05rem;
+    }
+}
+
+/* ====== 拆字模式：只要槽位面板存在，目标框就下移让位（不依赖 phrase-mode class）====== */
+#game-screen:has(#phrase-slot-panel) .target-display {
+    top: 150px;
+}
+
+@media (max-width: 600px) {
+    #game-screen:has(#phrase-slot-panel) .target-display {
+        top: 96px;
+    }
+}
+
+/* ====== 🎆 命中/失败粒子迸发（effects.js burstAt）====== */
+@keyframes burstOut {
+    0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.2); }
+    25%  { opacity: 1; }
+    70%  { opacity: 1; transform: translate(calc(-50% + var(--tx, 0px)), calc(-50% + var(--ty, 0px))) scale(1.15); }
+    100% { opacity: 0; transform: translate(calc(-50% + var(--tx, 0px) * 1.35), calc(-50% + var(--ty, 0px) * 1.35)) scale(0.7); }
+}
+
+/* ================================================================
+   静态玩法（js/static-layout.js）
+   1. 静态点选：固定网格泡泡，不参与任何位移动画
+   2. 静态拖拽排序：顶部槽位 + 下方散落 token（Pointer Events）
+   ================================================================ */
+
+/* ---- 语言菜单：动态 / 静态 玩法切换 ---- */
+.play-style-bar {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    margin: 0 0 10px;
+    z-index: 2;
+}
+.play-style-btn {
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: bold;
+    padding: 8px 22px;
+    border-radius: 999px;
+    border: 3px solid #B2EBF2;
+    background: #fff;
+    color: #37474F;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+    transition: all 0.15s ease;
+}
+.play-style-btn.active {
+    background: linear-gradient(135deg, #4ECDC4, #44A08D);
+    color: #fff;
+    border-color: #26A69A;
+    box-shadow: 0 6px 16px rgba(38, 166, 154, 0.45);
+}
+.play-style-btn:active { transform: scale(0.96); }
+
+/* ---- 静态层容器（挂在 #stage 内，铺满舞台） ---- */
+.static-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    pointer-events: none;
+}
+
+/* ---- 静态点选：固定泡泡 ---- */
+.static-bubble {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 64px;
+    min-height: 64px;
+    padding: 6px 12px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 3px solid #FFE66D;
+    border-radius: 22px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+    cursor: pointer;
+    pointer-events: auto;
+    z-index: 5;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    -webkit-tap-highlight-color: transparent;
+    /* 文字实际字号：档位 × 单行适配系数，载体与它同比例 */
+    --bubble-text-px: calc(var(--bubble-size, 64px) * 0.38 * var(--bubble-text-scale, 1) * var(--bubble-text-fit, 1));
+}
+.static-bubble:hover {
+    transform: translate(-50%, -50%) scale(1.06);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+}
+.static-bubble:active { transform: translate(-50%, -50%) scale(0.95); }
+.static-bubble-emoji {
+    /* 与标签文字同比例：1.4 × 实际字号（--carrier-ratio 统一控制） */
+    font-size: calc(var(--bubble-text-px) * var(--carrier-ratio, 1.4));
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.static-bubble-emoji .carrier-stack {
+    display: inline-grid;
+    width: 1em;
+    height: 1em;
+    place-items: center;
+    line-height: 1;
+}
+.static-bubble-emoji .carrier-stack > * { grid-area: 1 / 1; }
+.static-bubble-emoji .carrier-bubble { width: 1em; height: 1em; display: block; }
+.static-bubble-emoji .carrier-emoji { font-size: 0.9em; line-height: 1; }
+.static-bubble-text {
+    font-size: var(--bubble-text-px);
+    font-weight: bold;
+    color: #333;
+    line-height: 1.08;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+    max-width: 100%;
+}
+/* 英文单词：强制单行，任何视口都不拆词。
+   放不下时由 static-layout 实测 scrollWidth 后写 --bubble-text-fit（下限 0.5）；
+   到下限仍超宽则保留单行、由布局层继续缩小泡泡或减少同屏数量，绝不换行。 */
+.static-bubble-text--en {
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: keep-all;
+}
+.static-bubble-text .hanzi-cell { line-height: 1.05; }
+.static-bubble-text .hanzi-pinyin { color: #1976D2; }
+.static-bubble.wrong {
+    border-color: #E53935;
+    background: #FFEBEE;
+    animation: staticBubbleWrong 0.36s ease;
+}
+@keyframes staticBubbleWrong {
+    0%, 100% { transform: translate(-50%, -50%) rotate(0); }
+    25% { transform: translate(calc(-50% - 7px), -50%) rotate(-4deg); }
+    65% { transform: translate(calc(-50% + 7px), -50%) rotate(4deg); }
+}
+
+/* ---- 静态点选：题面收窄为紧凑卡片，给固定泡泡留出完整舞台 ---- */
+#game-screen.static-find-mode .target-display {
+    top: 64px;
+    max-width: 56vw;
+}
+#game-screen.static-find-mode .target-box {
+    padding: 8px 14px;
+    border-radius: 16px;
+    animation: none;
+}
+#game-screen.static-find-mode .target-label {
+    font-size: calc(clamp(0.8rem, 1.8vw, 1rem) * var(--font-scale));
+    margin-bottom: 2px;
+    white-space: nowrap;
+}
+#game-screen.static-find-mode .target-text {
+    font-size: calc(clamp(1.8rem, 5vw, 2.6rem) * var(--font-scale));
+    margin-bottom: 2px;
+}
+#game-screen.static-find-mode .replay-btn {
+    font-size: calc(clamp(0.75rem, 1.6vw, 0.95rem) * var(--font-scale));
+    padding: 4px 10px;
+}
+
+/* ---- 静态拖拽排序：隐藏顶部目标框（与拼一拼一致，由槽位面板出题） ---- */
+#game-screen.static-order-mode .target-display { display: none; }
+
+.static-order-panel {
+    position: absolute;
+    top: 130px;                /* JS 会按 header / 换一个按钮实测下沿再次校正 */
+    left: 10px;
+    right: 10px;               /* 全宽面板，槽位可放大；面板整体位于顶部按钮下方 */
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background: rgba(255, 255, 255, 0.88);
+    border-radius: 18px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+    backdrop-filter: blur(4px);
+    pointer-events: auto;
+    z-index: 12;
+}
+.static-order-slots {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+.static-slot {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 72px;
+    min-height: 80px;
+    padding: 4px 10px;
+    border: 3px dashed #9E9E9E;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.95);
+    font-size: calc(clamp(1.2rem, 3.8vw, 1.9rem) * var(--bubble-text-scale, 1) * var(--slot-text-fit, 1));
+    font-weight: bold;
+    color: #333;
+    touch-action: none;
+    transition: border-color 0.15s, background 0.15s, box-shadow 0.15s, transform 0.15s;
+    max-width: 100%;
+}
+/* 拖动时的预反馈：当前松手会落入的槽位 */
+.static-slot.snap-target {
+    border-color: #FF9800;
+    border-style: solid;
+    background: #FFF3E0;
+    box-shadow: 0 0 0 5px rgba(255, 152, 0, 0.28);
+    transform: scale(1.06);
+}
+.static-slot .slot-order {
+    font-size: 0.5em;
+    color: #BDBDBD;
+    font-weight: normal;
+    line-height: 1;
+}
+.static-slot.filled {
+    border-style: solid;
+    border-color: #64B5F6;
+    background: #E3F2FD;
+}
+.static-slot.wrong {
+    border-color: #E53935;
+    background: #FFEBEE;
+    animation: staticSlotWrong 0.36s ease;
+}
+.static-slot.correct {
+    border-color: #43A047;
+    background: #4CAF50;
+    color: #fff;
+}
+.static-slot.correct .token-pinyin { color: #E8F5E9; }
+@keyframes staticSlotWrong {
+    0%, 100% { transform: translateX(0); }
+    30% { transform: translateX(-6px); }
+    70% { transform: translateX(6px); }
+}
+.static-order-tools {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.static-order-counter {
+    font-size: clamp(0.95rem, 2.8vw, 1.3rem);
+    font-weight: bold;
+    color: #FF8F00;
+    white-space: nowrap;
+}
+.static-replay-btn {
+    font: inherit;
+    font-size: clamp(0.95rem, 2.8vw, 1.25rem);
+    line-height: 1;
+    padding: 5px 10px;
+    border: none;
+    border-radius: 999px;
+    background: #FF6B6B;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(255, 107, 107, 0.45);
+}
+.static-replay-btn:active { transform: scale(0.94); }
+
+/* ---- 散落 token ---- */
+.static-order-tokens {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    /* 必须高于槽位面板（z-index 12）：拖动中的 token 不能被面板背景盖住 */
+    z-index: 13;
+}
+.static-token {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 62px;
+    min-height: 62px;
+    max-width: 100%;
+    padding: 7px 13px;
+    background: #FFFDE7;
+    border: 3px solid #4ECDC4;
+    border-radius: 14px;
+    box-shadow: 0 5px 14px rgba(0, 0, 0, 0.16);
+    font-size: calc(var(--token-size, 60px) * 0.36 * var(--font-scale, 1) * var(--bubble-text-scale, 1) * var(--token-text-fit, 1));
+    font-weight: bold;
+    color: #333;
+    line-height: 1.05;
+    text-align: center;
+    overflow-wrap: anywhere;
+    cursor: grab;
+    pointer-events: auto;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    z-index: 11;
+}
+.static-token .token-pinyin {
+    font-size: 0.5em;
+    font-weight: normal;
+    color: #1976D2;
+    line-height: 1;
+    margin-top: 1px;
+}
+.static-token.selected {
+    outline: 3px solid #FF9800;
+    box-shadow: 0 0 0 5px rgba(255, 152, 0, 0.25), 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+.static-token.dragging {
+    position: fixed !important;
+    z-index: 300;
+    cursor: grabbing;
+    pointer-events: none;
+    transform: translate(-50%, -50%) scale(1.08);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.3);
+}
+.static-token.in-slot {
+    position: static !important;
+    transform: none;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    cursor: pointer;
+    z-index: auto;
+}
+
+/* ---- 静态点击拼句：固定泡泡区（flex 摆放，点对后原位留占位，其余泡泡不动） ---- */
+.tap-board {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    justify-content: center;
+    gap: 10px 12px;
+    z-index: 14;
+    pointer-events: none;
+}
+.tap-board .tap-token {
+    position: static;
+    transform: none;
+    flex: 0 0 auto;
+    pointer-events: auto;
+}
+.tap-board .tap-token.used { pointer-events: none; }
+.tap-placeholder {
+    display: inline-block;
+    flex: 0 0 auto;
+    pointer-events: none;
+}
+/* 点错反馈：左右抖动，不改变其他泡泡位置 */
+.tap-token.wrong {
+    border-color: #E53935;
+    background: #FFEBEE;
+    animation: tapTokenWrong 0.36s ease;
+}
+@keyframes tapTokenWrong {
+    0%, 100% { transform: translateX(0); }
+    30% { transform: translateX(-6px); }
+    70% { transform: translateX(6px); }
+}
+
+/* ---- 古诗：标题/作者 + 已锁定诗句（只读，不参与交互） ---- */
+.poem-head {
+    flex: 0 0 100%;
+    text-align: center;
+    font-size: calc(clamp(0.95rem, 2.6vw, 1.2rem) * var(--font-scale));
+    font-weight: bold;
+    color: #5D4037;
+    line-height: 1.2;
+}
+.poem-done-lines {
+    flex: 0 0 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+}
+.poem-done-line {
+    max-width: 100%;
+    font-size: calc(clamp(0.9rem, 2.4vw, 1.1rem) * var(--font-scale));
+    font-weight: bold;
+    color: #2E7D32;
+    letter-spacing: 0.08em;
+    line-height: 1.25;
+    white-space: nowrap;
+}
+.poem-done-tick { color: #43A047; }
+
+@media (max-width: 600px) {
+    .play-style-bar { gap: 8px; margin-bottom: 8px; }
+    .play-style-btn { font-size: 0.85rem; padding: 7px 16px; }
+
+    .static-order-panel {
+        top: 160px;            /* JS 仍会实测校正 */
+        left: 6px;
+        right: 6px;
+        gap: 6px;
+        padding: 6px 8px;
+        border-radius: 14px;
+    }
+    .static-slot {
+        min-width: 56px;
+        min-height: 66px;
+        padding: 2px 7px;
+        font-size: calc(clamp(0.95rem, 3.4vw, 1.3rem) * var(--bubble-text-scale, 1) * var(--slot-text-fit, 1));
+        border-width: 2px;
+        border-radius: 10px;
+    }
+    .static-token {
+        min-width: 52px;
+        min-height: 52px;
+        padding: 5px 9px;
+        border-width: 2px;
+        border-radius: 11px;
+    }
+    .static-bubble {
+        min-width: 54px;
+        min-height: 54px;
+        padding: 4px 8px;
+        border-width: 2px;
+        border-radius: 16px;
+    }
+    .static-order-counter { font-size: 0.95rem; }
+    .static-replay-btn { font-size: 0.95rem; padding: 4px 8px; }
+}
+
+/* ====== 命中反馈：先放大定格，再淡出 ======
+   放大用独立的 scale 属性（Web Animations 写入），与 .flying-item 上占用 transform 的
+   飞行动画互不覆盖；这里只负责保持可见 + 高亮，并压过 .already-clicked 的变暗。 */
+.flying-item.hit-popping {
+    opacity: 1;
+    filter: drop-shadow(0 0 16px rgba(255, 193, 7, 0.95));
+    z-index: 260;
+    pointer-events: none;
+}
+.static-bubble.hit-popping {
+    opacity: 1;
+    filter: drop-shadow(0 0 16px rgba(255, 193, 7, 0.95));
+    border-color: #FFC107;
+    box-shadow: 0 0 0 8px rgba(255, 193, 7, 0.32), 0 10px 26px rgba(0, 0, 0, 0.25);
+    z-index: 260;
+    pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+    .flying-item.hit-popping,
+    .static-bubble.hit-popping {
+        filter: drop-shadow(0 0 8px rgba(255, 193, 7, 0.6));
+    }
+}

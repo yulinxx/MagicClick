@@ -1,0 +1,165 @@
+// ====== fighter.js — 战斗机模式（可选视觉层）======
+(function () {
+    'use strict';
+
+    App.register('fighter', function (exports, App) {
+        const utils = App.get('utils');
+        const state = App.get('state');
+        const audio = App.get('audio');
+        const config = App.get('config');
+
+        let _fighterEl = null;
+        let _fighterX = 50;
+        let _fighterContainer = null;
+
+        /** 初始化战机 + 绑定事件 */
+        exports.init = function () {
+            const gameScreen = utils.$('game-screen');
+            if (!gameScreen) return;
+
+            // 清理旧的
+            const old = utils.$('fighter-container');
+            if (old) old.remove();
+
+            _fighterContainer = document.createElement('div');
+            _fighterContainer.id = 'fighter-container';
+            _fighterContainer.innerHTML = `
+                <div id="fighter" class="fighter">
+                    <span class="fighter-icon">✈️</span>
+                </div>
+                <div id="fighter-dot" class="fighter-dot"></div>
+            `;
+            gameScreen.appendChild(_fighterContainer);
+
+            _fighterContainer.classList.add('active');
+            _fighterEl = utils.$('fighter');
+            _fighterEl.style.left = _fighterX + '%';
+
+            // 绑定战机跟随 + 发射
+            // 用 capture 模式 + 不冒泡，避免和 spawn 的 flying.onclick 冲突
+            gameScreen.addEventListener('mousemove', onMove);
+            gameScreen.addEventListener('touchmove', onMove, { passive: true });
+            gameScreen.addEventListener('click', onFire);
+        };
+
+        /** 禁用（退出游戏时清理） */
+        exports.disable = function () {
+            if (_fighterContainer) {
+                _fighterContainer.classList.remove('active');
+            }
+            const gameScreen = utils.$('game-screen');
+            if (gameScreen) {
+                gameScreen.removeEventListener('mousemove', onMove);
+                gameScreen.removeEventListener('touchmove', onMove);
+                gameScreen.removeEventListener('click', onFire);
+            }
+        };
+
+        function onMove(e) {
+            if (!state.get('fighterMode') || !state.get('gameActive') || state.get('paused')) return;
+            const rect = utils.$('game-screen').getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            _fighterX = Math.max(5, Math.min(95, ((clientX - rect.left) / rect.width) * 100));
+            if (_fighterEl) _fighterEl.style.left = _fighterX + '%';
+        }
+
+        /** 当前应该打中的文字（按模式取：拼一拼=下一个字，配一配=答案字，其它=目标文字） */
+        function getTargetText() {
+            const mode = state.get('currentMode');
+            if (mode === 'build') {
+                const chars = state.get('phraseChars') || [];
+                return chars[state.get('phraseNextIdx')] || null;
+            }
+            if (mode === 'match') return state.get('pairAnswerChar') || null;
+            const t = state.get('currentTarget');
+            if (!t) return null;
+            // 显示形态统一交给 modes.displayTextFor（含简繁随机/大小写），与泡泡 dataset 同源
+            const modes = App.get('modes');
+            return (modes && typeof modes.displayTextFor === 'function') ? modes.displayTextFor(t) : t.text;
+        }
+
+        function onFire(e) {
+            if (!state.get('fighterMode') || !state.get('gameActive') || state.get('paused')) return;
+
+            // 触屏 tap 不会触发 touchmove → 先把战机对齐到点击位置再发射，
+            // 否则导弹从旧位置射出永远打不中（手机上"完全打不中"的根因）
+            if (e && typeof e.clientX === 'number' && e.clientX > 0) {
+                const rect = utils.$('game-screen').getBoundingClientRect();
+                _fighterX = Math.max(5, Math.min(95, ((e.clientX - rect.left) / rect.width) * 100));
+                if (_fighterEl) _fighterEl.style.left = _fighterX + '%';
+                const dot = utils.$('fighter-dot');
+                if (dot) dot.style.left = _fighterX + '%';
+            }
+
+            audio.playSound('shoot');
+
+            const missile = document.createElement('div');
+            missile.className = 'missile';
+            missile.style.left = _fighterX + '%';
+            utils.$('game-screen').appendChild(missile);
+
+            // 导弹飞行时长跟速度档联动：速度快 → 导弹也快，
+            // 否则高速档下目标漂移距离超过命中窗口，永远打不中
+            const speedDur = config.SPEED_MAP[state.get('speedLevel')] || 10;
+            const duration = Math.min(450, Math.max(180, speedDur * 30));
+            let startTime = null;   // 用首帧时间，避免负 progress 导致首帧跳到屏幕外
+            let hitDone = false;
+
+            function step(now) {
+                if (hitDone) return;
+                // 暂停/退出/导弹已被清理时立即终止，避免零尺寸矩形误撞
+                if (!missile.isConnected || state.get('paused') || !state.get('gameActive')) {
+                    hitDone = true;
+                    missile.remove();
+                    return;
+                }
+                if (startTime === null) startTime = now;
+                const progress = Math.min(1, (now - startTime) / duration);
+                const currentTop = 90 - progress * 95;
+                missile.style.top = currentTop + '%';
+
+                // 子弹弹头逐帧碰撞检测
+                const mr = missile.getBoundingClientRect();
+                const tipX = mr.left + mr.width / 2;
+                const tipY = mr.top;
+                const MARGIN = 16;
+                const targetText = getTargetText();
+                let best = null, fallback = null;
+                for (const el of state.all().flyingElements) {
+                    if (el.classList.contains('already-clicked')) continue;
+                    let r = el.getBoundingClientRect();
+                    // 拆字/反义词模式容器 0 尺寸，用标签实际矩形做碰撞
+                    if (!r.width || !r.height) {
+                        const lb = el.querySelector('.flying-label');
+                        if (!lb) continue;
+                        r = lb.getBoundingClientRect();
+                        if (!r.width || !r.height) continue;
+                    }
+                    if (tipX >= r.left - MARGIN && tipX <= r.right + MARGIN &&
+                        tipY >= r.top - MARGIN && tipY <= r.bottom + MARGIN) {
+                        // 正确目标优先：弹道上的干扰物不挡子弹，避免"瞄对了却打错"
+                        if (targetText && el.dataset.itemText === targetText) { best = el; break; }
+                        if (!fallback) fallback = el;
+                    }
+                }
+                const victim = best || fallback;
+                if (victim) {
+                    hitDone = true;
+                    missile.remove();
+                    const item = victim._itemData || { text: victim.dataset.itemText, emoji: '' };
+                    App.get('game').handleFlyingClick(victim, item, victim.dataset.itemText);
+                    return;
+                }
+
+                if (progress < 1) {
+                    requestAnimationFrame(step);
+                } else {
+                    // 未打中：子弹飞出屏幕即可，不要任何特效
+                    missile.remove();
+                }
+            }
+            requestAnimationFrame(step);
+        }
+        exports.onFire = onFire;
+    });
+})();
