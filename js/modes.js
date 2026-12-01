@@ -73,8 +73,6 @@
         // 每道题一个序号：同一题内题面、泡泡、dataset 复用同一份随机结果，换题才重新随机。
         let _displaySeq = 0;
         const _displayCache = new Map();
-        let _tradDecisionSeq = -1;
-        let _tradDecision = false;
 
         // 简→繁字符表：只覆盖题库实际用到的字；整串一次性转换，绝不按字随机
         const TRAD_CHARS = {
@@ -105,14 +103,9 @@
             'zh-synonyms': { '干': '幹' }
         };
 
-        /** 本题是否显示繁体：开关打开恒为 true；关闭时每题只掷一次骰子（1/3） */
+        /** 本题是否显示繁体：完全由简繁开关决定（关闭即简体，不再随机混入） */
         function questionTrad() {
-            if (state.get('tradMode')) return true;
-            if (_tradDecisionSeq !== _displaySeq) {
-                _tradDecisionSeq = _displaySeq;
-                _tradDecision = Math.random() < (1 / 3);
-            }
-            return _tradDecision;
+            return !!state.get('tradMode');
         }
 
         /** 整串简→繁（题级决策，不做逐字随机） */
@@ -129,7 +122,7 @@
         /**
          * 显示形态唯一入口（每题一次决策 + 稳定缓存）：
          * - 英文：字母每题随机大小写，单词全小写；
-         * - 中文：开关打开恒繁体；关闭时每题 1/3 概率整题繁体；
+         * - 中文：开关打开恒繁体，关闭恒简体；
          * - 同一题的题面 / 泡泡 / dataset / 槽位都复用同一份结果。
          */
         function displayTextFor(item) {
@@ -168,7 +161,7 @@
          */
         function judgeText(text) { return toTraditional(text); }
         exports.judgeText = judgeText;
-        /** 本题是否使用繁体（诊断/测试用；每题只掷一次） */
+        /** 本题是否使用繁体（诊断/测试用） */
         exports.isTraditionalQuestion = questionTrad;
         /** 诊断：返回文本中仍是简体（有繁体映射）的字，用于检测繁简混排 */
         exports.tradResidue = function (text) {

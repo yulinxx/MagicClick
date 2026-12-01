@@ -59,6 +59,8 @@
                 title.textContent = '🇨🇳 选择学习内容';
                 tradSwitch.classList.remove('hidden');
                 utils.$('trad-toggle').checked = state.get('tradMode');
+                const tradLabel = utils.$('trad-label');
+                if (tradLabel) tradLabel.textContent = state.get('tradMode') ? '繁体' : '简体';
             }
 
             // data.js 里全局暴露的 topicsByLanguage
@@ -199,6 +201,8 @@
             if (tradToggle) {
                 tradToggle.addEventListener('change', e => {
                     try { state.savePref('tradMode', e.target.checked); } catch (err) { console.error(err); }
+                    const tradLabel = utils.$('trad-label');
+                    if (tradLabel) tradLabel.textContent = e.target.checked ? '繁体' : '简体';
                 });
             }
 
