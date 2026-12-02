@@ -69,17 +69,39 @@
         /** 是否正在切换到下一题（锁定中） */
         exports.isLocked = function () { return _locked; };
 
-        /** 显示左上角提示词，2 秒后自动隐藏；下次播报时再出来 */
+        /** 当前级数（用于提示词策略）；随机视为高级 */
+        function currentLevelNumber() {
+            const topic = state.get('currentTopic') || {};
+            if (topic.random) return 999;
+            const id = state.get('currentLevelId') || '';
+            const m = id.match(/-lv(\d+)$/i);
+            if (m) return parseInt(m[1], 10) || 1;
+            if (topic.manifestLevel) return Number(topic.manifestLevel) || 1;
+            if (topic.level) return Number(topic.level) || 1;
+            return 1;
+        }
+        exports.currentLevelNumber = currentLevelNumber;
+
+        /** 级数超过 2 级：不显示提示词（或更快隐藏），避免边对照边选 */
+        function hintDurationMs() {
+            const lv = currentLevelNumber();
+            if (lv > 2) return 0;        // 不显示
+            return 2000;
+        }
+
+        /** 显示左上角提示词，自动隐藏；级数>2 直接保持隐藏；下次播报时再出来 */
         function showHintTemporarily() {
             const td = utils.$('target-display');
             if (!td) return;
+            const dur = hintDurationMs();
+            if (dur <= 0) { td.classList.add('hint-hidden'); return; }
             td.classList.remove('hint-hidden');
             if (_hintTimer) { clearTimeout(_hintTimer); _hintTimer = null; }
             _hintTimer = setTimeout(() => {
                 const td2 = utils.$('target-display');
                 if (td2) td2.classList.add('hint-hidden');
                 _hintTimer = null;
-            }, 2000);
+            }, dur);
         }
 
         function hideHintNow() {
@@ -103,7 +125,7 @@
             utils.$('skin-badge')?.remove();
             const badge = document.createElement('div');
             badge.id = 'skin-badge';
-            badge.style.cssText = 'position:fixed;bottom:20px;right:20px;background:rgba(0,0,0,0.7);color:white;padding:8px 16px;border-radius:20px;font-size:1rem;z-index:200;';
+            badge.style.cssText = 'position:fixed;bottom:20px;right:20px;background:rgba(255,255,255,0.94);color:#8C7A6D;border:2px solid #fff;padding:8px 16px;border-radius:20px;font-size:1rem;font-weight:700;z-index:200;box-shadow:0 6px 16px rgba(140,110,85,0.18);';
             badge.textContent = `🎨 ${skin.name}`;
             gs.appendChild(badge);
 
@@ -114,15 +136,81 @@
         //  主题入口
         // ================================================================
 
+        /** canonical id -> manifest key */
+        function keyFromId(id, lang) {
+            const s = String(id || '');
+            const prefix = (lang || (s.startsWith('en-') ? 'en' : 'zh')) + '-';
+            return s.startsWith(prefix) ? s.slice(prefix.length) : s;
+        }
+        function langFromId(id) { return String(id || '').startsWith('en-') ? 'en' : 'zh'; }
+
         /**
-         * 从菜单点进主题
+         * 从菜单点进主题（异步：先加载该级词库，再开局）
          * @param {object} topic 主题数据
-         * @param {object|null} [level] 选中的关卡档位（同主题多档位时传入）
+         * @param {object|null} [level] 选中的关卡档位；{ random:true } 表示随机级
          * @param {boolean} [forceFighter] 是否以战斗机模式开始
          */
-        exports.enterTopic = function (topic, level, forceFighter) {
-            state.set('currentTopic', topic);
-            _selectedLevelId = (level && level.levelId) ? level.levelId : null;
+        exports.enterTopic = async function (topic, level, forceFighter) {
+            const lang = topic.lang || langFromId(topic.id) || state.get('language') || 'zh';
+            const key = topic.key || keyFromId(topic.id, lang);
+            const id = topic.id || `${lang}-${key}`;
+            const DL = window.DataLoader;
+
+            // 解析级数：Random 跨级；否则用 level.manifestLevel / difficulty / level
+            let levelNum = 1;
+            let random = !!(level && level.random);
+            let totalLevels = (level && level.totalLevels) || 1;
+            try {
+                const meta = DL && typeof DL.getTopicMeta === 'function' ? DL.getTopicMeta(lang, key) : null;
+                if (meta && meta.totalLevels) totalLevels = meta.totalLevels;
+            } catch (e) {}
+            if (random) {
+                levelNum = 0; // 标记随机
+            } else if (level) {
+                levelNum = Number(level.manifestLevel || level.difficulty || level.level || 1) || 1;
+            }
+
+            // 加载词库：Random → 合并全部级；否则加载该级
+            let items = Array.isArray(topic.items) ? topic.items : [];
+            // 调用方显式传入自定义 items 且未指定级别时，尊重调用方（如测试/子集/自定义词包）
+            const hasCustomItems = Array.isArray(topic.items) && topic.items.length > 0;
+            const shouldLoad = !hasCustomItems || !!level || random || !!topic.forceLoad;
+            if (shouldLoad && DL && typeof DL.loadLevel === 'function') {
+                try {
+                    if (random && typeof DL.loadRange === 'function') {
+                        items = await DL.loadRange(lang, key, 1, totalLevels);
+                    } else {
+                        const loaded = await DL.loadLevel(lang, key, levelNum || 1);
+                        if (loaded && Array.isArray(loaded.items) && loaded.items.length) items = loaded.items;
+                    }
+                } catch (e) { console.warn('[game] 词库加载失败，回退种子', e); }
+            }
+            if (!items || !items.length) items = Array.isArray(topic.items) ? topic.items : [];
+
+            // 主题级玩法（poems 古诗、pair 反义词等）来自分片元信息
+            let playMode = topic.playMode;
+            let mode = topic.mode;
+            let pairMode = topic.pairMode;
+            try {
+                const meta = DL && DL.getTopicMeta ? DL.getTopicMeta(lang, key) : null;
+                if (meta) {
+                    if (!playMode && meta.playMode) playMode = meta.playMode;
+                    if (!mode && meta.mode) mode = meta.mode;
+                    if (!pairMode && meta.pairMode) pairMode = meta.pairMode;
+                }
+            } catch (e) {}
+
+            const nextTopic = Object.assign({}, topic, {
+                id, key, lang, items,
+                level: levelNum, manifestLevel: levelNum, totalLevels, random,
+                ...(playMode ? { playMode } : {}),
+                ...(mode ? { mode } : {}),
+                ...(pairMode ? { pairMode } : {})
+            });
+
+            state.set('currentTopic', nextTopic);
+            state.set('language', lang);
+            _selectedLevelId = random ? `${id}-lv0-random` : ((level && level.levelId) || `${id}-lv${levelNum}`);
             state.applyScales();
             exports.startGame(!!forceFighter);
         };
@@ -134,17 +222,32 @@
         let _levelSwitchEl = null;
         let _levelToastTimer = null;
 
-        /** 保留主题全部档位：2 档用分段按钮，3 档以上用下拉框（受屏幕宽度限制更稳） */
+        /** 保留主题全部档位（manifest 真实级数）+ 末尾追加「随机」 */
         function levelOptionsFor(topic) {
             if (!topic) return [];
             const labels = ['入门', '进阶', '挑战', '高手', '大师'];
-            const levels = (config.LEVELS || [])
-                .filter(l => l.categoryId === topic.id)
+            const id = topic.id;
+            let levels = (config.LEVELS || [])
+                .filter(l => l.categoryId === id)
                 .sort((a, b) => (Number(a.difficulty) || 1) - (Number(b.difficulty) || 1));
-            return levels.map((level, i) => {
-                const idx = Math.max(0, Math.min(labels.length - 1, (Number(level.difficulty) || i + 1) - 1));
-                return { label: labels[idx], level };
+            // 兜底：从 manifest 取真实级数
+            if (!levels.length && window.DataLoader) {
+                try {
+                    const meta = window.DataLoader.getTopicMeta(topic.lang || langFromId(id), topic.key || keyFromId(id, topic.lang));
+                    const total = (meta && meta.totalLevels) || 1;
+                    levels = Array.from({ length: total }, (_, i) => ({
+                        levelId: `${id}-lv${i + 1}`, categoryId: id, difficulty: i + 1, manifestLevel: i + 1,
+                        targetTotal: config.TARGET_TOTAL, passRate: config.PASS_RATE, speedLevel: 3, skinId: 'default', soundPackId: 'classic', mode: 'find'
+                    }));
+                } catch (e) {}
+            }
+            const out = levels.map((level, i) => {
+                const n = Number(level.difficulty) || i + 1;
+                return { label: `第${n}级`, level };
             });
+            // 仅当真实级数 > 1 时追加随机；单级（如学字母26字母）不分级、无随机
+            if (out.length > 1) out.push({ label: '🎲 随机', random: true, level: { random: true, levelId: `${id}-lv0-random`, categoryId: id } });
+            return out;
         }
 
         function ensureLevelSwitch() {
@@ -163,84 +266,117 @@
                 'border-radius:999px',
                 'background:rgba(255,255,255,.94)',
                 'border:2px solid rgba(255,255,255,.9)',
-                'box-shadow:0 4px 14px rgba(0,0,0,.2)'
+                'box-shadow:0 6px 16px rgba(140,110,85,.18)'
             ].join(';');
             (utils.$('game-screen') || document.body).appendChild(wrap);
             _levelSwitchEl = wrap;
             return wrap;
         }
 
+        // 所有有级数词汇的主题都显示级数选择（不再仅 3 个主题）
         function syncLevelSwitch() {
             const wrap = ensureLevelSwitch();
             const topic = state.get('currentTopic');
-            if (!topic || !LEVEL_SWITCH_TOPICS.has(topic.id)) {
-                wrap.style.display = 'none';
-                return;
-            }
-            const options = levelOptionsFor(topic);
-            if (options.length === 0) {
-                wrap.style.display = 'none';
-                return;
-            }
+            const options = topic ? levelOptionsFor(topic) : [];
+            const realCount = options.filter(o => !o.random).length;
+            // 像学字母（26 字母）这种单级/数量少的主题：不分级、不显示级数选择
+            if (realCount <= 1) { wrap.style.display = 'none'; return; }
             const current = state.get('currentLevelId');
             wrap.innerHTML = '';
-            const switchTo = (opt) => {
-                if (state.get('currentLevelId') === opt.level.levelId) return;
-                // 按新档位重开本局，避免"打到一半题量对不上"
+            const trigger = document.createElement('button');
+            trigger.type = 'button';
+            trigger.textContent = '🎚️ 级数';
+            trigger.style.cssText = [
+                'border:0','border-radius:999px','padding:7px 14px','font-size:0.95rem','font-weight:700',
+                'line-height:1.1','cursor:pointer','white-space:nowrap',
+                'background:linear-gradient(135deg,#FF9AA6,#FFB07E)','color:#fff'
+            ].join(';');
+            trigger.addEventListener('click', (e) => { e.stopPropagation(); openLevelPicker(topic, options, current, wrap); });
+            wrap.appendChild(trigger);
+            wrap.style.display = 'flex';
+            wrap.style.position = 'fixed';
+        }
+
+        function closeLevelPicker() {
+            document.getElementById('level-picker-overlay')?.remove();
+        }
+
+        /** 糖葫芦样式级数选择：一根竖杆串起 N 个级数 + 随机；**原位置弹出** + 动态效果 */
+        function ensureLevelPopStyle() {
+            if (document.getElementById('level-pop-style')) return;
+            const st = document.createElement('style');
+            st.id = 'level-pop-style';
+            st.textContent = '@keyframes levelPop{0%{opacity:0;transform:translateY(8px) scale(.92)}100%{opacity:1;transform:translateY(0) scale(1)}}';
+            document.head.appendChild(st);
+        }
+
+        function openLevelPicker(topic, options, current, anchor) {
+            closeLevelPicker();
+            ensureLevelPopStyle();
+            const host = anchor || (utils.$('game-screen') || document.body);
+
+            // 原位置弹出（贴着「级数」按钮），不再切到屏幕中间
+            const pop = document.createElement('div');
+            pop.id = 'level-picker-overlay';
+            pop.style.cssText = [
+                'position:absolute','bottom:calc(100% + 8px)','right:0','z-index:400',
+                'background:#fff','border-radius:18px','padding:12px 14px 14px',
+                'max-height:70vh','overflow-y:auto','box-shadow:0 12px 32px rgba(0,0,0,.25)',
+                'min-width:150px','max-width:min(92vw,260px)',
+                'animation:levelPop .22s cubic-bezier(.34,1.56,.64,1)'
+            ].join(';');
+
+            const title = document.createElement('div');
+            title.textContent = '选择级数';
+            title.style.cssText = 'font-weight:800;color:#8C7A6D;text-align:center;margin-bottom:8px;';
+            pop.appendChild(title);
+
+            // 糖葫芦串：竖杆 + 圆珠
+            const skewer = document.createElement('div');
+            skewer.style.cssText = 'position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 0;';
+            const stick = document.createElement('div');
+            stick.style.cssText = 'position:absolute;top:0;bottom:0;left:50%;width:4px;transform:translateX(-50%);background:#D9B89C;border-radius:2px;';
+            skewer.appendChild(stick);
+
+            const doSwitch = (opt) => {
+                const targetId = opt.random ? `${topic.id}-lv0-random` : (opt.level && opt.level.levelId);
+                if (!opt.random && state.get('currentLevelId') === targetId) { closeLevelPicker(); return; }
                 exports.enterTopic(topic, opt.level, !!state.get('fighterMode'));
                 showLevelToast(`已切换到${opt.label}，重新开始本关`);
+                closeLevelPicker();
             };
-            if (options.length <= 2) {
-                options.forEach(opt => {
-                    const active = current === opt.level.levelId;
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.textContent = opt.label;
-                    btn.dataset.levelId = opt.level.levelId;
-                    btn.style.cssText = [
-                        'border:0',
-                        'border-radius:999px',
-                        'padding:7px 14px',
-                        'font-size:0.95rem',
-                        'font-weight:700',
-                        'line-height:1.1',
-                        'cursor:pointer',
-                        'white-space:nowrap',
-                        active ? 'background:#FF7043' : 'background:transparent',
-                        active ? 'color:#fff' : 'color:#5b5b5b'
-                    ].join(';');
-                    btn.addEventListener('click', () => switchTo(opt));
-                    wrap.appendChild(btn);
-                });
-            } else {
-                const sel = document.createElement('select');
-                sel.id = 'level-switch-select';
-                sel.setAttribute('aria-label', '选择关卡档位');
-                sel.style.cssText = [
-                    'border:0',
-                    'border-radius:999px',
-                    'background:transparent',
-                    'padding:7px 10px',
-                    'font-size:0.95rem',
-                    'font-weight:700',
-                    'color:#333',
-                    'cursor:pointer',
-                    'outline:none'
+
+            options.forEach((opt) => {
+                const berry = document.createElement('button');
+                berry.type = 'button';
+                const targetId = opt.random ? `${topic.id}-lv0-random` : (opt.level && opt.level.levelId);
+                const active = !!targetId && current === targetId;
+                berry.textContent = opt.label;
+                berry.style.cssText = [
+                    'position:relative','z-index:1','width:96px','height:44px','border-radius:999px','cursor:pointer',
+                    'border:3px solid #fff','font-weight:800','font-size:.92rem','white-space:nowrap',
+                    'box-shadow:0 3px 8px rgba(0,0,0,.15)',
+                    active ? 'background:linear-gradient(135deg,#FF9AA6,#FFB07E);color:#fff;' : 'background:#FFF3CD;color:#8C7A6D;',
+                    opt.random ? 'margin-top:6px;' : ''
                 ].join(';');
-                options.forEach(opt => {
-                    const o = document.createElement('option');
-                    o.value = opt.level.levelId;
-                    o.textContent = opt.label;
-                    if (current === opt.level.levelId) o.selected = true;
-                    sel.appendChild(o);
-                });
-                sel.addEventListener('change', () => {
-                    const opt = options.find(x => x.level.levelId === sel.value);
-                    if (opt) switchTo(opt);
-                });
-                wrap.appendChild(sel);
-            }
-            wrap.style.display = 'flex';
+                berry.addEventListener('click', (e) => { e.stopPropagation(); doSwitch(opt); });
+                skewer.appendChild(berry);
+            });
+            pop.appendChild(skewer);
+
+            const closeBtn = document.createElement('button');
+            closeBtn.type = 'button';
+            closeBtn.textContent = '关闭';
+            closeBtn.style.cssText = 'margin-top:10px;width:100%;padding:7px;border:0;border-radius:10px;background:#F0E6DC;color:#8C7A6D;font-weight:700;cursor:pointer;';
+            closeBtn.addEventListener('click', (e) => { e.stopPropagation(); closeLevelPicker(); });
+            pop.appendChild(closeBtn);
+
+            host.appendChild(pop);
+            // 点外部关闭
+            setTimeout(() => {
+                const onDoc = (ev) => { if (!pop.contains(ev.target)) closeLevelPicker(); };
+                document.addEventListener('click', onDoc, { once: true });
+            }, 0);
         }
 
         function showLevelToast(text) {
@@ -256,8 +392,10 @@
                     'z-index:180',
                     'padding:8px 16px',
                     'border-radius:999px',
-                    'background:rgba(40,40,40,.86)',
-                    'color:#fff',
+                    'background:rgba(255,255,255,0.95)',
+                    'color:#F2555F',
+                    'border:2px solid #fff',
+                    'box-shadow:0 8px 20px rgba(140,110,85,0.18)',
                     'font-size:0.92rem',
                     'font-weight:700',
                     'pointer-events:none',
@@ -303,8 +441,8 @@
             wrap.style.cssText = [
                 'position:fixed',
                 'right:calc(env(safe-area-inset-right, 0px) + 10px)',
-                'bottom:calc(env(safe-area-inset-bottom, 0px) + 58px)',
-                'z-index:170',
+                'bottom:calc(env(safe-area-inset-bottom, 0px) + 108px)',
+                'z-index:171',
                 'display:none',
                 'align-items:center',
                 'gap:4px',
@@ -312,7 +450,7 @@
                 'border-radius:999px',
                 'background:rgba(255,255,255,.94)',
                 'border:2px solid rgba(255,255,255,.9)',
-                'box-shadow:0 4px 14px rgba(0,0,0,.2)'
+                'box-shadow:0 6px 16px rgba(140,110,85,.18)'
             ].join(';');
             (utils.$('game-screen') || document.body).appendChild(wrap);
             _orderSwitchEl = wrap;
@@ -322,7 +460,8 @@
         function syncOrderSwitch() {
             const wrap = ensureOrderSwitch();
             const topic = state.get('currentTopic');
-            if (!isOrderTopic(topic)) {
+            // 战斗机模式固定使用动态玩法，隐藏呈现方式切换，避免选了静态却仍走动态
+            if (!isOrderTopic(topic) || state.get('fighterMode')) {
                 wrap.style.display = 'none';
                 return;
             }
@@ -344,8 +483,8 @@
                     'line-height:1.1',
                     'cursor:pointer',
                     'white-space:nowrap',
-                    active ? 'background:#FF7043' : 'background:transparent',
-                    active ? 'color:#fff' : 'color:#5b5b5b'
+                    active ? 'background:linear-gradient(135deg,#FF9AA6,#FFB07E)' : 'background:transparent',
+                    active ? 'color:#fff' : 'color:#8C7A6D'
                 ].join(';');
                 btn.addEventListener('click', () => {
                     if (currentOrderStyle() === opt.id) return;
@@ -357,8 +496,12 @@
                     }
                     // 换呈现方式按新内核重开本局，避免两套渲染同时存在
                     const levels = config.LEVELS || [];
-                    const level = levels.find(l => l.levelId === state.get('currentLevelId'))
-                        || levels.find(l => l.categoryId === topic.id) || null;
+                    const currentLevelId = state.get('currentLevelId');
+                    // 「随机」等级不在 config.LEVELS 里，需原样保留，避免回退到第 1 级
+                    const level = (topic.random || /-lv0-random$/.test(currentLevelId || ''))
+                        ? { random: true, levelId: currentLevelId, categoryId: topic.id }
+                        : (levels.find(l => l.levelId === currentLevelId)
+                            || levels.find(l => l.categoryId === topic.id) || null);
                     exports.enterTopic(topic, level, !!state.get('fighterMode'));
                     showLevelToast(`已切换为${opt.name}，重新开始本关`);
                 });
@@ -381,7 +524,8 @@
             App.get('staticLayout')?.stop?.();
             audio.forceStop();
             if (_hintTimer) { clearTimeout(_hintTimer); _hintTimer = null; }
-            utils.$('target-display')?.classList.remove('hint-hidden');
+            // 提示词由 pickNewTarget → showHintTemporarily 控制；级数>2 保持隐藏
+            utils.$('target-display')?.classList.add('hint-hidden');
             _currentTarget = null;
             _locked = false;
             _recentTargetTexts = [];
@@ -423,7 +567,7 @@
                        || null;
             state.set('targetTotal', (level && level.targetTotal) || config.TARGET_TOTAL);
             state.set('passRate', (level && level.passRate) || config.PASS_RATE);
-            state.set('currentLevelId', (level && level.levelId) || `${topic.id || 'level'}-lv1`);
+            state.set('currentLevelId', _selectedLevelId || (level && level.levelId) || `${topic.id || 'level'}-lv1`);
             if (level && level.soundPackId) audio.setSoundPack(level.soundPackId);
 
             let items = [...topic.items];
@@ -586,7 +730,8 @@
             spawn.stopContinuousSpawn();
             audio.forceStop();
             if (_hintTimer) { clearTimeout(_hintTimer); _hintTimer = null; }
-            utils.$('target-display')?.classList.remove('hint-hidden');
+            // 提示词由 pickNewTarget → showHintTemporarily 控制；级数>2 保持隐藏
+            utils.$('target-display')?.classList.add('hint-hidden');
             spawn.clearFlyingItems();
             App.get('staticLayout')?.stop?.();
             utils.qsa('.missile, .fx-temp').forEach(n => n.remove());
@@ -659,7 +804,9 @@
             const total = state.get('targetTotal') || config.TARGET_TOTAL;
             // 准确率只统计主动点错；漏点按既有设计不惩罚，也不进入分母
             const wrongClicks = _wrongClicks;
-            const attempts = done + wrongClicks;
+            const skipped = state.get('skipCount') || 0;
+            // 跳过计入分母（不再免费跳题刷准确率）
+            const attempts = done + wrongClicks + skipped;
             const accuracy = attempts > 0 ? done / attempts : 1;
             const percent = Math.round(accuracy * 100);
             const pass = accuracy >= (state.get('passRate') || config.PASS_RATE);
@@ -682,8 +829,8 @@
 
             let title;
             if (stars === 3) title = `🎉 出色通关！答对 ${done} / ${total}，点错 ${wrongClicks} 次`;
-            else if (pass) title = `✨ 通过！准确率 ${percent}%（点错 ${wrongClicks} 次）`;
-            else title = `💪 继续加油！准确率 ${percent}%（点错 ${wrongClicks} 次）`;
+            else if (pass) title = `✨ 通过！准确率 ${percent}%（点错 ${wrongClicks} 次${skipped ? `，跳过 ${skipped} 次` : ''}）`;
+            else title = `💪 继续加油！准确率 ${percent}%（点错 ${wrongClicks} 次${skipped ? `，跳过 ${skipped} 次` : ''}）`;
 
             utils.$('end-title').textContent = title;
             const starEl = ensureEndStars();
@@ -952,7 +1099,7 @@
                 btn = document.createElement('button');
                 btn.id = 'skip-target-btn';
                 btn.textContent = '🔄 换一个';
-                btn.style.cssText = 'position:absolute;top:70px;right:16px;z-index:150;padding:12px 22px;border-radius:28px;border:3px solid #fff;background:#FF9800;color:white;font-size:clamp(1.05rem,4vw,1.4rem);font-weight:bold;cursor:pointer;box-shadow:0 6px 18px rgba(255,152,0,0.5);';
+                btn.style.cssText = 'position:absolute;top:70px;right:16px;z-index:150;padding:12px 22px;border-radius:999px;border:3px solid #fff;background:linear-gradient(135deg,#FFC24B,#FFA94D);color:#8A5310;font-size:clamp(1.05rem,4vw,1.4rem);font-weight:800;cursor:pointer;box-shadow:0 6px 0 rgba(210,150,40,0.28),0 10px 20px rgba(255,169,77,0.35);';
                 btn.addEventListener('click', exports.skipCurrentTarget);
                 utils.$('game-screen').appendChild(btn);
             }

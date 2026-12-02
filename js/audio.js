@@ -254,14 +254,14 @@
                 };
                 if (type === 'osc' && Array.isArray(p.notes)) {
                     const start = ctx.currentTime;
-                    p.notes.forEach((f, i) => toneAt(f, start + i * (p.step || 0.09), p.dur, p.wave, p.vol));
+                    p.notes.forEach((f, i) => toneAt(f, start + i * (p.step || 0.09), p.dur, p.wave, vol));
                 } else if (type === 'osc') {
                     toneAt(p.f0 != null ? p.f0 : (p.f || 600), ctx.currentTime, p.dur, p.wave, vol, p.f1);
                 } else if (type === 'tone') {
                     toneAt(p.f || 600, ctx.currentTime, dur, p.wave, vol);
                 } else if (type === 'arpeggio') {
                     const start = ctx.currentTime;
-                    (p.notes || [523, 659, 784]).forEach((f, i) => toneAt(f, start + i * (p.step || 0.12), p.dur, 'triangle', p.vol));
+                    (p.notes || [523, 659, 784]).forEach((f, i) => toneAt(f, start + i * (p.step || 0.12), p.dur, 'triangle', vol));
                 } else if (type === 'click') {
                     toneAt(800, ctx.currentTime, p.dur || 0.06, 'square', vol);
                 }

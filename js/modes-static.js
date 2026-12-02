@@ -46,6 +46,9 @@
         function resolve(topic) {
             if (!topic) return null;
             register();
+            // 战斗机模式只走动态输入通道：静态玩法在此让位，
+            // 避免开局后 fighterMode 被 pickNewTarget 静默关闭。
+            if (state.get('fighterMode')) return null;
             if (isOrderedTopic(topic)) {
                 const style = state.get('orderedStyle') || 'tap';
                 if (style === 'dynamic') return null;

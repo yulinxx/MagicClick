@@ -63,9 +63,29 @@
                 if (tradLabel) tradLabel.textContent = state.get('tradMode') ? '繁体' : '简体';
             }
 
-            // data.js 里全局暴露的 topicsByLanguage
-            const groups = window.topicsByLanguage || {};
-            const topics = groups[lang] || [];
+            // 主题来源：优先 DataLoader manifest（canonical id + key），种子 data.js 作 fallback 补充 items
+            const seed = (window.topicsByLanguage || {})[lang] || [];
+            let topics = seed;
+            if (window.DataLoader && typeof window.DataLoader.listTopics === 'function') {
+                try {
+                    const list = window.DataLoader.listTopics(lang) || [];
+                    if (list.length) {
+                        topics = list.map(t => {
+                            const s = seed.find(x => x.id === (t.id || `${lang}-${t.key}`)) || {};
+                            return {
+                                ...s, ...t,
+                                id: t.id || s.id || `${lang}-${t.key}`,
+                                key: t.key, lang: t.lang || lang,
+                                name: t.label || s.name || t.key,
+                                icon: t.icon || s.icon || '',
+                                emoji: t.emoji || s.emoji || '',
+                                type: t.playType || s.type,
+                                items: s.items || []
+                            };
+                        });
+                    }
+                } catch (e) { /* fallback seed */ }
+            }
 
             // 玩法模式开关：开启后点任意主题即进入战斗机模式
             if (topics.length > 0) {
@@ -74,10 +94,10 @@
                 const modeBtn = document.createElement('button');
                 modeBtn.type = 'button';
                 modeBtn.id = 'fighter-mode-toggle';
-                modeBtn.style.cssText = 'padding:9px 18px;border-radius:999px;border:3px solid #FFD166;background:#fff;font:inherit;font-weight:700;color:#444;cursor:pointer;';
+                modeBtn.style.cssText = 'padding:9px 18px;border-radius:999px;border:3px solid #FFE6A6;background:#fff;font:inherit;font-weight:800;color:#8C7A6D;cursor:pointer;box-shadow:0 5px 14px rgba(210,170,100,0.18);transition:transform .15s ease,background .15s ease;';
                 const hint = document.createElement('div');
-                hint.textContent = '开启后点任意主题开战；退出后自动恢复普通模式';
-                hint.style.cssText = 'font-size:.76em;color:#777;';
+                hint.textContent = '开启后点任意主题开战（战斗机使用动态玩法）；退出后自动恢复普通模式';
+                hint.style.cssText = 'font-size:.76em;color:#A8968A;';
                 const syncModeBtn = () => {
                     modeBtn.textContent = `✈️ 战斗机模式：${_fighterPreferred ? '开' : '关'}`;
                     modeBtn.style.background = _fighterPreferred ? '#FFF3CD' : '#fff';
@@ -93,39 +113,29 @@
             }
 
             const levels = config.LEVELS || [];
-            // 这三个主题收敛为单一入口卡，进游戏后默认入门档，右下角再切换档位
-            const COLLAPSED_LEVEL_TOPICS = new Set(['zh-pinyin', 'zh-chars', 'en-words']);
+            // 组合成一个：每个主题一张卡；进游戏后用糖葫芦「🎚️级数」选择级别
             topics.forEach(topic => {
                 const topicLevels = levels.filter(l => l.categoryId === topic.id);
-                let variants;
-                if (COLLAPSED_LEVEL_TOPICS.has(topic.id)) {
-                    const entryLevel = topicLevels.find(l => (Number(l.difficulty) || 1) === 1) || topicLevels[0] || null;
-                    variants = [entryLevel];
-                } else {
-                    // 同主题多档位时展开为多张卡，菜单可直接选难度；单档/无档保持原样
-                    variants = topicLevels.length > 1 ? topicLevels : [null];
-                }
-                variants.forEach(level => {
-                    const card = document.createElement('div');
-                    card.className = 'topic-card';
-                    const collapsed = COLLAPSED_LEVEL_TOPICS.has(topic.id);
-                    const badge = (level && !collapsed)
-                        ? `<span class="topic-level" style="display:block;font-size:.72em;color:#FF7043;margin-top:3px;">${levelLabel(level.difficulty)}</span>`
-                        : '';
-                    card.innerHTML = `<span class="topic-icon">${topic.icon}</span><span class="topic-name">${topic.name}${badge}</span>`;
-                    // 点击进入主题 — 通过 game 模块
-                    card.addEventListener('click', () => {
-                        const game = App.get('game');
-                        if (game && game.enterTopic) {
-                            const useFighter = _fighterPreferred;
-                            _fighterPreferred = false;
-                            game.enterTopic(topic, level, useFighter);
-                        } else {
-                            console.error('游戏模块未就绪，无法开始游戏');
-                        }
-                    });
-                    topicGrid.appendChild(card);
+                const entryLevel = topicLevels.find(l => (Number(l.difficulty) || 1) === 1) || topicLevels[0] || null;
+                const levelCount = topicLevels.length || (topic.totalLevels || 1);
+                const card = document.createElement('div');
+                card.className = 'topic-card';
+                // 有多级时提示“N 级”，但不拆成多张卡
+                const badge = levelCount > 1
+                    ? `<span class="topic-level" style="display:block;font-size:.72em;color:#FF7043;margin-top:3px;">${levelCount} 级</span>`
+                    : '';
+                card.innerHTML = `<span class="topic-icon">${topic.icon}</span><span class="topic-name">${topic.name}${badge}</span>`;
+                card.addEventListener('click', () => {
+                    const game = App.get('game');
+                    if (game && game.enterTopic) {
+                        const useFighter = _fighterPreferred;
+                        _fighterPreferred = false;
+                        game.enterTopic(topic, entryLevel, useFighter);
+                    } else {
+                        console.error('游戏模块未就绪，无法开始游戏');
+                    }
                 });
+                topicGrid.appendChild(card);
             });
             if (topics.length === 0) {
                 console.warn(`语言 ${lang} 没有找到话题数据`);
@@ -149,8 +159,10 @@
             active.querySelectorAll('.coin-value').forEach(el => { el.textContent = coinValue; });
         };
 
-        /** 更新游戏内显示（目标进度） */
+        /** 更新游戏内显示（目标进度）— 统一委托 utilsGame，避免双实现 */
         exports.updateGameDisplay = function () {
+            const ug = App.get('utilsGame');
+            if (ug && typeof ug.updateGameDisplay === 'function') return ug.updateGameDisplay();
             const total = state.get('targetTotal') || config.TARGET_TOTAL;
             const scoreEl = utils.$('game-score');
             const totalEl = utils.$('game-total');

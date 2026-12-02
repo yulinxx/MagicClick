@@ -2,20 +2,37 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#FFF8EF">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
 
     <title>趣味学习乐园 🎈</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎈</text></svg>">
-    <link rel="stylesheet" href="style.css?v=1796097171">
+    <link rel="stylesheet" href="style.css?v=1796125000">
 </head>
 <body>
+    <!-- 背景装饰层（纯装饰，不拦截点击） -->
+    <div class="scene-decor" aria-hidden="true">
+        <span class="sd-sun">☀️</span>
+        <span class="sd-cloud sd-cloud--1">☁️</span>
+        <span class="sd-cloud sd-cloud--2">☁️</span>
+        <span class="sd-cloud sd-cloud--3">☁️</span>
+        <span class="sd-star sd-star--1">⭐</span>
+        <span class="sd-star sd-star--2">✨</span>
+        <span class="sd-rainbow">🌈</span>
+        <span class="sd-bubble sd-bubble--1"></span>
+        <span class="sd-bubble sd-bubble--2"></span>
+        <span class="sd-bubble sd-bubble--3"></span>
+        <span class="sd-bubble sd-bubble--4"></span>
+    </div>
+
     <!-- 欢迎页面 -->
     <div id="welcome-screen" class="screen active">
         <div class="welcome-content">
-            <h1 class="bounce-in">🎈 趣味学习乐园 🎈</h1>
+            <h1 class="bounce-in"><span class="title-emoji">🎈</span><span class="title-text">趣味学习乐园</span><span class="title-emoji">🎈</span></h1>
             <p class="subtitle">小朋友，我们一起来学知识吧！</p>
             <div class="main-menu">
                 <button id="btn-en" class="big-btn english-btn">
@@ -204,37 +221,13 @@
 
     <!-- ================= 模块化 JS（按依赖顺序加载） ================= -->
     <!-- 数据层（纯数据，无依赖） -->
-    <script src="data.js?v=1796097171"></script>
+    <!-- 主题×等级 分片加载器（依赖 data.js 暴露的 window.topicsByLanguage 作 fallback） -->
     <!-- 应用壳 -->
-    <script src="js/app.js?v=1796097171"></script>
-    <script src="js/utils.js?v=1796097171"></script>
-    <script src="js/utils-game.js?v=1796097171"></script>
-    <script src="js/events.js?v=1796097171"></script>
     <!-- 皮肤层（每个皮肤一个独立文件，自注册到 App.skins，方便扩展） -->
-    <script src="js/skins/sky.js?v=1796097171"></script>
-    <script src="js/skins/ocean.js?v=1796097171"></script>
-    <script src="js/skins/forest.js?v=1796097171"></script>
-    <script src="js/skins/space.js?v=1796097171"></script>
-    <script src="js/skins/candy.js?v=1796097171"></script>
-    <script src="js/skins/desert.js?v=1796097171"></script>
-    <script src="js/skins/snow.js?v=1796097171"></script>
     <!-- 配置层 -->
-    <script src="js/config.js?v=1796097171"></script>
-    <script src="js/content.js?v=1796097171"></script>
-    <script src="js/state.js?v=1796097171"></script>
-    <script src="js/progress.js?v=1796097171"></script>
     <!-- 服务层 -->
-    <script src="js/audio.js?v=1796097171"></script>
-    <script src="js/effects.js?v=1796097171"></script>
-    <script src="js/render.js?v=1796097171"></script>
-    <script src="js/visuals.js?v=1796097171"></script>
-    <script src="js/spawn.js?v=1796097171"></script>
     <!-- 业务层 -->
-    <script src="js/modes.js?v=1796097171"></script>
-    <script src="js/static-layout.js?v=1796097171"></script>
-    <script src="js/modes-static.js?v=1796097171"></script>
-    <script src="js/ui.js?v=1796097171"></script>
-    <script src="js/fighter.js?v=1796097171"></script>
-    <script src="js/game.js?v=1796097171"></script>
+    <script>window.App=window.App||{};window.App.skins=window.App.skins||[];globalThis.App=window.App;</script>
+    <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

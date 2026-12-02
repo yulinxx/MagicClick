@@ -4,6 +4,14 @@
 
     App.register('render', function (exports) {
 
+        /** HTML 转义，避免内容注入（数据可信但以后接 CMS） */
+        function esc(s) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[c]));
+        }
+        exports.esc = esc;
+
         /**
          * 生成 <ruby> 带拼音的 HTML
          * @param {string} text 汉字/字符
@@ -13,11 +21,10 @@
             const chars = text.split('');
             const pinyins = pinyin.trim().split(/\s+/);
             if (chars.length === pinyins.length && chars.length > 0) {
-                // 每个字独立一个 <ruby>：单个 ruby 内放多个 rb/rt 时，
-                // 部分浏览器会把每个字渲染成独立一行（竖排），独立 ruby 才能稳定横排
-                return chars.map((c, i) => `<ruby>${c}<rt>${pinyins[i]}</rt></ruby>`).join('');
+                // 每个字独立一个 <ruby>：显式 <rb> 汉字 + <rt> 拼音，避免只剩拼音/被压没
+                return chars.map((c, i) => `<ruby><rb>${esc(c)}</rb><rt>${esc(pinyins[i])}</rt></ruby>`).join('');
             }
-            return `<ruby>${text}<rt>${pinyin}</rt></ruby>`;
+            return `<ruby><rb>${esc(text)}</rb><rt>${esc(pinyin)}</rt></ruby>`;
         };
 
         /**
@@ -28,8 +35,8 @@
         exports.itemToLabelHTML = function (item, displayText) {
             // pair 模式 — 左右对照
             if (item.left && item.right) {
-                const leftRuby = item.leftPinyin ? exports.makeRuby(item.left, item.leftPinyin) : item.left;
-                const rightRuby = item.rightPinyin ? exports.makeRuby(item.right, item.rightPinyin) : item.right;
+                const leftRuby = item.leftPinyin ? exports.makeRuby(item.left, item.leftPinyin) : esc(item.left);
+                const rightRuby = item.rightPinyin ? exports.makeRuby(item.right, item.rightPinyin) : esc(item.right);
                 return `<span class="pair-label">${leftRuby} ↔ ${rightRuby}</span>`;
             }
             // 普通 item
@@ -37,7 +44,7 @@
             if (pinyin) {
                 return exports.makeRuby(displayText || item.text, pinyin);
             }
-            return `<span>${displayText || item.text}</span>`;
+            return `<span>${esc(displayText || item.text)}</span>`;
         };
 
         // 兼容旧全局

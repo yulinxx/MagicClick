@@ -18,9 +18,9 @@
                     icon: '🗣️',
                     categories: [
                         { id: 'en-alphabet', name: '字母', icon: '🔤', kind: 'alphabet' },
-                        { id: 'en-word',    name: '单词', icon: '📖', kind: 'word' },
-                        { id: 'zh-idiom',   name: '成语', icon: '🎋', kind: 'idiom' },
-                        { id: 'zh-phrase',  name: '词句', icon: '💝', kind: 'phrase' }
+                        { id: 'en-words',   name: '单词', icon: '📖', kind: 'word' },
+                        { id: 'zh-idioms',  name: '成语', icon: '🎋', kind: 'idiom' },
+                        { id: 'zh-phrases', name: '词句', icon: '💝', kind: 'phrase' }
                     ]
                 },
                 { id: 'math',     name: '数学', icon: '🔢', categories: [] },
@@ -48,9 +48,30 @@
             return all.find(l => l.levelId === levelId) || null;
         }
 
-        /** 话题池：P0 从 window.topicsByLanguage 取；P3 换成 API */
+        /** 单一内容来源（优先 DataLoader manifest，fallback data.js seed） */
+        const repository = {
+            topics(lang) {
+                if (window.DataLoader && typeof window.DataLoader.listTopics === 'function') {
+                    try { return window.DataLoader.listTopics(lang) || []; } catch (e) {}
+                }
+                return ((window.topicsByLanguage || {})[lang] || []).slice();
+            },
+            level(lang, key, n) {
+                if (window.DataLoader && typeof window.DataLoader.loadLevel === 'function') return window.DataLoader.loadLevel(lang, key, n);
+                return Promise.resolve(null);
+            },
+            levels(categoryId) { return (config.LEVELS || []).filter(l => l.categoryId === categoryId); }
+        };
+        exports.repository = repository;
+        exports.getTopics = (lang) => repository.topics(lang);
+        exports.getLevelsFor = (categoryId) => repository.levels(categoryId);
+        exports.loadLevel = (lang, key, n) => repository.level(lang, key, n);
+
+        /** 话题池：走 repository；P3 换成 API */
         function getTopicPool(levelId) {
-            const topicsByLang = window.topicsByLanguage || {};
+            const topicsByLang = {};
+            for (const lang of ['zh','en']) topicsByLang[lang] = repository.topics(lang);
+            if (!Object.keys(topicsByLang).length) { const t=window.topicsByLanguage||{}; for(const k of Object.keys(t)) topicsByLang[k]=t[k]; }
             const out = [];
             Object.keys(topicsByLang).forEach(lang => {
                 (topicsByLang[lang] || []).forEach(t => {

@@ -1,0 +1,14 @@
+.DS_Store
+node_modules/
+scripts/sources/*.json
+scripts/sources/*.txt
+!scripts/sources/.gitkeep
+dist/
+public/data
+public/favicon.ico
+index.classic.html.bak
+
+# 本地工具/会话临时产物，不属于业务代码
+.trae/
+.trae-html-share-packages/
+.screenshots/

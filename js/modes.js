@@ -91,12 +91,22 @@
             '龙': '龍', '干': '乾', '开': '開', '门': '門', '见': '見', '读': '讀', '写': '寫',
             '听': '聽', '义': '義', '词': '詞'
         };
+        // 合并自动生成的完整简→繁映射（js/trad-map.js）
+        if (typeof window !== 'undefined' && window.TRAD_FULL) {
+            Object.assign(TRAD_CHARS, window.TRAD_FULL);
+        }
         // 一词多形的歧义词：整词优先，避免"干净→乾净"这类半繁半简
         const TRAD_WORDS = {
             '干净': '乾淨',
             '面包': '麵包',
             '面条': '麵條'
         };
+        // 显式同义/别名（不模糊猜测）。默认「人家」≠「家人」；需要别名时在此声明
+        const ALIASES = (typeof window !== 'undefined' && window.JUDGE_ALIASES) ? window.JUDGE_ALIASES : {};
+        function applyAlias(text) {
+            const t = String(text == null ? '' : text);
+            return ALIASES[t] || t;
+        }
         // 同字不同义：按主题消歧
         const TRAD_TOPIC_WORDS = {
             'zh-antonyms': { '干': '乾' },
@@ -111,7 +121,8 @@
         /** 整串简→繁（题级决策，不做逐字随机） */
         function toTraditional(text, item) {
             const src = String(text == null ? '' : text);
-            if (item && item.trad) return item.trad;
+            // 仅信任与原文不同的 trad（新数据用 opencc 生成；旧数据 trad==text 时不可信）
+            if (item && item.trad && item.trad !== src) return item.trad;
             if (TRAD_WORDS[src]) return TRAD_WORDS[src];
             const topicId = (state.get('currentTopic') || {}).id;
             const perTopic = TRAD_TOPIC_WORDS[topicId];

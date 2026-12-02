@@ -8,6 +8,7 @@
         const utils = App.get('utils');
         const state = App.get('state');
         const events = App.get('events');
+        const config = App.get('config');
 
         const KEYS = {
             stars:   'funnytype_level_stars',
@@ -54,18 +55,29 @@
             };
         };
 
+        /** 星级阈值统一走 config.STAR_RULES（默认 90/70/50） */
+        function starsForPercent(percent) {
+            const rules = (config && config.STAR_RULES) || [
+                { stars: 3, minPercent: 90 }, { stars: 2, minPercent: 70 }, { stars: 1, minPercent: 50 }
+            ];
+            for (let i = 0; i < rules.length; i++) { if (percent >= rules[i].minPercent) return rules[i].stars; }
+            return 0;
+        }
+        exports.starsForPercent = starsForPercent;
+
         /** 记录一局结果：更新星级 / 最高分 / 通关 */
         exports.recordResult = function (levelId, result) {
             if (!levelId) return null;
             const percent = (result && result.percent) || 0;
-            const stars = percent >= 90 ? 3 : (percent >= 70 ? 2 : (percent >= 50 ? 1 : 0));
+            const stars = starsForPercent(percent);
             const starsMap = state.get('levelStars') || {};
             const bestMap = state.get('levelBest') || {};
             const clearedMap = state.get('levelCleared') || {};
 
             starsMap[levelId] = Math.max(starsMap[levelId] || 0, stars);
             bestMap[levelId] = Math.max(bestMap[levelId] || 0, (result && result.bestScore != null) ? result.bestScore : percent);
-            clearedMap[levelId] = !!(result && (result.pass || (result.correctOnce != null && result.correctOnce >= (result.total || 0))));
+            const newPass = !!(result && (result.pass || (result.correctOnce != null && result.correctOnce >= (result.total || 0))));
+            clearedMap[levelId] = !!clearedMap[levelId] || newPass;   // 一旦通关永久保留
 
             saveMap(KEYS.stars, starsMap);
             saveMap(KEYS.best, bestMap);

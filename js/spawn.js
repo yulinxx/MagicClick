@@ -87,8 +87,9 @@
             exports.applyDynamicBubbleScale();
             bindProximityClick();   // 点击容错（幂等，只绑一次）
             startProximityLoop();
-            _lastSpawnY = [];
             const resupply = !options || options.resupply !== false;
+            // 暂停恢复(resupply=false)时保留车道历史，避免新泡泡叠在已有泡泡上
+            if (resupply) _lastSpawnY = [];
 
             const currentSkin = () => (config.SKINS || []).find(s => s.id === state.get('currentSkin')) || config.SKINS[0];
 
@@ -527,7 +528,7 @@
                 flying.innerHTML = '';
                 const label = document.createElement('div');
                 label.className = 'flying-label phrase-single-char';
-                label.style.cssText = 'position:absolute;bottom:-30px;left:50%;transform:translateX(-50%);font-size:calc(clamp(2.5rem,7vw,4rem) * var(--font-scale) * var(--bubble-text-scale,1));font-weight:bold;color:#FF5722;background:rgba(255,255,255,0.95);padding:4px 14px;border-radius:12px;border:3px solid #FF6B6B;box-shadow:0 4px 12px rgba(0,0,0,0.2);height:auto;min-height:1.6em;line-height:1.15;';
+                label.style.cssText = 'position:absolute;bottom:-30px;left:50%;transform:translateX(-50%);font-size:calc(clamp(2.5rem,7vw,4rem) * var(--font-scale) * var(--bubble-text-scale,1));font-weight:800;color:#4B3B33;background:rgba(255,255,255,0.96);padding:4px 14px;border-radius:14px;border:3px solid #FFE6A6;box-shadow:0 5px 14px rgba(140,110,85,0.18);height:auto;min-height:1.6em;line-height:1.15;';
                 label.innerHTML = App.get('render').renderHanziWithPinyin(displayText, item.pinyin || '');
                 flying.appendChild(label);
             } else {

@@ -38,6 +38,7 @@
             streak: { type: 'number', default: 0 },
             maxStreak: { type: 'number', default: 0 },
             targetPool: { type: 'array', default: [] },
+            gameItems: { type: 'array', default: [] },
             flyingElements: { type: 'array', default: [] },
             globalFlyingCounter: { type: 'number', default: 0 },
             currentSkin: { type: 'string', default: null },

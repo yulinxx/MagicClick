@@ -42,6 +42,12 @@
         exports.awardWrong = function () {
             state.set('wrongAttempts', state.get('wrongAttempts') + 1);
             state.set('streak', 0);
+            // 记录易错词（错词本），便于复习
+            try {
+                const t = state.get('currentTarget');
+                const text = t && (t.text || (t.left && t.right ? `${t.left} ${t.right}` : ''));
+                if (text) App.get('progress')?.addEasyWord?.(text);
+            } catch (e) {}
         };
 
         /** 更新顶部目标进度（⭐ 已完成 / 本局目标数） */
