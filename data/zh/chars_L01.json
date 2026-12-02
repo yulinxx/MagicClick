@@ -1,0 +1,1410 @@
+{
+  "schema": "v1",
+  "language": "zh",
+  "topic": "chars",
+  "level": 1,
+  "label": "学汉字 · L1",
+  "playType": "single",
+  "items": [
+    {
+      "text": "人",
+      "trad": "人",
+      "pinyin": "rén",
+      "meaning": "people",
+      "emoji": "👤"
+    },
+    {
+      "text": "口",
+      "trad": "口",
+      "pinyin": "kǒu",
+      "meaning": "mouth",
+      "emoji": "👄"
+    },
+    {
+      "text": "日",
+      "trad": "日",
+      "pinyin": "rì",
+      "meaning": "sun day",
+      "emoji": "☀️"
+    },
+    {
+      "text": "月",
+      "trad": "月",
+      "pinyin": "yuè",
+      "meaning": "moon month",
+      "emoji": "🌙"
+    },
+    {
+      "text": "水",
+      "trad": "水",
+      "pinyin": "shuǐ",
+      "meaning": "water",
+      "emoji": "💧"
+    },
+    {
+      "text": "火",
+      "trad": "火",
+      "pinyin": "huǒ",
+      "meaning": "fire",
+      "emoji": "🔥"
+    },
+    {
+      "text": "山",
+      "trad": "山",
+      "pinyin": "shān",
+      "meaning": "mountain",
+      "emoji": "⛰️"
+    },
+    {
+      "text": "木",
+      "trad": "木",
+      "pinyin": "mù",
+      "meaning": "tree wood",
+      "emoji": "🌲"
+    },
+    {
+      "text": "土",
+      "trad": "土",
+      "pinyin": "tǔ",
+      "meaning": "soil",
+      "emoji": "🟫"
+    },
+    {
+      "text": "天",
+      "trad": "天",
+      "pinyin": "tiān",
+      "meaning": "sky day",
+      "emoji": "🌤️"
+    },
+    {
+      "text": "地",
+      "trad": "地",
+      "pinyin": "dì",
+      "meaning": "ground",
+      "emoji": "🌍"
+    },
+    {
+      "text": "大",
+      "trad": "大",
+      "pinyin": "dà",
+      "meaning": "big",
+      "emoji": ""
+    },
+    {
+      "text": "小",
+      "trad": "小",
+      "pinyin": "xiǎo",
+      "meaning": "small",
+      "emoji": ""
+    },
+    {
+      "text": "上",
+      "trad": "上",
+      "pinyin": "shàng",
+      "meaning": "up",
+      "emoji": "⬆️"
+    },
+    {
+      "text": "下",
+      "trad": "下",
+      "pinyin": "xià",
+      "meaning": "down",
+      "emoji": "⬇️"
+    },
+    {
+      "text": "中",
+      "trad": "中",
+      "pinyin": "zhōng",
+      "meaning": "middle",
+      "emoji": ""
+    },
+    {
+      "text": "好",
+      "trad": "好",
+      "pinyin": "hǎo",
+      "meaning": "good",
+      "emoji": "👍"
+    },
+    {
+      "text": "美",
+      "trad": "美",
+      "pinyin": "měi",
+      "meaning": "beautiful",
+      "emoji": "😍"
+    },
+    {
+      "text": "爱",
+      "trad": "愛",
+      "pinyin": "ài",
+      "meaning": "love",
+      "emoji": "❤️"
+    },
+    {
+      "text": "家",
+      "trad": "家",
+      "pinyin": "jiā",
+      "meaning": "home",
+      "emoji": "🏠"
+    },
+    {
+      "text": "学",
+      "trad": "學",
+      "pinyin": "xué",
+      "meaning": "learn",
+      "emoji": "📚"
+    },
+    {
+      "text": "鸟",
+      "trad": "鳥",
+      "pinyin": "niǎo",
+      "meaning": "bird",
+      "emoji": "🐦"
+    },
+    {
+      "text": "鱼",
+      "trad": "魚",
+      "pinyin": "yú",
+      "meaning": "fish",
+      "emoji": "🐟"
+    },
+    {
+      "text": "马",
+      "trad": "馬",
+      "pinyin": "mǎ",
+      "meaning": "horse",
+      "emoji": "🐴"
+    },
+    {
+      "text": "车",
+      "trad": "車",
+      "pinyin": "chē",
+      "meaning": "car",
+      "emoji": "🚗"
+    },
+    {
+      "text": "门",
+      "trad": "門",
+      "pinyin": "mén",
+      "meaning": "door",
+      "emoji": "🚪"
+    },
+    {
+      "text": "笔",
+      "trad": "筆",
+      "pinyin": "bǐ",
+      "meaning": "pen",
+      "emoji": "🖊️"
+    },
+    {
+      "text": "书",
+      "trad": "書",
+      "pinyin": "shū",
+      "meaning": "book",
+      "emoji": "📖"
+    },
+    {
+      "text": "见",
+      "trad": "見",
+      "pinyin": "jiàn",
+      "meaning": "see",
+      "emoji": "👀"
+    },
+    {
+      "text": "说",
+      "trad": "說",
+      "pinyin": "shuō",
+      "meaning": "speak",
+      "emoji": "💬"
+    },
+    {
+      "text": "读",
+      "trad": "讀",
+      "pinyin": "dú",
+      "meaning": "read",
+      "emoji": "📖"
+    },
+    {
+      "text": "写",
+      "trad": "寫",
+      "pinyin": "xiě",
+      "meaning": "write",
+      "emoji": "✍️"
+    },
+    {
+      "text": "来",
+      "trad": "來",
+      "pinyin": "lái",
+      "meaning": "come",
+      "emoji": "➡️"
+    },
+    {
+      "text": "去",
+      "trad": "去",
+      "pinyin": "qù",
+      "meaning": "go",
+      "emoji": "⬅️"
+    },
+    {
+      "text": "吃",
+      "trad": "吃",
+      "pinyin": "chī",
+      "meaning": "eat",
+      "emoji": "🍴"
+    },
+    {
+      "text": "喝",
+      "trad": "喝",
+      "pinyin": "hē",
+      "meaning": "drink",
+      "emoji": "🥤"
+    },
+    {
+      "text": "睡",
+      "trad": "睡",
+      "pinyin": "shuì",
+      "meaning": "sleep",
+      "emoji": "😴"
+    },
+    {
+      "text": "看",
+      "trad": "看",
+      "pinyin": "kàn",
+      "meaning": "look",
+      "emoji": "👀"
+    },
+    {
+      "text": "听",
+      "trad": "聽",
+      "pinyin": "tīng",
+      "meaning": "listen",
+      "emoji": "👂"
+    },
+    {
+      "text": "走",
+      "trad": "走",
+      "pinyin": "zǒu",
+      "meaning": "walk",
+      "emoji": "🚶"
+    },
+    {
+      "text": "跑",
+      "trad": "跑",
+      "pinyin": "pǎo",
+      "meaning": "run",
+      "emoji": "🏃"
+    },
+    {
+      "text": "飞",
+      "trad": "飛",
+      "pinyin": "fēi",
+      "meaning": "fly",
+      "emoji": "✈️"
+    },
+    {
+      "text": "笑",
+      "trad": "笑",
+      "pinyin": "xiào",
+      "meaning": "laugh",
+      "emoji": "😄"
+    },
+    {
+      "text": "哭",
+      "trad": "哭",
+      "pinyin": "kū",
+      "meaning": "cry",
+      "emoji": "😢"
+    },
+    {
+      "text": "花",
+      "trad": "花",
+      "pinyin": "huā",
+      "meaning": "flower",
+      "emoji": "🌸"
+    },
+    {
+      "text": "草",
+      "trad": "草",
+      "pinyin": "cǎo",
+      "meaning": "grass",
+      "emoji": "🌿"
+    },
+    {
+      "text": "叶",
+      "trad": "葉",
+      "pinyin": "yè",
+      "meaning": "leaf",
+      "emoji": "🍃"
+    },
+    {
+      "text": "雨",
+      "trad": "雨",
+      "pinyin": "yǔ",
+      "meaning": "rain",
+      "emoji": "🌧️"
+    },
+    {
+      "text": "雪",
+      "trad": "雪",
+      "pinyin": "xuě",
+      "meaning": "snow",
+      "emoji": "❄️"
+    },
+    {
+      "text": "风",
+      "trad": "風",
+      "pinyin": "fēng",
+      "meaning": "wind",
+      "emoji": "🌬️"
+    },
+    {
+      "text": "河",
+      "trad": "河",
+      "pinyin": "hé",
+      "meaning": "river",
+      "emoji": "🏞️"
+    },
+    {
+      "text": "海",
+      "trad": "海",
+      "pinyin": "hǎi",
+      "meaning": "sea",
+      "emoji": "🌊"
+    },
+    {
+      "text": "湖",
+      "trad": "湖",
+      "pinyin": "hú",
+      "meaning": "lake",
+      "emoji": "💧"
+    },
+    {
+      "text": "石",
+      "trad": "石",
+      "pinyin": "shí",
+      "meaning": "stone",
+      "emoji": "🪨"
+    },
+    {
+      "text": "林",
+      "trad": "林",
+      "pinyin": "lín",
+      "meaning": "forest",
+      "emoji": "🌲"
+    },
+    {
+      "text": "森",
+      "trad": "森",
+      "pinyin": "sēn",
+      "meaning": "deep forest",
+      "emoji": "🌳"
+    },
+    {
+      "text": "田",
+      "trad": "田",
+      "pinyin": "tián",
+      "meaning": "field",
+      "emoji": "🌾"
+    },
+    {
+      "text": "力",
+      "trad": "力",
+      "pinyin": "lì",
+      "meaning": "power",
+      "emoji": "💪"
+    },
+    {
+      "text": "手",
+      "trad": "手",
+      "pinyin": "shǒu",
+      "meaning": "hand",
+      "emoji": "✋"
+    },
+    {
+      "text": "目",
+      "trad": "目",
+      "pinyin": "mù",
+      "meaning": "eye",
+      "emoji": "👁️"
+    },
+    {
+      "text": "耳",
+      "trad": "耳",
+      "pinyin": "ěr",
+      "meaning": "ear",
+      "emoji": "👂"
+    },
+    {
+      "text": "足",
+      "trad": "足",
+      "pinyin": "zú",
+      "meaning": "foot",
+      "emoji": "🦶"
+    },
+    {
+      "text": "牙",
+      "trad": "牙",
+      "pinyin": "yá",
+      "meaning": "tooth",
+      "emoji": "🦷"
+    },
+    {
+      "text": "心",
+      "trad": "心",
+      "pinyin": "xīn",
+      "meaning": "heart",
+      "emoji": "❤️"
+    },
+    {
+      "text": "父",
+      "trad": "父",
+      "pinyin": "fù",
+      "meaning": "father",
+      "emoji": "👨"
+    },
+    {
+      "text": "母",
+      "trad": "母",
+      "pinyin": "mǔ",
+      "meaning": "mother",
+      "emoji": "👩"
+    },
+    {
+      "text": "子",
+      "trad": "子",
+      "pinyin": "zǐ",
+      "meaning": "son",
+      "emoji": "👦"
+    },
+    {
+      "text": "女",
+      "trad": "女",
+      "pinyin": "nǚ",
+      "meaning": "daughter",
+      "emoji": "👧"
+    },
+    {
+      "text": "男",
+      "trad": "男",
+      "pinyin": "nán",
+      "meaning": "male",
+      "emoji": "♂"
+    },
+    {
+      "text": "光",
+      "trad": "光",
+      "pinyin": "guāng",
+      "meaning": "light",
+      "emoji": "💡"
+    },
+    {
+      "text": "明",
+      "trad": "明",
+      "pinyin": "míng",
+      "meaning": "bright",
+      "emoji": "💡"
+    },
+    {
+      "text": "暗",
+      "trad": "暗",
+      "pinyin": "àn",
+      "meaning": "darkness",
+      "emoji": "🌑"
+    },
+    {
+      "text": "白",
+      "trad": "白",
+      "pinyin": "bái",
+      "meaning": "white",
+      "emoji": "⚪"
+    },
+    {
+      "text": "黑",
+      "trad": "黑",
+      "pinyin": "hēi",
+      "meaning": "black",
+      "emoji": "⚫"
+    },
+    {
+      "text": "红",
+      "trad": "紅",
+      "pinyin": "hóng",
+      "meaning": "red",
+      "emoji": "🔴"
+    },
+    {
+      "text": "黄",
+      "trad": "黃",
+      "pinyin": "huáng",
+      "meaning": "yellow",
+      "emoji": "🟡"
+    },
+    {
+      "text": "蓝",
+      "trad": "藍",
+      "pinyin": "lán",
+      "meaning": "blue",
+      "emoji": "🔵"
+    },
+    {
+      "text": "绿",
+      "trad": "綠",
+      "pinyin": "lǜ",
+      "meaning": "green",
+      "emoji": "🟢"
+    },
+    {
+      "text": "前",
+      "trad": "前",
+      "pinyin": "qián",
+      "meaning": "front",
+      "emoji": "➡️"
+    },
+    {
+      "text": "后",
+      "trad": "後",
+      "pinyin": "hòu",
+      "meaning": "back",
+      "emoji": "⬅️"
+    },
+    {
+      "text": "左",
+      "trad": "左",
+      "pinyin": "zuǒ",
+      "meaning": "left",
+      "emoji": "👈"
+    },
+    {
+      "text": "右",
+      "trad": "右",
+      "pinyin": "yòu",
+      "meaning": "right",
+      "emoji": "👉"
+    },
+    {
+      "text": "春",
+      "trad": "春",
+      "pinyin": "chūn",
+      "meaning": "spring",
+      "emoji": "🌱"
+    },
+    {
+      "text": "夏",
+      "trad": "夏",
+      "pinyin": "xià",
+      "meaning": "summer",
+      "emoji": "🌞"
+    },
+    {
+      "text": "秋",
+      "trad": "秋",
+      "pinyin": "qiū",
+      "meaning": "autumn",
+      "emoji": "🍂"
+    },
+    {
+      "text": "冬",
+      "trad": "冬",
+      "pinyin": "dōng",
+      "meaning": "winter",
+      "emoji": "⛄"
+    },
+    {
+      "text": "金",
+      "trad": "金",
+      "pinyin": "jīn",
+      "meaning": "gold",
+      "emoji": "🥇"
+    },
+    {
+      "text": "银",
+      "trad": "銀",
+      "pinyin": "yín",
+      "meaning": "silver",
+      "emoji": "🥈"
+    },
+    {
+      "text": "铜",
+      "trad": "銅",
+      "pinyin": "tóng",
+      "meaning": "copper",
+      "emoji": ""
+    },
+    {
+      "text": "铁",
+      "trad": "鐵",
+      "pinyin": "tiě",
+      "meaning": "iron",
+      "emoji": "⚙️"
+    },
+    {
+      "text": "一",
+      "trad": "一",
+      "pinyin": "yī",
+      "meaning": "one",
+      "emoji": "1️⃣"
+    },
+    {
+      "text": "二",
+      "trad": "二",
+      "pinyin": "èr",
+      "meaning": "two",
+      "emoji": "2️⃣"
+    },
+    {
+      "text": "三",
+      "trad": "三",
+      "pinyin": "sān",
+      "meaning": "three",
+      "emoji": "3️⃣"
+    },
+    {
+      "text": "四",
+      "trad": "四",
+      "pinyin": "sì",
+      "meaning": "four",
+      "emoji": "4️⃣"
+    },
+    {
+      "text": "五",
+      "trad": "五",
+      "pinyin": "wǔ",
+      "meaning": "five",
+      "emoji": "5️⃣"
+    },
+    {
+      "text": "六",
+      "trad": "六",
+      "pinyin": "liù",
+      "meaning": "six",
+      "emoji": "6️⃣"
+    },
+    {
+      "text": "七",
+      "trad": "七",
+      "pinyin": "qī",
+      "meaning": "seven",
+      "emoji": "7️⃣"
+    },
+    {
+      "text": "八",
+      "trad": "八",
+      "pinyin": "bā",
+      "meaning": "eight",
+      "emoji": "8️⃣"
+    },
+    {
+      "text": "九",
+      "trad": "九",
+      "pinyin": "jiǔ",
+      "meaning": "nine",
+      "emoji": "9️⃣"
+    },
+    {
+      "text": "十",
+      "trad": "十",
+      "pinyin": "shí",
+      "meaning": "ten",
+      "emoji": "🔟"
+    },
+    {
+      "text": "百",
+      "trad": "百",
+      "pinyin": "bǎi",
+      "meaning": "hundred",
+      "emoji": "💯"
+    },
+    {
+      "text": "千",
+      "trad": "千",
+      "pinyin": "qiān",
+      "meaning": "thousand",
+      "emoji": ""
+    },
+    {
+      "text": "万",
+      "trad": "萬",
+      "pinyin": "wàn",
+      "meaning": "ten-thousand",
+      "emoji": ""
+    },
+    {
+      "text": "零",
+      "trad": "零",
+      "pinyin": "líng",
+      "meaning": "zero",
+      "emoji": "0️⃣"
+    },
+    {
+      "text": "我",
+      "trad": "我",
+      "pinyin": "wǒ",
+      "meaning": "I, me, my; our, us",
+      "emoji": ""
+    },
+    {
+      "text": "你",
+      "trad": "你",
+      "pinyin": "nǐ",
+      "meaning": "you, second person pronoun",
+      "emoji": ""
+    },
+    {
+      "text": "他",
+      "trad": "他",
+      "pinyin": "tā",
+      "meaning": "other, another; he, she, it",
+      "emoji": ""
+    },
+    {
+      "text": "她",
+      "trad": "她",
+      "pinyin": "tā",
+      "meaning": "she, her",
+      "emoji": ""
+    },
+    {
+      "text": "它",
+      "trad": "它",
+      "pinyin": "tā",
+      "meaning": "it; other",
+      "emoji": ""
+    },
+    {
+      "text": "们",
+      "trad": "們",
+      "pinyin": "men",
+      "meaning": "plural marker for pronouns and some nouns",
+      "emoji": ""
+    },
+    {
+      "text": "这",
+      "trad": "這",
+      "pinyin": "zhè",
+      "meaning": "this, these; such; here",
+      "emoji": ""
+    },
+    {
+      "text": "那",
+      "trad": "那",
+      "pinyin": "nà",
+      "meaning": "that, that one, those",
+      "emoji": ""
+    },
+    {
+      "text": "哪",
+      "trad": "哪",
+      "pinyin": "nǎ",
+      "meaning": "which? where? how?",
+      "emoji": ""
+    },
+    {
+      "text": "谁",
+      "trad": "誰",
+      "pinyin": "shuí",
+      "meaning": "who? whom? whose? anyone?",
+      "emoji": ""
+    },
+    {
+      "text": "什",
+      "trad": "什",
+      "pinyin": "shén",
+      "meaning": "what? mixed, miscellaneous",
+      "emoji": ""
+    },
+    {
+      "text": "么",
+      "trad": "麼",
+      "pinyin": "me",
+      "meaning": "interrogative particle",
+      "emoji": ""
+    },
+    {
+      "text": "怎",
+      "trad": "怎",
+      "pinyin": "zěn",
+      "meaning": "what? why? how?",
+      "emoji": ""
+    },
+    {
+      "text": "如",
+      "trad": "如",
+      "pinyin": "rú",
+      "meaning": "as, as if, like, such as, supposing",
+      "emoji": ""
+    },
+    {
+      "text": "果",
+      "trad": "果",
+      "pinyin": "guǒ",
+      "meaning": "fruit, nut; result",
+      "emoji": ""
+    },
+    {
+      "text": "但",
+      "trad": "但",
+      "pinyin": "dàn",
+      "meaning": "only; but, however, yet, still",
+      "emoji": ""
+    },
+    {
+      "text": "是",
+      "trad": "是",
+      "pinyin": "shì",
+      "meaning": "to be; indeed, right, yes; okay",
+      "emoji": ""
+    },
+    {
+      "text": "因",
+      "trad": "因",
+      "pinyin": "yīn",
+      "meaning": "cause, reason; by; because",
+      "emoji": ""
+    },
+    {
+      "text": "为",
+      "trad": "為",
+      "pinyin": "wèi",
+      "meaning": "to do, to act; to handle, to govern; to be",
+      "emoji": ""
+    },
+    {
+      "text": "所",
+      "trad": "所",
+      "pinyin": "suǒ",
+      "meaning": "place, location; \"that which\", a particle introducing a passive clause",
+      "emoji": ""
+    },
+    {
+      "text": "以",
+      "trad": "以",
+      "pinyin": "yǐ",
+      "meaning": "according to; so as to; because of; then",
+      "emoji": ""
+    },
+    {
+      "text": "不",
+      "trad": "不",
+      "pinyin": "bù",
+      "meaning": "no, not, un-; negative prefix",
+      "emoji": ""
+    },
+    {
+      "text": "没",
+      "trad": "沒",
+      "pinyin": "méi",
+      "meaning": "not, none, gone; to bury; to sink, to drown",
+      "emoji": ""
+    },
+    {
+      "text": "有",
+      "trad": "有",
+      "pinyin": "yǒu",
+      "meaning": "to have, to own, to possess; to exist",
+      "emoji": ""
+    },
+    {
+      "text": "只",
+      "trad": "只",
+      "pinyin": "zhī",
+      "meaning": "only, merely, just",
+      "emoji": ""
+    },
+    {
+      "text": "要",
+      "trad": "要",
+      "pinyin": "yào",
+      "meaning": "essential, necessary; to ask for; to coerce; to demand",
+      "emoji": ""
+    },
+    {
+      "text": "还",
+      "trad": "還",
+      "pinyin": "hái",
+      "meaning": "also, besides; still, yet; to return",
+      "emoji": ""
+    },
+    {
+      "text": "或",
+      "trad": "或",
+      "pinyin": "huò",
+      "meaning": "or, either, else; maybe, perhaps, possibly",
+      "emoji": ""
+    },
+    {
+      "text": "者",
+      "trad": "者",
+      "pinyin": "zhě",
+      "meaning": "that which; they who; those who",
+      "emoji": ""
+    },
+    {
+      "text": "和",
+      "trad": "和",
+      "pinyin": "hé",
+      "meaning": "harmony, peace; calm, peaceful",
+      "emoji": ""
+    },
+    {
+      "text": "跟",
+      "trad": "跟",
+      "pinyin": "gēn",
+      "meaning": "heel; to accompany, to follow; with",
+      "emoji": ""
+    },
+    {
+      "text": "同",
+      "trad": "同",
+      "pinyin": "tóng",
+      "meaning": "same, similar; together with, alike",
+      "emoji": ""
+    },
+    {
+      "text": "与",
+      "trad": "與",
+      "pinyin": "yǔ",
+      "meaning": "and; with; to; for; to give, to grant",
+      "emoji": ""
+    },
+    {
+      "text": "及",
+      "trad": "及",
+      "pinyin": "jí",
+      "meaning": "to extend; to reach; and; in time",
+      "emoji": ""
+    },
+    {
+      "text": "等",
+      "trad": "等",
+      "pinyin": "děng",
+      "meaning": "rank, grade; same, equal; to wait",
+      "emoji": ""
+    },
+    {
+      "text": "于",
+      "trad": "於",
+      "pinyin": "yú",
+      "meaning": "at, in, on; to, from; alas!",
+      "emoji": ""
+    },
+    {
+      "text": "比",
+      "trad": "比",
+      "pinyin": "bǐ",
+      "meaning": "to compare, liken; comparison; than",
+      "emoji": ""
+    },
+    {
+      "text": "较",
+      "trad": "較",
+      "pinyin": "jiào",
+      "meaning": "to compare; relatively; more",
+      "emoji": ""
+    },
+    {
+      "text": "更",
+      "trad": "更",
+      "pinyin": "gèng",
+      "meaning": "more, further; to shift, to alternate; to modify",
+      "emoji": ""
+    },
+    {
+      "text": "最",
+      "trad": "最",
+      "pinyin": "zuì",
+      "meaning": "most, extremely, exceedingly; superlative",
+      "emoji": ""
+    },
+    {
+      "text": "非",
+      "trad": "非",
+      "pinyin": "fēi",
+      "meaning": "not, negative, non-; to oppose",
+      "emoji": ""
+    },
+    {
+      "text": "常",
+      "trad": "常",
+      "pinyin": "cháng",
+      "meaning": "common, general, normal; always, frequently, regularly",
+      "emoji": ""
+    },
+    {
+      "text": "很",
+      "trad": "很",
+      "pinyin": "hěn",
+      "meaning": "very, quite, much",
+      "emoji": ""
+    },
+    {
+      "text": "太",
+      "trad": "太",
+      "pinyin": "tài",
+      "meaning": "very, too much; big; extreme",
+      "emoji": ""
+    },
+    {
+      "text": "也",
+      "trad": "也",
+      "pinyin": "yě",
+      "meaning": "also, too",
+      "emoji": ""
+    },
+    {
+      "text": "都",
+      "trad": "都",
+      "pinyin": "dōu",
+      "meaning": "all, each, entirely, whole; metropolis; capital",
+      "emoji": ""
+    },
+    {
+      "text": "就",
+      "trad": "就",
+      "pinyin": "jiù",
+      "meaning": "just, simply; to go to; to approach, near",
+      "emoji": ""
+    },
+    {
+      "text": "才",
+      "trad": "才",
+      "pinyin": "cái",
+      "meaning": "ability, talent, gift; just, only",
+      "emoji": ""
+    },
+    {
+      "text": "又",
+      "trad": "又",
+      "pinyin": "yòu",
+      "meaning": "and, also, again, in addition",
+      "emoji": ""
+    },
+    {
+      "text": "再",
+      "trad": "再",
+      "pinyin": "zài",
+      "meaning": "again, twice, re-",
+      "emoji": ""
+    },
+    {
+      "text": "已",
+      "trad": "已",
+      "pinyin": "yǐ",
+      "meaning": "already; finished; to stop; then, afterwards",
+      "emoji": ""
+    },
+    {
+      "text": "经",
+      "trad": "經",
+      "pinyin": "jīng",
+      "meaning": "the classics; to experience, to undergo",
+      "emoji": ""
+    },
+    {
+      "text": "正",
+      "trad": "正",
+      "pinyin": "zhèng",
+      "meaning": "straight, right, proper, correct, just, true",
+      "emoji": ""
+    },
+    {
+      "text": "在",
+      "trad": "在",
+      "pinyin": "zài",
+      "meaning": "at, in, on; to exist; used to indicate the present progressive tense",
+      "emoji": ""
+    },
+    {
+      "text": "起",
+      "trad": "起",
+      "pinyin": "qǐ",
+      "meaning": "to begin, to initiate; to rise, to stand up",
+      "emoji": ""
+    },
+    {
+      "text": "自",
+      "trad": "自",
+      "pinyin": "zì",
+      "meaning": "self; private, personal; from",
+      "emoji": ""
+    },
+    {
+      "text": "己",
+      "trad": "己",
+      "pinyin": "jǐ",
+      "meaning": "self, oneself; personal, private; 6th heavenly stem",
+      "emoji": ""
+    },
+    {
+      "text": "别",
+      "trad": "別",
+      "pinyin": "bié",
+      "meaning": "to separate, to distinguish, to classify; to leave; other; do not, must not",
+      "emoji": ""
+    },
+    {
+      "text": "东",
+      "trad": "東",
+      "pinyin": "dōng",
+      "meaning": "east, eastern, eastward",
+      "emoji": ""
+    },
+    {
+      "text": "西",
+      "trad": "西",
+      "pinyin": "xī",
+      "meaning": "west, western, westward",
+      "emoji": ""
+    },
+    {
+      "text": "事",
+      "trad": "事",
+      "pinyin": "shì",
+      "meaning": "affair, matter, business; to serve; accident, incident",
+      "emoji": ""
+    },
+    {
+      "text": "情",
+      "trad": "情",
+      "pinyin": "qíng",
+      "meaning": "emotion, feeling, sentiment",
+      "emoji": ""
+    },
+    {
+      "text": "方",
+      "trad": "方",
+      "pinyin": "fāng",
+      "meaning": "square, rectangle; side; region; flag",
+      "emoji": ""
+    },
+    {
+      "text": "时",
+      "trad": "時",
+      "pinyin": "shí",
+      "meaning": "time, season; period, era, age",
+      "emoji": ""
+    },
+    {
+      "text": "间",
+      "trad": "間",
+      "pinyin": "jiān",
+      "meaning": "between, among; midpoint; space, place, locality",
+      "emoji": ""
+    },
+    {
+      "text": "期",
+      "trad": "期",
+      "pinyin": "qī",
+      "meaning": "a period of time; date, time; phase",
+      "emoji": ""
+    },
+    {
+      "text": "年",
+      "trad": "年",
+      "pinyin": "nián",
+      "meaning": "year; anniversary; a person's age",
+      "emoji": ""
+    },
+    {
+      "text": "分",
+      "trad": "分",
+      "pinyin": "fēn",
+      "meaning": "to divide, to allocate; fraction; small unit of time or other quantity",
+      "emoji": ""
+    },
+    {
+      "text": "秒",
+      "trad": "秒",
+      "pinyin": "miǎo",
+      "meaning": "a second; a corn kernel; measure word for time",
+      "emoji": ""
+    },
+    {
+      "text": "今",
+      "trad": "今",
+      "pinyin": "jīn",
+      "meaning": "modern, current; today, now",
+      "emoji": ""
+    },
+    {
+      "text": "昨",
+      "trad": "昨",
+      "pinyin": "zuó",
+      "meaning": "yesterday; formerly, in the past",
+      "emoji": ""
+    },
+    {
+      "text": "现",
+      "trad": "現",
+      "pinyin": "xiàn",
+      "meaning": "to appear, to manifest; current, now",
+      "emoji": ""
+    },
+    {
+      "text": "过",
+      "trad": "過",
+      "pinyin": "guò",
+      "meaning": "pass; to go across, to pass through",
+      "emoji": ""
+    },
+    {
+      "text": "将",
+      "trad": "將",
+      "pinyin": "jiāng",
+      "meaning": "the future, what will be; ready, prepared; a general",
+      "emoji": ""
+    },
+    {
+      "text": "星",
+      "trad": "星",
+      "pinyin": "xīng",
+      "meaning": "star, planet; a point of light",
+      "emoji": ""
+    },
+    {
+      "text": "礼",
+      "trad": "禮",
+      "pinyin": "lǐ",
+      "meaning": "courtesy, manners, social customs",
+      "emoji": ""
+    },
+    {
+      "text": "拜",
+      "trad": "拜",
+      "pinyin": "bài",
+      "meaning": "to bow, to salute; to worship, to pay respects",
+      "emoji": ""
+    },
+    {
+      "text": "早",
+      "trad": "早",
+      "pinyin": "zǎo",
+      "meaning": "early; soon; morning",
+      "emoji": ""
+    },
+    {
+      "text": "晨",
+      "trad": "晨",
+      "pinyin": "chén",
+      "meaning": "dawn, early morning",
+      "emoji": ""
+    },
+    {
+      "text": "午",
+      "trad": "午",
+      "pinyin": "wǔ",
+      "meaning": "noon; 7th terrestrial branch",
+      "emoji": ""
+    },
+    {
+      "text": "傍",
+      "trad": "傍",
+      "pinyin": "bàng",
+      "meaning": "beside, close, nearby; to depend on",
+      "emoji": ""
+    },
+    {
+      "text": "晚",
+      "trad": "晚",
+      "pinyin": "wǎn",
+      "meaning": "night, evening; late",
+      "emoji": ""
+    },
+    {
+      "text": "深",
+      "trad": "深",
+      "pinyin": "shēn",
+      "meaning": "deep, profound; depth",
+      "emoji": ""
+    },
+    {
+      "text": "夜",
+      "trad": "夜",
+      "pinyin": "yè",
+      "meaning": "night, dark; under cover of night",
+      "emoji": ""
+    },
+    {
+      "text": "里",
+      "trad": "裡",
+      "pinyin": "lǐ",
+      "meaning": "unit of distance equal to 0.5km; village; lane",
+      "emoji": ""
+    },
+    {
+      "text": "朋",
+      "trad": "朋",
+      "pinyin": "péng",
+      "meaning": "friend, pal, acquaintance",
+      "emoji": ""
+    },
+    {
+      "text": "友",
+      "trad": "友",
+      "pinyin": "yǒu",
+      "meaning": "friend, companion; fraternity",
+      "emoji": ""
+    },
+    {
+      "text": "老",
+      "trad": "老",
+      "pinyin": "lǎo",
+      "meaning": "old, aged; experienced",
+      "emoji": ""
+    },
+    {
+      "text": "师",
+      "trad": "師",
+      "pinyin": "shī",
+      "meaning": "teacher, professional, master",
+      "emoji": ""
+    },
+    {
+      "text": "生",
+      "trad": "生",
+      "pinyin": "shēng",
+      "meaning": "life, lifetime; birth; growth",
+      "emoji": ""
+    },
+    {
+      "text": "校",
+      "trad": "校",
+      "pinyin": "xiào",
+      "meaning": "school; military field officer",
+      "emoji": ""
+    },
+    {
+      "text": "长",
+      "trad": "長",
+      "pinyin": "cháng",
+      "meaning": "long, lasting; to excel in",
+      "emoji": ""
+    },
+    {
+      "text": "教",
+      "trad": "教",
+      "pinyin": "jiào",
+      "meaning": "school, education",
+      "emoji": ""
+    },
+    {
+      "text": "授",
+      "trad": "授",
+      "pinyin": "shòu",
+      "meaning": "to award, to confer, to instruct, to teach",
+      "emoji": ""
+    },
+    {
+      "text": "医",
+      "trad": "醫",
+      "pinyin": "yī",
+      "meaning": "to cure, to heal, to treat; doctor; medicine",
+      "emoji": ""
+    },
+    {
+      "text": "护",
+      "trad": "護",
+      "pinyin": "hù",
+      "meaning": "to defend, to guard, to protect; shelter; endorse",
+      "emoji": ""
+    }
+  ]
+}

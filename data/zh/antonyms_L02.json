@@ -1,0 +1,39 @@
+{
+  "schema": "v1",
+  "language": "zh",
+  "topic": "antonyms",
+  "level": 2,
+  "label": "学反义词 · L2",
+  "playType": "pair",
+  "mode": "antonym",
+  "items": [
+    {
+      "left": "提高",
+      "leftPinyin": "tí gāo",
+      "right": "降低",
+      "rightPinyin": "jiàng dī",
+      "emoji": "📈"
+    },
+    {
+      "left": "增加",
+      "leftPinyin": "zēng jiā",
+      "right": "减少",
+      "rightPinyin": "jiǎn shǎo",
+      "emoji": "📈"
+    },
+    {
+      "left": "扩大",
+      "leftPinyin": "kuò dà",
+      "right": "缩小",
+      "rightPinyin": "suō xiǎo",
+      "emoji": "🔍"
+    },
+    {
+      "left": "上升",
+      "leftPinyin": "shàng shēng",
+      "right": "下降",
+      "rightPinyin": "xià jiàng",
+      "emoji": "📈"
+    }
+  ]
+}

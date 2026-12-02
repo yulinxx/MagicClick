@@ -1,0 +1,610 @@
+{
+  "schema": "v1",
+  "language": "zh",
+  "topic": "idioms",
+  "level": 1,
+  "label": "学成语 · L1",
+  "playType": "word",
+  "items": [
+    {
+      "text": "画蛇添足",
+      "pinyin": "huà shé tiān zú",
+      "meaning": "画蛇多画脚",
+      "emoji": "🐍"
+    },
+    {
+      "text": "守株待兔",
+      "pinyin": "shǒu zhū dài tù",
+      "meaning": "守树等兔子",
+      "emoji": "🐰"
+    },
+    {
+      "text": "井底之蛙",
+      "pinyin": "jǐng dǐ zhī wā",
+      "meaning": "井底的青蛙",
+      "emoji": "🐸"
+    },
+    {
+      "text": "亡羊补牢",
+      "pinyin": "wáng yáng bǔ láo",
+      "meaning": "丢羊补羊圈",
+      "emoji": "🐑"
+    },
+    {
+      "text": "掩耳盗铃",
+      "pinyin": "yǎn ěr dào líng",
+      "meaning": "捂耳朵偷铃铛",
+      "emoji": "🔔"
+    },
+    {
+      "text": "狐假虎威",
+      "pinyin": "hú jiǎ hǔ wēi",
+      "meaning": "狐狸借老虎威风",
+      "emoji": "🦊"
+    },
+    {
+      "text": "叶公好龙",
+      "pinyin": "yè gōng hào lóng",
+      "meaning": "叶公喜欢龙",
+      "emoji": "🐲"
+    },
+    {
+      "text": "自相矛盾",
+      "pinyin": "zì xiāng máo dùn",
+      "meaning": "自己矛盾",
+      "emoji": "🛡️"
+    },
+    {
+      "text": "刻舟求剑",
+      "pinyin": "kè zhōu qiú jiàn",
+      "meaning": "刻船找剑",
+      "emoji": "⚔️"
+    },
+    {
+      "text": "杯弓蛇影",
+      "pinyin": "bēi gōng shé yǐng",
+      "meaning": "杯弓像蛇",
+      "emoji": "🍷"
+    },
+    {
+      "text": "对牛弹琴",
+      "pinyin": "duì niú tán qín",
+      "meaning": "对着牛弹琴",
+      "emoji": "🐄"
+    },
+    {
+      "text": "熟能生巧",
+      "pinyin": "shú néng shēng qiǎo",
+      "meaning": "熟练了就巧",
+      "emoji": "🎯"
+    },
+    {
+      "text": "勤学苦练",
+      "pinyin": "qín xué kǔ liàn",
+      "meaning": "勤劳学习苦练习",
+      "emoji": "📖"
+    },
+    {
+      "text": "一心一意",
+      "pinyin": "yì xīn yí yì",
+      "meaning": "专心",
+      "emoji": "💖"
+    },
+    {
+      "text": "三心二意",
+      "pinyin": "sān xīn èr yì",
+      "meaning": "不专心",
+      "emoji": "💔"
+    },
+    {
+      "text": "五颜六色",
+      "pinyin": "wǔ yán liù sè",
+      "meaning": "颜色很多",
+      "emoji": "🌈"
+    },
+    {
+      "text": "七上八下",
+      "pinyin": "qī shàng bā xià",
+      "meaning": "心里不安",
+      "emoji": "🎢"
+    },
+    {
+      "text": "九牛一毛",
+      "pinyin": "jiǔ niú yì máo",
+      "meaning": "很少一点",
+      "emoji": "🐂"
+    },
+    {
+      "text": "一鸣惊人",
+      "pinyin": "yì míng jīng rén",
+      "meaning": "一下子出名",
+      "emoji": "🦅"
+    },
+    {
+      "text": "马到成功",
+      "pinyin": "mǎ dào chéng gōng",
+      "meaning": "马上成功",
+      "emoji": "🐎"
+    },
+    {
+      "text": "心想事成",
+      "pinyin": "xīn xiǎng shì chéng",
+      "meaning": "想的都成",
+      "emoji": "💫"
+    },
+    {
+      "text": "万事如意",
+      "pinyin": "wàn shì rú yì",
+      "meaning": "一切都好",
+      "emoji": "🎊"
+    },
+    {
+      "text": "一帆风顺",
+      "pinyin": "yì fān fēng shùn",
+      "meaning": "一路顺利",
+      "emoji": "⛵"
+    },
+    {
+      "text": "步步高升",
+      "pinyin": "bù bù gāo shēng",
+      "meaning": "一步步升",
+      "emoji": "🪜"
+    },
+    {
+      "text": "画龙点睛",
+      "pinyin": "huà lóng diǎn jīng",
+      "meaning": "画龙点眼睛",
+      "emoji": "🐲"
+    },
+    {
+      "text": "破釜沉舟",
+      "pinyin": "pò fǔ chén zhōu",
+      "meaning": "砸锅沉船",
+      "emoji": "⚔️"
+    },
+    {
+      "text": "背水一战",
+      "pinyin": "bèi shuǐ yí zhàn",
+      "meaning": "背水打仗",
+      "emoji": "🏞️"
+    },
+    {
+      "text": "卧薪尝胆",
+      "pinyin": "wò xīn cháng dǎn",
+      "meaning": "睡柴尝胆",
+      "emoji": "💪"
+    },
+    {
+      "text": "负荆请罪",
+      "pinyin": "fù jīng qǐng zuì",
+      "meaning": "背柴请罪",
+      "emoji": "🙏"
+    },
+    {
+      "text": "完璧归赵",
+      "pinyin": "wán bì guī zhào",
+      "meaning": "完玉归赵",
+      "emoji": "💎"
+    },
+    {
+      "text": "纸上谈兵",
+      "pinyin": "zhǐ shàng tán bīng",
+      "meaning": "纸上谈兵",
+      "emoji": "📜"
+    },
+    {
+      "text": "指鹿为马",
+      "pinyin": "zhǐ lù wéi mǎ",
+      "meaning": "指鹿当马",
+      "emoji": "🦌"
+    },
+    {
+      "text": "四面楚歌",
+      "pinyin": "sì miàn chǔ gē",
+      "meaning": "四面楚歌",
+      "emoji": "🎵"
+    },
+    {
+      "text": "草木皆兵",
+      "pinyin": "cǎo mù jiē bīng",
+      "meaning": "草木都像兵",
+      "emoji": "🌿"
+    },
+    {
+      "text": "狡兔三窟",
+      "pinyin": "jiǎo tù sān kū",
+      "meaning": "狡猾兔子三窝",
+      "emoji": "🐰"
+    },
+    {
+      "text": "兔死狐悲",
+      "pinyin": "tù sǐ hú bēi",
+      "meaning": "兔死狐狸悲",
+      "emoji": "🦊"
+    },
+    {
+      "text": "鹤立鸡群",
+      "pinyin": "hè lì jī qún",
+      "meaning": "鹤在鸡群",
+      "emoji": "🦩"
+    },
+    {
+      "text": "龙腾虎跃",
+      "pinyin": "lóng téng hǔ yuè",
+      "meaning": "龙跳虎跃",
+      "emoji": "🐲"
+    },
+    {
+      "text": "虎视眈眈",
+      "pinyin": "hǔ shì dān dān",
+      "meaning": "虎眼看",
+      "emoji": "🐯"
+    },
+    {
+      "text": "狼狈为奸",
+      "pinyin": "láng bèi wéi jiān",
+      "meaning": "狼狈干坏事",
+      "emoji": "🐺"
+    },
+    {
+      "text": "狐朋狗友",
+      "pinyin": "hú péng gǒu yǒu",
+      "meaning": "狐狸朋友",
+      "emoji": "🦊"
+    },
+    {
+      "text": "牛刀小试",
+      "pinyin": "niú dāo xiǎo shì",
+      "meaning": "牛刀小用",
+      "emoji": "🐂"
+    },
+    {
+      "text": "杀鸡取卵",
+      "pinyin": "shā jī qǔ luǎn",
+      "meaning": "杀鸡取蛋",
+      "emoji": "🐔"
+    },
+    {
+      "text": "鹤发童颜",
+      "pinyin": "hè fà tóng yán",
+      "meaning": "白发年轻面",
+      "emoji": "🦩"
+    },
+    {
+      "text": "虎背熊腰",
+      "pinyin": "hǔ bèi xióng yāo",
+      "meaning": "虎背熊腰",
+      "emoji": "🐻"
+    },
+    {
+      "text": "龙飞凤舞",
+      "pinyin": "lóng fēi fèng wǔ",
+      "meaning": "龙飞凤舞",
+      "emoji": "🐲"
+    },
+    {
+      "text": "鸡飞狗跳",
+      "pinyin": "jī fēi gǒu tiào",
+      "meaning": "鸡飞狗跳",
+      "emoji": "🐶"
+    },
+    {
+      "text": "闻鸡起舞",
+      "pinyin": "wén jī qǐ wǔ",
+      "meaning": "听鸡起床练剑",
+      "emoji": "🐔"
+    },
+    {
+      "text": "三顾茅庐",
+      "pinyin": "sān gù máo lú",
+      "meaning": "三次拜访草庐",
+      "emoji": "🏡"
+    },
+    {
+      "text": "望梅止渴",
+      "pinyin": "wàng méi zhǐ kě",
+      "meaning": "望梅止渴",
+      "emoji": "🍑"
+    },
+    {
+      "text": "画饼充饥",
+      "pinyin": "huà bǐng chōng jī",
+      "meaning": "画饼充饥",
+      "emoji": "🥞"
+    },
+    {
+      "text": "聚精会神",
+      "pinyin": "jù jīng huì shén",
+      "meaning": "集中精神",
+      "emoji": "🎯"
+    },
+    {
+      "text": "专心致志",
+      "pinyin": "zhuān xīn zhì zhì",
+      "meaning": "一心一意",
+      "emoji": "💖"
+    },
+    {
+      "text": "丢三落四",
+      "pinyin": "diū sān là sì",
+      "meaning": "粗心大意",
+      "emoji": "📚"
+    },
+    {
+      "text": "粗心大意",
+      "pinyin": "cū xīn dà yi",
+      "meaning": "不仔细",
+      "emoji": "🔍"
+    },
+    {
+      "text": "一丝不苟",
+      "pinyin": "yì sī bù gǒu",
+      "meaning": "非常认真",
+      "emoji": "📏"
+    },
+    {
+      "text": "持之以恒",
+      "pinyin": "chí zhī yǐ héng",
+      "meaning": "坚持到底",
+      "emoji": "🎯"
+    },
+    {
+      "text": "半途而废",
+      "pinyin": "bàn tú ér fèi",
+      "meaning": "半途放弃",
+      "emoji": "🚶"
+    },
+    {
+      "text": "废寝忘食",
+      "pinyin": "fèi qǐn wàng shí",
+      "meaning": "忘了睡觉吃饭",
+      "emoji": "🤰"
+    },
+    {
+      "text": "凿壁偷光",
+      "pinyin": "záo bì tōu guāng",
+      "meaning": "凿墙借光",
+      "emoji": "💡"
+    },
+    {
+      "text": "囊萤映雪",
+      "pinyin": "náng yíng yìng xuě",
+      "meaning": "借萤雪光学习",
+      "emoji": "✨"
+    },
+    {
+      "text": "悬梁刺股",
+      "pinyin": "xuán liáng cì gǔ",
+      "meaning": "挂梁扎腿防困",
+      "emoji": "🎯"
+    },
+    {
+      "text": "韦编三绝",
+      "pinyin": "wéi biān sān jué",
+      "meaning": "书编断了三次",
+      "emoji": "📜"
+    },
+    {
+      "text": "悬头刺股",
+      "pinyin": "xuán tóu cì gǔ",
+      "meaning": "同悬梁刺股",
+      "emoji": "🎯"
+    },
+    {
+      "text": "手不释卷",
+      "pinyin": "shǒu bú shì juàn",
+      "meaning": "手里不放下书",
+      "emoji": "📖"
+    },
+    {
+      "text": "哀哀父母",
+      "pinyin": "āi āi fù mǔ",
+      "meaning": "可哀呀可哀，我的父母啊",
+      "emoji": ""
+    },
+    {
+      "text": "哀哀欲绝",
+      "pinyin": "āi āi yù jué",
+      "meaning": "哀哀极度悲哀；绝断气，死",
+      "emoji": ""
+    },
+    {
+      "text": "哀兵必胜",
+      "pinyin": "āi bīng bì shèng",
+      "meaning": "原意是力量相当的两军对阵，悲愤的一方获得胜利◇指",
+      "emoji": ""
+    },
+    {
+      "text": "哀而不伤",
+      "pinyin": "āi ér bù shāng",
+      "meaning": "哀悲哀；伤伤害",
+      "emoji": ""
+    },
+    {
+      "text": "哀感天地",
+      "pinyin": "āi gǎn tiān dì",
+      "meaning": "形容极其哀痛，使天地都为之感动",
+      "emoji": ""
+    },
+    {
+      "text": "哀感顽艳",
+      "pinyin": "āi gǎn wán yàn",
+      "meaning": "顽愚顽",
+      "emoji": ""
+    },
+    {
+      "text": "哀感中年",
+      "pinyin": "āi gǎn zhōng nián",
+      "meaning": "形容人到中年对亲友离别的伤感情绪",
+      "emoji": ""
+    },
+    {
+      "text": "哀告宾服",
+      "pinyin": "āi gào bīn fú",
+      "meaning": "宾服古指诸侯或边远部落按时朝贡，表示依服、服从◇",
+      "emoji": ""
+    },
+    {
+      "text": "哀鸿遍地",
+      "pinyin": "āi hóng biàn dì",
+      "meaning": "哀鸿哀鸣的鸿雁",
+      "emoji": ""
+    },
+    {
+      "text": "哀鸿遍野",
+      "pinyin": "āi hóng biàn yě",
+      "meaning": "哀鸿哀鸣的鸿雁",
+      "emoji": ""
+    },
+    {
+      "text": "哀毁骨立",
+      "pinyin": "āi huǐ gǔ lì",
+      "meaning": "哀悲哀；毁损坏身体；骨立形容极瘦，只剩下骨架",
+      "emoji": ""
+    },
+    {
+      "text": "哀毁瘠立",
+      "pinyin": "āi huǐ jí lì",
+      "meaning": "旧时形容在父母丧中因过度悲伤而瘦得只剩一把骨头",
+      "emoji": ""
+    },
+    {
+      "text": "哀梨蒸食",
+      "pinyin": "āi lí zhēng shí",
+      "meaning": "将哀梨蒸着吃",
+      "emoji": ""
+    },
+    {
+      "text": "哀声叹气",
+      "pinyin": "āi shēng tàn qì",
+      "meaning": "因伤感郁闷或悲痛而发出叹息的声音",
+      "emoji": ""
+    },
+    {
+      "text": "哀丝豪竹",
+      "pinyin": "āi sī háo zhú",
+      "meaning": "丝指弦乐器；竹指管乐器；豪竹粗大的竹管制成的乐器",
+      "emoji": ""
+    },
+    {
+      "text": "哀思如潮",
+      "pinyin": "āi sī rú cháo",
+      "meaning": "哀伤的思绪如同潮涌一般",
+      "emoji": ""
+    },
+    {
+      "text": "哀天叫地",
+      "pinyin": "āi tiān jiào dì",
+      "meaning": "哀悲哀",
+      "emoji": ""
+    },
+    {
+      "text": "哀痛欲绝",
+      "pinyin": "āi tòng yù jué",
+      "meaning": "伤心得要死",
+      "emoji": ""
+    },
+    {
+      "text": "唉声叹气",
+      "pinyin": "āi shēng tàn qì",
+      "meaning": "因伤感郁闷或悲痛而发出叹息的声音",
+      "emoji": ""
+    },
+    {
+      "text": "挨风缉缝",
+      "pinyin": "āi fēng jī fèng",
+      "meaning": "比喻为了达到某种目的而找门路",
+      "emoji": ""
+    },
+    {
+      "text": "挨家挨户",
+      "pinyin": "āi jiā āi hù",
+      "meaning": "每家每户，户户不漏",
+      "emoji": ""
+    },
+    {
+      "text": "挨肩并足",
+      "pinyin": "āi jiān bìng zú",
+      "meaning": "形容人群拥挤",
+      "emoji": ""
+    },
+    {
+      "text": "挨肩擦膀",
+      "pinyin": "āi jiān cā bǎng",
+      "meaning": "指身体相贴近",
+      "emoji": ""
+    },
+    {
+      "text": "挨肩擦背",
+      "pinyin": "āi jiān cā bèi",
+      "meaning": "肩挨肩，背擦背",
+      "emoji": ""
+    },
+    {
+      "text": "挨肩擦脸",
+      "pinyin": "āi jiān cā liǎn",
+      "meaning": "挨靠近",
+      "emoji": ""
+    },
+    {
+      "text": "挨肩搭背",
+      "pinyin": "āi jiān dā bèi",
+      "meaning": "挨肩肩和肩相靠",
+      "emoji": ""
+    },
+    {
+      "text": "挨肩迭背",
+      "pinyin": "āi jiān dié bèi",
+      "meaning": "形容人群拥挤",
+      "emoji": ""
+    },
+    {
+      "text": "挨肩叠背",
+      "pinyin": "āi jiān dié bèi",
+      "meaning": "形容人群拥挤",
+      "emoji": ""
+    },
+    {
+      "text": "挨门挨户",
+      "pinyin": "āi mén āi hù",
+      "meaning": "挨按照顺序",
+      "emoji": ""
+    },
+    {
+      "text": "挨门逐户",
+      "pinyin": "āi mén zhú hù",
+      "meaning": "挨家挨户，一家也没有漏掉",
+      "emoji": ""
+    },
+    {
+      "text": "挨三顶五",
+      "pinyin": "āi sān dǐng wǔ",
+      "meaning": "形容人多，连接不断",
+      "emoji": ""
+    },
+    {
+      "text": "挨山塞海",
+      "pinyin": "āi shān sè hǎi",
+      "meaning": "形容人极多而拥挤不堪",
+      "emoji": ""
+    },
+    {
+      "text": "捱风缉缝",
+      "pinyin": "ái fēng jī fèng",
+      "meaning": "指多方钻营，找门路",
+      "emoji": ""
+    },
+    {
+      "text": "捱三顶四",
+      "pinyin": "ái sān dǐng sì",
+      "meaning": "形容人群拥挤，接连不断",
+      "emoji": ""
+    },
+    {
+      "text": "捱三顶五",
+      "pinyin": "ái sān dǐng wǔ",
+      "meaning": "形容人群拥挤，接连不断",
+      "emoji": ""
+    }
+  ]
+}

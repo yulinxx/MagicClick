@@ -1,0 +1,400 @@
+{
+  "schema": "v1",
+  "language": "zh",
+  "topic": "idioms",
+  "level": 5,
+  "label": "学成语 · L5",
+  "playType": "word",
+  "items": [
+    {
+      "text": "拔毛连茹",
+      "pinyin": "bá máo lián rú",
+      "meaning": "比喻互相推荐，用一个人就连带引进许多人",
+      "emoji": ""
+    },
+    {
+      "text": "拔茅连茹",
+      "pinyin": "bá máo lián rú",
+      "meaning": "茅白茅，一种多年生的草；茹植物根部互相牵连的样子",
+      "emoji": ""
+    },
+    {
+      "text": "拔苗助长",
+      "pinyin": "bá miáo zhù zhǎng",
+      "meaning": "比喻违反事物发展的客观规律，急于求成，反而坏事",
+      "emoji": ""
+    },
+    {
+      "text": "拔群出萃",
+      "pinyin": "bá qún chū cuì",
+      "meaning": "高出众人",
+      "emoji": ""
+    },
+    {
+      "text": "拔山超海",
+      "pinyin": "bá shān chāo hǎi",
+      "meaning": "拔起高山，超越大海",
+      "emoji": ""
+    },
+    {
+      "text": "拔山盖世",
+      "pinyin": "bá shān gài shì",
+      "meaning": "盖世超越天下人，世上第一",
+      "emoji": ""
+    },
+    {
+      "text": "拔山举鼎",
+      "pinyin": "bá shān jǔ dǐng",
+      "meaning": "形容力量超人或气势雄伟",
+      "emoji": ""
+    },
+    {
+      "text": "拔山扛鼎",
+      "pinyin": "bá shān káng dǐng",
+      "meaning": "扛双手举起",
+      "emoji": ""
+    },
+    {
+      "text": "拔十得五",
+      "pinyin": "bá shí dé wǔ",
+      "meaning": "拔盐，推荐",
+      "emoji": ""
+    },
+    {
+      "text": "拔十失五",
+      "pinyin": "bá shí shī wǔ",
+      "meaning": "指盐人才而失其半数",
+      "emoji": ""
+    },
+    {
+      "text": "拔树撼山",
+      "pinyin": "bá shù hàn shān",
+      "meaning": "拔起大树，摇动高山",
+      "emoji": ""
+    },
+    {
+      "text": "拔树搜根",
+      "pinyin": "bá shù sōu gēn",
+      "meaning": "比喻追究到底，彻底查问",
+      "emoji": ""
+    },
+    {
+      "text": "拔树寻根",
+      "pinyin": "bá shù xún gēn",
+      "meaning": "比喻追究到底",
+      "emoji": ""
+    },
+    {
+      "text": "拔犀擢象",
+      "pinyin": "bá xī zhuó xiàng",
+      "meaning": "擢提升",
+      "emoji": ""
+    },
+    {
+      "text": "拔辖投井",
+      "pinyin": "bá xiá tóu jǐng",
+      "meaning": "辖，车轴两端的键",
+      "emoji": ""
+    },
+    {
+      "text": "拔新领异",
+      "pinyin": "bá xīn lǐng yì",
+      "meaning": "拔抽出；新新意；领具有；异指独特之处",
+      "emoji": ""
+    },
+    {
+      "text": "拔宅飞升",
+      "pinyin": "bá zhái fēi shēng",
+      "meaning": "拔拔起；宅住宅",
+      "emoji": ""
+    },
+    {
+      "text": "拔宅上升",
+      "pinyin": "bá zhái shàng shēng",
+      "meaning": "拔拔起；宅住宅",
+      "emoji": ""
+    },
+    {
+      "text": "拔赵易汉",
+      "pinyin": "bá zhào yì hàn",
+      "meaning": "用以比喻偷换取胜或战胜、胜利之典",
+      "emoji": ""
+    },
+    {
+      "text": "拔帜树帜",
+      "pinyin": "bá zhì shù zhì",
+      "meaning": "用以比喻偷换取胜或战胜、胜利之典",
+      "emoji": ""
+    },
+    {
+      "text": "拔帜易帜",
+      "pinyin": "bá zhì yì zhì",
+      "meaning": "帜旗帜；易换",
+      "emoji": ""
+    },
+    {
+      "text": "跋胡痜尾",
+      "pinyin": "bá hú tū wěi",
+      "meaning": "比喻进退两难",
+      "emoji": ""
+    },
+    {
+      "text": "跋扈飞扬",
+      "pinyin": "bá hù fēi yáng",
+      "meaning": "指骄横放肆",
+      "emoji": ""
+    },
+    {
+      "text": "跋扈自恣",
+      "pinyin": "bá hù zì zì",
+      "meaning": "形容为所欲为，无所忌惮",
+      "emoji": ""
+    },
+    {
+      "text": "跋扈恣睢",
+      "pinyin": "bá hù zì suī",
+      "meaning": "指专横强暴，为所欲为",
+      "emoji": ""
+    },
+    {
+      "text": "跋来报往",
+      "pinyin": "bá lái bào wǎng",
+      "meaning": "匆匆地跑来跑去",
+      "emoji": ""
+    },
+    {
+      "text": "跋履山川",
+      "pinyin": "bá lǚ shān chuān",
+      "meaning": "形容远道奔波之苦",
+      "emoji": ""
+    },
+    {
+      "text": "跋前踕后",
+      "pinyin": "bá qián jié hòu",
+      "meaning": "同跋胡痜尾”",
+      "emoji": ""
+    },
+    {
+      "text": "跋前痜后",
+      "pinyin": "bá qián tū hòu",
+      "meaning": "同跋胡痜尾”",
+      "emoji": ""
+    },
+    {
+      "text": "跋前踬后",
+      "pinyin": "bá qián zhì hòu",
+      "meaning": "跋踩；踬被绊倒",
+      "emoji": ""
+    },
+    {
+      "text": "跋山涉川",
+      "pinyin": "bá shān shè chuān",
+      "meaning": "形容远道奔波之苦",
+      "emoji": ""
+    },
+    {
+      "text": "跋山涉水",
+      "pinyin": "bá shān shè shuǐ",
+      "meaning": "跋山翻过山岭；涉水用脚趟着水渡过大河",
+      "emoji": ""
+    },
+    {
+      "text": "跋涉山川",
+      "pinyin": "bá shè shān chuān",
+      "meaning": "形容远道奔波之苦",
+      "emoji": ""
+    },
+    {
+      "text": "把臂入林",
+      "pinyin": "bǎ bì rù lín",
+      "meaning": "把指挽着；林山林",
+      "emoji": ""
+    },
+    {
+      "text": "把臂徐去",
+      "pinyin": "bǎ bì xú qù",
+      "meaning": "互相挽着胳膊慢慢离开",
+      "emoji": ""
+    },
+    {
+      "text": "把持不定",
+      "pinyin": "bǎ chí bú dìng",
+      "meaning": "没有明确的主见，游移反复",
+      "emoji": ""
+    },
+    {
+      "text": "把饭叫饥",
+      "pinyin": "bǎ fàn jiào jī",
+      "meaning": "比喻多此一举",
+      "emoji": ""
+    },
+    {
+      "text": "把酒持螯",
+      "pinyin": "bǎ jiǔ chí áo",
+      "meaning": "手持蟹螯饮酒",
+      "emoji": ""
+    },
+    {
+      "text": "把素持斋",
+      "pinyin": "bǎ sù chí zhāi",
+      "meaning": "把遵守",
+      "emoji": ""
+    },
+    {
+      "text": "把玩无厌",
+      "pinyin": "bǎ wán wú yàn",
+      "meaning": "拿着赏玩，不觉厌倦",
+      "emoji": ""
+    },
+    {
+      "text": "把薪助火",
+      "pinyin": "bǎ xīn zhù huǒ",
+      "meaning": "把握住",
+      "emoji": ""
+    },
+    {
+      "text": "罢黜百家",
+      "pinyin": "bà chù bǎi jiā",
+      "meaning": "罢黜废弃不用",
+      "emoji": ""
+    },
+    {
+      "text": "霸道横行",
+      "pinyin": "bà dào héng xíng",
+      "meaning": "犹言横行霸道",
+      "emoji": ""
+    },
+    {
+      "text": "霸陵醉尉",
+      "pinyin": "bà líng zuì wèi",
+      "meaning": "形容失官之后受人侵辱",
+      "emoji": ""
+    },
+    {
+      "text": "霸王别姬",
+      "pinyin": "bà wáng bié jī",
+      "meaning": "姬指西楚霸王项羽的宠妾虞姬",
+      "emoji": ""
+    },
+    {
+      "text": "霸王风月",
+      "pinyin": "bà wáng fēng yuè",
+      "meaning": "比喻用粗暴的态度对待幽雅的事情",
+      "emoji": ""
+    },
+    {
+      "text": "白白朱朱",
+      "pinyin": "bái bái zhū zhū",
+      "meaning": "白的白，红的红",
+      "emoji": ""
+    },
+    {
+      "text": "白璧青蝇",
+      "pinyin": "bái bì qīng yíng",
+      "meaning": "白璧洁白的玉，比喻清白的人",
+      "emoji": ""
+    },
+    {
+      "text": "白璧三献",
+      "pinyin": "bái bì sān xiàn",
+      "meaning": "楚人和氏得玉璞，两献楚王，两遭刖足",
+      "emoji": ""
+    },
+    {
+      "text": "白璧微瑕",
+      "pinyin": "bái bì wēi xiá",
+      "meaning": "洁白的玉上有些羞点",
+      "emoji": ""
+    },
+    {
+      "text": "白璧无瑕",
+      "pinyin": "bái bì wú xiá",
+      "meaning": "洁白的美玉上面没有一点羞",
+      "emoji": ""
+    },
+    {
+      "text": "白草黄云",
+      "pinyin": "bái cǎo huáng yún",
+      "meaning": "形容边塞秋季的荒凉景象",
+      "emoji": ""
+    },
+    {
+      "text": "白齿青眉",
+      "pinyin": "bái chǐ qīng méi",
+      "meaning": "指青少年时期",
+      "emoji": ""
+    },
+    {
+      "text": "白藋同心",
+      "pinyin": "bái diào tóng xīn",
+      "meaning": "犹言心如野草",
+      "emoji": ""
+    },
+    {
+      "text": "白丁俗客",
+      "pinyin": "bái dīng sú kè",
+      "meaning": "白丁没有功名的平民",
+      "emoji": ""
+    },
+    {
+      "text": "白发苍苍",
+      "pinyin": "bái fà cāng cāng",
+      "meaning": "苍苍灰白色",
+      "emoji": ""
+    },
+    {
+      "text": "白发苍颜",
+      "pinyin": "bái fà cāng yán",
+      "meaning": "头发已白，脸色灰暗",
+      "emoji": ""
+    },
+    {
+      "text": "白发丹心",
+      "pinyin": "bái fà dān xīn",
+      "meaning": "丹心赤诚之心",
+      "emoji": ""
+    },
+    {
+      "text": "白发红颜",
+      "pinyin": "bái fà hóng yán",
+      "meaning": "头发斑白而脸色红润",
+      "emoji": ""
+    },
+    {
+      "text": "白发千丈",
+      "pinyin": "bái fà qiān zhàng",
+      "meaning": "形容头发既白且长，表示人因愁思过重而容颜衰老",
+      "emoji": ""
+    },
+    {
+      "text": "白发青衫",
+      "pinyin": "bái fà qīng shān",
+      "meaning": "青衫无功名者的服饰",
+      "emoji": ""
+    },
+    {
+      "text": "白发朱颜",
+      "pinyin": "bái fà zhū yán",
+      "meaning": "颜脸色",
+      "emoji": ""
+    },
+    {
+      "text": "白饭青刍",
+      "pinyin": "bái fàn qīng chú",
+      "meaning": "白饭供客，青草喂马",
+      "emoji": ""
+    },
+    {
+      "text": "白骨露野",
+      "pinyin": "bái gǔ lù yě",
+      "meaning": "露暴露",
+      "emoji": ""
+    },
+    {
+      "text": "白骨再肉",
+      "pinyin": "bái gǔ zài ròu",
+      "meaning": "白骨上再生出肉来",
+      "emoji": ""
+    }
+  ]
+}

@@ -647,7 +647,7 @@ const chinesePoems = {
     ]
 };
 
-// 按语言分组的主题数据
+// 按语言分组的主题数据（种子数据 + fallback）
 const topicsByLanguage = {
     en: [englishAlphabet, englishWords, englishSentences],
     zh: [chinesePinyin, chineseChars, chineseWords, chineseAntonyms, chineseSynonyms, chineseIdioms, chinesePhrases, chinesePoems]
@@ -655,4 +655,5 @@ const topicsByLanguage = {
 
 // 显式暴露到 window，供 ui.js / game.js 等 IIFE 模块访问
 // （const/let/var 在 script 标签里不会自动挂到 window）
+// data-loader.js 加载后会自动用分片数据替换这里的内容（如可用）
 window.topicsByLanguage = topicsByLanguage;

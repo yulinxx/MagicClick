@@ -1,0 +1,397 @@
+{
+  "schema": "manifest-v1",
+  "version": 2,
+  "generatedAt": "2026-12-02",
+  "description": "趣味学习乐园 主题 × 等级 数据索引。每个主题分 10 级，逐级递进。单文件控制在 200-400 条，便于按需加载。",
+  "languages": {
+    "zh": {
+      "label": "中文",
+      "nativeName": "中文",
+      "topics": {
+        "chars": {
+          "label": "学汉字",
+          "icon": "🀄",
+          "emoji": "⛵",
+          "playType": "single",
+          "totalItems": 3488,
+          "totalLevels": 18,
+          "levels": [
+            {
+              "level": 1,
+              "file": "zh/chars_L01.json",
+              "count": 200,
+              "anchor": "象形启蒙 · 生活最常见"
+            },
+            {
+              "level": 2,
+              "file": "zh/chars_L02.json",
+              "count": 200,
+              "anchor": "人教版一年级 · 上"
+            },
+            {
+              "level": 3,
+              "file": "zh/chars_L03.json",
+              "count": 200,
+              "anchor": "人教版一年级 · 下"
+            },
+            {
+              "level": 4,
+              "file": "zh/chars_L04.json",
+              "count": 200,
+              "anchor": "人教版二年级 · 上"
+            },
+            {
+              "level": 5,
+              "file": "zh/chars_L05.json",
+              "count": 200,
+              "anchor": "人教版二年级 · 下"
+            },
+            {
+              "level": 6,
+              "file": "zh/chars_L06.json",
+              "count": 200,
+              "anchor": "人教版三年级"
+            },
+            {
+              "level": 7,
+              "file": "zh/chars_L07.json",
+              "count": 200,
+              "anchor": "人教版四年级 · 常用字扩展"
+            },
+            {
+              "level": 8,
+              "file": "zh/chars_L08.json",
+              "count": 200,
+              "anchor": "人教版五年级 · 通用字表"
+            },
+            {
+              "level": 9,
+              "file": "zh/chars_L09.json",
+              "count": 200,
+              "anchor": "人教版六年级 · 通用字表二级"
+            },
+            {
+              "level": 10,
+              "file": "zh/chars_L10.json",
+              "count": 200,
+              "anchor": "初中常用 + 文言入门"
+            },
+            {
+              "level": 11,
+              "file": "zh/chars_L11.json",
+              "count": 200,
+              "anchor": "L11"
+            },
+            {
+              "level": 12,
+              "file": "zh/chars_L12.json",
+              "count": 200,
+              "anchor": "L12"
+            },
+            {
+              "level": 13,
+              "file": "zh/chars_L13.json",
+              "count": 200,
+              "anchor": "L13"
+            },
+            {
+              "level": 14,
+              "file": "zh/chars_L14.json",
+              "count": 200,
+              "anchor": "L14"
+            },
+            {
+              "level": 15,
+              "file": "zh/chars_L15.json",
+              "count": 200,
+              "anchor": "L15"
+            },
+            {
+              "level": 16,
+              "file": "zh/chars_L16.json",
+              "count": 200,
+              "anchor": "L16"
+            },
+            {
+              "level": 17,
+              "file": "zh/chars_L17.json",
+              "count": 200,
+              "anchor": "L17"
+            },
+            {
+              "level": 18,
+              "file": "zh/chars_L18.json",
+              "count": 88,
+              "anchor": "L18"
+            }
+          ],
+          "id": "zh-chars"
+        },
+        "words": {
+          "label": "学词语",
+          "icon": "📖",
+          "emoji": "🛳️",
+          "playType": "word",
+          "totalItems": 1459,
+          "totalLevels": 8,
+          "levels": [
+            {
+              "level": 1,
+              "file": "zh/words_L01.json",
+              "count": 200,
+              "anchor": "叠词 + 亲属称谓 + 日常问候"
+            },
+            {
+              "level": 2,
+              "file": "zh/words_L02.json",
+              "count": 200,
+              "anchor": "两字实物名词（自然/家庭/学校）"
+            },
+            {
+              "level": 3,
+              "file": "zh/words_L03.json",
+              "count": 200,
+              "anchor": "L3"
+            },
+            {
+              "level": 4,
+              "file": "zh/words_L04.json",
+              "count": 200,
+              "anchor": "L4"
+            },
+            {
+              "level": 5,
+              "file": "zh/words_L05.json",
+              "count": 200,
+              "anchor": "L5"
+            },
+            {
+              "level": 6,
+              "file": "zh/words_L06.json",
+              "count": 200,
+              "anchor": "L6"
+            },
+            {
+              "level": 7,
+              "file": "zh/words_L07.json",
+              "count": 200,
+              "anchor": "L7"
+            },
+            {
+              "level": 8,
+              "file": "zh/words_L08.json",
+              "count": 59,
+              "anchor": "L8"
+            }
+          ],
+          "id": "zh-words"
+        },
+        "antonyms": {
+          "label": "学反义词",
+          "icon": "↔️",
+          "emoji": "🎮",
+          "playType": "pair",
+          "pairMode": "antonym",
+          "totalItems": 64,
+          "totalLevels": 2,
+          "levels": [
+            {
+              "level": 1,
+              "file": "zh/antonyms_L01.json",
+              "count": 60,
+              "anchor": "单字 · 物理属性（大/小、上/下、冷/热）"
+            },
+            {
+              "level": 2,
+              "file": "zh/antonyms_L02.json",
+              "count": 4,
+              "anchor": "单字 · 动作（来/去、开/关、笑/哭）"
+            }
+          ],
+          "id": "zh-antonyms"
+        },
+        "synonyms": {
+          "label": "学同义词",
+          "icon": "✨",
+          "emoji": "🌟",
+          "playType": "pair",
+          "pairMode": "synonym",
+          "totalItems": 50,
+          "totalLevels": 1,
+          "levels": [
+            {
+              "level": 1,
+              "file": "zh/synonyms_L01.json",
+              "count": 50,
+              "anchor": "单字 · 基础同义（大/巨、小/微、好/佳）"
+            }
+          ],
+          "id": "zh-synonyms"
+        },
+        "idioms": {
+          "label": "学成语",
+          "icon": "🎋",
+          "emoji": "🐉",
+          "playType": "word",
+          "totalItems": 465,
+          "totalLevels": 5,
+          "levels": [
+            {
+              "level": 1,
+              "file": "zh/idioms_L01.json",
+              "count": 100,
+              "anchor": "故事性启蒙成语（画蛇添足、亡羊补牢）"
+            },
+            {
+              "level": 2,
+              "file": "zh/idioms_L02.json",
+              "count": 100,
+              "anchor": "一年级课标成语"
+            },
+            {
+              "level": 3,
+              "file": "zh/idioms_L03.json",
+              "count": 100,
+              "anchor": "二年级课标成语"
+            },
+            {
+              "level": 4,
+              "file": "zh/idioms_L04.json",
+              "count": 100,
+              "anchor": "三年级课标成语"
+            },
+            {
+              "level": 5,
+              "file": "zh/idioms_L05.json",
+              "count": 65,
+              "anchor": "四年级课标成语"
+            }
+          ],
+          "id": "zh-idioms"
+        },
+        "phrases": {
+          "label": "词句组合",
+          "icon": "💝",
+          "emoji": "🎁",
+          "playType": "phrase",
+          "totalItems": 24,
+          "totalLevels": 1,
+          "levels": [
+            {
+              "level": 1,
+              "file": "zh/phrases_L01.json",
+              "count": 24,
+              "anchor": "主谓短句（太阳出来了、花儿开了）"
+            }
+          ],
+          "id": "zh-phrases"
+        },
+        "poems": {
+          "label": "学古诗",
+          "icon": "📜",
+          "emoji": "📜",
+          "playType": "phrase",
+          "playMode": "static-order",
+          "totalItems": 19,
+          "totalLevels": 1,
+          "levels": [
+            {
+              "level": 1,
+              "file": "zh/poems_L01.json",
+              "count": 19,
+              "anchor": "蒙学古诗（咏鹅、静夜思…）"
+            }
+          ],
+          "id": "zh-poems"
+        },
+        "pinyin": {
+          "label": "学拼音",
+          "icon": "🔡",
+          "emoji": "🚂",
+          "playType": "single",
+          "totalItems": 81,
+          "totalLevels": 3,
+          "id": "zh-pinyin",
+          "levels": [
+            {
+              "level": 1,
+              "file": "zh/pinyin_L01.json",
+              "count": 27,
+              "anchor": "L1"
+            },
+            {
+              "level": 2,
+              "file": "zh/pinyin_L02.json",
+              "count": 27,
+              "anchor": "L2"
+            },
+            {
+              "level": 3,
+              "file": "zh/pinyin_L03.json",
+              "count": 27,
+              "anchor": "L3"
+            }
+          ]
+        }
+      }
+    },
+    "en": {
+      "label": "English",
+      "nativeName": "English",
+      "topics": {
+        "alphabet": {
+          "label": "学字母",
+          "icon": "🔤",
+          "emoji": "✈️",
+          "playType": "single",
+          "totalItems": 26,
+          "totalLevels": 1,
+          "id": "en-alphabet",
+          "levels": [
+            {
+              "level": 1,
+              "file": "en/alphabet_L01.json",
+              "count": 26,
+              "anchor": "L1"
+            }
+          ]
+        },
+        "words": {
+          "label": "学单词",
+          "icon": "📝",
+          "emoji": "🚀",
+          "playType": "word",
+          "totalItems": 144,
+          "totalLevels": 1,
+          "levels": [
+            {
+              "level": 1,
+              "file": "en/words_L01.json",
+              "count": 144,
+              "anchor": "启蒙 · 动物 / 水果 / 颜色"
+            }
+          ],
+          "id": "en-words"
+        },
+        "sentences": {
+          "label": "日常口语",
+          "icon": "💬",
+          "emoji": "💬",
+          "playType": "sentence",
+          "playMode": "static-order",
+          "totalItems": 44,
+          "totalLevels": 1,
+          "levels": [
+            {
+              "level": 1,
+              "file": "en/sentences_L01.json",
+              "count": 44,
+              "anchor": "问候 + 简单答语"
+            }
+          ],
+          "id": "en-sentences"
+        }
+      }
+    }
+  }
+}

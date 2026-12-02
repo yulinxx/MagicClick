@@ -1,0 +1,154 @@
+{
+  "schema": "v1",
+  "language": "zh",
+  "topic": "phrases",
+  "level": 1,
+  "label": "词句组合 · L1",
+  "playType": "phrase",
+  "items": [
+    {
+      "text": "太阳出来了",
+      "pinyin": "tài yáng chū lái le",
+      "meaning": "太阳☀️",
+      "emoji": "☀️"
+    },
+    {
+      "text": "花儿开了",
+      "pinyin": "huā ér kāi le",
+      "meaning": "花🌸",
+      "emoji": "🌸"
+    },
+    {
+      "text": "小鸟飞了",
+      "pinyin": "xiǎo niǎo fēi le",
+      "meaning": "鸟🐦",
+      "emoji": "🐦"
+    },
+    {
+      "text": "下雨了",
+      "pinyin": "xià yǔ le",
+      "meaning": "雨🌧️",
+      "emoji": "🌧️"
+    },
+    {
+      "text": "下雪了",
+      "pinyin": "xià xuě le",
+      "meaning": "雪❄️",
+      "emoji": "❄️"
+    },
+    {
+      "text": "我是小学生",
+      "pinyin": "wǒ shì xiǎo xué shēng",
+      "meaning": "我👦",
+      "emoji": "👦"
+    },
+    {
+      "text": "我爱妈妈",
+      "pinyin": "wǒ ài mā ma",
+      "meaning": "爱❤️",
+      "emoji": "❤️"
+    },
+    {
+      "text": "我爱爸爸",
+      "pinyin": "wǒ ài bà ba",
+      "meaning": "爱❤️",
+      "emoji": "❤️"
+    },
+    {
+      "text": "好好学习",
+      "pinyin": "hǎo hào xué xí",
+      "meaning": "学📚",
+      "emoji": "📚"
+    },
+    {
+      "text": "天天向上",
+      "pinyin": "tiān tiān xiàng shàng",
+      "meaning": "上⬆️",
+      "emoji": "⬆️"
+    },
+    {
+      "text": "我喜欢吃苹果",
+      "pinyin": "wǒ xǐ huan chī píng guǒ",
+      "meaning": "苹果🍎",
+      "emoji": "🍎"
+    },
+    {
+      "text": "小猫在睡觉",
+      "pinyin": "xiǎo māo zài shuì jiào",
+      "meaning": "猫🐱",
+      "emoji": "🐱"
+    },
+    {
+      "text": "小狗跑很快",
+      "pinyin": "xiǎo gǒu pǎo hěn kuài",
+      "meaning": "狗🐶",
+      "emoji": "🐶"
+    },
+    {
+      "text": "大鱼在水里",
+      "pinyin": "dà yú zài shuǐ lǐ",
+      "meaning": "鱼🐟",
+      "emoji": "🐟"
+    },
+    {
+      "text": "月亮圆又圆",
+      "pinyin": "yuè liàng yuán yòu yuán",
+      "meaning": "月🌙",
+      "emoji": "🌙"
+    },
+    {
+      "text": "星星眨眼睛",
+      "pinyin": "xīng xīng zhǎ yǎn jīng",
+      "meaning": "星⭐",
+      "emoji": "⭐"
+    },
+    {
+      "text": "我们是朋友",
+      "pinyin": "wǒ men shì péng yǒu",
+      "meaning": "友🤝",
+      "emoji": "🤝"
+    },
+    {
+      "text": "老师真好",
+      "pinyin": "lǎo shī zhēn hǎo",
+      "meaning": "师👩‍🏫",
+      "emoji": "👩‍🏫"
+    },
+    {
+      "text": "校园真美丽",
+      "pinyin": "xiào yuán zhēn měi lì",
+      "meaning": "校🏫",
+      "emoji": "🏫"
+    },
+    {
+      "text": "春天来了",
+      "pinyin": "chūn tiān lái le",
+      "meaning": "春🌱",
+      "emoji": "🌱"
+    },
+    {
+      "text": "夏天很热",
+      "pinyin": "xià tiān hěn rè",
+      "meaning": "夏🌞",
+      "emoji": "🌞"
+    },
+    {
+      "text": "秋天丰收",
+      "pinyin": "qiū tiān fēng shōu",
+      "meaning": "秋🍂",
+      "emoji": "🍂"
+    },
+    {
+      "text": "冬天很冷",
+      "pinyin": "dōng tiān hěn lěng",
+      "meaning": "冬⛄",
+      "emoji": "⛄"
+    },
+    {
+      "text": "我长大了",
+      "pinyin": "wǒ zhǎng dà le",
+      "meaning": "长📈",
+      "emoji": "📈"
+    }
+  ]
+}

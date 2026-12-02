@@ -1,0 +1,1410 @@
+{
+  "schema": "v1",
+  "language": "zh",
+  "topic": "chars",
+  "level": 10,
+  "label": "学汉字 · L10",
+  "playType": "single",
+  "items": [
+    {
+      "text": "桌",
+      "trad": "桌",
+      "pinyin": "zhuō",
+      "meaning": "table, stand, desk, counter",
+      "emoji": ""
+    },
+    {
+      "text": "桐",
+      "trad": "桐",
+      "pinyin": "tóng",
+      "meaning": "Chinese wood-oil tree, Vernicia fordii",
+      "emoji": ""
+    },
+    {
+      "text": "桑",
+      "trad": "桑",
+      "pinyin": "sāng",
+      "meaning": "mulberry tree; surname",
+      "emoji": ""
+    },
+    {
+      "text": "档",
+      "trad": "檔",
+      "pinyin": "dàng",
+      "meaning": "shelve, frame; files, records; grade, level",
+      "emoji": ""
+    },
+    {
+      "text": "桥",
+      "trad": "橋",
+      "pinyin": "qiáo",
+      "meaning": "bridge; beam, crosspiece",
+      "emoji": ""
+    },
+    {
+      "text": "桦",
+      "trad": "樺",
+      "pinyin": "huà",
+      "meaning": "a type of birch tree",
+      "emoji": ""
+    },
+    {
+      "text": "桨",
+      "trad": "槳",
+      "pinyin": "jiǎng",
+      "meaning": "paddle, oar",
+      "emoji": ""
+    },
+    {
+      "text": "桩",
+      "trad": "樁",
+      "pinyin": "zhuāng",
+      "meaning": "stake, post; matter, affair",
+      "emoji": ""
+    },
+    {
+      "text": "桶",
+      "trad": "桶",
+      "pinyin": "tǒng",
+      "meaning": "bucket, pail, tub; can, cask, keg",
+      "emoji": ""
+    },
+    {
+      "text": "梁",
+      "trad": "梁",
+      "pinyin": "liáng",
+      "meaning": "bridge; beam, rafter; surname",
+      "emoji": ""
+    },
+    {
+      "text": "梅",
+      "trad": "梅",
+      "pinyin": "méi",
+      "meaning": "plum; prune; surname",
+      "emoji": ""
+    },
+    {
+      "text": "梆",
+      "trad": "梆",
+      "pinyin": "bāng",
+      "meaning": "a watchman's rattle",
+      "emoji": ""
+    },
+    {
+      "text": "梗",
+      "trad": "梗",
+      "pinyin": "gěng",
+      "meaning": "stem, branch; to hinder, to block",
+      "emoji": ""
+    },
+    {
+      "text": "梢",
+      "trad": "梢",
+      "pinyin": "shāo",
+      "meaning": "the tip of a branch; rudder",
+      "emoji": ""
+    },
+    {
+      "text": "梦",
+      "trad": "夢",
+      "pinyin": "mèng",
+      "meaning": "dream",
+      "emoji": ""
+    },
+    {
+      "text": "梧",
+      "trad": "梧",
+      "pinyin": "wú",
+      "meaning": "Chinese parasol tree, Sterculia platanifolia",
+      "emoji": ""
+    },
+    {
+      "text": "梨",
+      "trad": "梨",
+      "pinyin": "lí",
+      "meaning": "pear; opera",
+      "emoji": ""
+    },
+    {
+      "text": "梭",
+      "trad": "梭",
+      "pinyin": "suō",
+      "meaning": "a weaver's shuttle; to go back and forth",
+      "emoji": ""
+    },
+    {
+      "text": "梯",
+      "trad": "梯",
+      "pinyin": "tī",
+      "meaning": "ladder, steps, stairs",
+      "emoji": ""
+    },
+    {
+      "text": "械",
+      "trad": "械",
+      "pinyin": "xiè",
+      "meaning": "weapons; tools; instruments",
+      "emoji": ""
+    },
+    {
+      "text": "梳",
+      "trad": "梳",
+      "pinyin": "shū",
+      "meaning": "brush, comb",
+      "emoji": ""
+    },
+    {
+      "text": "检",
+      "trad": "檢",
+      "pinyin": "jiǎn",
+      "meaning": "to check, to examine, to inspect",
+      "emoji": ""
+    },
+    {
+      "text": "棉",
+      "trad": "棉",
+      "pinyin": "mián",
+      "meaning": "cotton; cotton-padded",
+      "emoji": ""
+    },
+    {
+      "text": "棋",
+      "trad": "棋",
+      "pinyin": "qí",
+      "meaning": "chess; any strategy game",
+      "emoji": ""
+    },
+    {
+      "text": "棍",
+      "trad": "棍",
+      "pinyin": "gùn",
+      "meaning": "stick, cudgel; scoundrel",
+      "emoji": ""
+    },
+    {
+      "text": "棒",
+      "trad": "棒",
+      "pinyin": "bàng",
+      "meaning": "stick, club; strong, smart; to hit",
+      "emoji": ""
+    },
+    {
+      "text": "棕",
+      "trad": "棕",
+      "pinyin": "zōng",
+      "meaning": "hemp palm; palm tree",
+      "emoji": ""
+    },
+    {
+      "text": "棘",
+      "trad": "棘",
+      "pinyin": "jí",
+      "meaning": "jujube tree; thorns, brambles",
+      "emoji": ""
+    },
+    {
+      "text": "棚",
+      "trad": "棚",
+      "pinyin": "péng",
+      "meaning": "shack, shed; tent, awning",
+      "emoji": ""
+    },
+    {
+      "text": "棠",
+      "trad": "棠",
+      "pinyin": "táng",
+      "meaning": "crabapple tree; wild plum",
+      "emoji": ""
+    },
+    {
+      "text": "棱",
+      "trad": "稜",
+      "pinyin": "léng",
+      "meaning": "squared timber; angle, corner, edge",
+      "emoji": ""
+    },
+    {
+      "text": "棵",
+      "trad": "棵",
+      "pinyin": "kē",
+      "meaning": "measure word for trees",
+      "emoji": ""
+    },
+    {
+      "text": "棺",
+      "trad": "棺",
+      "pinyin": "guān",
+      "meaning": "coffin",
+      "emoji": ""
+    },
+    {
+      "text": "椅",
+      "trad": "椅",
+      "pinyin": "yǐ",
+      "meaning": "chair, seat",
+      "emoji": ""
+    },
+    {
+      "text": "植",
+      "trad": "植",
+      "pinyin": "zhí",
+      "meaning": "tree, plant; to grow",
+      "emoji": ""
+    },
+    {
+      "text": "椎",
+      "trad": "椎",
+      "pinyin": "zhuī",
+      "meaning": "spine, vertebra; hammer, mallet",
+      "emoji": ""
+    },
+    {
+      "text": "椒",
+      "trad": "椒",
+      "pinyin": "jiāo",
+      "meaning": "pepper, spice",
+      "emoji": ""
+    },
+    {
+      "text": "椭",
+      "trad": "橢",
+      "pinyin": "tuǒ",
+      "meaning": "elliptical, oval-shaped; tubular",
+      "emoji": ""
+    },
+    {
+      "text": "椰",
+      "trad": "椰",
+      "pinyin": "yē",
+      "meaning": "palm tree, coconut tree",
+      "emoji": ""
+    },
+    {
+      "text": "椿",
+      "trad": "椿",
+      "pinyin": "chūn",
+      "meaning": "Chinese toon tree; father (poetic)",
+      "emoji": ""
+    },
+    {
+      "text": "楔",
+      "trad": "楔",
+      "pinyin": "xiē",
+      "meaning": "to wedge; wedge, gatepost; forward",
+      "emoji": ""
+    },
+    {
+      "text": "楚",
+      "trad": "楚",
+      "pinyin": "chǔ",
+      "meaning": "clear, distinct; pain, suffering; surname",
+      "emoji": ""
+    },
+    {
+      "text": "楞",
+      "trad": "楞",
+      "pinyin": "léng",
+      "meaning": "used for Ceylon in Buddhist texts",
+      "emoji": ""
+    },
+    {
+      "text": "楣",
+      "trad": "楣",
+      "pinyin": "méi",
+      "meaning": "crossbar; lintel",
+      "emoji": ""
+    },
+    {
+      "text": "楷",
+      "trad": "楷",
+      "pinyin": "kǎi",
+      "meaning": "the normal style of Chinese handwriting",
+      "emoji": ""
+    },
+    {
+      "text": "楼",
+      "trad": "樓",
+      "pinyin": "lóu",
+      "meaning": "multi-story building; floor",
+      "emoji": ""
+    },
+    {
+      "text": "概",
+      "trad": "概",
+      "pinyin": "gài",
+      "meaning": "generally, probably, approximately",
+      "emoji": ""
+    },
+    {
+      "text": "榄",
+      "trad": "欖",
+      "pinyin": "lǎn",
+      "meaning": "olive",
+      "emoji": ""
+    },
+    {
+      "text": "榆",
+      "trad": "榆",
+      "pinyin": "yú",
+      "meaning": "elm tree",
+      "emoji": ""
+    },
+    {
+      "text": "榔",
+      "trad": "榔",
+      "pinyin": "láng",
+      "meaning": "betel-nut tree",
+      "emoji": ""
+    },
+    {
+      "text": "榕",
+      "trad": "榕",
+      "pinyin": "róng",
+      "meaning": "banyan tree",
+      "emoji": ""
+    },
+    {
+      "text": "榛",
+      "trad": "榛",
+      "pinyin": "zhēn",
+      "meaning": "hazelnut; thicket, underbrush",
+      "emoji": ""
+    },
+    {
+      "text": "榜",
+      "trad": "榜",
+      "pinyin": "bǎng",
+      "meaning": "placard, notice, announcement; a list of names",
+      "emoji": ""
+    },
+    {
+      "text": "榨",
+      "trad": "榨",
+      "pinyin": "zhà",
+      "meaning": "to press for juice; a juicer; a vegetable",
+      "emoji": ""
+    },
+    {
+      "text": "榴",
+      "trad": "榴",
+      "pinyin": "liú",
+      "meaning": "pomegranate",
+      "emoji": ""
+    },
+    {
+      "text": "槐",
+      "trad": "槐",
+      "pinyin": "huái",
+      "meaning": "locust tree",
+      "emoji": ""
+    },
+    {
+      "text": "槽",
+      "trad": "槽",
+      "pinyin": "cáo",
+      "meaning": "trough, manger; vat, tank; distillery",
+      "emoji": ""
+    },
+    {
+      "text": "樊",
+      "trad": "樊",
+      "pinyin": "fán",
+      "meaning": "railing, fence, enclosed place",
+      "emoji": ""
+    },
+    {
+      "text": "樟",
+      "trad": "樟",
+      "pinyin": "zhāng",
+      "meaning": "camphor tree",
+      "emoji": ""
+    },
+    {
+      "text": "模",
+      "trad": "模",
+      "pinyin": "mó",
+      "meaning": "model, pattern, standard; to copy, to imitate",
+      "emoji": ""
+    },
+    {
+      "text": "横",
+      "trad": "橫",
+      "pinyin": "héng",
+      "meaning": "horizontal, across; unreasonable, harsh",
+      "emoji": ""
+    },
+    {
+      "text": "樱",
+      "trad": "櫻",
+      "pinyin": "yīng",
+      "meaning": "cherry, cherry blossom",
+      "emoji": ""
+    },
+    {
+      "text": "橄",
+      "trad": "橄",
+      "pinyin": "gǎn",
+      "meaning": "olive",
+      "emoji": ""
+    },
+    {
+      "text": "橘",
+      "trad": "橘",
+      "pinyin": "jú",
+      "meaning": "orange, tangerine",
+      "emoji": ""
+    },
+    {
+      "text": "橙",
+      "trad": "橙",
+      "pinyin": "chéng",
+      "meaning": "orange",
+      "emoji": ""
+    },
+    {
+      "text": "橡",
+      "trad": "橡",
+      "pinyin": "xiàng",
+      "meaning": "chestnut oak; rubber tree; rubber",
+      "emoji": ""
+    },
+    {
+      "text": "橱",
+      "trad": "櫥",
+      "pinyin": "chú",
+      "meaning": "cabinet, cupboard, wardrobe",
+      "emoji": ""
+    },
+    {
+      "text": "檀",
+      "trad": "檀",
+      "pinyin": "tán",
+      "meaning": "sandalwood, hardwood; surname",
+      "emoji": ""
+    },
+    {
+      "text": "檐",
+      "trad": "簷",
+      "pinyin": "yán",
+      "meaning": "the eaves of a house; edge, brim",
+      "emoji": ""
+    },
+    {
+      "text": "檩",
+      "trad": "檁",
+      "pinyin": "lǐn",
+      "meaning": "cross-beam, ridge-pole; ship's hatch",
+      "emoji": ""
+    },
+    {
+      "text": "檬",
+      "trad": "檬",
+      "pinyin": "méng",
+      "meaning": "a type of locust tree",
+      "emoji": ""
+    },
+    {
+      "text": "欠",
+      "trad": "欠",
+      "pinyin": "qiàn",
+      "meaning": "to lack, to owe; to breathe, to yawn",
+      "emoji": ""
+    },
+    {
+      "text": "次",
+      "trad": "次",
+      "pinyin": "cì",
+      "meaning": "order, sequence; second, next; one after the other",
+      "emoji": ""
+    },
+    {
+      "text": "欣",
+      "trad": "欣",
+      "pinyin": "xīn",
+      "meaning": "delighted, happy, joyous",
+      "emoji": ""
+    },
+    {
+      "text": "欧",
+      "trad": "歐",
+      "pinyin": "ōu",
+      "meaning": "Europe, ohm; surname",
+      "emoji": ""
+    },
+    {
+      "text": "欲",
+      "trad": "欲",
+      "pinyin": "yù",
+      "meaning": "desire, want, longing, intent",
+      "emoji": ""
+    },
+    {
+      "text": "欺",
+      "trad": "欺",
+      "pinyin": "qī",
+      "meaning": "to cheat, to double-cross, to deceive",
+      "emoji": ""
+    },
+    {
+      "text": "款",
+      "trad": "款",
+      "pinyin": "kuǎn",
+      "meaning": "funds, payment; item, article",
+      "emoji": ""
+    },
+    {
+      "text": "歇",
+      "trad": "歇",
+      "pinyin": "xiē",
+      "meaning": "to stop, to rest, to lodge",
+      "emoji": ""
+    },
+    {
+      "text": "歉",
+      "trad": "歉",
+      "pinyin": "qiàn",
+      "meaning": "deficient, lacking; to apologize, to regret, to be sorry",
+      "emoji": ""
+    },
+    {
+      "text": "此",
+      "trad": "此",
+      "pinyin": "cǐ",
+      "meaning": "this, these; in this case, then",
+      "emoji": ""
+    },
+    {
+      "text": "武",
+      "trad": "武",
+      "pinyin": "wǔ",
+      "meaning": "military; martial, warlike",
+      "emoji": ""
+    },
+    {
+      "text": "歧",
+      "trad": "歧",
+      "pinyin": "qí",
+      "meaning": "to diverge, to fork; a branch; a side road",
+      "emoji": ""
+    },
+    {
+      "text": "歪",
+      "trad": "歪",
+      "pinyin": "wāi",
+      "meaning": "slanted, askew, awry",
+      "emoji": ""
+    },
+    {
+      "text": "歹",
+      "trad": "歹",
+      "pinyin": "dǎi",
+      "meaning": "corpse; death; evil, depraved, wicked",
+      "emoji": ""
+    },
+    {
+      "text": "死",
+      "trad": "死",
+      "pinyin": "sǐ",
+      "meaning": "dead; death; impassable, inflexible",
+      "emoji": ""
+    },
+    {
+      "text": "歼",
+      "trad": "殲",
+      "pinyin": "jiān",
+      "meaning": "to annihilate, to kill off, to wipe out",
+      "emoji": ""
+    },
+    {
+      "text": "殃",
+      "trad": "殃",
+      "pinyin": "yāng",
+      "meaning": "misfortune, disaster, calamity",
+      "emoji": ""
+    },
+    {
+      "text": "殉",
+      "trad": "殉",
+      "pinyin": "xùn",
+      "meaning": "martyr; to die for a cause",
+      "emoji": ""
+    },
+    {
+      "text": "殊",
+      "trad": "殊",
+      "pinyin": "shū",
+      "meaning": "different, special, unusual",
+      "emoji": ""
+    },
+    {
+      "text": "残",
+      "trad": "殘",
+      "pinyin": "cán",
+      "meaning": "to injure, to ruin, to spoil; cruel, oppressive, savage; disabled, incomplete",
+      "emoji": ""
+    },
+    {
+      "text": "殖",
+      "trad": "殖",
+      "pinyin": "zhí",
+      "meaning": "to breed, to spawn; to grow, to prosper",
+      "emoji": ""
+    },
+    {
+      "text": "殴",
+      "trad": "毆",
+      "pinyin": "ōu",
+      "meaning": "to hit, to beat, to fight with fists",
+      "emoji": ""
+    },
+    {
+      "text": "段",
+      "trad": "段",
+      "pinyin": "duàn",
+      "meaning": "section, piece, division",
+      "emoji": ""
+    },
+    {
+      "text": "殷",
+      "trad": "殷",
+      "pinyin": "yīn",
+      "meaning": "many, great; abundant, flourishing",
+      "emoji": ""
+    },
+    {
+      "text": "殿",
+      "trad": "殿",
+      "pinyin": "diàn",
+      "meaning": "hall; palace; temple",
+      "emoji": ""
+    },
+    {
+      "text": "毅",
+      "trad": "毅",
+      "pinyin": "yì",
+      "meaning": "decisive, firm, resolute",
+      "emoji": ""
+    },
+    {
+      "text": "每",
+      "trad": "每",
+      "pinyin": "měi",
+      "meaning": "each, every",
+      "emoji": ""
+    },
+    {
+      "text": "毒",
+      "trad": "毒",
+      "pinyin": "dú",
+      "meaning": "poison, venom; drug, narcotic",
+      "emoji": ""
+    },
+    {
+      "text": "毕",
+      "trad": "畢",
+      "pinyin": "bì",
+      "meaning": "to finish, to conclude, to end; completed",
+      "emoji": ""
+    },
+    {
+      "text": "毙",
+      "trad": "斃",
+      "pinyin": "bì",
+      "meaning": "to kill; to die a violent death",
+      "emoji": ""
+    },
+    {
+      "text": "毛",
+      "trad": "毛",
+      "pinyin": "máo",
+      "meaning": "hair, fur, feathers; coarse",
+      "emoji": ""
+    },
+    {
+      "text": "毡",
+      "trad": "氈",
+      "pinyin": "zhān",
+      "meaning": "felt; rug, carpet",
+      "emoji": ""
+    },
+    {
+      "text": "毫",
+      "trad": "毫",
+      "pinyin": "háo",
+      "meaning": "fine hair; measure of length; one-thousandth",
+      "emoji": ""
+    },
+    {
+      "text": "毯",
+      "trad": "毯",
+      "pinyin": "tǎn",
+      "meaning": "rug, carpet, blanket",
+      "emoji": ""
+    },
+    {
+      "text": "氏",
+      "trad": "氏",
+      "pinyin": "shì",
+      "meaning": "clan, family; maiden name",
+      "emoji": ""
+    },
+    {
+      "text": "氓",
+      "trad": "氓",
+      "pinyin": "máng",
+      "meaning": "people, subjects, vassals",
+      "emoji": ""
+    },
+    {
+      "text": "氛",
+      "trad": "氛",
+      "pinyin": "fēn",
+      "meaning": "air; atmosphere",
+      "emoji": ""
+    },
+    {
+      "text": "氢",
+      "trad": "氫",
+      "pinyin": "qīng",
+      "meaning": "ammonia",
+      "emoji": ""
+    },
+    {
+      "text": "氨",
+      "trad": "氨",
+      "pinyin": "ān",
+      "meaning": "ammonia",
+      "emoji": ""
+    },
+    {
+      "text": "氮",
+      "trad": "氮",
+      "pinyin": "dàn",
+      "meaning": "nitrogen",
+      "emoji": ""
+    },
+    {
+      "text": "氯",
+      "trad": "氯",
+      "pinyin": "lǜ",
+      "meaning": "chlorine",
+      "emoji": ""
+    },
+    {
+      "text": "永",
+      "trad": "永",
+      "pinyin": "yǒng",
+      "meaning": "long; perpetual, eternal; forever",
+      "emoji": ""
+    },
+    {
+      "text": "汁",
+      "trad": "汁",
+      "pinyin": "zhī",
+      "meaning": "juice, liquor, fluid; sap; gravy, sauce",
+      "emoji": ""
+    },
+    {
+      "text": "求",
+      "trad": "求",
+      "pinyin": "qiú",
+      "meaning": "to seek; to request, to demand; to beseech, to beg for",
+      "emoji": ""
+    },
+    {
+      "text": "汇",
+      "trad": "匯",
+      "pinyin": "huì",
+      "meaning": "to gather, to collect; confluence",
+      "emoji": ""
+    },
+    {
+      "text": "汉",
+      "trad": "漢",
+      "pinyin": "hàn",
+      "meaning": "Chinese people; Chinese language",
+      "emoji": ""
+    },
+    {
+      "text": "汗",
+      "trad": "汗",
+      "pinyin": "hàn",
+      "meaning": "perspiration, sweat",
+      "emoji": ""
+    },
+    {
+      "text": "汛",
+      "trad": "汛",
+      "pinyin": "xùn",
+      "meaning": "high water, flood tides",
+      "emoji": ""
+    },
+    {
+      "text": "汞",
+      "trad": "汞",
+      "pinyin": "gǒng",
+      "meaning": "mercury (element)",
+      "emoji": ""
+    },
+    {
+      "text": "江",
+      "trad": "江",
+      "pinyin": "jiāng",
+      "meaning": "large river; the Yangtze; surname",
+      "emoji": ""
+    },
+    {
+      "text": "池",
+      "trad": "池",
+      "pinyin": "chí",
+      "meaning": "pool, pond; moat; cistern",
+      "emoji": ""
+    },
+    {
+      "text": "污",
+      "trad": "汙",
+      "pinyin": "wū",
+      "meaning": "filthy, dirty; polluted, impure",
+      "emoji": ""
+    },
+    {
+      "text": "汤",
+      "trad": "湯",
+      "pinyin": "tāng",
+      "meaning": "soup, gravy, broth; hot water",
+      "emoji": ""
+    },
+    {
+      "text": "汪",
+      "trad": "汪",
+      "pinyin": "wāng",
+      "meaning": "vast, extensive, deep; surname",
+      "emoji": ""
+    },
+    {
+      "text": "汰",
+      "trad": "汰",
+      "pinyin": "tài",
+      "meaning": "to eliminate, to scour, to wash out; excessive",
+      "emoji": ""
+    },
+    {
+      "text": "汹",
+      "trad": "洶",
+      "pinyin": "xiōng",
+      "meaning": "turbulent, torrential, restless",
+      "emoji": ""
+    },
+    {
+      "text": "汽",
+      "trad": "汽",
+      "pinyin": "qì",
+      "meaning": "gasoline; steam, vapor",
+      "emoji": ""
+    },
+    {
+      "text": "沃",
+      "trad": "沃",
+      "pinyin": "wò",
+      "meaning": "to water, to irrigate; fertile, rich",
+      "emoji": ""
+    },
+    {
+      "text": "沈",
+      "trad": "沈",
+      "pinyin": "shěn",
+      "meaning": "to sink, to submerge; addicted; surname",
+      "emoji": ""
+    },
+    {
+      "text": "沐",
+      "trad": "沐",
+      "pinyin": "mù",
+      "meaning": "to bathe, to cleanse, to shampoo, to wash",
+      "emoji": ""
+    },
+    {
+      "text": "沙",
+      "trad": "沙",
+      "pinyin": "shā",
+      "meaning": "sand, gravel, pebbles; granulated",
+      "emoji": ""
+    },
+    {
+      "text": "沛",
+      "trad": "沛",
+      "pinyin": "pèi",
+      "meaning": "abundant, copious, full",
+      "emoji": ""
+    },
+    {
+      "text": "沟",
+      "trad": "溝",
+      "pinyin": "gōu",
+      "meaning": "ditch, drain, gutter, narrow waterway",
+      "emoji": ""
+    },
+    {
+      "text": "沥",
+      "trad": "瀝",
+      "pinyin": "lì",
+      "meaning": "trickle, drip, dregs; to strain",
+      "emoji": ""
+    },
+    {
+      "text": "沦",
+      "trad": "淪",
+      "pinyin": "lún",
+      "meaning": "sunk, submerged; to perish, to be lost",
+      "emoji": ""
+    },
+    {
+      "text": "沧",
+      "trad": "滄",
+      "pinyin": "cāng",
+      "meaning": "azure, cold, vast (all as of the sea)",
+      "emoji": ""
+    },
+    {
+      "text": "沪",
+      "trad": "滬",
+      "pinyin": "hù",
+      "meaning": "Shanghai; the Shanghai river",
+      "emoji": ""
+    },
+    {
+      "text": "沫",
+      "trad": "沫",
+      "pinyin": "mò",
+      "meaning": "bubbles, foam, froth, suds",
+      "emoji": ""
+    },
+    {
+      "text": "沮",
+      "trad": "沮",
+      "pinyin": "jǔ",
+      "meaning": "to stop, to prevent; dejected, defeated",
+      "emoji": ""
+    },
+    {
+      "text": "油",
+      "trad": "油",
+      "pinyin": "yóu",
+      "meaning": "oil, fat, grease, lard; oil paints",
+      "emoji": ""
+    },
+    {
+      "text": "治",
+      "trad": "治",
+      "pinyin": "zhì",
+      "meaning": "to administer, to govern, to regulate",
+      "emoji": ""
+    },
+    {
+      "text": "沼",
+      "trad": "沼",
+      "pinyin": "zhǎo",
+      "meaning": "lake, pond, swamp",
+      "emoji": ""
+    },
+    {
+      "text": "沽",
+      "trad": "沽",
+      "pinyin": "gū",
+      "meaning": "to buy and sell; of inferior quality",
+      "emoji": ""
+    },
+    {
+      "text": "沾",
+      "trad": "沾",
+      "pinyin": "zhān",
+      "meaning": "to moisten, to soak, to wet; to touch",
+      "emoji": ""
+    },
+    {
+      "text": "沿",
+      "trad": "沿",
+      "pinyin": "yán",
+      "meaning": "to follow a course, to go along",
+      "emoji": ""
+    },
+    {
+      "text": "泄",
+      "trad": "洩",
+      "pinyin": "xiè",
+      "meaning": "drip, leak, vent; to disperse; to reduce",
+      "emoji": ""
+    },
+    {
+      "text": "泉",
+      "trad": "泉",
+      "pinyin": "quán",
+      "meaning": "spring, fountain; wealth, money",
+      "emoji": ""
+    },
+    {
+      "text": "泊",
+      "trad": "泊",
+      "pinyin": "bó",
+      "meaning": "to anchor; to moor",
+      "emoji": ""
+    },
+    {
+      "text": "泌",
+      "trad": "泌",
+      "pinyin": "mì",
+      "meaning": "to seep out, to secrete",
+      "emoji": ""
+    },
+    {
+      "text": "法",
+      "trad": "法",
+      "pinyin": "fǎ",
+      "meaning": "law, rule, statute; method, way; French",
+      "emoji": ""
+    },
+    {
+      "text": "泛",
+      "trad": "泛",
+      "pinyin": "fàn",
+      "meaning": "to drift, to float; broad, vast; careless, reckless",
+      "emoji": ""
+    },
+    {
+      "text": "泞",
+      "trad": "濘",
+      "pinyin": "nìng",
+      "meaning": "mud, mire; muddy, stagnant",
+      "emoji": ""
+    },
+    {
+      "text": "波",
+      "trad": "波",
+      "pinyin": "bō",
+      "meaning": "waves, ripples, breakers; undulations",
+      "emoji": ""
+    },
+    {
+      "text": "泣",
+      "trad": "泣",
+      "pinyin": "qì",
+      "meaning": "to cry, to sob, to weep",
+      "emoji": ""
+    },
+    {
+      "text": "泥",
+      "trad": "泥",
+      "pinyin": "ní",
+      "meaning": "mud, earth, clay; plaster, paste",
+      "emoji": ""
+    },
+    {
+      "text": "注",
+      "trad": "注",
+      "pinyin": "zhù",
+      "meaning": "to concentrate, to focus",
+      "emoji": ""
+    },
+    {
+      "text": "泪",
+      "trad": "淚",
+      "pinyin": "lèi",
+      "meaning": "tears; to cry, to weep",
+      "emoji": ""
+    },
+    {
+      "text": "泰",
+      "trad": "泰",
+      "pinyin": "tài",
+      "meaning": "great, exalted, superior; calm; big",
+      "emoji": ""
+    },
+    {
+      "text": "泳",
+      "trad": "泳",
+      "pinyin": "yǒng",
+      "meaning": "to swim, to dive",
+      "emoji": ""
+    },
+    {
+      "text": "泵",
+      "trad": "泵",
+      "pinyin": "bèng",
+      "meaning": "to pump",
+      "emoji": ""
+    },
+    {
+      "text": "泻",
+      "trad": "瀉",
+      "pinyin": "xiè",
+      "meaning": "to leak; diarrhea",
+      "emoji": ""
+    },
+    {
+      "text": "泽",
+      "trad": "澤",
+      "pinyin": "zé",
+      "meaning": "marsh, swamp; brilliance, grace",
+      "emoji": ""
+    },
+    {
+      "text": "洁",
+      "trad": "潔",
+      "pinyin": "jié",
+      "meaning": "clean, pure; to purify, to cleanse",
+      "emoji": ""
+    },
+    {
+      "text": "洋",
+      "trad": "洋",
+      "pinyin": "yáng",
+      "meaning": "sea, ocean; western, foreign",
+      "emoji": ""
+    },
+    {
+      "text": "洒",
+      "trad": "灑",
+      "pinyin": "sǎ",
+      "meaning": "to pour, to spill; to scatter, to shed; to wipe away",
+      "emoji": ""
+    },
+    {
+      "text": "洛",
+      "trad": "洛",
+      "pinyin": "luò",
+      "meaning": "a river in the Shanxi province; a city",
+      "emoji": ""
+    },
+    {
+      "text": "洞",
+      "trad": "洞",
+      "pinyin": "dòng",
+      "meaning": "cave, grotto, hole, ravine",
+      "emoji": ""
+    },
+    {
+      "text": "津",
+      "trad": "津",
+      "pinyin": "jīn",
+      "meaning": "saliva, sweat; ferry, ford",
+      "emoji": ""
+    },
+    {
+      "text": "洪",
+      "trad": "洪",
+      "pinyin": "hóng",
+      "meaning": "deluge, flood; immense, vast",
+      "emoji": ""
+    },
+    {
+      "text": "洲",
+      "trad": "洲",
+      "pinyin": "zhōu",
+      "meaning": "continent; island",
+      "emoji": ""
+    },
+    {
+      "text": "洼",
+      "trad": "窪",
+      "pinyin": "wā",
+      "meaning": "pit, hollow, depression; swamp",
+      "emoji": ""
+    },
+    {
+      "text": "洽",
+      "trad": "洽",
+      "pinyin": "qià",
+      "meaning": "to mix, to blend, to harmonize",
+      "emoji": ""
+    },
+    {
+      "text": "派",
+      "trad": "派",
+      "pinyin": "pài",
+      "meaning": "clique, faction, group, sect",
+      "emoji": ""
+    },
+    {
+      "text": "流",
+      "trad": "流",
+      "pinyin": "liú",
+      "meaning": "to flow, to drift, to circulate; class",
+      "emoji": ""
+    },
+    {
+      "text": "浅",
+      "trad": "淺",
+      "pinyin": "qiǎn",
+      "meaning": "shallow, superficial",
+      "emoji": ""
+    },
+    {
+      "text": "浆",
+      "trad": "漿",
+      "pinyin": "jiāng",
+      "meaning": "pulp, starch, syrup; a thick fluid",
+      "emoji": ""
+    },
+    {
+      "text": "浇",
+      "trad": "澆",
+      "pinyin": "jiāo",
+      "meaning": "to spray, to sprinkle, to water",
+      "emoji": ""
+    },
+    {
+      "text": "浊",
+      "trad": "濁",
+      "pinyin": "zhuó",
+      "meaning": "dirty, filthy, muddy, turbid",
+      "emoji": ""
+    },
+    {
+      "text": "测",
+      "trad": "測",
+      "pinyin": "cè",
+      "meaning": "to survey, to measure; to estimate, to conjecture",
+      "emoji": ""
+    },
+    {
+      "text": "济",
+      "trad": "濟",
+      "pinyin": "jì",
+      "meaning": "to aid, to help, to relieve; to ferry across",
+      "emoji": ""
+    },
+    {
+      "text": "浑",
+      "trad": "渾",
+      "pinyin": "hún",
+      "meaning": "blended, mixed; muddy, turbid",
+      "emoji": ""
+    },
+    {
+      "text": "浙",
+      "trad": "浙",
+      "pinyin": "zhè",
+      "meaning": "the Zhejiang province; a river",
+      "emoji": ""
+    },
+    {
+      "text": "浦",
+      "trad": "浦",
+      "pinyin": "pǔ",
+      "meaning": "beach, shore, river bank; surname",
+      "emoji": ""
+    },
+    {
+      "text": "浩",
+      "trad": "浩",
+      "pinyin": "hào",
+      "meaning": "great, grand, vast",
+      "emoji": ""
+    },
+    {
+      "text": "浮",
+      "trad": "浮",
+      "pinyin": "fú",
+      "meaning": "to drift, to float; mobile, temporary, unstable; reckless",
+      "emoji": ""
+    },
+    {
+      "text": "浴",
+      "trad": "浴",
+      "pinyin": "yù",
+      "meaning": "to bathe, to shower, to wash",
+      "emoji": ""
+    },
+    {
+      "text": "涉",
+      "trad": "涉",
+      "pinyin": "shè",
+      "meaning": "sconcerned, involved; to experience; to wade through a stream",
+      "emoji": ""
+    },
+    {
+      "text": "涌",
+      "trad": "湧",
+      "pinyin": "yǒng",
+      "meaning": "to surge up, to bubble up, to gush forth",
+      "emoji": ""
+    },
+    {
+      "text": "涎",
+      "trad": "涎",
+      "pinyin": "xián",
+      "meaning": "saliva",
+      "emoji": ""
+    },
+    {
+      "text": "涕",
+      "trad": "涕",
+      "pinyin": "tì",
+      "meaning": "tears; mucus",
+      "emoji": ""
+    },
+    {
+      "text": "涛",
+      "trad": "濤",
+      "pinyin": "tāo",
+      "meaning": "large waves",
+      "emoji": ""
+    },
+    {
+      "text": "涝",
+      "trad": "澇",
+      "pinyin": "lào",
+      "meaning": "to inundate, to flood; torrent",
+      "emoji": ""
+    },
+    {
+      "text": "涡",
+      "trad": "渦",
+      "pinyin": "wō",
+      "meaning": "eddy, swirl, whirlpool",
+      "emoji": ""
+    },
+    {
+      "text": "涣",
+      "trad": "渙",
+      "pinyin": "huàn",
+      "meaning": "scattered; to scatter",
+      "emoji": ""
+    },
+    {
+      "text": "涤",
+      "trad": "滌",
+      "pinyin": "dí",
+      "meaning": "to wash, to sweep; to purify, to cleanse",
+      "emoji": ""
+    },
+    {
+      "text": "润",
+      "trad": "潤",
+      "pinyin": "rùn",
+      "meaning": "fresh, moist; soft, sleek",
+      "emoji": ""
+    },
+    {
+      "text": "涧",
+      "trad": "澗",
+      "pinyin": "jiàn",
+      "meaning": "brook, mountain stream",
+      "emoji": ""
+    },
+    {
+      "text": "涨",
+      "trad": "漲",
+      "pinyin": "zhǎng",
+      "meaning": "flood tide; to rise in price",
+      "emoji": ""
+    },
+    {
+      "text": "涩",
+      "trad": "澀",
+      "pinyin": "sè",
+      "meaning": "astringent, harsh, rough, uneven",
+      "emoji": ""
+    }
+  ]
+}

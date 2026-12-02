@@ -1,0 +1,1410 @@
+{
+  "schema": "v1",
+  "language": "zh",
+  "topic": "chars",
+  "level": 13,
+  "label": "学汉字 · L13",
+  "playType": "single",
+  "items": [
+    {
+      "text": "称",
+      "trad": "稱",
+      "pinyin": "chēng",
+      "meaning": "balanced; name, brand; to say, to call",
+      "emoji": ""
+    },
+    {
+      "text": "秸",
+      "trad": "秸",
+      "pinyin": "jiē",
+      "meaning": "stalks of millet or corn",
+      "emoji": ""
+    },
+    {
+      "text": "移",
+      "trad": "移",
+      "pinyin": "yí",
+      "meaning": "to shift, to move about, to drift",
+      "emoji": ""
+    },
+    {
+      "text": "秽",
+      "trad": "穢",
+      "pinyin": "huì",
+      "meaning": "dirty, unclean; immoral, obscene",
+      "emoji": ""
+    },
+    {
+      "text": "程",
+      "trad": "程",
+      "pinyin": "chéng",
+      "meaning": "process, rules; journey, trip; agenda, schedule",
+      "emoji": ""
+    },
+    {
+      "text": "稍",
+      "trad": "稍",
+      "pinyin": "shāo",
+      "meaning": "somewhat, slightly, a little; rather",
+      "emoji": ""
+    },
+    {
+      "text": "税",
+      "trad": "稅",
+      "pinyin": "shuì",
+      "meaning": "taxes",
+      "emoji": ""
+    },
+    {
+      "text": "稚",
+      "trad": "稚",
+      "pinyin": "zhì",
+      "meaning": "young, immature; childhood",
+      "emoji": ""
+    },
+    {
+      "text": "稠",
+      "trad": "稠",
+      "pinyin": "chóu",
+      "meaning": "crowded, dense; viscous, thick",
+      "emoji": ""
+    },
+    {
+      "text": "稳",
+      "trad": "穩",
+      "pinyin": "wěn",
+      "meaning": "steady, stable; solid, firm",
+      "emoji": ""
+    },
+    {
+      "text": "稻",
+      "trad": "稻",
+      "pinyin": "dào",
+      "meaning": "rice plant; rice growing in the field",
+      "emoji": ""
+    },
+    {
+      "text": "稼",
+      "trad": "稼",
+      "pinyin": "jià",
+      "meaning": "crops; to sow grain",
+      "emoji": ""
+    },
+    {
+      "text": "稽",
+      "trad": "稽",
+      "pinyin": "jī",
+      "meaning": "to examine, to investigate",
+      "emoji": ""
+    },
+    {
+      "text": "稿",
+      "trad": "稿",
+      "pinyin": "gǎo",
+      "meaning": "draft, manuscript, rough copy",
+      "emoji": ""
+    },
+    {
+      "text": "穆",
+      "trad": "穆",
+      "pinyin": "mù",
+      "meaning": "majestic; reverent, solemn",
+      "emoji": ""
+    },
+    {
+      "text": "穗",
+      "trad": "穗",
+      "pinyin": "suì",
+      "meaning": "ear of grain; fringe, tassel; Guangzhou",
+      "emoji": ""
+    },
+    {
+      "text": "穴",
+      "trad": "穴",
+      "pinyin": "xué",
+      "meaning": "cave, den, hole",
+      "emoji": ""
+    },
+    {
+      "text": "究",
+      "trad": "究",
+      "pinyin": "jiū",
+      "meaning": "to dig into, to investigate; actually, after all",
+      "emoji": ""
+    },
+    {
+      "text": "穷",
+      "trad": "窮",
+      "pinyin": "qióng",
+      "meaning": "poor, destitute; to exhaust",
+      "emoji": ""
+    },
+    {
+      "text": "空",
+      "trad": "空",
+      "pinyin": "kōng",
+      "meaning": "hollow, empty, deserted, bare",
+      "emoji": ""
+    },
+    {
+      "text": "穿",
+      "trad": "穿",
+      "pinyin": "chuān",
+      "meaning": "to drill, to pierce; to dress, to wear",
+      "emoji": ""
+    },
+    {
+      "text": "突",
+      "trad": "突",
+      "pinyin": "tū",
+      "meaning": "sudden, abrupt, unexpected",
+      "emoji": ""
+    },
+    {
+      "text": "窃",
+      "trad": "竊",
+      "pinyin": "qiè",
+      "meaning": "to steal; thief; secret, stealthy",
+      "emoji": ""
+    },
+    {
+      "text": "窄",
+      "trad": "窄",
+      "pinyin": "zhǎi",
+      "meaning": "narrow, tight; narrow-minded",
+      "emoji": ""
+    },
+    {
+      "text": "窍",
+      "trad": "竅",
+      "pinyin": "qiào",
+      "meaning": "hole, opening, aperture",
+      "emoji": ""
+    },
+    {
+      "text": "窑",
+      "trad": "窯",
+      "pinyin": "yáo",
+      "meaning": "kiln, oven; pit, coal mine",
+      "emoji": ""
+    },
+    {
+      "text": "窒",
+      "trad": "窒",
+      "pinyin": "zhì",
+      "meaning": "to obstruct, to stop",
+      "emoji": ""
+    },
+    {
+      "text": "窖",
+      "trad": "窖",
+      "pinyin": "jiào",
+      "meaning": "cellar, storeroom",
+      "emoji": ""
+    },
+    {
+      "text": "窗",
+      "trad": "窗",
+      "pinyin": "chuāng",
+      "meaning": "window",
+      "emoji": ""
+    },
+    {
+      "text": "窘",
+      "trad": "窘",
+      "pinyin": "jiǒng",
+      "meaning": "distressed; embarrassed; hard-pressed",
+      "emoji": ""
+    },
+    {
+      "text": "窜",
+      "trad": "竄",
+      "pinyin": "cuàn",
+      "meaning": "to run away; to expel; to revise, to edit",
+      "emoji": ""
+    },
+    {
+      "text": "窝",
+      "trad": "窩",
+      "pinyin": "wō",
+      "meaning": "cave, den, nest; hiding place; measure word for small animals",
+      "emoji": ""
+    },
+    {
+      "text": "窟",
+      "trad": "窟",
+      "pinyin": "kū",
+      "meaning": "hole, cave; cellar; underground",
+      "emoji": ""
+    },
+    {
+      "text": "窥",
+      "trad": "窺",
+      "pinyin": "kuī",
+      "meaning": "to peep, to spy on, to watch",
+      "emoji": ""
+    },
+    {
+      "text": "窿",
+      "trad": "窿",
+      "pinyin": "lóng",
+      "meaning": "mine shaft; cavity, hole",
+      "emoji": ""
+    },
+    {
+      "text": "竖",
+      "trad": "豎",
+      "pinyin": "shù",
+      "meaning": "perpendicular, vertical; to erect",
+      "emoji": ""
+    },
+    {
+      "text": "站",
+      "trad": "站",
+      "pinyin": "zhàn",
+      "meaning": "stand, station; to halt, to stand; website; measure word for stands and stations",
+      "emoji": ""
+    },
+    {
+      "text": "竟",
+      "trad": "竟",
+      "pinyin": "jìng",
+      "meaning": "finally, after all, at last; indeed; unexpected",
+      "emoji": ""
+    },
+    {
+      "text": "章",
+      "trad": "章",
+      "pinyin": "zhāng",
+      "meaning": "chapter, section, writing; seal",
+      "emoji": ""
+    },
+    {
+      "text": "竣",
+      "trad": "竣",
+      "pinyin": "jùn",
+      "meaning": "to terminate, to finish, to end; to quit",
+      "emoji": ""
+    },
+    {
+      "text": "童",
+      "trad": "童",
+      "pinyin": "tóng",
+      "meaning": "child, boy; servant boy; virgin",
+      "emoji": ""
+    },
+    {
+      "text": "竭",
+      "trad": "竭",
+      "pinyin": "jié",
+      "meaning": "to exhaust; to put forth great effort",
+      "emoji": ""
+    },
+    {
+      "text": "端",
+      "trad": "端",
+      "pinyin": "duān",
+      "meaning": "end, extreme; head; beginning",
+      "emoji": ""
+    },
+    {
+      "text": "竹",
+      "trad": "竹",
+      "pinyin": "zhú",
+      "meaning": "bamboo; flute",
+      "emoji": ""
+    },
+    {
+      "text": "竿",
+      "trad": "竿",
+      "pinyin": "gān",
+      "meaning": "bamboo pole; penis",
+      "emoji": ""
+    },
+    {
+      "text": "笆",
+      "trad": "笆",
+      "pinyin": "bā",
+      "meaning": "bamboo fence",
+      "emoji": ""
+    },
+    {
+      "text": "笋",
+      "trad": "筍",
+      "pinyin": "sǔn",
+      "meaning": "bamboo shoots",
+      "emoji": ""
+    },
+    {
+      "text": "笙",
+      "trad": "笙",
+      "pinyin": "shēng",
+      "meaning": "free reed mouth organ",
+      "emoji": ""
+    },
+    {
+      "text": "笛",
+      "trad": "笛",
+      "pinyin": "dí",
+      "meaning": "bamboo flute; whistle",
+      "emoji": ""
+    },
+    {
+      "text": "笤",
+      "trad": "笤",
+      "pinyin": "tiáo",
+      "meaning": "broom, besom",
+      "emoji": ""
+    },
+    {
+      "text": "符",
+      "trad": "符",
+      "pinyin": "fú",
+      "meaning": "amulet, charm; mark, tag; to correspond to",
+      "emoji": ""
+    },
+    {
+      "text": "笨",
+      "trad": "笨",
+      "pinyin": "bèn",
+      "meaning": "stupid, foolish, dull, awkward",
+      "emoji": ""
+    },
+    {
+      "text": "第",
+      "trad": "第",
+      "pinyin": "dì",
+      "meaning": "sequence, number; grade, degree; particle prefacing an ordinal",
+      "emoji": ""
+    },
+    {
+      "text": "笼",
+      "trad": "籠",
+      "pinyin": "lóng",
+      "meaning": "basket; cage; bamboo basket used to serve dimsum",
+      "emoji": ""
+    },
+    {
+      "text": "筋",
+      "trad": "筋",
+      "pinyin": "jīn",
+      "meaning": "muscles; tendons",
+      "emoji": ""
+    },
+    {
+      "text": "筏",
+      "trad": "筏",
+      "pinyin": "fá",
+      "meaning": "raft",
+      "emoji": ""
+    },
+    {
+      "text": "筐",
+      "trad": "筐",
+      "pinyin": "kuāng",
+      "meaning": "bamboo basket or chest",
+      "emoji": ""
+    },
+    {
+      "text": "筑",
+      "trad": "築",
+      "pinyin": "zhù",
+      "meaning": "building; a five-string lute",
+      "emoji": ""
+    },
+    {
+      "text": "筒",
+      "trad": "筒",
+      "pinyin": "tǒng",
+      "meaning": "tube, pipe, cylinder; a thick piece of bamboo",
+      "emoji": ""
+    },
+    {
+      "text": "答",
+      "trad": "答",
+      "pinyin": "dá",
+      "meaning": "answer, reply; to return; to assent to",
+      "emoji": ""
+    },
+    {
+      "text": "策",
+      "trad": "策",
+      "pinyin": "cè",
+      "meaning": "to urge, to whip; method, plan, policy",
+      "emoji": ""
+    },
+    {
+      "text": "筛",
+      "trad": "篩",
+      "pinyin": "shāi",
+      "meaning": "screen, sieve; to filter, to sift",
+      "emoji": ""
+    },
+    {
+      "text": "筝",
+      "trad": "箏",
+      "pinyin": "zhēng",
+      "meaning": "guzheng, zither, string instrument",
+      "emoji": ""
+    },
+    {
+      "text": "筷",
+      "trad": "筷",
+      "pinyin": "kuài",
+      "meaning": "chopsticks",
+      "emoji": ""
+    },
+    {
+      "text": "筹",
+      "trad": "籌",
+      "pinyin": "chóu",
+      "meaning": "chip, tally, token; to plan; to raise money",
+      "emoji": ""
+    },
+    {
+      "text": "签",
+      "trad": "籤",
+      "pinyin": "qiān",
+      "meaning": "to sign, to endorse; a note, a slip of paper",
+      "emoji": ""
+    },
+    {
+      "text": "箍",
+      "trad": "箍",
+      "pinyin": "gū",
+      "meaning": "hoop; to surround, to bind",
+      "emoji": ""
+    },
+    {
+      "text": "箕",
+      "trad": "箕",
+      "pinyin": "jī",
+      "meaning": "sieve; dust pan; garbage bag",
+      "emoji": ""
+    },
+    {
+      "text": "算",
+      "trad": "算",
+      "pinyin": "suàn",
+      "meaning": "to calculate, to count; to figure, to plan",
+      "emoji": ""
+    },
+    {
+      "text": "管",
+      "trad": "管",
+      "pinyin": "guǎn",
+      "meaning": "tube, pipe, duct; to manage, to control",
+      "emoji": ""
+    },
+    {
+      "text": "箩",
+      "trad": "籮",
+      "pinyin": "luó",
+      "meaning": "bamboo basket",
+      "emoji": ""
+    },
+    {
+      "text": "箫",
+      "trad": "簫",
+      "pinyin": "xiāo",
+      "meaning": "bamboo flute",
+      "emoji": ""
+    },
+    {
+      "text": "箭",
+      "trad": "箭",
+      "pinyin": "jiàn",
+      "meaning": "arrow; a type of bamboo",
+      "emoji": ""
+    },
+    {
+      "text": "箱",
+      "trad": "箱",
+      "pinyin": "xiāng",
+      "meaning": "box, case; chest, trunk",
+      "emoji": ""
+    },
+    {
+      "text": "篇",
+      "trad": "篇",
+      "pinyin": "piān",
+      "meaning": "chapter, section; article, essay",
+      "emoji": ""
+    },
+    {
+      "text": "篓",
+      "trad": "簍",
+      "pinyin": "lǒu",
+      "meaning": "bamboo basket",
+      "emoji": ""
+    },
+    {
+      "text": "篙",
+      "trad": "篙",
+      "pinyin": "gāo",
+      "meaning": "a pole used to punt a boat",
+      "emoji": ""
+    },
+    {
+      "text": "篡",
+      "trad": "篡",
+      "pinyin": "cuàn",
+      "meaning": "to sieze, to usurp",
+      "emoji": ""
+    },
+    {
+      "text": "篮",
+      "trad": "籃",
+      "pinyin": "lán",
+      "meaning": "basket; goal",
+      "emoji": ""
+    },
+    {
+      "text": "篱",
+      "trad": "籬",
+      "pinyin": "lí",
+      "meaning": "bamboo fence; fence, hedge",
+      "emoji": ""
+    },
+    {
+      "text": "篷",
+      "trad": "篷",
+      "pinyin": "péng",
+      "meaning": "awning, covering; sail, tarp; boat",
+      "emoji": ""
+    },
+    {
+      "text": "簇",
+      "trad": "簇",
+      "pinyin": "cù",
+      "meaning": "bunch, cluster; crowd, swarm",
+      "emoji": ""
+    },
+    {
+      "text": "簸",
+      "trad": "簸",
+      "pinyin": "bò",
+      "meaning": "dustpan; to winnow, to toss",
+      "emoji": ""
+    },
+    {
+      "text": "簿",
+      "trad": "簿",
+      "pinyin": "bó",
+      "meaning": "register, notebook, account book",
+      "emoji": ""
+    },
+    {
+      "text": "籍",
+      "trad": "籍",
+      "pinyin": "jí",
+      "meaning": "register, record, list, census",
+      "emoji": ""
+    },
+    {
+      "text": "米",
+      "trad": "米",
+      "pinyin": "mǐ",
+      "meaning": "rice, millet, grain",
+      "emoji": ""
+    },
+    {
+      "text": "类",
+      "trad": "類",
+      "pinyin": "lèi",
+      "meaning": "category, class, group, kind; similar to; to resemble",
+      "emoji": ""
+    },
+    {
+      "text": "籽",
+      "trad": "籽",
+      "pinyin": "zǐ",
+      "meaning": "seed, pit, pip",
+      "emoji": ""
+    },
+    {
+      "text": "粉",
+      "trad": "粉",
+      "pinyin": "fěn",
+      "meaning": "powder, flour, cosmetic powder; plaster",
+      "emoji": ""
+    },
+    {
+      "text": "粒",
+      "trad": "粒",
+      "pinyin": "lì",
+      "meaning": "grain, granule; bullet, pellet",
+      "emoji": ""
+    },
+    {
+      "text": "粘",
+      "trad": "粘",
+      "pinyin": "nián",
+      "meaning": "viscous, sticky, mucous, glutinous",
+      "emoji": ""
+    },
+    {
+      "text": "粟",
+      "trad": "粟",
+      "pinyin": "sù",
+      "meaning": "oats, millet, barley",
+      "emoji": ""
+    },
+    {
+      "text": "粤",
+      "trad": "粵",
+      "pinyin": "yuè",
+      "meaning": "Cantonese; Guandong province",
+      "emoji": ""
+    },
+    {
+      "text": "粥",
+      "trad": "粥",
+      "pinyin": "zhōu",
+      "meaning": "porridge, gruel, congee",
+      "emoji": ""
+    },
+    {
+      "text": "粪",
+      "trad": "糞",
+      "pinyin": "fèn",
+      "meaning": "manure, dung; shit, excrement",
+      "emoji": ""
+    },
+    {
+      "text": "粮",
+      "trad": "糧",
+      "pinyin": "liáng",
+      "meaning": "food, grain, provisions",
+      "emoji": ""
+    },
+    {
+      "text": "粱",
+      "trad": "粱",
+      "pinyin": "liáng",
+      "meaning": "sorghum, millet",
+      "emoji": ""
+    },
+    {
+      "text": "粹",
+      "trad": "粹",
+      "pinyin": "cuì",
+      "meaning": "pure, unadulterated; essence",
+      "emoji": ""
+    },
+    {
+      "text": "精",
+      "trad": "精",
+      "pinyin": "jīng",
+      "meaning": "essence, germ, spirit",
+      "emoji": ""
+    },
+    {
+      "text": "糊",
+      "trad": "糊",
+      "pinyin": "hú",
+      "meaning": "muddled; paste; to stick on with paste",
+      "emoji": ""
+    },
+    {
+      "text": "糕",
+      "trad": "糕",
+      "pinyin": "gāo",
+      "meaning": "cake, pastry",
+      "emoji": ""
+    },
+    {
+      "text": "糖",
+      "trad": "糖",
+      "pinyin": "táng",
+      "meaning": "candy, sugar, sweets",
+      "emoji": ""
+    },
+    {
+      "text": "糙",
+      "trad": "糙",
+      "pinyin": "cāo",
+      "meaning": "coarse, harsh, rough; coarse rice",
+      "emoji": ""
+    },
+    {
+      "text": "糜",
+      "trad": "糜",
+      "pinyin": "mí",
+      "meaning": "rice gruel, congee; mashed",
+      "emoji": ""
+    },
+    {
+      "text": "糟",
+      "trad": "糟",
+      "pinyin": "zāo",
+      "meaning": "sediment, dregs; to waste, to spoil",
+      "emoji": ""
+    },
+    {
+      "text": "糠",
+      "trad": "糠",
+      "pinyin": "kāng",
+      "meaning": "chaff, bran, husk; poor",
+      "emoji": ""
+    },
+    {
+      "text": "糯",
+      "trad": "糯",
+      "pinyin": "nuò",
+      "meaning": "glutinous rice; sticky, viscous",
+      "emoji": ""
+    },
+    {
+      "text": "系",
+      "trad": "系",
+      "pinyin": "xì",
+      "meaning": "system; line, link, connection",
+      "emoji": ""
+    },
+    {
+      "text": "紊",
+      "trad": "紊",
+      "pinyin": "wěn",
+      "meaning": "tangled; confused, disordered",
+      "emoji": ""
+    },
+    {
+      "text": "索",
+      "trad": "索",
+      "pinyin": "suǒ",
+      "meaning": "cable, rope; rules, laws; to demand, to exact; to search, to inquire",
+      "emoji": ""
+    },
+    {
+      "text": "紧",
+      "trad": "緊",
+      "pinyin": "jǐn",
+      "meaning": "tense, tight, taut; firm, secure",
+      "emoji": ""
+    },
+    {
+      "text": "紫",
+      "trad": "紫",
+      "pinyin": "zǐ",
+      "meaning": "purple, violet; amethyst; surname",
+      "emoji": ""
+    },
+    {
+      "text": "累",
+      "trad": "累",
+      "pinyin": "lèi",
+      "meaning": "tired; to accumulate; to involve; bother, nuisance",
+      "emoji": ""
+    },
+    {
+      "text": "絮",
+      "trad": "絮",
+      "pinyin": "xù",
+      "meaning": "cotton padding; fluff, padding, waste; long-winded",
+      "emoji": ""
+    },
+    {
+      "text": "繁",
+      "trad": "繁",
+      "pinyin": "fán",
+      "meaning": "complex, difficult; many, diverse",
+      "emoji": ""
+    },
+    {
+      "text": "纠",
+      "trad": "糾",
+      "pinyin": "jiū",
+      "meaning": "tangled; to investigate, to unravel",
+      "emoji": ""
+    },
+    {
+      "text": "纤",
+      "trad": "纖",
+      "pinyin": "xiān",
+      "meaning": "fine, delicate; tiny, minute",
+      "emoji": ""
+    },
+    {
+      "text": "约",
+      "trad": "約",
+      "pinyin": "yuē",
+      "meaning": "treaty, covenant, agreement",
+      "emoji": ""
+    },
+    {
+      "text": "级",
+      "trad": "級",
+      "pinyin": "jí",
+      "meaning": "level, rank; class, grade",
+      "emoji": ""
+    },
+    {
+      "text": "纪",
+      "trad": "紀",
+      "pinyin": "jì",
+      "meaning": "discipline, age; period, era; record, annal",
+      "emoji": ""
+    },
+    {
+      "text": "纫",
+      "trad": "紉",
+      "pinyin": "rèn",
+      "meaning": "to sew, to stitch; to thread a needle",
+      "emoji": ""
+    },
+    {
+      "text": "纬",
+      "trad": "緯",
+      "pinyin": "wěi",
+      "meaning": "warp and woof; lines of latitude",
+      "emoji": ""
+    },
+    {
+      "text": "纱",
+      "trad": "紗",
+      "pinyin": "shā",
+      "meaning": "gauze, muslin, yarn",
+      "emoji": ""
+    },
+    {
+      "text": "纲",
+      "trad": "綱",
+      "pinyin": "gāng",
+      "meaning": "program, outline; principle, guiding thread",
+      "emoji": ""
+    },
+    {
+      "text": "纳",
+      "trad": "納",
+      "pinyin": "nà",
+      "meaning": "to adopt, to accept; to receive, to take",
+      "emoji": ""
+    },
+    {
+      "text": "纵",
+      "trad": "縱",
+      "pinyin": "zòng",
+      "meaning": "to indulge in, to give free reign to",
+      "emoji": ""
+    },
+    {
+      "text": "纷",
+      "trad": "紛",
+      "pinyin": "fēn",
+      "meaning": "tangled, scattered; numerous, confused",
+      "emoji": ""
+    },
+    {
+      "text": "纸",
+      "trad": "紙",
+      "pinyin": "zhǐ",
+      "meaning": "paper",
+      "emoji": ""
+    },
+    {
+      "text": "纹",
+      "trad": "紋",
+      "pinyin": "wén",
+      "meaning": "line, stripe; pattern, decoration; wrinkle",
+      "emoji": ""
+    },
+    {
+      "text": "纺",
+      "trad": "紡",
+      "pinyin": "fǎng",
+      "meaning": "to spin, to weave, to reel",
+      "emoji": ""
+    },
+    {
+      "text": "纽",
+      "trad": "紐",
+      "pinyin": "niǔ",
+      "meaning": "knot; button, handle; tie",
+      "emoji": ""
+    },
+    {
+      "text": "线",
+      "trad": "線",
+      "pinyin": "xiàn",
+      "meaning": "line, thread, wire; clue, trail",
+      "emoji": ""
+    },
+    {
+      "text": "练",
+      "trad": "練",
+      "pinyin": "liàn",
+      "meaning": "to drill, to exercise; to practice, to train",
+      "emoji": ""
+    },
+    {
+      "text": "绅",
+      "trad": "紳",
+      "pinyin": "shēn",
+      "meaning": "girdle, tie; gentry; to bend",
+      "emoji": ""
+    },
+    {
+      "text": "终",
+      "trad": "終",
+      "pinyin": "zhōng",
+      "meaning": "end; finally, in the end",
+      "emoji": ""
+    },
+    {
+      "text": "绊",
+      "trad": "絆",
+      "pinyin": "bàn",
+      "meaning": "a loop of thread; shackles, fetters; to stumble, to trip",
+      "emoji": ""
+    },
+    {
+      "text": "绍",
+      "trad": "紹",
+      "pinyin": "shào",
+      "meaning": "to connect; to introduce",
+      "emoji": ""
+    },
+    {
+      "text": "绎",
+      "trad": "繹",
+      "pinyin": "yì",
+      "meaning": "to unravel; to interpret",
+      "emoji": ""
+    },
+    {
+      "text": "绑",
+      "trad": "綁",
+      "pinyin": "bǎng",
+      "meaning": "to tie, to fasten, to bind",
+      "emoji": ""
+    },
+    {
+      "text": "绒",
+      "trad": "絨",
+      "pinyin": "róng",
+      "meaning": "cotton, silk, velvet, wool",
+      "emoji": ""
+    },
+    {
+      "text": "绕",
+      "trad": "繞",
+      "pinyin": "rào",
+      "meaning": "to entwine, to wind around; to orbit, to revolve",
+      "emoji": ""
+    },
+    {
+      "text": "绘",
+      "trad": "繪",
+      "pinyin": "huì",
+      "meaning": "to sketch, to paint, to draw",
+      "emoji": ""
+    },
+    {
+      "text": "给",
+      "trad": "給",
+      "pinyin": "gěi",
+      "meaning": "to give, to lend; for, by",
+      "emoji": ""
+    },
+    {
+      "text": "络",
+      "trad": "絡",
+      "pinyin": "luò",
+      "meaning": "web, net; to entangle",
+      "emoji": ""
+    },
+    {
+      "text": "绝",
+      "trad": "絕",
+      "pinyin": "jué",
+      "meaning": "to cut, to sever; to break off, to terminate",
+      "emoji": ""
+    },
+    {
+      "text": "绞",
+      "trad": "絞",
+      "pinyin": "jiǎo",
+      "meaning": "intertwined; to twist, to wring; to hang a criminal",
+      "emoji": ""
+    },
+    {
+      "text": "统",
+      "trad": "統",
+      "pinyin": "tǒng",
+      "meaning": "to govern, to command; to gather, to unite",
+      "emoji": ""
+    },
+    {
+      "text": "绢",
+      "trad": "絹",
+      "pinyin": "juàn",
+      "meaning": "a kind of thick stiff silk",
+      "emoji": ""
+    },
+    {
+      "text": "绣",
+      "trad": "繡",
+      "pinyin": "xiù",
+      "meaning": "to embroider; embroidery; ornament",
+      "emoji": ""
+    },
+    {
+      "text": "继",
+      "trad": "繼",
+      "pinyin": "jì",
+      "meaning": "to continue, to carry on; to succeed, to inherit",
+      "emoji": ""
+    },
+    {
+      "text": "绩",
+      "trad": "績",
+      "pinyin": "jì",
+      "meaning": "achievements, merit",
+      "emoji": ""
+    },
+    {
+      "text": "绪",
+      "trad": "緒",
+      "pinyin": "xù",
+      "meaning": "mental state; thread, clue",
+      "emoji": ""
+    },
+    {
+      "text": "续",
+      "trad": "續",
+      "pinyin": "xù",
+      "meaning": "continuous, serial",
+      "emoji": ""
+    },
+    {
+      "text": "绰",
+      "trad": "綽",
+      "pinyin": "chuò",
+      "meaning": "graceful, delicate; spacious",
+      "emoji": ""
+    },
+    {
+      "text": "绳",
+      "trad": "繩",
+      "pinyin": "shéng",
+      "meaning": "string, rope, cord; to control",
+      "emoji": ""
+    },
+    {
+      "text": "维",
+      "trad": "維",
+      "pinyin": "wéi",
+      "meaning": "to preserve, to maintain, to hold together",
+      "emoji": ""
+    },
+    {
+      "text": "绵",
+      "trad": "綿",
+      "pinyin": "mián",
+      "meaning": "continuous, unbroken; cotten, silk; soft, downy",
+      "emoji": ""
+    },
+    {
+      "text": "绷",
+      "trad": "繃",
+      "pinyin": "bēng",
+      "meaning": "to bind, to strap, to draw firm",
+      "emoji": ""
+    },
+    {
+      "text": "绸",
+      "trad": "綢",
+      "pinyin": "chóu",
+      "meaning": "silk cloth, satin damask",
+      "emoji": ""
+    },
+    {
+      "text": "综",
+      "trad": "綜",
+      "pinyin": "zōng",
+      "meaning": "to sum up; to arrange threads for weaving",
+      "emoji": ""
+    },
+    {
+      "text": "绽",
+      "trad": "綻",
+      "pinyin": "zhàn",
+      "meaning": "to crack; to burst open; to split at the seams",
+      "emoji": ""
+    },
+    {
+      "text": "缀",
+      "trad": "綴",
+      "pinyin": "zhuì",
+      "meaning": "to connect, to join; to patch up, to stitch together",
+      "emoji": ""
+    },
+    {
+      "text": "缅",
+      "trad": "緬",
+      "pinyin": "miǎn",
+      "meaning": "distant, remote; to think of",
+      "emoji": ""
+    },
+    {
+      "text": "缆",
+      "trad": "纜",
+      "pinyin": "lǎn",
+      "meaning": "cable, hawser, heavy-duty rope",
+      "emoji": ""
+    },
+    {
+      "text": "缎",
+      "trad": "緞",
+      "pinyin": "duàn",
+      "meaning": "satin",
+      "emoji": ""
+    },
+    {
+      "text": "缓",
+      "trad": "緩",
+      "pinyin": "huǎn",
+      "meaning": "slow, gradual; to postpone, to delay",
+      "emoji": ""
+    },
+    {
+      "text": "缔",
+      "trad": "締",
+      "pinyin": "dì",
+      "meaning": "to tie, to join; knot, connection",
+      "emoji": ""
+    },
+    {
+      "text": "缕",
+      "trad": "縷",
+      "pinyin": "lǚ",
+      "meaning": "strand, thread; detailed, precise",
+      "emoji": ""
+    },
+    {
+      "text": "编",
+      "trad": "編",
+      "pinyin": "biān",
+      "meaning": "to knit, to weave; to arrange, to compile",
+      "emoji": ""
+    },
+    {
+      "text": "缘",
+      "trad": "緣",
+      "pinyin": "yuán",
+      "meaning": "reason, cause; fate; margin, hem",
+      "emoji": ""
+    },
+    {
+      "text": "缚",
+      "trad": "縛",
+      "pinyin": "fù",
+      "meaning": "to tie, to bind",
+      "emoji": ""
+    },
+    {
+      "text": "缠",
+      "trad": "纏",
+      "pinyin": "chán",
+      "meaning": "to wrap, to entangle; to involve; to bother, to annoy",
+      "emoji": ""
+    },
+    {
+      "text": "缤",
+      "trad": "繽",
+      "pinyin": "bīn",
+      "meaning": "abundant, diverse, variegated",
+      "emoji": ""
+    },
+    {
+      "text": "缨",
+      "trad": "纓",
+      "pinyin": "yīng",
+      "meaning": "tassel, ribbon; to bother, to annoy",
+      "emoji": ""
+    },
+    {
+      "text": "缭",
+      "trad": "繚",
+      "pinyin": "liáo",
+      "meaning": "confused; to bind; to wind around",
+      "emoji": ""
+    },
+    {
+      "text": "缰",
+      "trad": "韁",
+      "pinyin": "jiāng",
+      "meaning": "bridle, reins",
+      "emoji": ""
+    },
+    {
+      "text": "缴",
+      "trad": "繳",
+      "pinyin": "jiǎo",
+      "meaning": "to deliver, to submit, to hand over",
+      "emoji": ""
+    },
+    {
+      "text": "缸",
+      "trad": "缸",
+      "pinyin": "gāng",
+      "meaning": "earthen jug, crock, cistern",
+      "emoji": ""
+    },
+    {
+      "text": "缺",
+      "trad": "缺",
+      "pinyin": "quē",
+      "meaning": "to lack, to be short; vacancy, gap, deficit",
+      "emoji": ""
+    },
+    {
+      "text": "罐",
+      "trad": "罐",
+      "pinyin": "guàn",
+      "meaning": "jar, jug, pitcher, pot",
+      "emoji": ""
+    },
+    {
+      "text": "网",
+      "trad": "網",
+      "pinyin": "wǎng",
+      "meaning": "net; network",
+      "emoji": ""
+    },
+    {
+      "text": "罕",
+      "trad": "罕",
+      "pinyin": "hǎn",
+      "meaning": "rare, scarce; surname",
+      "emoji": ""
+    },
+    {
+      "text": "罗",
+      "trad": "羅",
+      "pinyin": "luó",
+      "meaning": "gauze, net; to collect, to display",
+      "emoji": ""
+    },
+    {
+      "text": "罚",
+      "trad": "罰",
+      "pinyin": "fá",
+      "meaning": "penalty, fine; to punish, to penalize",
+      "emoji": ""
+    },
+    {
+      "text": "罢",
+      "trad": "罷",
+      "pinyin": "bà",
+      "meaning": "to cease, to finish, to stop, to quit",
+      "emoji": ""
+    },
+    {
+      "text": "罩",
+      "trad": "罩",
+      "pinyin": "zhào",
+      "meaning": "cover, shroud; basket for catching fish",
+      "emoji": ""
+    },
+    {
+      "text": "罪",
+      "trad": "罪",
+      "pinyin": "zuì",
+      "meaning": "sin, vice; fault, guilt; crime",
+      "emoji": ""
+    },
+    {
+      "text": "置",
+      "trad": "置",
+      "pinyin": "zhì",
+      "meaning": "to lay out, to place, to set aside",
+      "emoji": ""
+    },
+    {
+      "text": "署",
+      "trad": "署",
+      "pinyin": "shǔ",
+      "meaning": "bureau, public office; to sign",
+      "emoji": ""
+    },
+    {
+      "text": "羊",
+      "trad": "羊",
+      "pinyin": "yáng",
+      "meaning": "sheep, goat",
+      "emoji": ""
+    },
+    {
+      "text": "羔",
+      "trad": "羔",
+      "pinyin": "gāo",
+      "meaning": "lamb",
+      "emoji": ""
+    },
+    {
+      "text": "羞",
+      "trad": "羞",
+      "pinyin": "xiū",
+      "meaning": "shame, disgrace; shy, ashamed",
+      "emoji": ""
+    },
+    {
+      "text": "羡",
+      "trad": "羨",
+      "pinyin": "xiàn",
+      "meaning": "to envy, to covet; to admire, to praise",
+      "emoji": ""
+    },
+    {
+      "text": "群",
+      "trad": "群",
+      "pinyin": "qún",
+      "meaning": "group, crowd; multitude, mob",
+      "emoji": ""
+    },
+    {
+      "text": "羹",
+      "trad": "羹",
+      "pinyin": "gēng",
+      "meaning": "soup, broth",
+      "emoji": ""
+    },
+    {
+      "text": "羽",
+      "trad": "羽",
+      "pinyin": "yǔ",
+      "meaning": "feather, plume; wings",
+      "emoji": ""
+    },
+    {
+      "text": "翁",
+      "trad": "翁",
+      "pinyin": "wēng",
+      "meaning": "old man; father, father-in-law",
+      "emoji": ""
+    },
+    {
+      "text": "翅",
+      "trad": "翅",
+      "pinyin": "chì",
+      "meaning": "wings; fins",
+      "emoji": ""
+    },
+    {
+      "text": "翎",
+      "trad": "翎",
+      "pinyin": "líng",
+      "meaning": "plume, tail feathers",
+      "emoji": ""
+    },
+    {
+      "text": "翔",
+      "trad": "翔",
+      "pinyin": "xiáng",
+      "meaning": "to soar, to hover, to glide",
+      "emoji": ""
+    }
+  ]
+}

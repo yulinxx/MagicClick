@@ -1,0 +1,145 @@
+{
+  "schema": "v1",
+  "language": "zh",
+  "topic": "pinyin",
+  "level": 2,
+  "label": "学拼音 · L2",
+  "playType": "single",
+  "items": [
+    {
+      "text": "a",
+      "word": "啊",
+      "emoji": "😮"
+    },
+    {
+      "text": "o",
+      "word": "哦",
+      "emoji": "😯"
+    },
+    {
+      "text": "e",
+      "word": "鹅",
+      "emoji": "🦢"
+    },
+    {
+      "text": "i",
+      "word": "衣",
+      "emoji": "👕"
+    },
+    {
+      "text": "u",
+      "word": "乌",
+      "emoji": "🦅"
+    },
+    {
+      "text": "ü",
+      "word": "鱼",
+      "emoji": "🐟"
+    },
+    {
+      "text": "b",
+      "word": "播",
+      "emoji": "📻"
+    },
+    {
+      "text": "p",
+      "word": "坡",
+      "emoji": "⛰️"
+    },
+    {
+      "text": "m",
+      "word": "摸",
+      "emoji": "👋"
+    },
+    {
+      "text": "f",
+      "word": "佛",
+      "emoji": "🙏"
+    },
+    {
+      "text": "d",
+      "word": "得",
+      "emoji": "👍"
+    },
+    {
+      "text": "t",
+      "word": "特",
+      "emoji": "✋"
+    },
+    {
+      "text": "n",
+      "word": "呢",
+      "emoji": "🤔"
+    },
+    {
+      "text": "l",
+      "word": "了",
+      "emoji": "📏"
+    },
+    {
+      "text": "g",
+      "word": "哥",
+      "emoji": "👦"
+    },
+    {
+      "text": "k",
+      "word": "可",
+      "emoji": "🤗"
+    },
+    {
+      "text": "h",
+      "word": "喝",
+      "emoji": "🥤"
+    },
+    {
+      "text": "j",
+      "word": "鸡",
+      "emoji": "🐔"
+    },
+    {
+      "text": "q",
+      "word": "气",
+      "emoji": "💨"
+    },
+    {
+      "text": "x",
+      "word": "西",
+      "emoji": "🍉"
+    },
+    {
+      "text": "zh",
+      "word": "知",
+      "emoji": "🐷"
+    },
+    {
+      "text": "ch",
+      "word": "吃",
+      "emoji": "🍽️"
+    },
+    {
+      "text": "sh",
+      "word": "诗",
+      "emoji": "📜"
+    },
+    {
+      "text": "r",
+      "word": "日",
+      "emoji": "☀️"
+    },
+    {
+      "text": "z",
+      "word": "资",
+      "emoji": "💰"
+    },
+    {
+      "text": "c",
+      "word": "次",
+      "emoji": "✨"
+    },
+    {
+      "text": "s",
+      "word": "思",
+      "emoji": "💭"
+    }
+  ]
+}
