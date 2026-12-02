@@ -2,13 +2,15 @@
 
 > 面向 8 岁以下儿童的识字 / 识词网页游戏：听发音，点中正确的字母、汉字或词语，累计金币并通关。
 
-当前仓库是 **Vite + TypeScript + 原生 DOM** 的纯前端项目，无需后端即可运行。内容来自 `data/manifest.json` 与按级拆分的 JSON，构建期由 `scripts/generate-data.cjs` 生成。
+当前仓库是 **Vite + TypeScript + 原生 DOM** 的纯前端项目，无需后端即可运行。内容由 `scripts/generate-data.cjs` 离线生成，存放在 `data/manifest.json` 与按级拆分的 JSON 中；`vite build` 只负责拷贝，不重新生成题库。
 
 > 在线地址：当前未提供固定公网地址；`npm run build` 生成的 `dist/` 可部署到任意静态托管。不要把仓库源码目录直接当作静态站点发布。
 
 ---
 
 ## 快速开始
+
+需要 Node.js 18+。
 
 ```bash
 npm ci            # 或 npm install
@@ -47,7 +49,7 @@ E2E 需要本机安装 Chrome；可用 `CHROME_PATH` 指定路径。CI 配置见
 - **TypeScript（strict）**：`src/main.ts` 启动入口、`js/app.ts` 根命名空间；运行时仍保留 `window.App` / `App.register` 兼容层，便于逐步收敛为显式 `export`。
 - **原生 DOM / CSS**：无 React/Vue 等运行时框架。
 - **Web Speech API**：`speechSynthesis` 语音朗读；**Web Audio API**：答对/答错音效。
-- **构建期依赖**：`pinyin-pro`（拼音）、`opencc-js`（简繁）；不进入浏览器运行时。
+- **数据生成依赖**：`pinyin-pro`（拼音）、`opencc-js`（简繁）；只在 `npm run data` 时使用，不进入浏览器运行时。
 - **localStorage**：金币、设置、关卡进度、错词本等本地数据。
 - **GitHub Actions**：单测 + 数据校验 + 类型检查 + 构建，以及独立 E2E job。
 
@@ -85,7 +87,7 @@ MagicClick/
 ├── tests/
 │   ├── unit.test.mjs       # node --test 单测
 │   └── static-modes-e2e.mjs
-├── public/                 # favicon、data 符号链接（构建时由 Vite 拷贝）
+├── public/                 # favicon 等公共静态资源；data/ 由构建插件拷入 dist/data/
 ├── vite.config.ts / tsconfig.json / package.json
 └── docs/ARCHITECTURE.md    # 当前实现架构；架构.md 为产品/演进方案
 ```
@@ -98,7 +100,7 @@ MagicClick/
 2. `npm run data` 生成：
    - `data/manifest.json`：主题 canonical id、级数、文件、数量；
    - `data/zh/*.json`、`data/en/*.json`：按级拆分的内容；
-   - `js/trad-map.js`：构建期生成的简繁映射。
+   - `js/trad-map.js`：数据生成时同步生成的简繁映射。
 3. 运行时 `DataLoader` 先读 manifest，再按需 `fetch` 当前级；随机级用 `loadRange` 合并全部级。
 4. `data.js` 只作 **file:// / 网络失败时的种子兜底**，不再承载完整题库。
 5. 启动时 `rebuildLevelsFromManifest()` 用 manifest 重建 `config.LEVELS`，关卡目标数按级递增并受词库规模限制。
