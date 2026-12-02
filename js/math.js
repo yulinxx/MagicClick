@@ -139,7 +139,7 @@
                 anchor: lv.anchor || '',
                 count: lv.count || 0
             }));
-            return [{
+            const out = [{
                 id: 'zh-math',
                 key: 'numbers',
                 lang: 'math',
@@ -154,6 +154,28 @@
                 mathLevels: levels,
                 items: []
             }];
+            const reviewCount = (typeof progress.getMathReviewCount === 'function')
+                ? progress.getMathReviewCount() : 0;
+            if (reviewCount > 0) {
+                out.push({
+                    id: 'zh-math-review',
+                    key: 'numbers',
+                    lang: 'math',
+                    name: '错题星球',
+                    icon: '📚',
+                    emoji: '📚',
+                    type: 'math',
+                    playType: 'math',
+                    generator: 'math',
+                    reviewMode: true,
+                    badge: `${reviewCount} 道待复习`,
+                    totalLevels: 1,
+                    levels: [{ level: 1, name: '待复习', anchor: `${reviewCount} 道错题`, count: reviewCount }],
+                    mathLevels: [{ level: 1, name: '待复习', anchor: `${reviewCount} 道错题`, count: reviewCount }],
+                    items: []
+                });
+            }
+            return out;
         }
 
         // ================= 能量条 =================
@@ -341,6 +363,54 @@
             sync();
         }
 
+        function fractionHTML(n, d) {
+            return `<span class="math-frac"><span>${n}</span><span>${d}</span></span>`;
+        }
+
+        function sliceBarHTML(n, d, label) {
+            const slices = Array.from({ length: d }, (_, i) =>
+                `<span class="ml-slice${i < n ? ' on' : ''}"></span>`).join('');
+            return `<div class="ml-bar-row">`
+                + `<span class="ml-bar-label">${label}</span>`
+                + `<div class="ml-slices" style="--slices:${d}">${slices}</div>`
+                + `<span class="ml-bar-frac">${fractionHTML(n, d)}</span></div>`;
+        }
+
+        /** 分饼实验室：把分数题画成等分图形，再选答案 */
+        function renderPizzaPanel(question) {
+            const gs = utils.$('game-screen');
+            if (!gs) return;
+            const panel = document.createElement('div');
+            panel.id = 'math-lab';
+            panel.className = 'math-lab math-pizza';
+            const bars = [
+                sliceBarHTML(question.n1, question.d1, '第一块'),
+                sliceBarHTML(question.n2, question.d2, '第二块')
+            ];
+            if (question.n3) bars.push(sliceBarHTML(question.n3, question.d3, '第三块'));
+            const choices = (question.choices || []).map((c, i) => {
+                const body = c.frac ? fractionHTML(c.frac[0], c.frac[1]) : String(c.text || '');
+                return `<button type="button" class="ml-frac-btn" data-idx="${i}">${body}</button>`;
+            }).join('');
+            panel.innerHTML = `<div class="ml-head">🍕 分饼实验室</div>`
+                + `<div class="ml-sub">看图算一算，选出正确的分数</div>`
+                + `<div class="ml-bars">${bars.join('')}</div>`
+                + `<div class="ml-frac-choices">${choices}</div>`;
+            panel.querySelectorAll('.ml-frac-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const idx = Number(btn.dataset.idx);
+                    const choice = question.choices[idx];
+                    const ok = mathGen.isCorrect(question, choice);
+                    btn.classList.add(ok ? 'correct' : 'wrong');
+                    const game = App.get('game');
+                    if (game && game.resolveMathTarget) {
+                        game.resolveMathTarget(ok, panel, choice && choice.errorTag);
+                    }
+                });
+            });
+            gs.appendChild(panel);
+        }
+
         // ================= 会话生命周期 =================
         function startSession(topic) {
             state.set('mathSession', {
@@ -367,6 +437,7 @@
             removePanels();
             updateBossBadge(question);
             if (question && question.form === 'puzzle') renderPuzzlePanel(question);
+            else if (question && question.form === 'pizza') renderPizzaPanel(question);
             updateBar();
         }
 
@@ -386,6 +457,11 @@
             s.skills[skill] = rec;
             s.correct += 1;
             s.attempts += 1;
+
+            const topic = state.get('currentTopic');
+            if (q && q.review && topic && topic.reviewMode) {
+                progress.resolveMathReview(q.reviewKey || q.key || q.id, true);
+            }
 
             const wasOverdrive = isOverdrive();
             progress.recordMathAnswer(q, true, '', elapsedSinceQuestion());

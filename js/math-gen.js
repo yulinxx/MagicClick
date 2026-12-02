@@ -397,7 +397,9 @@
 
         /** 五级：分数加减 / 百分数 */
         function makeFractionQuestion(lv, opts) {
-            if (Math.random() < 0.18 && !(opts && opts.boss)) return makePercent(lv);
+            if (Math.random() < 0.18 && !(opts && opts.boss) && !(opts && opts.form === 'pizza')) {
+                return makePercent(lv);
+            }
             return makeFraction(lv, opts);
         }
 
@@ -542,6 +544,7 @@
                 const opts = {};
                 if (idx > 0 && idx % 7 === 6) opts.boss = true;
                 else if (lv >= 2 && lv <= 4 && idx % 5 === 2) opts.form = 'puzzle';
+                else if (lv === 5 && idx % 4 === 3) opts.form = 'pizza';
                 const q = makeQuestion(lv, opts);
                 if (seen.has(q.text)) continue;
                 seen.add(q.text);
@@ -563,6 +566,28 @@
             return makeArithmetic(lv, opts);
         }
 
+        /**
+         * 错题星球题池：优先按到期时间排序，直接复用错题快照。
+         * 旧版本错题没有 question 快照时跳过，不阻塞复习。
+         */
+        function buildReviewPool(reviewList, count) {
+            const list = Array.isArray(reviewList) ? reviewList.slice() : [];
+            list.sort((a, b) => (Number(a && a.dueAt) || 0) - (Number(b && b.dueAt) || 0));
+            const out = [];
+            const seen = new Set();
+            for (const rec of list) {
+                if (!rec || !rec.question) continue;
+                const q = Object.assign({}, rec.question);
+                if (seen.has(q.text)) continue;
+                seen.add(q.text);
+                q.review = true;
+                q.reviewKey = rec.id || q.key || q.id;
+                out.push(q);
+                if (out.length >= Math.max(1, Number(count) || 24)) break;
+            }
+            return out;
+        }
+
         /** 判题：分数交叉相乘，小数按容差，整数按值 */
         function isCorrect(question, choice) {
             if (!question || !choice) return false;
@@ -582,6 +607,7 @@
         exports.readFraction = readFraction;
         exports.makeQuestion = makeQuestion;
         exports.buildPool = buildPool;
+        exports.buildReviewPool = buildReviewPool;
         exports.isCorrect = isCorrect;
         exports.simplify = simplify;
         exports.fmt = fmt;

@@ -130,9 +130,11 @@
                 const card = document.createElement('div');
                 card.className = 'topic-card';
                 // 有多级时提示“N 级”，但不拆成多张卡
-                const badge = levelCount > 1
-                    ? `<span class="topic-level" style="display:block;font-size:.72em;color:#FF7043;margin-top:3px;">${levelCount} 级</span>`
-                    : '';
+                const badge = topic.badge
+                    ? `<span class="topic-level" style="display:block;font-size:.72em;color:#FF7043;margin-top:3px;">${topic.badge}</span>`
+                    : (levelCount > 1
+                        ? `<span class="topic-level" style="display:block;font-size:.72em;color:#FF7043;margin-top:3px;">${levelCount} 级</span>`
+                        : '');
                 card.innerHTML = `<span class="topic-icon">${topic.icon}</span><span class="topic-name">${topic.name}${badge}</span>`;
                 card.addEventListener('click', () => {
                     const game = App.get('game');

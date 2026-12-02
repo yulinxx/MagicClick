@@ -2734,3 +2734,87 @@ body { min-height: 100dvh; }
     .math-lab .ml-expr { min-height: 46px; font-size: 1.12rem; }
     .math-lab .ml-token { min-width: 46px; padding: 8px 11px; font-size: 1.05rem; }
 }
+
+/* ===== 数学 P3：分饼实验室 / 错题星球 ===== */
+.math-lab.math-pizza .ml-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin: 4px 0 10px;
+}
+.math-lab .ml-bar-row {
+    display: grid;
+    grid-template-columns: 54px 1fr 46px;
+    align-items: center;
+    gap: 8px;
+}
+.math-lab .ml-bar-label {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #A8968A;
+    text-align: right;
+}
+.math-lab .ml-slices {
+    display: grid;
+    grid-template-columns: repeat(var(--slices, 4), 1fr);
+    gap: 2px;
+    height: 26px;
+    padding: 3px;
+    border-radius: 8px;
+    background: #FFF3E0;
+    border: 2px solid #F5D6A8;
+    overflow: hidden;
+}
+.math-lab .ml-slice {
+    border-radius: 4px;
+    background: #F7E6CF;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+.math-lab .ml-slice.on {
+    background: linear-gradient(135deg, #FFB74D, #FF8A3D);
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.5);
+}
+.math-lab .ml-bar-frac {
+    display: flex;
+    justify-content: center;
+    font-size: 0.9rem;
+}
+.math-lab .ml-frac-choices {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+.math-lab .ml-frac-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 62px;
+    padding: 6px;
+    border-radius: 14px;
+    border: 3px solid #B3E5FC;
+    background: linear-gradient(180deg, #FFFFFF, #EAF7FF);
+    color: #22566E;
+    font: inherit;
+    font-size: 1.12rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 0 rgba(80, 150, 190, 0.18);
+    transition: transform 0.12s ease, background 0.12s ease;
+}
+.math-lab .ml-frac-btn .math-frac { font-size: 0.95em; }
+.math-lab .ml-frac-btn:active { transform: scale(0.95); }
+.math-lab .ml-frac-btn.correct {
+    border-color: #7ED957;
+    background: linear-gradient(180deg, #F2FFE8, #D9F7C9);
+}
+.math-lab .ml-frac-btn.wrong {
+    border-color: #FF8A80;
+    background: linear-gradient(180deg, #FFF1F0, #FFD9D4);
+}
+@media (max-width: 600px) {
+    .math-lab.math-pizza .ml-bar-row { grid-template-columns: 42px 1fr 36px; gap: 5px; }
+    .math-lab .ml-bar-label { font-size: 0.64rem; }
+    .math-lab .ml-slices { height: 22px; }
+    .math-lab .ml-frac-choices { gap: 5px; }
+    .math-lab .ml-frac-btn { min-height: 52px; font-size: 0.98rem; }
+}

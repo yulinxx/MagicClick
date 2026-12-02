@@ -174,7 +174,7 @@
                 if (meta && meta.totalLevels) totalLevels = meta.totalLevels;
             } catch (e) {}
             // 数学沿用「学数字」全部 5 级（P2 起开放乘除 / 负数小数 / 分数）
-            if (isMath) totalLevels = Math.min(5, totalLevels || 5);
+            if (isMath) totalLevels = topic.reviewMode ? 1 : Math.min(5, totalLevels || 5);
             if (random) {
                 levelNum = 0; // 标记随机
             } else if (level) {
@@ -186,9 +186,13 @@
             let items = Array.isArray(topic.items) ? topic.items : [];
             if (isMath) {
                 const gen = App.get('mathGen');
-                items = (gen && typeof gen.buildPool === 'function')
-                    ? gen.buildPool(random ? 0 : levelNum, totalLevels, 24)
-                    : [];
+                if (gen && topic.reviewMode && typeof gen.buildReviewPool === 'function') {
+                    items = gen.buildReviewPool(App.get('progress')?.getMathReview?.() || [], 24);
+                } else if (gen && typeof gen.buildPool === 'function') {
+                    items = gen.buildPool(random ? 0 : levelNum, totalLevels, 24);
+                } else {
+                    items = [];
+                }
             } else {
                 // 调用方显式传入自定义 items 且未指定级别时，尊重调用方（如测试/子集/自定义词包）
                 const hasCustomItems = Array.isArray(topic.items) && topic.items.length > 0;
@@ -1135,7 +1139,9 @@
                     ? (matchRel === 'synonym' ? '✨ 找同义词（意思相同）：' : '↔️ 找反义词（意思相反）：')
                     : (mode === 'math'
                         ? (item && item.boss ? '👾 Boss 挑战 · 多步计算：'
-                            : (item && item.form === 'puzzle' ? '🧩 拼一拼，凑出目标：' : '🧮 算一算，点出答案：'))
+                            : (item && item.form === 'puzzle' ? '🧩 拼一拼，凑出目标：'
+                                : (item && item.form === 'pizza' ? '🍕 分饼实验室 · 选出正确的分数：'
+                                    : (item && item.review ? '📚 错题复习 · 算一算：' : '🧮 算一算，点出答案：'))))
                         : ({
                             find: '🔍 听一听，找到：',
                             build: '🧩 听一听，拼一拼：',
@@ -1149,7 +1155,9 @@
                     ? (matchRel === 'synonym' ? '✨ 同义词 · 点出意思相同的字' : '↔️ 反义词 · 点出意思相反的字')
                     : (mode === 'math'
                         ? (item && item.form === 'puzzle' ? '🧩 算式拼图 · 点数字和符号，拼出目标'
-                            : (item && item.boss ? '👾 Boss · 两个运算，先乘除后加减' : '🧮 答案流星雨 · 点出正确的得数'))
+                            : (item && item.boss ? '👾 Boss · 两个运算，先乘除后加减'
+                                : (item && item.form === 'pizza' ? '🍕 分饼实验室 · 先看图，再选分数'
+                                    : (item && item.review ? '📚 错题星球 · 复习一次，掌握更牢' : '🧮 答案流星雨 · 点出正确的得数'))))
                         : ({
                             find: '🔍 找一找 · 点出听到的',
                             build: '🧩 拼一拼 · 按顺序点出',

@@ -113,6 +113,20 @@ test('progress: 星级走 config.STAR_RULES', () => {
     assert.equal(exportsObj.starsForPercent(30), 0);
 });
 
+test('progress: 数学错题去重，复习答对后移出队列', () => {
+    const { exportsObj, stateData } = loadProgress();
+    stateData.mathReview = [];
+    const q = { key: 'add:1+2', id: 'q1', prompt: '1 + 2 = ?', answer: '3', skill: 'add', level: 1, choices: [] };
+    exportsObj.addMathReview(q, '计算错', 1000);
+    assert.equal(stateData.mathReview.length, 1);
+    assert.equal(stateData.mathReview[0].question, q, '保存原题快照');
+    exportsObj.addMathReview(q, '计算错', 1000);
+    assert.equal(stateData.mathReview.length, 1, '同 key 不重复入队');
+    assert.equal(stateData.mathReview[0].wrongCount, 2);
+    exportsObj.resolveMathReview('add:1+2', true);
+    assert.equal(stateData.mathReview.length, 0, '复习答对后移除');
+});
+
 test('progress: 通关后失败不会清除 cleared', () => {
     const { exportsObj, stateData } = loadProgress();
     stateData.levelStars = {}; stateData.levelBest = {}; stateData.levelCleared = {}; stateData.easyWords = [];

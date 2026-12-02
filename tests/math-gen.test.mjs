@@ -104,6 +104,28 @@ test('数学题：分数加减答案正确、约分且选项唯一', () => {
     }
 });
 
+test('数学题：第 5 级题池包含分饼实验室题', () => {
+    const gen = loadMathGen();
+    const pool = gen.buildPool(5, 5, 24);
+    assert.ok(pool.slice(0, 10).some(q => q.form === 'pizza'), '前 10 题应包含 pizza');
+    const pizza = pool.find(q => q.form === 'pizza');
+    assert.ok(pizza.choices.every(c => c.frac), '分饼题选项必须是分数');
+});
+
+test('数学题：错题星球复用原题快照', () => {
+    const gen = loadMathGen();
+    const q = gen.makeQuestion(5);
+    const list = [
+        { id: q.key, dueAt: 1, question: q },
+        { id: 'later', dueAt: 2, question: Object.assign({}, q, { id: 'later', key: 'later', text: q.text + ' ' }) }
+    ];
+    const pool = gen.buildReviewPool(list, 10);
+    assert.equal(pool.length, 2);
+    assert.equal(pool[0].review, true);
+    assert.equal(pool[0].reviewKey, q.key);
+    assert.equal(pool[0].text, q.text);
+});
+
 test('数学题：中文读法覆盖负数、小数、分数', () => {
     const gen = loadMathGen();
     assert.equal(gen.readZh(0), '零');

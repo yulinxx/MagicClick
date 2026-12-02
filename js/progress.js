@@ -146,7 +146,8 @@
         exports.addMathReview = function (question, errorTag, intervalMs) {
             if (!question) return null;
             const list = (state.get('mathReview') || []).slice();
-            const id = question.id || question.prompt || question.text || '';
+            // 用稳定 key 去重：同一类题反复错只刷新到期时间，不让队列膨胀
+            const id = question.key || question.id || question.prompt || question.text || '';
             if (!id) return null;
             const delay = Number(intervalMs) > 0 ? Number(intervalMs) : 10 * 60 * 1000;
             const dueAt = Date.now() + delay;
@@ -154,10 +155,12 @@
             if (idx >= 0) {
                 list[idx].wrongCount = (list[idx].wrongCount || 1) + 1;
                 list[idx].dueAt = dueAt;
+                list[idx].question = question;
                 if (errorTag) list[idx].errorTag = errorTag;
             } else {
                 list.push({
                     id,
+                    key: question.key || '',
                     prompt: question.prompt || question.text || '',
                     answer: question.answer || '',
                     skill: question.skill || 'add',
@@ -165,13 +168,33 @@
                     errorTag: errorTag || '',
                     wrongCount: 1,
                     dueAt,
-                    createdAt: Date.now()
+                    createdAt: Date.now(),
+                    // 快照整题，复习时无需重新猜选项，保证错题原样出现
+                    question
                 });
             }
             const capped = list.slice(-50);
             saveArr(KEYS.mathReview, capped);
             state.set('mathReview', capped);
             return capped;
+        };
+
+        /** 错题复习答对后移出队列；答错则保留并重新排期 */
+        exports.resolveMathReview = function (id, correct) {
+            if (!id) return null;
+            let list = (state.get('mathReview') || []).slice();
+            if (correct) {
+                list = list.filter(it => it && it.id !== id);
+            } else {
+                const idx = list.findIndex(it => it && it.id === id);
+                if (idx >= 0) {
+                    list[idx].wrongCount = (list[idx].wrongCount || 1) + 1;
+                    list[idx].dueAt = Date.now() + 10 * 60 * 1000;
+                }
+            }
+            saveArr(KEYS.mathReview, list);
+            state.set('mathReview', list);
+            return list;
         };
 
         exports.getMathSkills = function () { return state.get('mathSkills') || {}; };
