@@ -1,0 +1,123 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const DATA = path.join(ROOT, 'data');
+const manifest = JSON.parse(fs.readFileSync(path.join(DATA, 'manifest.json'), 'utf-8'));
+
+test('manifest: 每个 topic 有 canonical id', () => {
+    for (const [lang, o] of Object.entries(manifest.languages)) {
+        for (const [key, topic] of Object.entries(o.topics)) {
+            assert.equal(topic.id, `${lang}-${key}`);
+        }
+    }
+});
+
+test('manifest: pinyin + alphabet 有真实 levels', () => {
+    assert.ok(manifest.languages.zh.topics.pinyin.levels.length >= 1);
+    assert.ok(manifest.languages.en.topics.alphabet.levels.length >= 1);
+});
+
+test('manifest: count/totalItems 与文件一致', () => {
+    for (const [lang, o] of Object.entries(manifest.languages)) {
+        for (const [, topic] of Object.entries(o.topics)) {
+            let sum = 0;
+            for (const lv of topic.levels) {
+                const d = JSON.parse(fs.readFileSync(path.join(DATA, lv.file), 'utf-8'));
+                assert.equal(d.items.length, lv.count);
+                sum += d.items.length;
+            }
+            assert.equal(sum, topic.totalItems);
+        }
+    }
+});
+
+test('数据质量: 拼音无 "*", 不重复填充', () => {
+    for (const [lang, o] of Object.entries(manifest.languages)) {
+        for (const [key, topic] of Object.entries(o.topics)) {
+            for (const lv of topic.levels) {
+                const d = JSON.parse(fs.readFileSync(path.join(DATA, lv.file), 'utf-8'));
+                const seen = new Set();
+                for (const it of d.items) {
+                    if (it.pinyin) assert.ok(!String(it.pinyin).includes('*'), `${lv.file} ${it.text}`);
+                    const k = it.text || `${it.left}|${it.right}` || it.title;
+                    if (!key.includes('poems')) assert.ok(!seen.has(k), `重复 ${lv.file} ${k}`);
+                    seen.add(k);
+                }
+            }
+        }
+    }
+});
+
+test('词汇量已扩大', () => {
+    assert.ok(manifest.languages.zh.topics.chars.totalItems >= 3000, 'chars >=3000');
+    assert.ok(manifest.languages.zh.topics.words.totalItems >= 1000, 'words >=1000');
+    assert.ok(manifest.languages.zh.topics.idioms.totalItems >= 400, 'idioms >=400');
+});
+
+test('繁体映射 js/trad-map.js 存在且正确', () => {
+    const p = path.join(ROOT, 'js', 'trad-map.js');
+    assert.ok(fs.existsSync(p));
+    const sandbox = {};
+    new Function('window', fs.readFileSync(p, 'utf-8'))(sandbox);
+    assert.equal(sandbox.TRAD_FULL['爱'], '愛');
+    assert.equal(sandbox.TRAD_FULL['学'], '學');
+    assert.equal(sandbox.TRAD_FULL['车'], '車');
+    assert.equal(sandbox.TRAD_FULL['国'], '國');
+});
+
+// ===== progress 逻辑（浏览器 IIFE，用 shim 加载） =====
+function loadProgress() {
+    const store = {};
+    const listeners = {};
+    const reg = {};
+    global.window = global;
+    global.App = {
+        register(n, f) { reg[n] = f; },
+        get(n) { return reg['__inst_' + n]; }
+    };
+    const events = { emit() {}, on() {}, off() {} };
+    const utils = {
+        storageGet: (k, d) => (k in store ? store[k] : d),
+        storageSet: (k, v) => { store[k] = v; return true; }
+    };
+    const config = { STAR_RULES: [{ stars: 3, minPercent: 90 }, { stars: 2, minPercent: 70 }, { stars: 1, minPercent: 50 }] };
+    const stateData = {};
+    const state = { get: (k) => stateData[k], set: (k, v) => { stateData[k] = v; } };
+    const App = {
+        register(n, f) { reg[n] = f; },
+        get(n) {
+            if (n === 'utils') return utils;
+            if (n === 'state') return state;
+            if (n === 'events') return events;
+            if (n === 'config') return config;
+            return reg['__inst_' + n];
+        }
+    };
+    global.App = App;
+    const src = fs.readFileSync(path.join(ROOT, 'js', 'progress.js'), 'utf-8');
+    new Function('App', 'window', src)(App, global.window);
+    const exportsObj = {};
+    reg['progress'](exportsObj, App);
+    return { exportsObj, stateData };
+}
+
+test('progress: 星级走 config.STAR_RULES', () => {
+    const { exportsObj } = loadProgress();
+    assert.equal(exportsObj.starsForPercent(95), 3);
+    assert.equal(exportsObj.starsForPercent(75), 2);
+    assert.equal(exportsObj.starsForPercent(55), 1);
+    assert.equal(exportsObj.starsForPercent(30), 0);
+});
+
+test('progress: 通关后失败不会清除 cleared', () => {
+    const { exportsObj, stateData } = loadProgress();
+    stateData.levelStars = {}; stateData.levelBest = {}; stateData.levelCleared = {}; stateData.easyWords = [];
+    exportsObj.recordResult('zh-chars-lv1', { percent: 100, pass: true });
+    assert.equal(stateData.levelCleared['zh-chars-lv1'], true);
+    exportsObj.recordResult('zh-chars-lv1', { percent: 10, pass: false });
+    assert.equal(stateData.levelCleared['zh-chars-lv1'], true, '一旦通关永久保留');
+});

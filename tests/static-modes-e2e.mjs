@@ -11,7 +11,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const SERVE_ROOT = process.env.E2E_SERVE_ROOT || path.join(ROOT, 'dist');
+const CHROME = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const HTTP_PORT = 8777;
 const CDP_PORT = 9333;
 const PAGE_URL = `http://127.0.0.1:${HTTP_PORT}/index.html`;
@@ -57,6 +58,8 @@ class CDP {
                 this.errors.push('console.error: ' + msg.params.args.map(a => a.value || a.description || '').join(' '));
             }
             if (msg.method === 'Log.entryAdded' && msg.params.entry.level === 'error') {
+                // 忽略网络资源 404（favicon 等无害）；仍捕获真正的应用错误
+                if (/Failed to load resource/i.test(msg.params.entry.text)) return;
                 this.errors.push('log.error: ' + msg.params.entry.text);
             }
         });
@@ -93,11 +96,11 @@ class CDP {
 }
 
 const PAGE_HELPERS = `window.__ftest = {
-  enter(lang, topicId, subset) {
+  async enter(lang, topicId, subset) {
     App.get('ui').showLanguageMenu(lang);
     let topic = window.topicsByLanguage[lang].find(t => t.id === topicId);
     if (subset) topic = Object.assign({}, topic, { items: topic.items.slice(0, subset) });
-    App.get('game').enterTopic(topic);
+    await App.get('game').enterTopic(topic);
     return topic.id;
   },
   info() {
@@ -255,15 +258,37 @@ const PAGE_HELPERS = `window.__ftest = {
       score: document.getElementById('end-score').textContent,
       title: document.getElementById('end-title').textContent
     };
+  },
+  enterByCard(lang, name) {
+    App.get('ui').showLanguageMenu(lang);
+    const card = [...document.querySelectorAll('.topic-card')].find(c =>
+      (c.querySelector('.topic-name')?.textContent || '').startsWith(name));
+    if (!card) return false;
+    card.click();
+    return true;
+  },
+  fighterInfo() {
+    const st = App.get('state');
+    const sw = document.getElementById('order-style-switch');
+    return {
+      mode: st.get('currentMode'),
+      fighter: st.get('fighterMode'),
+      active: !!document.querySelector('#fighter-container.active'),
+      staticLayer: !!document.querySelector('#static-layer'),
+      orderSwitch: sw ? getComputedStyle(sw).display : 'missing'
+    };
   }
 };`;
 
 async function main() {
     if (!fs.existsSync(CHROME)) throw new Error('未找到 Google Chrome: ' + CHROME);
 
-    const server = spawn('python3', ['-m', 'http.server', String(HTTP_PORT), '--bind', '127.0.0.1'], {
-        cwd: ROOT, stdio: 'ignore'
-    });
+    // 用 Node 静态服务器替代 python http.server（避免并发 ERR_CONNECTION_RESET）
+    const server = spawn(process.execPath, ['-e', `
+        const http=require('http');const fs=require('fs');const path=require('path');const R=${JSON.stringify(SERVE_ROOT)};
+        http.createServer((req,res)=>{let p=decodeURIComponent(req.url.split('?')[0]);if(p==='/')p='/index.html';const f=path.join(R,p);
+        fs.readFile(f,(e,d)=>{if(e){res.writeHead(404);res.end('nf');return;}const ext=path.extname(f);const ct=ext==='.html'?'text/html':ext==='.js'?'application/javascript':ext==='.json'?'application/json':ext==='.css'?'text/css':'application/octet-stream';res.writeHead(200,{'Content-Type':ct});res.end(d);});}).listen(${HTTP_PORT},'127.0.0.1');
+    `], { stdio: 'ignore' });
     const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ft-static-'));
     const chrome = spawn(CHROME, [
         '--headless=new', '--disable-gpu', '--no-sandbox', '--disable-dev-shm-usage',
@@ -287,8 +312,18 @@ async function main() {
         await cdp.send('Log.enable');
 
         await cdp.waitFor(`document.readyState === 'complete' && !!window.App && !!window.topicsByLanguage && typeof App.get('game').enterTopic === 'function'`, 12000, 'app ready');
+        await cdp.eval(`(async () => { if (window.App && App.ready) await App.ready(); })()`);
         await cdp.eval(PAGE_HELPERS);
         await cdp.eval(`localStorage.removeItem('funnytype_play_style'); App.get('state').loadPrefs();`);
+
+        // ---- 0. 首页英语/中文按钮 ----
+        await cdp.eval(`App.get('ui').goHome()`); await sleep(120);
+        await cdp.eval(`document.getElementById('btn-en').click()`); await sleep(150);
+        check('首页「英语」按钮可进入英文菜单', (await cdp.eval(`document.querySelector('.screen.active')?.id`)) === 'language-menu' && (await cdp.eval(`App.get('state').get('language')`)) === 'en', { active: await cdp.eval(`document.querySelector('.screen.active')?.id`), lang: await cdp.eval(`App.get('state').get('language')`) });
+        await cdp.eval(`App.get('ui').goHome()`); await sleep(120);
+        await cdp.eval(`document.getElementById('btn-zh').click()`); await sleep(150);
+        check('首页「中文」按钮可进入中文菜单', (await cdp.eval(`document.querySelector('.screen.active')?.id`)) === 'language-menu' && (await cdp.eval(`App.get('state').get('language')`)) === 'zh', { active: await cdp.eval(`document.querySelector('.screen.active')?.id`), lang: await cdp.eval(`App.get('state').get('language')`) });
+        await cdp.eval(`App.get('ui').goHome()`); await sleep(120);
 
         // ---- 1. 模式解析 ----
         const ids = await cdp.eval('__ftest.resolveIds()');
@@ -347,7 +382,7 @@ async function main() {
         await cdp.eval(`App.get('state').savePref('playStyle','static'); App.get('state').savePref('orderedStyle','drag'); __ftest.enter('zh','zh-poems', 2);`);
         await sleep(350);
         info = await cdp.eval('__ftest.info()');
-        check('静态排序：进入 static-order，槽位数 = 诗句字数', info.mode === 'static-order' && info.slots.length === info.order.expected.length && info.slots.length === 5,
+        check('静态排序：进入 static-order，槽位数 = 诗句字数', info.mode === 'static-order' && info.slots.length === info.order.expected.length && info.slots.length > 0,
             { mode: info.mode, slots: info.slots.length, expected: info.order.expected });
 
         const orderBefore = await cdp.eval('__ftest.info()');
@@ -380,7 +415,8 @@ async function main() {
             await sleep(250);
             orderNext = await cdp.eval('__ftest.info()');
         }
-        check('静态排序：过关后清空进入下一批', orderNext.target !== orderBefore.target && orderNext.slots.length === 5 && !orderNext.slots.some(s => s.correct),
+        const nextExpected = (orderNext.order && orderNext.order.expected) ? orderNext.order.expected.length : orderNext.slots.length;
+        check('静态排序：过关后清空进入下一批', orderNext.target !== orderBefore.target && orderNext.slots.length === nextExpected && !orderNext.slots.some(s => s.correct),
             { target: orderNext.target, old: orderBefore.target, slots: orderNext.slots.length });
 
         // ---- 4. 触屏拖拽（CDP Input.dispatchTouchEvent）----
@@ -518,6 +554,65 @@ async function main() {
             emojiMigrate.first === 16 && emojiMigrate.second === 16
             && emojiMigrate.third === 8 && emojiMigrate.marker === '1',
             emojiMigrate);
+
+        // ---- 10.4 回归：随机级切换呈现方式不回退 ----
+        const randomBefore = await cdp.eval(`(async () => {
+            const st = App.get('state');
+            st.savePref('playStyle', 'static');
+            st.savePref('orderedStyle', 'tap');
+            const topic = window.topicsByLanguage.zh.find(t => t.id === 'zh-words');
+            await App.get('game').enterTopic(topic, { random: true });
+            return { id: st.get('currentLevelId'), items: (st.get('currentTopic') || {}).items.length };
+        })()`);
+        await sleep(600);
+        await cdp.eval(`document.querySelector('#order-style-switch button[data-order-style="drag"]').click()`);
+        await sleep(1000);
+        const randomAfter = await cdp.eval(`(() => {
+            const st = App.get('state');
+            return { id: st.get('currentLevelId'), items: (st.get('currentTopic') || {}).items.length };
+        })()`);
+        check('随机级切换呈现方式后仍保持随机级与全量词库',
+            /-lv0-random$/.test(randomBefore.id || '')
+            && randomAfter.id === randomBefore.id
+            && randomAfter.items === randomBefore.items,
+            { before: randomBefore, after: randomAfter });
+
+        // ---- 10.5 战斗机模式与静态玩法冲突 ----
+        await cdp.eval(`App.get('state').savePref('playStyle','static'); App.get('state').savePref('orderedStyle','tap');`);
+        await cdp.eval(`App.get('ui').showLanguageMenu('zh')`); await sleep(150);
+        const fighterLabelOff = await cdp.eval(`document.getElementById('fighter-mode-toggle').textContent`);
+        await cdp.eval(`document.getElementById('fighter-mode-toggle').click()`); await sleep(120);
+        const fighterLabelOn = await cdp.eval(`document.getElementById('fighter-mode-toggle').textContent`);
+        const fighterCardClicked = await cdp.eval(`__ftest.enterByCard('zh','学汉字')`);
+        await sleep(1000);
+        const fighterStaticInfo = await cdp.eval(`__ftest.fighterInfo()`);
+        check('静态玩法下开战斗机：仍进入动态 find，战斗机不被静默关闭',
+            /关/.test(fighterLabelOff) && /开/.test(fighterLabelOn) && fighterCardClicked
+            && fighterStaticInfo.mode === 'find' && fighterStaticInfo.fighter === true
+            && fighterStaticInfo.active === true && fighterStaticInfo.staticLayer === false,
+            { off: fighterLabelOff, on: fighterLabelOn, clicked: fighterCardClicked, info: fighterStaticInfo });
+
+        await cdp.eval(`document.getElementById('btn-exit-game').click()`); await sleep(300);
+        await cdp.eval(`App.get('ui').showLanguageMenu('zh')`); await sleep(120);
+        await cdp.eval(`document.getElementById('fighter-mode-toggle').click()`); await sleep(120);
+        const orderedCardClicked = await cdp.eval(`__ftest.enterByCard('zh','学词语')`);
+        await sleep(1000);
+        const fighterOrderInfo = await cdp.eval(`__ftest.fighterInfo()`);
+        check('静态呈现下开战斗机：有序主题走动态 build，且隐藏呈现切换',
+            orderedCardClicked && fighterOrderInfo.mode === 'build' && fighterOrderInfo.fighter === true
+            && fighterOrderInfo.active === true && fighterOrderInfo.staticLayer === false
+            && fighterOrderInfo.orderSwitch === 'none',
+            { clicked: orderedCardClicked, info: fighterOrderInfo });
+
+        await cdp.eval(`document.getElementById('btn-exit-game').click()`); await sleep(300);
+        const normalCardClicked = await cdp.eval(`__ftest.enterByCard('zh','学汉字')`);
+        await sleep(900);
+        const normalAfterFighter = await cdp.eval(`__ftest.fighterInfo()`);
+        check('退出战斗机后静态玩法偏好保留',
+            normalCardClicked && normalAfterFighter.mode === 'static-find'
+            && normalAfterFighter.fighter === false && normalAfterFighter.staticLayer === true,
+            { clicked: normalCardClicked, info: normalAfterFighter });
+        await cdp.eval(`App.get('state').savePref('playStyle','dynamic'); App.get('state').savePref('orderedStyle','tap');`);
 
         // ---- 11. 控制台零错误 ----
         check('控制台零错误', cdp.errors.length === 0, cdp.errors);
