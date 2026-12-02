@@ -79,7 +79,8 @@
             mathQuestionStartedAt: { type: 'number', default: 0 },
             // 跨局保留的数学掌握度与错题队列
             mathSkills: { type: 'object', default: {} },
-            mathReview: { type: 'array', default: [] }
+            mathReview: { type: 'array', default: [] },
+            mathDaily: { type: 'object', default: {} }
         };
 
         /** 设置项取值范围 — 与 index.html 滑块 min/max 保持一致，供档位文案统一换算 */
@@ -165,8 +166,8 @@
                 'language', 'currentTopic', 'currentSkin', 'fighterMode',
                 // v2.0/P1：关卡进度 / 易错词应跨局保留
                 'levelStars', 'levelBest', 'levelCleared', 'easyWords',
-                // 数学掌握度 / 错题队列跨局保留
-                'mathSkills', 'mathReview'
+                // 数学掌握度 / 错题队列 / 每日挑战跨局保留
+                'mathSkills', 'mathReview', 'mathDaily'
             ]);
 
             const preserved = {};

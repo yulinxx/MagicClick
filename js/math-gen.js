@@ -206,7 +206,42 @@
             return shuffle(out);
         }
 
+        /** 天平缺数题：把算式中的一个数盖住，用逆运算找回 */
+        function makeBalance(lv) {
+            const base = lv >= 4 ? makeLevel4(4) : makeArithmetic(Math.min(3, Math.max(1, lv)));
+            const hideSecond = Math.random() < 0.5;
+            const missing = hideSecond ? base.b : base.a;
+            const known = hideSecond ? base.a : base.b;
+            const left = hideSecond ? `${fmt(known)} ${base.op} ?` : `? ${base.op} ${fmt(known)}`;
+            const right = fmt(base.ans);
+            const prompt = `${left} = ${right}`;
+            const decimal = String(missing).includes('.');
+            return {
+                id: `math-balance-${lv}-${Date.now()}-${randInt(1000, 9999)}`,
+                key: `balance:${left}=${right}`,
+                text: prompt,
+                prompt,
+                promptHTML: `<span class="math-balance-prompt"><b>${left}</b> <span class="math-op">=</span> <b>${right}</b></span>`,
+                promptSpeak: hideSecond
+                    ? `${readZh(known)}${speakOp(base.op)}几等于${readZh(base.ans)}`
+                    : `几${speakOp(base.op)}${readZh(known)}等于${readZh(base.ans)}`,
+                form: 'balance',
+                answer: fmt(missing),
+                answerValue: missing,
+                level: lv,
+                skill: 'balance',
+                balance: { left, right, missing, known, op: base.op, hideSecond },
+                hint: '把已知的数先移一移，想想缺的是哪一个；可以用逆运算检查。',
+                explain: `${fmt(base.a)} ${base.op} ${fmt(base.b)} = ${fmt(base.ans)}`,
+                choices: buildNumericChoices(missing, {
+                    op: base.op, a: base.a, b: base.b,
+                    negative: lv >= 4, decimal
+                })
+            };
+        }
+
         function makeArithmetic(lv, opts) {
+            if (opts && opts.form === 'balance') return makeBalance(lv);
             if (opts && opts.boss) return makeBossArithmetic(lv);
             if (opts && opts.form === 'puzzle') return makePuzzle(lv);
 
@@ -545,6 +580,7 @@
                 if (idx > 0 && idx % 7 === 6) opts.boss = true;
                 else if (lv >= 2 && lv <= 4 && idx % 5 === 2) opts.form = 'puzzle';
                 else if (lv === 5 && idx % 4 === 3) opts.form = 'pizza';
+                else if (lv <= 4 && idx % 6 === 4) opts.form = 'balance';
                 const q = makeQuestion(lv, opts);
                 if (seen.has(q.text)) continue;
                 seen.add(q.text);
@@ -561,6 +597,7 @@
 
         function makeQuestion(level, opts) {
             const lv = clamp(Number(level) || 1, 1, MAX_LEVEL);
+            if (opts && opts.form === 'balance') return makeBalance(lv);
             if (lv === 5) return makeFractionQuestion(lv, opts);
             if (lv === 4) return makeLevel4(lv, opts);
             return makeArithmetic(lv, opts);

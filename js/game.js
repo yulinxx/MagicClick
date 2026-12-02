@@ -174,7 +174,7 @@
                 if (meta && meta.totalLevels) totalLevels = meta.totalLevels;
             } catch (e) {}
             // 数学沿用「学数字」全部 5 级（P2 起开放乘除 / 负数小数 / 分数）
-            if (isMath) totalLevels = topic.reviewMode ? 1 : Math.min(5, totalLevels || 5);
+            if (isMath) totalLevels = (topic.reviewMode || topic.dailyMode) ? 1 : Math.min(5, totalLevels || 5);
             if (random) {
                 levelNum = 0; // 标记随机
             } else if (level) {
@@ -186,8 +186,18 @@
             let items = Array.isArray(topic.items) ? topic.items : [];
             if (isMath) {
                 const gen = App.get('mathGen');
-                if (gen && topic.reviewMode && typeof gen.buildReviewPool === 'function') {
-                    items = gen.buildReviewPool(App.get('progress')?.getMathReview?.() || [], 24);
+                const prog = App.get('progress');
+                if (gen && topic.dailyMode && typeof gen.buildPool === 'function') {
+                    const date = App.get('math')?.todayKey?.() || '';
+                    let daily = prog?.getMathDaily?.(date);
+                    if (!daily || !Array.isArray(daily.questions) || !daily.questions.length) {
+                        const qs = gen.buildPool(0, 5, 10);
+                        prog?.saveMathDaily?.(date, qs);
+                        daily = { questions: qs };
+                    }
+                    items = daily.questions.map(q => Object.assign({}, q));
+                } else if (gen && topic.reviewMode && typeof gen.buildReviewPool === 'function') {
+                    items = gen.buildReviewPool(prog?.getMathReview?.() || [], 24);
                 } else if (gen && typeof gen.buildPool === 'function') {
                     items = gen.buildPool(random ? 0 : levelNum, totalLevels, 24);
                 } else {

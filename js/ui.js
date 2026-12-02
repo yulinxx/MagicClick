@@ -50,6 +50,8 @@
             const topicGrid = utils.$('topic-grid');
             const tradSwitch = utils.$('trad-switch');
             const playStyleBar = utils.$('play-style-bar');
+            const oldRank = utils.$('math-rank');
+            if (oldRank && oldRank.parentNode) oldRank.parentNode.removeChild(oldRank);
             topicGrid.innerHTML = '';
             syncPlayStyleButtons();
 
@@ -94,6 +96,20 @@
                         });
                     }
                 } catch (e) { /* fallback seed */ }
+            }
+
+            // 数学段位条：只展示当前段位与累计正确率，不阻断任何关卡
+            if (lang === 'math') {
+                const rank = App.get('math')?.getRankInfo?.();
+                if (rank && topicGrid.parentNode) {
+                    const bar = document.createElement('div');
+                    bar.id = 'math-rank';
+                    bar.className = 'math-rank';
+                    bar.innerHTML = `<span class="mr-icon">${rank.icon}</span>`
+                        + `<span class="mr-name">${rank.name}</span>`
+                        + `<span class="mr-meta">已答 ${rank.seen} 题 · 正确率 ${rank.accuracy}%</span>`;
+                    topicGrid.parentNode.insertBefore(bar, topicGrid);
+                }
             }
 
             // 玩法模式开关：开启后点任意主题即进入战斗机模式

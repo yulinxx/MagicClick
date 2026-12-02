@@ -16,7 +16,8 @@
             cleared: 'funnytype_level_cleared',
             easy:    'funnytype_easy_words',
             mathSkills: 'funnytype_math_skills',
-            mathReview: 'funnytype_math_review'
+            mathReview: 'funnytype_math_review',
+            mathDaily: 'funnytype_math_daily'
         };
 
         function loadMap(key) {
@@ -45,6 +46,7 @@
             state.set('easyWords', loadArr(KEYS.easy));
             state.set('mathSkills', loadMap(KEYS.mathSkills));
             state.set('mathReview', loadArr(KEYS.mathReview));
+            state.set('mathDaily', loadMap(KEYS.mathDaily));
         };
 
         /** 某关卡的进度状态 */
@@ -200,6 +202,37 @@
         exports.getMathSkills = function () { return state.get('mathSkills') || {}; };
         exports.getMathReview = function () { return state.get('mathReview') || []; };
         exports.getMathReviewCount = function () { return (state.get('mathReview') || []).length; };
+
+        // ===== 每日挑战：同一天复用同一套题，只和自己比 =====
+        exports.getMathDaily = function (date) {
+            const all = state.get('mathDaily') || {};
+            return (date && all[date]) ? all[date] : null;
+        };
+        exports.saveMathDaily = function (date, questions) {
+            if (!date || !Array.isArray(questions) || !questions.length) return null;
+            const all = Object.assign({}, state.get('mathDaily') || {});
+            all[date] = { date, questions, createdAt: Date.now() };
+            saveMap(KEYS.mathDaily, all);
+            state.set('mathDaily', all);
+            return all[date];
+        };
+        exports.recordMathDailyResult = function (date, result) {
+            if (!date) return null;
+            const all = Object.assign({}, state.get('mathDaily') || {});
+            const rec = all[date] || { date, questions: [] };
+            const percent = Math.max(0, Math.min(100, Number(result && result.percent) || 0));
+            rec.lastPercent = percent;
+            rec.bestPercent = Math.max(Number(rec.bestPercent) || 0, percent);
+            rec.lastStars = (typeof exports.starsForPercent === 'function')
+                ? exports.starsForPercent(percent) : 0;
+            rec.bestStars = Math.max(Number(rec.bestStars) || 0, rec.lastStars);
+            rec.completed = true;
+            rec.completedAt = Date.now();
+            all[date] = rec;
+            saveMap(KEYS.mathDaily, all);
+            state.set('mathDaily', all);
+            return rec;
+        };
 
         // 兼容旧全局
         window.progress = exports;

@@ -127,6 +127,21 @@ test('progress: 数学错题去重，复习答对后移出队列', () => {
     assert.equal(stateData.mathReview.length, 0, '复习答对后移除');
 });
 
+test('progress: 每日挑战按日期保存题目与最好成绩', () => {
+    const { exportsObj, stateData } = loadProgress();
+    stateData.mathDaily = {};
+    const qs = [{ text: '1 + 1 = ?', answer: '2', choices: [] }];
+    exportsObj.saveMathDaily('2026-12-02', qs);
+    assert.equal(exportsObj.getMathDaily('2026-12-02').questions.length, 1);
+    const r1 = exportsObj.recordMathDailyResult('2026-12-02', { percent: 80 });
+    assert.equal(r1.bestPercent, 80);
+    assert.equal(r1.bestStars, 2);
+    assert.equal(r1.completed, true);
+    const r2 = exportsObj.recordMathDailyResult('2026-12-02', { percent: 60 });
+    assert.equal(r2.bestPercent, 80, '保留历史最好成绩');
+    assert.equal(r2.lastPercent, 60);
+});
+
 test('progress: 通关后失败不会清除 cleared', () => {
     const { exportsObj, stateData } = loadProgress();
     stateData.levelStars = {}; stateData.levelBest = {}; stateData.levelCleared = {}; stateData.easyWords = [];

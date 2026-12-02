@@ -26,6 +26,12 @@
         let _toastTimer = null;
 
         function now() { return Date.now(); }
+        function todayKey() {
+            const d = new Date();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            return `${d.getFullYear()}-${mm}-${dd}`;
+        }
         function isMathTopic(topic) {
             return !!(topic && (topic.generator === 'math' || topic.type === 'math' || topic.playType === 'math'));
         }
@@ -154,6 +160,27 @@
                 mathLevels: levels,
                 items: []
             }];
+            const daily = (typeof progress.getMathDaily === 'function')
+                ? progress.getMathDaily(todayKey()) : null;
+            out.push({
+                id: 'zh-math-daily',
+                key: 'numbers',
+                lang: 'math',
+                name: '每日挑战',
+                icon: '📅',
+                emoji: '📅',
+                type: 'math',
+                playType: 'math',
+                generator: 'math',
+                dailyMode: true,
+                badge: (daily && daily.completed)
+                    ? `今日最好 ${daily.bestPercent || 0}%`
+                    : '今日新挑战',
+                totalLevels: 1,
+                levels: [{ level: 1, name: '今日挑战', anchor: '5 级混合', count: 10 }],
+                mathLevels: [{ level: 1, name: '今日挑战', anchor: '5 级混合', count: 10 }],
+                items: []
+            });
             const reviewCount = (typeof progress.getMathReviewCount === 'function')
                 ? progress.getMathReviewCount() : 0;
             if (reviewCount > 0) {
@@ -176,6 +203,25 @@
                 });
             }
             return out;
+        }
+
+        /** 段位：综合历史数学作答量与正确率，只升不降展示当前段位 */
+        function getRankInfo() {
+            const skills = (typeof progress.getMathSkills === 'function') ? progress.getMathSkills() : {};
+            let seen = 0;
+            let correct = 0;
+            Object.keys(skills).forEach(k => {
+                const r = skills[k] || {};
+                seen += Number(r.seen) || 0;
+                correct += Number(r.correct) || 0;
+            });
+            const accuracy = seen ? Math.round((correct / seen) * 100) : 0;
+            let name = '数学新星';
+            let icon = '⭐';
+            if (seen >= 50 && accuracy >= 90) { name = '计算大师'; icon = '🏆'; }
+            else if (seen >= 25 && accuracy >= 80) { name = '心算达人'; icon = '🥇'; }
+            else if (seen >= 10 && accuracy >= 70) { name = '数学学徒'; icon = '🎖️'; }
+            return { name, icon, seen, correct, accuracy };
         }
 
         // ================= 能量条 =================
@@ -411,6 +457,40 @@
             gs.appendChild(panel);
         }
 
+        /** 天平实验室：左右两盘保持平衡，找回被盖住的数 */
+        function renderBalancePanel(question) {
+            const gs = utils.$('game-screen');
+            if (!gs) return;
+            const b = question.balance || {};
+            const panel = document.createElement('div');
+            panel.id = 'math-lab';
+            panel.className = 'math-lab math-balance';
+            const choices = (question.choices || []).map((c, i) =>
+                `<button type="button" class="ml-num-btn" data-idx="${i}">${c.text}</button>`).join('');
+            panel.innerHTML = `<div class="ml-head">⚖️ 天平实验室</div>`
+                + `<div class="ml-sub">让两边保持平衡，找回被盖住的数</div>`
+                + `<div class="ml-balance-scale">`
+                + `<div class="ml-pan"><span class="ml-pan-value">${b.left || '?'}</span></div>`
+                + `<div class="ml-beam">⚖️</div>`
+                + `<div class="ml-pan"><span class="ml-pan-value">${b.right || '?'}</span></div>`
+                + `</div>`
+                + `<div class="ml-num-choices">${choices}</div>`;
+            panel.querySelectorAll('.ml-num-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const idx = Number(btn.dataset.idx);
+                    const choice = question.choices[idx];
+                    const ok = mathGen.isCorrect(question, choice);
+                    btn.classList.add(ok ? 'correct' : 'wrong');
+                    panel.classList.toggle('balanced', ok);
+                    const game = App.get('game');
+                    if (game && game.resolveMathTarget) {
+                        game.resolveMathTarget(ok, panel, choice && choice.errorTag);
+                    }
+                });
+            });
+            gs.appendChild(panel);
+        }
+
         // ================= 会话生命周期 =================
         function startSession(topic) {
             state.set('mathSession', {
@@ -438,6 +518,7 @@
             updateBossBadge(question);
             if (question && question.form === 'puzzle') renderPuzzlePanel(question);
             else if (question && question.form === 'pizza') renderPizzaPanel(question);
+            else if (question && question.form === 'balance') renderBalancePanel(question);
             updateBar();
         }
 
@@ -564,6 +645,7 @@
                 .join('、') || '无';
             const reviewTotal = (typeof progress.getMathReviewCount === 'function')
                 ? progress.getMathReviewCount() : 0;
+            const rank = getRankInfo();
 
             const el = document.createElement('div');
             el.id = 'math-report';
@@ -571,7 +653,8 @@
                 + `<div class="mr-top">正确率 ${acc}% · 答对 ${done}/${total} · 用时 ${fmtDuration((s.endedAt || now()) - s.startedAt)}</div>`
                 + `<div class="mr-skills">${rows || '<div class="mr-empty">本局暂无技能数据</div>'}</div>`
                 + `<div class="mr-error">主要错因：${tags}</div>`
-                + `<div class="mr-review">📚 本局 ${s.reviewAdded || 0} 道错题已加入错题星球（共 ${reviewTotal} 道）</div>`;
+                + `<div class="mr-review">📚 本局 ${s.reviewAdded || 0} 道错题已加入错题星球（共 ${reviewTotal} 道）</div>`
+                + `<div class="mr-rank">${rank.icon} 当前段位：${rank.name} · 已答 ${rank.seen} 题 · 正确率 ${rank.accuracy}%</div>`;
 
             const stars = utils.$('end-stars');
             if (stars && stars.parentNode) stars.parentNode.insertBefore(el, stars.nextSibling);
@@ -587,6 +670,10 @@
             s.endedAt = now();
             s.durationMs = Math.max(0, s.endedAt - s.startedAt);
             state.set('mathSession', s);
+            const topic = state.get('currentTopic');
+            if (topic && topic.dailyMode && typeof progress.recordMathDailyResult === 'function') {
+                progress.recordMathDailyResult(todayKey(), result || {});
+            }
             if (_overdriveTimer) { clearTimeout(_overdriveTimer); _overdriveTimer = null; }
             hideToast();
             removePanels();
@@ -606,6 +693,8 @@
 
         exports.isMathTopic = isMathTopic;
         exports.listTopics = listTopics;
+        exports.getRankInfo = getRankInfo;
+        exports.todayKey = todayKey;
         exports.startSession = startSession;
         exports.onNewQuestion = onNewQuestion;
         exports.onCorrect = onCorrect;

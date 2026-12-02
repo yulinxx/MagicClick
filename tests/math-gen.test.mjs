@@ -112,6 +112,20 @@ test('数学题：第 5 级题池包含分饼实验室题', () => {
     assert.ok(pizza.choices.every(c => c.frac), '分饼题选项必须是分数');
 });
 
+test('数学题：天平缺数题可还原并出现在题池', () => {
+    const gen = loadMathGen();
+    for (let level = 1; level <= 4; level++) {
+        const q = gen.makeQuestion(level, { form: 'balance' });
+        assert.equal(q.form, 'balance');
+        assert.equal(q.skill, 'balance');
+        assert.ok(q.balance && q.balance.left.includes('?'));
+        assert.equal(q.choices.length, 4);
+        assert.ok(q.choices.some(c => gen.isCorrect(q, c)));
+    }
+    const pool = gen.buildPool(2, 5, 24);
+    assert.ok(pool.slice(0, 10).some(q => q.form === 'balance'), '前 10 题应包含天平题');
+});
+
 test('数学题：错题星球复用原题快照', () => {
     const gen = loadMathGen();
     const q = gen.makeQuestion(5);
