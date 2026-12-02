@@ -173,8 +173,8 @@
                 const meta = DL && typeof DL.getTopicMeta === 'function' ? DL.getTopicMeta(metaLang, metaKey) : null;
                 if (meta && meta.totalLevels) totalLevels = meta.totalLevels;
             } catch (e) {}
-            // P1 数学只开放「学数字」前 3 级（0–9 / 一百以内 / 一千以内）
-            if (isMath) totalLevels = Math.min(3, totalLevels || 3);
+            // 数学沿用「学数字」全部 5 级（P2 起开放乘除 / 负数小数 / 分数）
+            if (isMath) totalLevels = Math.min(5, totalLevels || 5);
             if (random) {
                 levelNum = 0; // 标记随机
             } else if (level) {
@@ -248,7 +248,7 @@
         function levelOptionsFor(topic) {
             if (!topic) return [];
             const id = topic.id;
-            // 数学入口直接使用「学数字」前 3 级的元信息，不依赖 config.LEVELS
+            // 数学入口直接使用「学数字」5 级的元信息，不依赖 config.LEVELS
             if (topic.generator === 'math') {
                 const src = (Array.isArray(topic.mathLevels) && topic.mathLevels.length)
                     ? topic.mathLevels
@@ -624,7 +624,9 @@
             if (level && level.soundPackId) audio.setSoundPack(level.soundPackId);
 
             let items = [...topic.items];
-            utils.shuffle(items);
+            // 数学题池按「热身 → 主战 → Boss」的顺序生成，不能打乱；
+            // 其它主题仍然洗牌，保持原有随机性。
+            if (!isMathTopic) utils.shuffle(items);
             state.set('gameItems', items);
             state.set('targetPool', [...items]);
 
@@ -1013,6 +1015,40 @@
             }, popMs + holdMs);
         }
         exports.popOutFlying = popOutFlying;
+        /**
+         * 数学作答统一出口：飞行选项、算式拼图、分饼/天平面板都走这里，
+         * 保证计分、能量、错题与换题节奏完全一致。
+         * @param {boolean} correct 是否答对
+         * @param {Element} [element] 用于命中/抖动反馈的节点
+         * @param {string} [errorTag] 面板自定义错误标签
+         */
+        exports.resolveMathTarget = function (correct, element, errorTag) {
+            if (state.get('gameActive') === false || state.get('paused') || _locked) return;
+            const math = App.get('math');
+            if (correct) {
+                _locked = true;
+                const awarded = utilsGame.awardCorrect(state.get('streak'));
+                math?.onCorrect?.(awarded.coins);
+                if (element) effects.celebrateHit(element);
+                audio.playSound('success');
+                if (element && element.classList && element.classList.contains('flying-item')) {
+                    popOutFlying(element);
+                }
+                exports.runWhenActive(exports.pickNewTarget, 850);
+            } else {
+                const outcome = math?.onWrong?.(state.get('mathQuestion'), { _errorTag: errorTag || '计算错' })
+                    || { shielded: false };
+                if (!outcome.shielded) {
+                    _wrongClicks += 1;
+                    utilsGame.awardWrong();
+                    state.set('targetSpawnMiss', 1);
+                }
+                if (element) effects.showFail(element);
+                audio.playSound('fail');
+                exports.runWhenActive(exports.replayTarget, 550);
+            }
+        };
+
         /** 飞行物点击入口 — 分发到 modes 判断 */
         exports.handleFlyingClick = function (element, item, displayText) {
             if (state.get('paused') || !state.get('gameActive')) return;
@@ -1048,29 +1084,12 @@
                     exports.runWhenActive(exports.replayTarget, 550);
                     break;
                 }
-                case 'math-correct': {
-                    _locked = true;
-                    const awarded = utilsGame.awardCorrect(state.get('streak'));
-                    App.get('math')?.onCorrect?.(awarded.coins);
-                    effects.celebrateHit(element);
-                    audio.playSound('success');
-                    popOutFlying(element);
-                    exports.runWhenActive(exports.pickNewTarget, 850);
+                case 'math-correct':
+                    exports.resolveMathTarget(true, element);
                     break;
-                }
-                case 'math-wrong': {
-                    const math = App.get('math');
-                    const outcome = math?.onWrong?.(state.get('mathQuestion'), item) || { shielded: false };
-                    if (!outcome.shielded) {
-                        _wrongClicks += 1;
-                        utilsGame.awardWrong();
-                        state.set('targetSpawnMiss', 1);
-                    }
-                    effects.showFail(element);
-                    audio.playSound('fail');
-                    exports.runWhenActive(exports.replayTarget, 550);
+                case 'math-wrong':
+                    exports.resolveMathTarget(false, element, item && (item._errorTag || item.errorTag));
                     break;
-                }
                 case 'build-correct':
                     utilsGame.handleBuildCorrect(element);
                     break;
@@ -1114,34 +1133,44 @@
             if (labelEl) {
                 labelEl.textContent = mode === 'match'
                     ? (matchRel === 'synonym' ? '✨ 找同义词（意思相同）：' : '↔️ 找反义词（意思相反）：')
-                    : ({
-                        find: '🔍 听一听，找到：',
-                        build: '🧩 听一听，拼一拼：',
-                        math: '🧮 算一算，点出答案：',
-                        'static-find': '🫧 静态点选 · 找到：',
-                        'static-order': tapStyle ? '👆 点一点，拼一拼：' : '🧩 拖一拖，排一排：'
-                    }[mode] || '🔍 听一听，找到：');
+                    : (mode === 'math'
+                        ? (item && item.boss ? '👾 Boss 挑战 · 多步计算：'
+                            : (item && item.form === 'puzzle' ? '🧩 拼一拼，凑出目标：' : '🧮 算一算，点出答案：'))
+                        : ({
+                            find: '🔍 听一听，找到：',
+                            build: '🧩 听一听，拼一拼：',
+                            'static-find': '🫧 静态点选 · 找到：',
+                            'static-order': tapStyle ? '👆 点一点，拼一拼：' : '🧩 拖一拖，排一排：'
+                        }[mode] || '🔍 听一听，找到：'));
             }
             const modeHint = utils.$('mode-hint');
             if (modeHint) {
                 modeHint.textContent = mode === 'match'
                     ? (matchRel === 'synonym' ? '✨ 同义词 · 点出意思相同的字' : '↔️ 反义词 · 点出意思相反的字')
-                    : ({
-                        find: '🔍 找一找 · 点出听到的',
-                        build: '🧩 拼一拼 · 按顺序点出',
-                        math: '🧮 答案流星雨 · 点出正确的得数',
-                        'static-find': '🫧 静态点选 · 点出听到的',
-                        'static-order': tapStyle ? '👆 依次点泡泡 · 按顺序拼句' : '🧩 拖拽排序 · 按顺序拖进方框'
-                    }[mode] || '🔍 找一找');
+                    : (mode === 'math'
+                        ? (item && item.form === 'puzzle' ? '🧩 算式拼图 · 点数字和符号，拼出目标'
+                            : (item && item.boss ? '👾 Boss · 两个运算，先乘除后加减' : '🧮 答案流星雨 · 点出正确的得数'))
+                        : ({
+                            find: '🔍 找一找 · 点出听到的',
+                            build: '🧩 拼一拼 · 按顺序点出',
+                            'static-find': '🫧 静态点选 · 点出听到的',
+                            'static-order': tapStyle ? '👆 依次点泡泡 · 按顺序拼句' : '🧩 拖拽排序 · 按顺序拖进方框'
+                        }[mode] || '🔍 找一找'));
             }
 
             if (!item || !targetEl) return;
 
-            // 数学：题面常驻显示算式；答案只在泡泡里找
+            // 数学：题面常驻显示算式；分数用上下结构，Boss/拼图用不同题面
             if (mode === 'math') {
-                targetEl.textContent = item.prompt || item.text || '';
-                targetEl.dataset.plainText = targetEl.textContent;
-                targetEl.dataset.speakText = item.promptSpeak || targetEl.textContent;
+                if (item.promptHTML) {
+                    targetEl.innerHTML = item.promptHTML;
+                    targetEl.dataset.plainText = item.prompt || item.text || '';
+                } else {
+                    targetEl.textContent = item.prompt || item.text || '';
+                    targetEl.dataset.plainText = targetEl.textContent;
+                }
+                targetEl.classList.toggle('math-boss-prompt', !!item.boss);
+                targetEl.dataset.speakText = item.promptSpeak || targetEl.dataset.plainText || '';
                 return;
             }
 

@@ -1,7 +1,9 @@
 // ====== math-gen.js — 数学题生成器（纯逻辑，无 DOM）======
-// P1：对齐现有「学数字」主题的前 3 级范围：
-//   1 初级 0–9 / 2 一级 一百以内 / 3 二级 一千以内
-// 只生成加、减两种运算；选项带错误标签，供学习反馈与错题本使用。
+// 级数严格对齐现有「学数字」主题的 5 级：
+//   1 初级 0–9 / 2 一级 一百以内 / 3 二级 一千以内 /
+//   4 三级 负十万到十万（含小数）/ 5 四级 分数与百分数
+// P2 起覆盖加、减、乘、除；P3 起分数加减；P4 起天平缺数题。
+// 选项带错误标签，供学习反馈、错题本和复习队列使用。
 // 单元测试入口：tests/math-gen.test.mjs
 
 (function () {
@@ -12,46 +14,98 @@
         const FALLBACK_LEVELS = [
             { level: 1, name: '初级', anchor: '阿拉伯数字 0–9', count: 10, max: 9 },
             { level: 2, name: '一级', anchor: '一百以内的整数', count: 101, max: 100 },
-            { level: 3, name: '二级', anchor: '一千以内的整数', count: 1001, max: 1000 }
+            { level: 3, name: '二级', anchor: '一千以内的整数', count: 1001, max: 1000 },
+            { level: 4, name: '三级', anchor: '负十万到十万 · 含正负小数', count: 297, max: 100000 },
+            { level: 5, name: '四级', anchor: '分数与百分数', count: 90, max: 1 }
         ];
-        const P1_MAX_LEVEL = 3;
+        const MAX_LEVEL = 5;
 
         const CN_DIGITS = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+        const CN_UNITS = ['', '十', '百', '千'];
 
         function randInt(min, max) {
             return min + Math.floor(Math.random() * (max - min + 1));
         }
+        function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+        function clamp(n, min, max) { return Math.max(min, Math.min(max, n)); }
+        function round2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
+        function fmt(n) {
+            const v = round2(n);
+            if (Object.is(v, -0)) return '0';
+            return String(v);
+        }
+        function gcd(a, b) {
+            let x = Math.abs(Math.trunc(a)), y = Math.abs(Math.trunc(b));
+            while (y) { const t = x % y; x = y; y = t; }
+            return x || 1;
+        }
+        function lcm(a, b) { return Math.abs(a * b) / gcd(a, b); }
+        function simplify(n, d) {
+            const g = gcd(n, d);
+            return [n / g, d / g];
+        }
+        function fracStr(n, d) { return `${n}/${d}`; }
 
-        /** 0–1000 的中文读法；用于 TTS 读题 */
-        function readZh(n) {
-            const v = Math.trunc(Number(n) || 0);
-            if (v === 0) return '零';
-            if (v === 1000) return '一千';
-            const neg = v < 0;
-            let x = Math.abs(v);
+        function readInt(v) {
+            const n = Math.abs(Math.trunc(Number(v) || 0));
+            if (n === 0) return '零';
+            const wan = Math.floor(n / 10000);
+            const rest = n % 10000;
+            function under10000(x) {
+                let out = '';
+                for (let i = 3; i >= 0; i--) {
+                    const unit = Math.pow(10, i);
+                    const d = Math.floor(x / unit) % 10;
+                    if (!d) {
+                        if (out && (x % unit) > 0 && !out.endsWith('零')) out += '零';
+                        continue;
+                    }
+                    if (i === 1 && d === 1 && !out) out += '十';
+                    else out += CN_DIGITS[d] + CN_UNITS[i];
+                }
+                return out;
+            }
             let out = '';
-            if (x >= 100) {
-                out += CN_DIGITS[Math.floor(x / 100)] + '百';
-                x %= 100;
-                if (x === 0) return (neg ? '负' : '') + out;
-                if (x < 10) out += '零';
+            if (wan) out += under10000(wan) + '万';
+            if (rest) {
+                if (wan && rest < 1000) out += '零';
+                out += under10000(rest);
             }
-            if (x >= 10) {
-                out += (x < 20 ? '十' : CN_DIGITS[Math.floor(x / 10)] + '十');
-                x %= 10;
+            return out;
+        }
+
+        /** 中文读法：支持整数、负数、小数、分数、百分数 */
+        function readZh(n) {
+            if (typeof n === 'string' && n.indexOf('/') >= 0) {
+                const [a, b] = n.split('/').map(Number);
+                return readFraction(a, b);
             }
-            if (x > 0) out += CN_DIGITS[x];
+            const raw = String(n);
+            const neg = raw.trim().startsWith('-');
+            const body = raw.replace(/^-/, '');
+            const parts = body.split('.');
+            let out = readInt(Number(parts[0]) || 0);
+            if (parts[1]) {
+                out += '点' + parts[1].split('').map(d => CN_DIGITS[Number(d)] || d).join('');
+            }
             return (neg ? '负' : '') + out;
         }
 
-        /** 学数字前 3 级 → 出题上限；运行时从 manifest 读取，缺失则用兜底 */
+        function readFraction(n, d) { return `${readZh(d)}分之${readZh(n)}`; }
+        function readPercent(n) { return `百分之${readZh(n)}`; }
+
+        function speakOp(op) {
+            return ({ '+': '加', '−': '减', '×': '乘', '÷': '除以' })[op] || op;
+        }
+
+        /** 学数字 5 级 → 出题范围；运行时从 manifest 读取，缺失则用兜底 */
         function levels() {
             try {
                 const DL = (typeof window !== 'undefined') ? window.DataLoader : null;
                 const meta = DL && typeof DL.getTopicMeta === 'function'
                     ? DL.getTopicMeta('zh', 'numbers') : null;
                 if (meta && Array.isArray(meta.levels) && meta.levels.length) {
-                    return meta.levels.slice(0, P1_MAX_LEVEL).map((lv, i) => ({
+                    return meta.levels.slice(0, MAX_LEVEL).map((lv, i) => ({
                         level: lv.level || (i + 1),
                         name: lv.name || lv.anchor || `第${i + 1}级`,
                         anchor: lv.anchor || '',
@@ -66,128 +120,471 @@
         function maxForLevel(level) {
             if (level <= 1) return 9;
             if (level === 2) return 100;
-            return 1000;
+            if (level === 3) return 1000;
+            if (level === 4) return 100000;
+            return 1;
         }
 
-        /** 生成一组选项：正确项 + 3 个有教学意义的错误项 */
-        function buildChoices(a, b, op, ans, max) {
-            const seen = new Set([ans]);
-            const out = [{ text: String(ans), errorTag: '' }];
-            const candidates = [];
-            const push = (v, tag) => {
-                if (!Number.isFinite(v) || v < 0 || seen.has(v)) return;
-                candidates.push({ v, tag });
-            };
-            // 常见的真实错误模型
-            push(ans + 1, '计算错（多 1）');
-            push(ans - 1, '计算错（少 1）');
-            push(op === '+' ? a - b : a + b, '运算符号看错');
-            push(ans + 10, '进位/数位错');
-            push(ans - 10, '进位/数位错');
-            push(ans + 9, '进位错');
-            push(ans - 9, '退位错');
-            push(ans + 2, '计算错');
-            push(ans - 2, '计算错');
-
-            // 洗牌后取前 3 个；不足时用邻近数补齐
-            for (let i = candidates.length - 1; i > 0; i--) {
+        function shuffle(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
-                [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        /** 数值选项：正确答案 + 3 个有教学意义的错误项 */
+        function buildNumericChoices(ans, meta) {
+            const m = meta || {};
+            const out = [{ text: fmt(ans), value: round2(ans), errorTag: '' }];
+            const seen = new Set([fmt(ans)]);
+            const candidates = [];
+            const allowNegative = !!m.negative;
+            const push = (v, tag) => {
+                if (!Number.isFinite(v)) return;
+                if (!allowNegative && v < 0) return;
+                const text = fmt(v);
+                if (seen.has(text)) return;
+                seen.add(text);
+                candidates.push({ text, value: round2(v), errorTag: tag });
+            };
+            const op = m.op;
+            const a = m.a;
+            const b = m.b;
+            if (op === '+') {
+                push(ans + 1, '计算错（多 1）');
+                push(ans - 1, '计算错（少 1）');
+                push(ans - 10, '进位/数位错');
+                push(ans + 10, '进位/数位错');
+                if (Number(a) !== undefined) push(Number(a) - Number(b), '运算符号看错');
+            } else if (op === '−') {
+                push(ans + 1, '计算错（多 1）');
+                push(ans - 1, '计算错（少 1）');
+                push(ans + 10, '退位/数位错');
+                push(ans - 10, '退位/数位错');
+                if (Number(a) !== undefined) push(Number(a) + Number(b), '运算符号看错');
+            } else if (op === '×') {
+                push(ans + Number(a || 0), '漏乘了一项');
+                push(ans - Number(b || 1), '口诀/进位错');
+                push(ans + Number(b || 1), '口诀/进位错');
+                push(ans - Number(a || 0), '漏乘了一项');
+                push(ans * 10, '小数点错');
+            } else if (op === '÷') {
+                push(ans + 1, '商算错');
+                push(ans - 1, '商算错');
+                push(Number(a || 0) - Number(b || 0), '乘除互逆错');
+                push(ans * 10, '小数点/数位错');
+            } else {
+                push(ans + 1, '计算错（多 1）');
+                push(ans - 1, '计算错（少 1）');
+            }
+            if (m.negative || m.decimal) {
+                push(-ans, '符号错');
+                push(ans + 0.1, '小数点错');
+                push(ans - 0.1, '小数点错');
+                push(ans * 10, '小数点错');
+            }
+            shuffle(candidates);
+            for (const c of candidates) {
+                if (out.length >= 4) break;
+                out.push(c);
+            }
+            let guard = 0;
+            while (out.length < 4 && guard++ < 80) {
+                const delta = pick([1, -1, 2, -2, 5, -5, 10, -10, 0.1, -0.1]);
+                push(ans + delta, '估算偏差');
+            }
+            let extra = 1;
+            while (out.length < 4 && extra < 1000) {
+                push(ans + extra, '估算偏差');
+                extra++;
             }
             for (const c of candidates) {
                 if (out.length >= 4) break;
-                if (seen.has(c.v)) continue;
-                seen.add(c.v);
-                out.push({ text: String(c.v), errorTag: c.tag });
+                if (!out.some(x => x.text === c.text)) out.push(c);
             }
-            let guard = 0;
-            while (out.length < 4 && guard++ < 100) {
-                const v = ans + randInt(-max, max);
-                if (v < 0 || seen.has(v)) continue;
-                seen.add(v);
-                out.push({ text: String(v), errorTag: '估算偏差' });
-            }
-            // 正确项位置随机，避免“第一个就是答案”
-            for (let i = out.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [out[i], out[j]] = [out[j], out[i]];
-            }
-            return out;
+            return shuffle(out);
         }
 
-        /** 生成一道加减题 */
-        function makeQuestion(level) {
-            const lv = Math.max(1, Math.min(P1_MAX_LEVEL, Number(level) || 1));
+        function makeArithmetic(lv, opts) {
+            if (opts && opts.boss) return makeBossArithmetic(lv);
+            if (opts && opts.form === 'puzzle') return makePuzzle(lv);
+
             const max = maxForLevel(lv);
-            const op = Math.random() < 0.5 ? '+' : '-';
+            const ops = lv <= 1 ? ['+', '−'] : ['+', '−', '×', '÷'];
+            const op = pick(ops);
             let a, b, ans;
             if (op === '+') {
                 a = randInt(1, max - 1);
                 b = randInt(1, max - a);
                 ans = a + b;
-            } else {
+            } else if (op === '−') {
                 a = randInt(2, max);
                 b = randInt(1, a - 1);
                 ans = a - b;
-            }
-            const symbol = op === '+' ? '+' : '−';
-            const prompt = `${a} ${symbol} ${b} = ?`;
-            const skill = op === '+' ? 'add' : 'sub';
-            const unitA = a % 10;
-            const unitB = b % 10;
-            let hint;
-            if (op === '+') {
-                hint = (unitA + unitB >= 10)
-                    ? '个位相加满十，别忘了进位'
-                    : '先算个位，再算十位';
+            } else if (op === '×') {
+                if (lv <= 2) {
+                    a = randInt(2, 9);
+                    b = randInt(2, 9);
+                } else {
+                    a = randInt(10, 99);
+                    b = randInt(2, 9);
+                }
+                ans = a * b;
             } else {
-                hint = (unitA < unitB)
-                    ? '个位不够减，记得退位'
-                    : '从个位开始减';
+                b = randInt(2, 9);
+                ans = randInt(2, lv <= 2 ? 9 : 99);
+                a = b * ans;
             }
+            if (ans > max && op !== '×' && op !== '÷') {
+                // 极端情况下保证结果不越级
+                return makeArithmetic(lv, opts);
+            }
+            const skill = ({ '+': 'add', '−': 'sub', '×': 'mul', '÷': 'div' })[op];
+            const prompt = `${a} ${op} ${b} = ?`;
             return {
                 id: `math-${lv}-${a}${op}${b}-${Date.now()}-${randInt(1000, 9999)}`,
+                key: `${skill}:${a}${op}${b}`,
                 text: prompt,
                 prompt,
-                promptSpeak: `${readZh(a)}${op === '+' ? '加' : '减'}${readZh(b)}等于几`,
+                promptSpeak: `${readZh(a)}${speakOp(op)}${readZh(b)}等于几`,
                 answer: String(ans),
+                answerValue: ans,
                 a, b, op, ans, level: lv, max,
                 skill,
-                hint,
-                explain: `${a} ${symbol} ${b} = ${ans}`,
-                choices: buildChoices(a, b, op, ans, max)
+                hint: ({
+                    '+': (a % 10 + b % 10 >= 10) ? '个位相加满十，别忘了进位' : '先算个位，再算十位',
+                    '−': (a % 10 < b % 10) ? '个位不够减，记得退位' : '从个位开始减',
+                    '×': '想一想对应的乘法口诀',
+                    '÷': '用乘法口诀倒过来想：几乘除数等于被除数'
+                })[op],
+                explain: `${a} ${op} ${b} = ${ans}`,
+                choices: buildNumericChoices(ans, { op, a, b })
+            };
+        }
+
+        /** 两操作数的算式拼图：用给出的数字/符号拼出目标 */
+        function makePuzzle(lv) {
+            let a, b, op, ans;
+            let guard = 0;
+            do {
+                if (lv <= 2) {
+                    a = randInt(2, 9);
+                    b = randInt(2, 9);
+                    op = pick(['+', '−', '×']);
+                } else {
+                    a = randInt(10, 60);
+                    b = randInt(2, 9);
+                    op = pick(['+', '−', '×', '÷']);
+                }
+                if (op === '×') ans = a * b;
+                else if (op === '+') ans = a + b;
+                else if (op === '−') ans = a - b;
+                else {
+                    if (a % b !== 0) { op = '×'; ans = a * b; }
+                    else ans = a / b;
+                }
+            } while (ans <= 0 && guard++ < 50);
+            if (op === '÷') { a = b * ans; }
+            const tokens = shuffle([String(a), op, String(b)]);
+            return {
+                id: `math-puzzle-${lv}-${a}${op}${b}-${Date.now()}-${randInt(1000, 9999)}`,
+                key: `puzzle:${a}${op}${b}`,
+                text: `拼出 ${ans}`,
+                prompt: `拼出 ${ans}`,
+                promptHTML: `用下面的数字和符号，拼出一个等于 <b>${ans}</b> 的算式`,
+                promptSpeak: `拼出一个等于${readZh(ans)}的算式`,
+                form: 'puzzle',
+                tokens,
+                target: ans,
+                answer: String(ans),
+                answerValue: ans,
+                a, b, op, ans, level: lv,
+                skill: 'mixed',
+                hint: '先想想用哪两个数、做哪种运算，再按顺序点它们',
+                explain: `${a} ${op} ${b} = ${ans}`,
+                steps: [`${a} ${op} ${b} = ${ans}`]
+            };
+        }
+
+        /** 多步 Boss：一个算式里含两个运算，按运算顺序计算 */
+        function makeBossArithmetic(lv) {
+            let a, b, c, op1, op2, ans, steps;
+            if (lv <= 1) {
+                a = randInt(1, 9);
+                b = randInt(1, 9 - Math.min(a, 8));
+                c = randInt(1, a + b);
+                ans = a + b - c;
+                op1 = '+'; op2 = '−';
+                steps = [`先算 ${a} + ${b} = ${a + b}`, `再算 ${a + b} − ${c} = ${ans}`];
+            } else if (lv <= 3) {
+                a = lv === 2 ? randInt(2, 9) : randInt(10, 40);
+                b = randInt(2, 9);
+                c = randInt(1, 9);
+                op1 = '×'; op2 = pick(['+', '−']);
+                ans = op2 === '+' ? a * b + c : a * b - c;
+                steps = [`先算 ${a} × ${b} = ${a * b}`, `再算 ${a * b} ${op2} ${c} = ${ans}`];
+            } else {
+                a = randInt(-9, 9);
+                b = randInt(2, 9);
+                c = randInt(-20, 20);
+                op1 = '×'; op2 = '+';
+                ans = a * b + c;
+                steps = [`先算 ${a} × ${b} = ${a * b}`, `再算 ${a * b} + ${c} = ${ans}`];
+            }
+            const prompt = `${a} ${op1} ${b} ${op2} ${c} = ?`;
+            return {
+                id: `math-boss-${lv}-${Date.now()}-${randInt(1000, 9999)}`,
+                key: `boss:${a}${op1}${b}${op2}${c}`,
+                text: prompt,
+                prompt,
+                promptSpeak: `${readZh(a)}${speakOp(op1)}${readZh(b)}${speakOp(op2)}${readZh(c)}等于几`,
+                answer: String(ans),
+                answerValue: ans,
+                a, b, c, op: op1, op2, ans, level: lv,
+                skill: 'mixed',
+                boss: true,
+                hint: 'Boss 题有两个运算，先乘除、后加减',
+                explain: steps.join('；'),
+                steps,
+                choices: buildNumericChoices(ans, { op: op2, a, b: c })
+            };
+        }
+
+        /** 三级：正负数与小数 */
+        function makeLevel4(lv, opts) {
+            if (opts && opts.boss) return makeBossArithmetic(lv);
+            const ops = ['+', '−', '×', '÷'];
+            const op = pick(ops);
+            const useDecimal = Math.random() < 0.5;
+            const allowNegative = Math.random() < 0.6;
+            const dec = (n) => useDecimal ? round2(n + randInt(-99, 99) / 100) : Math.trunc(n);
+            let a, b, ans;
+            if (op === '+' || op === '−') {
+                a = dec(randInt(1, 999));
+                b = dec(randInt(1, 999));
+                if (allowNegative && Math.random() < 0.5) a = -a;
+                if (allowNegative && Math.random() < 0.5) b = -b;
+                ans = op === '+' ? round2(a + b) : round2(a - b);
+            } else if (op === '×') {
+                a = dec(randInt(1, 99));
+                b = randInt(2, 9);
+                if (allowNegative && Math.random() < 0.5) a = -a;
+                ans = round2(a * b);
+            } else {
+                b = randInt(2, 9);
+                const q = randInt(1, 99);
+                a = round2(b * q + (useDecimal ? randInt(0, 9) / 10 : 0));
+                if (allowNegative && Math.random() < 0.5) a = -a;
+                ans = round2(a / b);
+            }
+            const prompt = `${fmt(a)} ${op} ${fmt(b)} = ?`;
+            return {
+                id: `math-${lv}-${Date.now()}-${randInt(1000, 9999)}`,
+                key: `num4:${fmt(a)}${op}${fmt(b)}`,
+                text: prompt,
+                prompt,
+                promptSpeak: `${readZh(fmt(a))}${speakOp(op)}${readZh(fmt(b))}等于几`,
+                answer: fmt(ans),
+                answerValue: ans,
+                a, b, op, ans, level: lv,
+                skill: ({ '+': 'add', '−': 'sub', '×': 'mul', '÷': 'div' })[op],
+                hint: (allowNegative ? '先定符号，再算绝对值；减去负数等于加上正数。' : (useDecimal ? '小数点对齐，再按整数的方法计算。' : '先估一估结果大概是多少。')),
+                explain: `${fmt(a)} ${op} ${fmt(b)} = ${fmt(ans)}`,
+                choices: buildNumericChoices(ans, { op, a, b, negative: allowNegative, decimal: useDecimal })
+            };
+        }
+
+        /** 五级：分数加减 / 百分数 */
+        function makeFractionQuestion(lv, opts) {
+            if (Math.random() < 0.18 && !(opts && opts.boss)) return makePercent(lv);
+            return makeFraction(lv, opts);
+        }
+
+        function fractionHTML(n, d) {
+            return `<span class="math-frac"><span>${n}</span><span>${d}</span></span>`;
+        }
+        function fractionPromptHTML(n1, d1, op, n2, d2) {
+            return `${fractionHTML(n1, d1)} <span class="math-op">${op}</span> ${fractionHTML(n2, d2)} <span class="math-op">=</span> <b>?</b>`;
+        }
+
+        function makeFraction(lv, opts) {
+            const boss = !!(opts && opts.boss);
+            const sameDen = !boss && Math.random() < 0.45;
+            let n1, d1, n2, d2, n3, d3, op;
+            let num, den;
+            let guard = 0;
+            while (guard++ < 50) {
+                d1 = randInt(2, 12);
+                d2 = sameDen ? d1 : randInt(2, 12);
+                n1 = randInt(1, d1 - 1);
+                n2 = randInt(1, d2 - 1);
+                op = Math.random() < 0.55 ? '+' : '−';
+                if (boss) {
+                    d3 = randInt(2, 12);
+                    n3 = randInt(1, d3 - 1);
+                    num = n1 * d2 * d3 + n2 * d1 * d3 + n3 * d1 * d2;
+                    den = d1 * d2 * d3;
+                } else {
+                    num = op === '+' ? n1 * d2 + n2 * d1 : n1 * d2 - n2 * d1;
+                    den = d1 * d2;
+                }
+                if (num <= 0) continue;
+                if (op === '+' && num > den) continue;
+                if (op === '−' && num >= den) continue;
+                break;
+            }
+            const [sn, sd] = simplify(num, den);
+            const displayOp = boss ? '+' : op;
+            const prompt = boss
+                ? `${n1}/${d1} + ${n2}/${d2} + ${n3}/${d3} = ?`
+                : `${n1}/${d1} ${op} ${n2}/${d2} = ?`;
+            const promptHTML = boss
+                ? `${fractionHTML(n1, d1)} <span class="math-op">+</span> ${fractionHTML(n2, d2)} <span class="math-op">+</span> ${fractionHTML(n3, d3)} <span class="math-op">=</span> <b>?</b>`
+                : fractionPromptHTML(n1, d1, op, n2, d2);
+            const choices = [];
+            const seen = new Set();
+            const add = (n, d, tag) => {
+                if (n <= 0 || d <= 0) return;
+                const [a, b] = simplify(n, d);
+                const text = fracStr(a, b);
+                if (seen.has(text)) return;
+                seen.add(text);
+                choices.push({ text, frac: [a, b], value: a / b, errorTag: tag });
+            };
+            add(sn, sd, '');
+            add(num, den, '忘记约分');
+            add(n1 + n2, d1 + d2, '分母也相加了');
+            add(n1 + n2, Math.max(d1, d2), '只把分子相加');
+            add(sn + 1, sd, '分子算错');
+            add(sn, sd + 1, '分母算错');
+            add(n1 * n2, d1 * d2, '分子分母交叉相乘');
+            const picked = choices.slice(0, 4);
+            while (picked.length < 4) {
+                const n = sn + randInt(1, 3), d = sd + randInt(0, 2) + 1;
+                const [a, b] = simplify(n, d);
+                const text = fracStr(a, b);
+                if (!picked.some(c => c.text === text)) {
+                    picked.push({ text, frac: [a, b], value: a / b, errorTag: '估算偏差' });
+                }
+            }
+            shuffle(picked);
+            const steps = boss
+                ? [`先通分：把三个分数化成分母相同的分数`, `按顺序相加，最后约分得到 ${fracStr(sn, sd)}`]
+                : (sameDen
+                    ? [`分母相同，分子${op === '+' ? '相加' : '相减'}：${n1} ${op} ${n2} = ${num}`, `得到 ${fracStr(num, den)}，约分后是 ${fracStr(sn, sd)}`]
+                    : [`通分：${n1}/${d1} = ${n1 * d2}/${d1 * d2}，${n2}/${d2} = ${n2 * d1}/${d1 * d2}`, `分子${op === '+' ? '相加' : '相减'}得 ${num}/${den}，约分后是 ${fracStr(sn, sd)}`]);
+            return {
+                id: `math-frac-${lv}-${Date.now()}-${randInt(1000, 9999)}`,
+                key: `frac:${prompt}`,
+                text: prompt,
+                prompt,
+                promptHTML,
+                promptSpeak: boss
+                    ? `${readFraction(n1, d1)}加${readFraction(n2, d2)}加${readFraction(n3, d3)}等于几`
+                    : `${readFraction(n1, d1)}${op === '+' ? '加' : '减'}${readFraction(n2, d2)}等于几`,
+                form: (opts && opts.form) || 'choice',
+                answer: fracStr(sn, sd),
+                answerFrac: [sn, sd],
+                answerValue: sn / sd,
+                n1, d1, n2, d2, n3, d3, op: displayOp,
+                level: lv,
+                skill: boss ? 'frac-mixed' : (op === '+' ? 'frac-add' : 'frac-sub'),
+                boss,
+                hint: sameDen
+                    ? '分母相同，只把分子相加减，分母不变'
+                    : '分母不同，先通分再加减，最后别忘了约分',
+                explain: `${prompt.replace(' = ?', '')} = ${fracStr(sn, sd)}（${steps.join('；')}）`,
+                steps,
+                choices: picked
+            };
+        }
+
+        function makePercent(lv) {
+            const p = pick([10, 20, 25, 50, 75, 100]);
+            const base = pick([40, 60, 80, 100, 120, 200, 400]);
+            const ans = round2(base * p / 100);
+            const prompt = `${base} 的 ${p}% = ?`;
+            return {
+                id: `math-pct-${lv}-${Date.now()}-${randInt(1000, 9999)}`,
+                key: `pct:${base}:${p}`,
+                text: prompt,
+                prompt,
+                promptSpeak: `${readZh(base)}的${readPercent(p)}等于几`,
+                answer: fmt(ans),
+                answerValue: ans,
+                level: lv,
+                skill: 'percent',
+                hint: '百分数就是“每一百份取几份”，先化成小数或分数再算',
+                explain: `${base} × ${p}/100 = ${fmt(ans)}`,
+                choices: buildNumericChoices(ans, { op: '×', a: base, b: p })
             };
         }
 
         /**
-         * 生成题目池
-         * @param {number} level 1–3；0 表示随机级
-         * @param {number} totalLevels 可用级数（P1 固定 3）
+         * 生成题目池（按顺序使用，数学局不洗牌）
+         * 每 7 题安排 1 道 Boss；2–3 级每 5 题安排 1 道算式拼图。
+         * @param {number} level 1–5；0 表示随机级
+         * @param {number} totalLevels 可用级数
          * @param {number} count 题量
          */
         function buildPool(level, totalLevels, count) {
-            const maxLv = Math.max(1, Math.min(P1_MAX_LEVEL, Number(totalLevels) || P1_MAX_LEVEL));
+            const maxLv = Math.max(1, Math.min(MAX_LEVEL, Number(totalLevels) || MAX_LEVEL));
             const n = Math.max(1, Number(count) || 24);
             const out = [];
             const seen = new Set();
             let guard = 0;
-            while (out.length < n && guard++ < n * 60) {
+            while (out.length < n && guard++ < n * 50) {
                 const lv = (Number(level) === 0)
                     ? randInt(1, maxLv)
-                    : Math.max(1, Math.min(maxLv, Number(level) || 1));
-                const q = makeQuestion(lv);
+                    : clamp(Number(level) || 1, 1, maxLv);
+                const idx = out.length;
+                const opts = {};
+                if (idx > 0 && idx % 7 === 6) opts.boss = true;
+                else if (lv >= 2 && lv <= 4 && idx % 5 === 2) opts.form = 'puzzle';
+                const q = makeQuestion(lv, opts);
                 if (seen.has(q.text)) continue;
                 seen.add(q.text);
                 out.push(q);
             }
+            // 保证前 10 题里至少有一道 Boss
+            if (out.length > 6 && !out.slice(0, 10).some(q => q.boss)) {
+                const lv = Number(level) === 0 ? randInt(1, maxLv) : clamp(Number(level) || 1, 1, maxLv);
+                const boss = makeQuestion(lv, { boss: true });
+                if (!seen.has(boss.text)) out[6] = boss;
+            }
             return out;
+        }
+
+        function makeQuestion(level, opts) {
+            const lv = clamp(Number(level) || 1, 1, MAX_LEVEL);
+            if (lv === 5) return makeFractionQuestion(lv, opts);
+            if (lv === 4) return makeLevel4(lv, opts);
+            return makeArithmetic(lv, opts);
+        }
+
+        /** 判题：分数交叉相乘，小数按容差，整数按值 */
+        function isCorrect(question, choice) {
+            if (!question || !choice) return false;
+            if (question.answerFrac && choice.frac) {
+                return choice.frac[0] * question.answerFrac[1] === question.answerFrac[0] * choice.frac[1];
+            }
+            if (question.answerValue != null) {
+                const v = (choice.value != null) ? Number(choice.value) : Number(choice.text);
+                if (Number.isFinite(v)) return Math.abs(v - Number(question.answerValue)) < 1e-9;
+            }
+            return String(choice.text).trim() === String(question.answer).trim();
         }
 
         exports.levels = levels;
         exports.maxForLevel = maxForLevel;
         exports.readZh = readZh;
+        exports.readFraction = readFraction;
         exports.makeQuestion = makeQuestion;
         exports.buildPool = buildPool;
-        exports.P1_MAX_LEVEL = P1_MAX_LEVEL;
+        exports.isCorrect = isCorrect;
+        exports.simplify = simplify;
+        exports.fmt = fmt;
+        exports.MAX_LEVEL = MAX_LEVEL;
     });
 })();

@@ -532,7 +532,13 @@
                 const label = document.createElement('div');
                 label.className = 'flying-label phrase-single-char';
                 label.style.cssText = 'position:absolute;bottom:-30px;left:50%;transform:translateX(-50%);font-size:calc(clamp(2.5rem,7vw,4rem) * var(--font-scale) * var(--bubble-text-scale,1));font-weight:800;color:#4B3B33;background:rgba(255,255,255,0.96);padding:4px 14px;border-radius:14px;border:3px solid #FFE6A6;box-shadow:0 5px 14px rgba(140,110,85,0.18);height:auto;min-height:1.6em;line-height:1.15;';
-                label.innerHTML = App.get('render').renderHanziWithPinyin(displayText, item.pinyin || '');
+                const render = App.get('render');
+                if (item._isMathFraction && render.mathFractionHTML) {
+                    label.classList.add('math-frac-label');
+                    label.innerHTML = render.mathFractionHTML(displayText);
+                } else {
+                    label.innerHTML = render.renderHanziWithPinyin(displayText, item.pinyin || '');
+                }
                 flying.appendChild(label);
             } else {
                 // 找一找：载体（泡泡壳 + emoji）+ 单词横向卡片

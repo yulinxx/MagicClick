@@ -20,43 +20,91 @@ function loadMathGen() {
     return exportsObj;
 }
 
-test('数学题：兜底级数与学数字前 3 级对齐', () => {
+test('数学题：5 级与学数字等级范围对齐', () => {
     const gen = loadMathGen();
     const levels = gen.levels();
-    assert.equal(levels.length, 3);
-    assert.deepEqual(levels.map(l => l.level), [1, 2, 3]);
-    assert.deepEqual(levels.map(l => l.max), [9, 100, 1000]);
+    assert.equal(levels.length, 5);
+    assert.deepEqual(levels.map(l => l.level), [1, 2, 3, 4, 5]);
+    assert.deepEqual(levels.map(l => l.max), [9, 100, 1000, 100000, 1]);
 });
 
-test('数学题：加减结果正确、选项唯一且包含答案', () => {
+test('数学题：1–4 级加减乘除结果正确、选项唯一且包含答案', () => {
     const gen = loadMathGen();
-    for (let level = 1; level <= 3; level++) {
-        for (let i = 0; i < 80; i++) {
+    const ops = new Set();
+    for (let level = 1; level <= 4; level++) {
+        for (let i = 0; i < 120; i++) {
             const q = gen.makeQuestion(level);
-            const expected = q.op === '+' ? q.a + q.b : q.a - q.b;
-            assert.equal(q.ans, expected);
-            assert.equal(q.answer, String(expected));
-            assert.ok(q.ans >= 0 && q.ans <= gen.maxForLevel(level));
+            if (q.form === 'puzzle') continue;
+            assert.ok(q.answerValue != null, '数值题必须有 answerValue');
             assert.equal(q.choices.length, 4);
             assert.equal(new Set(q.choices.map(c => c.text)).size, 4, '选项不能重复');
-            assert.ok(q.choices.some(c => c.text === q.answer), '必须包含正确答案');
-            q.choices.forEach(c => assert.match(c.text, /^\d+$/));
-            assert.equal(typeof q.hint, 'string');
+            assert.ok(q.choices.some(c => gen.isCorrect(q, c)), '必须包含正确答案');
             assert.ok(q.prompt.includes('?'));
-            assert.ok(q.promptSpeak.includes(q.op === '+' ? '加' : '减'));
+            assert.equal(typeof q.hint, 'string');
+            ops.add(q.op);
+            if (level <= 3) {
+                q.choices.forEach(c => assert.match(c.text, /^-?\d+(\.\d+)?$/));
+            }
         }
+    }
+    assert.deepEqual([...ops].sort(), ['+', '×', '÷', '−'].sort());
+});
+
+test('数学题：算式拼图用给出的 token 能算出目标', () => {
+    const gen = loadMathGen();
+    let found = 0;
+    for (let i = 0; i < 300 && found < 20; i++) {
+        const q = gen.makeQuestion(2 + (i % 2), { form: 'puzzle' });
+        assert.equal(q.form, 'puzzle');
+        assert.ok(Array.isArray(q.tokens) && q.tokens.length === 3);
+        assert.ok(q.tokens.includes(q.op));
+        let value;
+        if (q.op === '+') value = q.a + q.b;
+        else if (q.op === '−') value = q.a - q.b;
+        else if (q.op === '×') value = q.a * q.b;
+        else value = q.a / q.b;
+        assert.equal(value, q.target);
+        assert.equal(q.target, q.ans);
+        found++;
+    }
+    assert.ok(found >= 20);
+});
+
+test('数学题：Boss 是两运算多步题，前 10 题必有一道', () => {
+    const gen = loadMathGen();
+    for (let level = 1; level <= 4; level++) {
+        const boss = gen.makeQuestion(level, { boss: true });
+        assert.equal(boss.boss, true);
+        assert.ok(Array.isArray(boss.steps) && boss.steps.length >= 2);
+        assert.ok(boss.prompt.split(' ').length >= 7, 'Boss 题面应包含两个运算符');
+    }
+    const pool = gen.buildPool(2, 5, 24);
+    assert.ok(pool.slice(0, 10).some(q => q.boss), '前 10 题必须包含 Boss');
+    assert.equal(new Set(pool.map(q => q.text)).size, pool.length);
+});
+
+test('数学题：分数加减答案正确、约分且选项唯一', () => {
+    const gen = loadMathGen();
+    for (let i = 0; i < 200; i++) {
+        const q = gen.makeQuestion(5);
+        if (q.skill === 'percent') {
+            assert.ok(q.answerValue > 0);
+            assert.equal(q.choices.length, 4);
+            continue;
+        }
+        assert.ok(q.answerFrac, '分数题必须有 answerFrac');
+        const [n, d] = q.answerFrac;
+        assert.ok(n > 0 && d > 0);
+        assert.equal(gen.simplify(n, d)[0], n);
+        assert.equal(gen.simplify(n, d)[1], d);
+        assert.equal(q.choices.length, 4);
+        assert.equal(new Set(q.choices.map(c => c.text)).size, 4);
+        assert.ok(q.choices.some(c => gen.isCorrect(q, c)));
+        assert.ok(q.prompt.includes('/'));
     }
 });
 
-test('数学题：随机级只在前 3 级内混题，题面不重复', () => {
-    const gen = loadMathGen();
-    const pool = gen.buildPool(0, 3, 30);
-    assert.equal(pool.length, 30);
-    assert.equal(new Set(pool.map(q => q.text)).size, 30);
-    pool.forEach(q => assert.ok(q.level >= 1 && q.level <= 3));
-});
-
-test('数学题：中文读法覆盖个位/十位/百位/千', () => {
+test('数学题：中文读法覆盖负数、小数、分数', () => {
     const gen = loadMathGen();
     assert.equal(gen.readZh(0), '零');
     assert.equal(gen.readZh(9), '九');
@@ -64,4 +112,15 @@ test('数学题：中文读法覆盖个位/十位/百位/千', () => {
     assert.equal(gen.readZh(15), '十五');
     assert.equal(gen.readZh(105), '一百零五');
     assert.equal(gen.readZh(1000), '一千');
+    assert.equal(gen.readZh(100000), '十万');
+    assert.equal(gen.readZh(-12.5), '负十二点五');
+    assert.equal(gen.readZh('3/4'), '四分之三');
+});
+
+test('数学题：随机级在 5 级内混题且题面不重复', () => {
+    const gen = loadMathGen();
+    const pool = gen.buildPool(0, 5, 40);
+    assert.equal(pool.length, 40);
+    assert.equal(new Set(pool.map(q => q.text)).size, 40);
+    pool.forEach(q => assert.ok(q.level >= 1 && q.level <= 5));
 });

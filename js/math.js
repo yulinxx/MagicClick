@@ -16,6 +16,11 @@
         const ENERGY_MAX = 5;
         const OVERDRIVE_MS = 8000;
         const REVIEW_INTERVAL_MS = 10 * 60 * 1000;
+        const SKILL_NAMES = {
+            add: '加法', sub: '减法', mul: '乘法', div: '除法',
+            'frac-add': '分数加法', 'frac-sub': '分数减法', 'frac-mixed': '分数综合',
+            percent: '百分数', mixed: '综合', balance: '天平缺数'
+        };
 
         let _overdriveTimer = null;
         let _toastTimer = null;
@@ -73,7 +78,8 @@
 
             pickBatch() {
                 const q = state.get('mathQuestion');
-                if (!q || !Array.isArray(q.choices)) return null;
+                if (!q || q.form && q.form !== 'choice') return null;
+                if (!Array.isArray(q.choices)) return null;
                 const screen = onScreenTexts();
                 const missing = q.choices.filter(c => !screen.has(c.text));
                 if (!missing.length) return null;
@@ -81,7 +87,10 @@
                     text: c.text,
                     pinyin: '',
                     _isMathChoice: true,
-                    _isAnswer: c.text === q.answer,
+                    _isAnswer: mathGen.isCorrect(q, c),
+                    _value: c.value,
+                    _frac: c.frac,
+                    _isMathFraction: !!c.frac,
                     _errorTag: c.errorTag || ''
                 }));
             },
@@ -94,14 +103,19 @@
                     el.classList.add('math-choice');
                     el.dataset.isMathChoice = 'true';
                     el.dataset.isAnswer = item._isAnswer ? 'true' : 'false';
+                    if (item._isMathFraction) el.classList.add('math-fraction-choice');
                 }
             },
 
             handleClick(el, item, displayText) {
                 const q = state.get('mathQuestion');
                 if (!q) return null;
-                return String(displayText).trim() === String(q.answer).trim()
-                    ? 'math-correct' : 'math-wrong';
+                const choice = {
+                    text: displayText,
+                    value: item && item._value,
+                    frac: item && item._frac
+                };
+                return mathGen.isCorrect(q, choice) ? 'math-correct' : 'math-wrong';
             },
 
             handleMissed() { /* 选项飞走不扣分，pickBatch 会补回 */ }
@@ -111,15 +125,15 @@
 
         // ================= 数学菜单 =================
         /**
-         * 数学入口的内容卡：级数直接取「学数字」前 3 级的元信息，
-         * 不另建一套级数；P1 只开放 1–3 级。
+         * 数学入口的内容卡：级数直接取「学数字」5 级的元信息，
+         * 不另建一套级数；P2 起全部 5 级可玩。
          */
         function listTopics() {
             let src = [];
             try {
                 src = mathGen.levels();
             } catch (e) { src = []; }
-            const levels = src.slice(0, mathGen.P1_MAX_LEVEL).map(lv => ({
+            const levels = src.slice(0, mathGen.MAX_LEVEL).map(lv => ({
                 level: lv.level,
                 name: lv.name || lv.anchor || `第${lv.level}级`,
                 anchor: lv.anchor || '',
@@ -201,6 +215,132 @@
             }, OVERDRIVE_MS + 60);
         }
 
+        // ================= 数学实验室（算式拼图 / 分饼 / 天平）=================
+        function removePanels() {
+            ['math-lab', 'math-boss-badge'].forEach(id => {
+                const el = utils.$(id);
+                if (el && el.parentNode) el.parentNode.removeChild(el);
+            });
+        }
+
+        function updateBossBadge(question) {
+            if (!question || !question.boss) return;
+            const gs = utils.$('game-screen');
+            if (!gs) return;
+            const el = document.createElement('div');
+            el.id = 'math-boss-badge';
+            el.textContent = '👾 BOSS';
+            gs.appendChild(el);
+        }
+
+        /** 只做加减乘除的算式求值，供拼图判题；不执行任意脚本 */
+        function evaluateTokens(values) {
+            if (!Array.isArray(values) || values.length < 3 || values.length % 2 === 0) return NaN;
+            const nums = [];
+            const ops = [];
+            for (let i = 0; i < values.length; i++) {
+                if (i % 2 === 0) {
+                    const n = Number(values[i]);
+                    if (!Number.isFinite(n)) return NaN;
+                    nums.push(n);
+                } else {
+                    const op = values[i];
+                    if (!['+', '−', '×', '÷'].includes(op)) return NaN;
+                    ops.push(op);
+                }
+            }
+            for (let i = 0; i < ops.length;) {
+                if (ops[i] === '×' || ops[i] === '÷') {
+                    const b = nums[i + 1];
+                    if (ops[i] === '÷' && b === 0) return NaN;
+                    nums.splice(i, 2, ops[i] === '×' ? nums[i] * b : nums[i] / b);
+                    ops.splice(i, 1);
+                } else {
+                    i++;
+                }
+            }
+            let v = nums[0];
+            for (let i = 0; i < ops.length; i++) {
+                v = ops[i] === '+' ? v + nums[i + 1] : v - nums[i + 1];
+            }
+            return v;
+        }
+
+        function renderPuzzlePanel(question) {
+            const gs = utils.$('game-screen');
+            if (!gs) return;
+            const panel = document.createElement('div');
+            panel.id = 'math-lab';
+            panel.className = 'math-lab math-puzzle';
+            const tokens = Array.isArray(question.tokens) ? question.tokens.slice() : [];
+            const selected = [];
+            panel.innerHTML = `<div class="ml-head">🧩 算式拼图</div>`
+                + `<div class="ml-sub">用上所有数字和符号，拼出 <b>${question.target}</b></div>`
+                + `<div class="ml-expr" id="ml-expr">点下面的卡片开始</div>`
+                + `<div class="ml-tokens"></div>`
+                + `<div class="ml-actions"><button type="button" id="ml-clear">清空</button>`
+                + `<button type="button" id="ml-submit">提交</button></div>`;
+            const tokenHost = panel.querySelector('.ml-tokens');
+            const exprEl = panel.querySelector('#ml-expr');
+            const buttons = tokens.map((text, index) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'ml-token';
+                btn.dataset.index = String(index);
+                btn.textContent = text;
+                btn.addEventListener('click', () => {
+                    const pos = selected.findIndex(s => s.index === index);
+                    if (pos >= 0) selected.splice(pos, 1);
+                    else selected.push({ index, text });
+                    sync();
+                });
+                tokenHost.appendChild(btn);
+                return btn;
+            });
+            function sync() {
+                exprEl.textContent = selected.length
+                    ? selected.map(s => s.text).join(' ')
+                    : '点下面的卡片开始';
+                exprEl.classList.toggle('filled', selected.length > 0);
+                buttons.forEach((btn, i) => {
+                    btn.classList.toggle('used', selected.some(s => s.index === i));
+                });
+            }
+            function fail(tag) {
+                panel.classList.remove('shake');
+                void panel.offsetWidth;
+                panel.classList.add('shake');
+                const game = App.get('game');
+                if (game && game.resolveMathTarget) game.resolveMathTarget(false, panel, tag);
+            }
+            function success() {
+                const game = App.get('game');
+                if (game && game.resolveMathTarget) {
+                    panel.classList.add('solved');
+                    game.resolveMathTarget(true, panel);
+                }
+            }
+            panel.querySelector('#ml-clear').addEventListener('click', () => {
+                selected.length = 0;
+                sync();
+            });
+            panel.querySelector('#ml-submit').addEventListener('click', () => {
+                if (selected.length !== tokens.length) {
+                    fail('没有用完所有数字和符号');
+                    return;
+                }
+                const value = evaluateTokens(selected.map(s => s.text));
+                if (!Number.isFinite(value)) {
+                    fail('算式不成立');
+                    return;
+                }
+                if (Math.abs(value - Number(question.target)) < 1e-9) success();
+                else fail('算式结果不等于目标');
+            });
+            gs.appendChild(panel);
+            sync();
+        }
+
         // ================= 会话生命周期 =================
         function startSession(topic) {
             state.set('mathSession', {
@@ -212,6 +352,7 @@
             state.set('mathShield', false);
             state.set('mathQuestionStartedAt', now());
             removeReport();
+            removePanels();
             hideToast();
             ensureBar();
             updateBar();
@@ -223,6 +364,9 @@
             s.questionStartedAt = now();
             state.set('mathSession', s);
             state.set('mathQuestionStartedAt', now());
+            removePanels();
+            updateBossBadge(question);
+            if (question && question.form === 'puzzle') renderPuzzlePanel(question);
             updateBar();
         }
 
@@ -248,9 +392,13 @@
             if (wasOverdrive && baseCoins > 0) {
                 state.addCoins(baseCoins);
             }
+            // Boss 额外奖励，强化“每局有高潮”的节奏
+            const bossBonus = (q && q.boss) ? 5 : 0;
+            if (bossBonus) state.addCoins(bossBonus);
 
             let energy = (state.get('mathEnergy') || 0) + 1;
             let msg = q ? `✅ ${q.explain}` : '✅ 答对了';
+            if (q && q.boss) msg = `👾 Boss 击破！+${bossBonus} 金币 · ${q.explain}`;
             if (energy >= ENERGY_MAX) {
                 state.set('mathEnergy', 0);
                 state.set('mathOverdriveUntil', now() + OVERDRIVE_MS);
@@ -328,7 +476,7 @@
             const rows = Object.keys(s.skills || {}).map(key => {
                 const r = s.skills[key] || { seen: 0, correct: 0 };
                 const pct = r.seen ? Math.round((r.correct / r.seen) * 100) : 0;
-                const name = key === 'add' ? '加法' : (key === 'sub' ? '减法' : key);
+                const name = SKILL_NAMES[key] || key;
                 return `<div class="mr-row"><span>${name}</span>`
                     + `<div class="mr-bar"><i style="width:${pct}%"></i></div>`
                     + `<b>${r.correct}/${r.seen}</b></div>`;
@@ -365,6 +513,7 @@
             state.set('mathSession', s);
             if (_overdriveTimer) { clearTimeout(_overdriveTimer); _overdriveTimer = null; }
             hideToast();
+            removePanels();
             const bar = utils.$('math-energy');
             if (bar) bar.classList.add('hidden');
             renderReport(result);
@@ -373,6 +522,7 @@
         function teardown() {
             if (_overdriveTimer) { clearTimeout(_overdriveTimer); _overdriveTimer = null; }
             hideToast();
+            removePanels();
             const bar = utils.$('math-energy');
             if (bar) bar.classList.add('hidden');
             removeReport();

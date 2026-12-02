@@ -65,5 +65,14 @@
         };
         window.renderHanziWithPinyin = exports.renderHanziWithPinyin;
 
+        /** 分数统一渲染成上下结构；不是分数时原样输出 */
+        exports.mathFractionHTML = function (text) {
+            const s = String(text == null ? '' : text).trim();
+            const m = s.match(/^(-?\d+)\/(\d+)$/);
+            if (!m) return `<span>${esc(s)}</span>`;
+            return `<span class="math-frac math-frac-bubble"><span>${esc(m[1])}</span><span>${esc(m[2])}</span></span>`;
+        };
+        window.mathFractionHTML = exports.mathFractionHTML;
+
     });
 })();
