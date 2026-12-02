@@ -23,8 +23,10 @@ const TOPIC_META = {
     'zh-phrases':  { lang: 'zh', key: 'phrases',  label: '词句组合', icon: '💝', emoji: '🎁', playType: 'phrase' },
     'zh-poems':    { lang: 'zh', key: 'poems',    label: '学古诗',   icon: '📜', emoji: '📜', playType: 'phrase', playMode: 'static-order' },
     'zh-pinyin':   { lang: 'zh', key: 'pinyin',   label: '学拼音',   icon: '🔡', emoji: '🚂', playType: 'single' },
+    'zh-numbers':  { lang: 'zh', key: 'numbers',  label: '学数字',   icon: '🔢', emoji: '🎲', playType: 'single' },
     'en-alphabet': { lang: 'en', key: 'alphabet', label: '学字母',   icon: '🔤', emoji: '✈️', playType: 'single' },
     'en-words':    { lang: 'en', key: 'words',    label: '学单词',   icon: '📝', emoji: '🚀', playType: 'word' },
+    'en-common':   { lang: 'en', key: 'common',   label: '数字·星期·月份', icon: '🔢', emoji: '📅', playType: 'word' },
     'en-sentences':{ lang: 'en', key: 'sentences',label: '日常口语', icon: '💬', emoji: '💬', playType: 'sentence', playMode: 'static-order' }
 };
 
@@ -42,6 +44,91 @@ function trad(text) {
 function hasPinyin(ch) {
     const r = pinyin(ch, { toneType: 'symbol' });
     return !!r && r !== ch && /[a-zü]/i.test(r);
+}
+
+// ===== 数学题中文读法（负数 / 小数 / 分数 / 百分数）=====
+const CN_DIGITS = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+const CN_UNITS = ['', '十', '百', '千'];
+
+function readSection(n) {
+    let str = '';
+    let unit = 0;
+    let zero = false;
+    while (n > 0) {
+        const v = n % 10;
+        if (v === 0) {
+            if (str && !zero) zero = true;
+        } else {
+            if (zero) { str = '零' + str; zero = false; }
+            str = CN_DIGITS[v] + CN_UNITS[unit] + str;
+        }
+        n = Math.floor(n / 10);
+        unit++;
+    }
+    return str;
+}
+
+/** 整数读法：-100000 ~ 100000，例如 10001 → 一万零一 */
+function readInteger(n) {
+    const neg = n < 0;
+    n = Math.abs(Math.trunc(n));
+    if (n === 0) return '零';
+    const wan = Math.floor(n / 10000);
+    const rest = n % 10000;
+    let str = '';
+    if (wan > 0) {
+        str = readSection(wan) + '万';
+        if (rest > 0) {
+            if (rest < 1000) str += '零';
+            str += readSection(rest);
+        }
+    } else {
+        str = readSection(rest);
+    }
+    str = str.replace(/^一十/, '十');
+    return (neg ? '负' : '') + str;
+}
+
+/** 普通数字读法：-123.45 → 负一百二十三点四五 */
+function readNumberText(text) {
+    const s = String(text).trim();
+    const neg = s.startsWith('-');
+    const body = neg ? s.slice(1) : s;
+    const parts = body.split('.');
+    let out = readInteger(Number(parts[0] || '0'));
+    if (parts.length > 1) {
+        out += '点' + Array.from(parts[1]).map(d => CN_DIGITS[Number(d)] || '').join('');
+    }
+    return (neg ? '负' : '') + out;
+}
+
+/** 分数读法：1/2 → 二分之一 */
+function readFractionText(text) {
+    const m = String(text).match(/^(-?)(\d+)\/(\d+)$/);
+    if (!m) return String(text);
+    return (m[1] ? '负' : '') + readInteger(Number(m[3])) + '分之' + readInteger(Number(m[2]));
+}
+
+/** 百分数读法：12.5% → 百分之十二点五 */
+function readPercentText(text) {
+    const s = String(text).trim();
+    const neg = s.startsWith('-');
+    const body = (neg ? s.slice(1) : s).replace(/%$/, '');
+    return (neg ? '负' : '') + '百分之' + readNumberText(body);
+}
+
+function readMathText(text) {
+    const s = String(text).trim();
+    if (s.endsWith('%')) return readPercentText(s);
+    if (s.includes('/')) return readFractionText(s);
+    return readNumberText(s);
+}
+
+function mathItems(values) {
+    return values.map(v => {
+        const text = typeof v === 'string' ? v : String(v);
+        return { text, word: readMathText(text) };
+    });
 }
 
 function writeJSON(fileRel, obj) {
@@ -469,6 +556,21 @@ const PHRASES_POOL = [
     ['冬天很冷','dōng tiān hěn lěng','冬⛄','⛄'], ['我长大了','wǒ zhǎng dà le','长📈','📈']
 ];
 
+// ===== 中文数字（阿拉伯数字 0–9）=====
+// word 为中文读法，供语音朗读使用；text 才是屏幕上的阿拉伯数字。
+const ZH_NUMBERS_POOL = [
+    ['0', 'líng', '零', 'zero',  '0️⃣'],
+    ['1', 'yī',   '一', 'one',   '1️⃣'],
+    ['2', 'èr',   '二', 'two',   '2️⃣'],
+    ['3', 'sān',  '三', 'three', '3️⃣'],
+    ['4', 'sì',   '四', 'four',  '4️⃣'],
+    ['5', 'wǔ',   '五', 'five',  '5️⃣'],
+    ['6', 'liù',  '六', 'six',   '6️⃣'],
+    ['7', 'qī',   '七', 'seven', '7️⃣'],
+    ['8', 'bā',   '八', 'eight', '8️⃣'],
+    ['9', 'jiǔ',  '九', 'nine',  '9️⃣']
+];
+
 // ===== 英语单词 =====
 const EN_WORDS_POOL = [
     ['cat','猫','🐱'], ['dog','狗','🐶'], ['bird','鸟','🐦'], ['fish','鱼','🐟'],
@@ -508,6 +610,26 @@ const EN_WORDS_POOL = [
     ['daughter','女儿','👧'], ['man','男人','👨'], ['woman','女人','👩'], ['boy','男孩','👦'],
     ['girl','女孩','👧'], ['people','人们','👥'], ['child','孩子','🧒'], ['children','孩子们','👨‍👩‍👧'],
     ['family','家庭','👨‍👩‍👧'], ['mother','妈妈','👩'], ['father','爸爸','👨']
+];
+
+// ===== 英语常用词：数字 / 星期 / 月份 =====
+const EN_COMMON_POOL = [
+    // Numbers 0–12
+    ['zero','零','0️⃣'], ['one','一','1️⃣'], ['two','二','2️⃣'], ['three','三','3️⃣'],
+    ['four','四','4️⃣'], ['five','五','5️⃣'], ['six','六','6️⃣'], ['seven','七','7️⃣'],
+    ['eight','八','8️⃣'], ['nine','九','9️⃣'], ['ten','十','🔟'], ['eleven','十一','🔢'],
+    ['twelve','十二','🕛'],
+    // Weekdays
+    ['Monday','星期一','📅'], ['Tuesday','星期二','📅'], ['Wednesday','星期三','📅'],
+    ['Thursday','星期四','📅'], ['Friday','星期五','📅'], ['Saturday','星期六','📅'],
+    ['Sunday','星期日','📅'],
+    // Months
+    ['January','一月','🗓️'], ['February','二月','🗓️'], ['March','三月','🗓️'],
+    ['April','四月','🗓️'], ['May','五月','🗓️'], ['June','六月','🗓️'],
+    ['July','七月','🗓️'], ['August','八月','🗓️'], ['September','九月','🗓️'],
+    ['October','十月','🗓️'], ['November','十一月','🗓️'], ['December','十二月','🗓️'],
+    // 时间常用词
+    ['day','天','📆'], ['week','星期','📅'], ['month','月','🗓️'], ['year','年','🎊']
 ];
 
 // ===== 英语句子 =====
@@ -585,6 +707,88 @@ function genPhrases() {
     return { totalItems: unique.length, totalLevels: levels.length };
 }
 
+/** 三级：负十万到十万，含正负整数与小数 */
+function buildWideRangeValues() {
+    const values = new Set();
+    for (let v = -100000; v <= 100000; v += 1000) values.add(String(v));
+    [
+        -99999, -98765, -54321, -45678, -12345, -9876, -5432, -1234, -999, -876,
+        -543, -321, -123, -99, -87, -42, -37, -13, -7, -1,
+        1, 7, 13, 37, 42, 87, 99, 123, 321, 543, 876, 999,
+        1234, 5432, 9876, 12345, 45678, 54321, 98765, 99999
+    ].forEach(v => values.add(String(v)));
+    [
+        -99999.99, -99999.9, -98765.43, -54321.09, -12345.67, -9876.54, -5432.1, -1234.56,
+        -999.99, -876.54, -543.21, -123.45, -99.9, -54.32, -12.5, -3.14, -1.5, -0.5,
+        0.5, 1.5, 3.14, 12.5, 54.32, 99.9, 123.45, 543.21, 876.54, 999.99,
+        1234.56, 5432.1, 9876.54, 12345.67, 54321.09, 98765.43, 99999.9, 99999.99
+    ].forEach(v => values.add(String(v)));
+    for (let v = -95000; v <= 95000; v += 10000) values.add(String(v + 0.5));
+    return Array.from(values).sort((a, b) => Number(a) - Number(b));
+}
+
+function genNumbers() {
+    cleanLevels('zh', 'numbers');
+
+    const fractions = [
+        '1/2', '1/3', '2/3', '1/4', '3/4', '1/5', '2/5', '3/5', '4/5',
+        '1/6', '5/6', '1/7', '2/7', '3/7', '4/7', '5/7', '6/7',
+        '1/8', '3/8', '5/8', '7/8', '1/9', '2/9', '4/9', '5/9', '7/9', '8/9',
+        '1/10', '3/10', '7/10', '9/10', '1/12', '5/12', '7/12', '11/12',
+        '1/16', '3/16', '7/16', '15/16', '1/20', '9/20', '11/20', '19/20',
+        '1/25', '4/25', '1/50', '7/50', '1/100', '37/100', '99/100'
+    ];
+    const percents = [
+        '0%', '1%', '5%', '10%', '12.5%', '20%', '25%', '30%', '33%', '40%',
+        '50%', '60%', '66%', '70%', '75%', '80%', '90%', '95%', '99%', '100%',
+        '120%', '150%', '200%', '250%', '300%', '500%', '1000%',
+        '0.5%', '2.5%', '7.5%', '15%', '35%', '45%', '55%', '65%', '85%',
+        '110%', '175%', '225%', '400%'
+    ];
+
+    const levelDefs = [
+        {
+            name: '初级', anchor: '阿拉伯数字 0–9',
+            items: ZH_NUMBERS_POOL.map(([text, pinyin, word, meaning, emoji]) => ({
+                text, trad: text, pinyin, word, meaning, emoji
+            }))
+        },
+        {
+            name: '一级', anchor: '一百以内的整数',
+            items: mathItems(Array.from({ length: 101 }, (_, i) => String(i)))
+        },
+        {
+            name: '二级', anchor: '一千以内的整数',
+            items: mathItems(Array.from({ length: 1001 }, (_, i) => String(i)))
+        },
+        {
+            name: '三级', anchor: '负十万到十万 · 含正负小数',
+            items: mathItems(buildWideRangeValues())
+        },
+        {
+            name: '四级', anchor: '分数与百分数',
+            items: mathItems(fractions.concat(percents))
+        }
+    ];
+
+    levelDefs.forEach((def, idx) => {
+        const lv = idx + 1;
+        const out = buildFile({
+            language: 'zh', topic: 'numbers', level: lv,
+            label: `学数字 · ${def.name}`, playType: 'single',
+            extra: { levelName: def.name },
+            items: def.items, targetCount: null
+        });
+        writeJSON(`zh/numbers_L${String(lv).padStart(2, '0')}.json`, out);
+        console.log(`  numbers ${def.name}: ${out.items.length} 题`);
+    });
+
+    return {
+        totalItems: levelDefs.reduce((sum, def) => sum + def.items.length, 0),
+        totalLevels: levelDefs.length
+    };
+}
+
 function genEnWords() {
     cleanLevels('en', 'words');
     const unique = dedupeBy(EN_WORDS_POOL.map(([t, zh, e]) => ({ text: t, zh: zh || '', emoji: e || '' })), x => x.text);
@@ -599,6 +803,24 @@ function genEnWords() {
         });
         writeJSON(`en/words_L${String(lv).padStart(2,'0')}.json`, out);
         console.log(`  en words L${lv}: ${out.items.length} 条`);
+    });
+    return { totalItems: unique.length, totalLevels: levels.length };
+}
+
+function genEnCommon() {
+    cleanLevels('en', 'common');
+    const unique = dedupeBy(EN_COMMON_POOL.map(([t, zh, e]) => ({ text: t, zh: zh || '', emoji: e || '' })), x => x.text);
+    const PER = 100;
+    const levels = chunk(unique, PER);
+    levels.forEach((items, idx) => {
+        const lv = idx + 1;
+        const out = buildFile({
+            language: 'en', topic: 'common', level: lv,
+            label: `数字·星期·月份 · L${lv}`, playType: 'word',
+            items, targetCount: null
+        });
+        writeJSON(`en/common_L${String(lv).padStart(2,'0')}.json`, out);
+        console.log(`  en common L${lv}: ${out.items.length} 条`);
     });
     return { totalItems: unique.length, totalLevels: levels.length };
 }
@@ -625,22 +847,28 @@ function genEnSentences() {
 // ===== 主流程 =====
 console.log('=== 开始生成 data/*.json ===\n');
 
-console.log('[1/8] 汉字 chars'); genChars();
+console.log('[1/11] 汉字 chars'); genChars();
 console.log();
-console.log('[2/8] 词语 words'); genWords();
+console.log('[2/11] 词语 words'); genWords();
 console.log();
-console.log('[3/8] 反义词 antonyms'); genPair('antonyms', ANTONYMS_POOL, null, 'antonym');
+console.log('[3/11] 反义词 antonyms'); genPair('antonyms', ANTONYMS_POOL, null, 'antonym');
 console.log();
-console.log('[4/8] 同义词 synonyms'); genPair('synonyms', SYNONYMS_POOL, null, 'synonym');
+console.log('[4/11] 同义词 synonyms'); genPair('synonyms', SYNONYMS_POOL, null, 'synonym');
 console.log();
-console.log('[5/8] 成语 idioms'); genIdioms();
+console.log('[5/11] 成语 idioms'); genIdioms();
 console.log();
-console.log('[6/8] 词句组合 phrases'); genPhrases();
+console.log('[6/11] 词句组合 phrases'); genPhrases();
 console.log();
-console.log('[7/8] 英语单词 en words'); genEnWords();
+console.log('[7/11] 学数字 zh numbers'); genNumbers();
 console.log();
-console.log('[8/8] 英语句子 en sentences'); genEnSentences();
-genPoems();
+console.log('[8/11] 英语单词 en words'); genEnWords();
+console.log();
+console.log('[9/11] 英语常用词 en common'); genEnCommon();
+console.log();
+console.log('[10/11] 英语句子 en sentences'); genEnSentences();
+console.log();
+console.log('[11/11] 古诗 poems'); genPoems();
+console.log();
 
 
 // ===== 古诗：合并去重（不重复填充） =====
@@ -690,15 +918,19 @@ function rebuildManifest() {
                 ? fs.readdirSync(dir).filter(f => f.startsWith(key + '_L') && f.endsWith('.json')).sort()
                 : [];
             const oldAnchors = new Map((topic.levels || []).map(l => [l.level, l.anchor]));
+            const oldNames = new Map((topic.levels || []).map(l => [l.level, l.name]));
             const levels = files.map((f, i) => {
                 const d = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf-8'));
                 const level = (d.level != null) ? d.level : (i + 1);
-                return {
+                const entry = {
                     level,
                     file: `${lang}/${f}`,
                     count: (d.items || []).length,
                     anchor: oldAnchors.get(level) || d.anchor || `L${level}`
                 };
+                const name = oldNames.get(level) || d.levelName;
+                if (name) entry.name = name;
+                return entry;
             });
             topic.id = canonicalId(lang, key);
             topic.levels = levels;

@@ -14,7 +14,9 @@
             stars:   'funnytype_level_stars',
             best:    'funnytype_level_best',
             cleared: 'funnytype_level_cleared',
-            easy:    'funnytype_easy_words'
+            easy:    'funnytype_easy_words',
+            mathSkills: 'funnytype_math_skills',
+            mathReview: 'funnytype_math_review'
         };
 
         function loadMap(key) {
@@ -41,6 +43,8 @@
             state.set('levelBest', loadMap(KEYS.best));
             state.set('levelCleared', loadMap(KEYS.cleared));
             state.set('easyWords', loadArr(KEYS.easy));
+            state.set('mathSkills', loadMap(KEYS.mathSkills));
+            state.set('mathReview', loadArr(KEYS.mathReview));
         };
 
         /** 某关卡的进度状态 */
@@ -118,6 +122,61 @@
         };
 
         exports.getEasyWords = function () { return state.get('easyWords') || []; };
+
+        // ===== 数学：技能掌握度 + 错题复习队列（P1）=====
+
+        /** 记录一次数学作答，更新技能统计 */
+        exports.recordMathAnswer = function (question, correct, errorTag, elapsedMs) {
+            if (!question) return;
+            const skill = question.skill || 'add';
+            const map = state.get('mathSkills') || {};
+            const rec = map[skill] || { seen: 0, correct: 0, wrong: 0, totalMs: 0, lastAt: 0 };
+            rec.seen += 1;
+            if (correct) rec.correct += 1; else rec.wrong += 1;
+            const ms = Number(elapsedMs);
+            if (isFinite(ms) && ms > 0) rec.totalMs += ms;
+            rec.lastAt = Date.now();
+            map[skill] = rec;
+            saveMap(KEYS.mathSkills, map);
+            state.set('mathSkills', map);
+            return rec;
+        };
+
+        /** 把错题加入复习队列；同题重复错误只累加次数并刷新到期时间 */
+        exports.addMathReview = function (question, errorTag, intervalMs) {
+            if (!question) return null;
+            const list = (state.get('mathReview') || []).slice();
+            const id = question.id || question.prompt || question.text || '';
+            if (!id) return null;
+            const delay = Number(intervalMs) > 0 ? Number(intervalMs) : 10 * 60 * 1000;
+            const dueAt = Date.now() + delay;
+            const idx = list.findIndex(it => it && it.id === id);
+            if (idx >= 0) {
+                list[idx].wrongCount = (list[idx].wrongCount || 1) + 1;
+                list[idx].dueAt = dueAt;
+                if (errorTag) list[idx].errorTag = errorTag;
+            } else {
+                list.push({
+                    id,
+                    prompt: question.prompt || question.text || '',
+                    answer: question.answer || '',
+                    skill: question.skill || 'add',
+                    level: question.level || 1,
+                    errorTag: errorTag || '',
+                    wrongCount: 1,
+                    dueAt,
+                    createdAt: Date.now()
+                });
+            }
+            const capped = list.slice(-50);
+            saveArr(KEYS.mathReview, capped);
+            state.set('mathReview', capped);
+            return capped;
+        };
+
+        exports.getMathSkills = function () { return state.get('mathSkills') || {}; };
+        exports.getMathReview = function () { return state.get('mathReview') || []; };
+        exports.getMathReviewCount = function () { return (state.get('mathReview') || []).length; };
 
         // 兼容旧全局
         window.progress = exports;

@@ -23,7 +23,14 @@
                         { id: 'zh-phrases', name: '词句', icon: '💝', kind: 'phrase' }
                     ]
                 },
-                { id: 'math',     name: '数学', icon: '🔢', categories: [] },
+                {
+                    id: 'math',
+                    name: '数学',
+                    icon: '🔢',
+                    categories: [
+                        { id: 'zh-math', name: '数学闯关', icon: '🧮', kind: 'math' }
+                    ]
+                },
                 { id: 'physics',  name: '物理', icon: '⚛️', categories: [] },
                 { id: 'chemistry', name: '化学', icon: '🧪', categories: [] }
             ];

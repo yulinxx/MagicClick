@@ -1,0 +1,190 @@
+{
+  "schema": "v1",
+  "language": "en",
+  "topic": "common",
+  "level": 1,
+  "label": "数字·星期·月份 · L1",
+  "playType": "word",
+  "items": [
+    {
+      "text": "zero",
+      "zh": "零",
+      "emoji": "0️⃣"
+    },
+    {
+      "text": "one",
+      "zh": "一",
+      "emoji": "1️⃣"
+    },
+    {
+      "text": "two",
+      "zh": "二",
+      "emoji": "2️⃣"
+    },
+    {
+      "text": "three",
+      "zh": "三",
+      "emoji": "3️⃣"
+    },
+    {
+      "text": "four",
+      "zh": "四",
+      "emoji": "4️⃣"
+    },
+    {
+      "text": "five",
+      "zh": "五",
+      "emoji": "5️⃣"
+    },
+    {
+      "text": "six",
+      "zh": "六",
+      "emoji": "6️⃣"
+    },
+    {
+      "text": "seven",
+      "zh": "七",
+      "emoji": "7️⃣"
+    },
+    {
+      "text": "eight",
+      "zh": "八",
+      "emoji": "8️⃣"
+    },
+    {
+      "text": "nine",
+      "zh": "九",
+      "emoji": "9️⃣"
+    },
+    {
+      "text": "ten",
+      "zh": "十",
+      "emoji": "🔟"
+    },
+    {
+      "text": "eleven",
+      "zh": "十一",
+      "emoji": "🔢"
+    },
+    {
+      "text": "twelve",
+      "zh": "十二",
+      "emoji": "🕛"
+    },
+    {
+      "text": "Monday",
+      "zh": "星期一",
+      "emoji": "📅"
+    },
+    {
+      "text": "Tuesday",
+      "zh": "星期二",
+      "emoji": "📅"
+    },
+    {
+      "text": "Wednesday",
+      "zh": "星期三",
+      "emoji": "📅"
+    },
+    {
+      "text": "Thursday",
+      "zh": "星期四",
+      "emoji": "📅"
+    },
+    {
+      "text": "Friday",
+      "zh": "星期五",
+      "emoji": "📅"
+    },
+    {
+      "text": "Saturday",
+      "zh": "星期六",
+      "emoji": "📅"
+    },
+    {
+      "text": "Sunday",
+      "zh": "星期日",
+      "emoji": "📅"
+    },
+    {
+      "text": "January",
+      "zh": "一月",
+      "emoji": "🗓️"
+    },
+    {
+      "text": "February",
+      "zh": "二月",
+      "emoji": "🗓️"
+    },
+    {
+      "text": "March",
+      "zh": "三月",
+      "emoji": "🗓️"
+    },
+    {
+      "text": "April",
+      "zh": "四月",
+      "emoji": "🗓️"
+    },
+    {
+      "text": "May",
+      "zh": "五月",
+      "emoji": "🗓️"
+    },
+    {
+      "text": "June",
+      "zh": "六月",
+      "emoji": "🗓️"
+    },
+    {
+      "text": "July",
+      "zh": "七月",
+      "emoji": "🗓️"
+    },
+    {
+      "text": "August",
+      "zh": "八月",
+      "emoji": "🗓️"
+    },
+    {
+      "text": "September",
+      "zh": "九月",
+      "emoji": "🗓️"
+    },
+    {
+      "text": "October",
+      "zh": "十月",
+      "emoji": "🗓️"
+    },
+    {
+      "text": "November",
+      "zh": "十一月",
+      "emoji": "🗓️"
+    },
+    {
+      "text": "December",
+      "zh": "十二月",
+      "emoji": "🗓️"
+    },
+    {
+      "text": "day",
+      "zh": "天",
+      "emoji": "📆"
+    },
+    {
+      "text": "week",
+      "zh": "星期",
+      "emoji": "📅"
+    },
+    {
+      "text": "month",
+      "zh": "月",
+      "emoji": "🗓️"
+    },
+    {
+      "text": "year",
+      "zh": "年",
+      "emoji": "🎊"
+    }
+  ]
+}

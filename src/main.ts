@@ -23,6 +23,8 @@ import '../js/visuals.js';
 import '../js/spawn.js';
 import '../js/trad-map.js';
 import '../js/modes.js';
+import '../js/math-gen.js';
+import '../js/math.js';
 import '../js/static-layout.js';
 import '../js/modes-static.js';
 import '../js/ui.js';

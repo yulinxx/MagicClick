@@ -93,6 +93,11 @@
         function showHintTemporarily() {
             const td = utils.$('target-display');
             if (!td) return;
+            // 数学题面必须常驻：算式不是“听写提示”，隐藏后无法作答
+            if (state.get('currentMode') === 'math') {
+                td.classList.remove('hint-hidden');
+                return;
+            }
             const dur = hintDurationMs();
             if (dur <= 0) { td.classList.add('hint-hidden'); return; }
             td.classList.remove('hint-hidden');
@@ -151,9 +156,13 @@
          * @param {boolean} [forceFighter] 是否以战斗机模式开始
          */
         exports.enterTopic = async function (topic, level, forceFighter) {
+            const isMath = !!(topic && (topic.generator === 'math' || topic.type === 'math' || topic.playType === 'math'));
             const lang = topic.lang || langFromId(topic.id) || state.get('language') || 'zh';
             const key = topic.key || keyFromId(topic.id, lang);
             const id = topic.id || `${lang}-${key}`;
+            // 数学题只是借用「学数字」的级数范围，元信息仍从 zh/numbers 读取
+            const metaLang = isMath ? 'zh' : lang;
+            const metaKey = isMath ? (topic.key || 'numbers') : key;
             const DL = window.DataLoader;
 
             // 解析级数：Random 跨级；否则用 level.manifestLevel / difficulty / level
@@ -161,55 +170,68 @@
             let random = !!(level && level.random);
             let totalLevels = (level && level.totalLevels) || 1;
             try {
-                const meta = DL && typeof DL.getTopicMeta === 'function' ? DL.getTopicMeta(lang, key) : null;
+                const meta = DL && typeof DL.getTopicMeta === 'function' ? DL.getTopicMeta(metaLang, metaKey) : null;
                 if (meta && meta.totalLevels) totalLevels = meta.totalLevels;
             } catch (e) {}
+            // P1 数学只开放「学数字」前 3 级（0–9 / 一百以内 / 一千以内）
+            if (isMath) totalLevels = Math.min(3, totalLevels || 3);
             if (random) {
                 levelNum = 0; // 标记随机
             } else if (level) {
                 levelNum = Number(level.manifestLevel || level.difficulty || level.level || 1) || 1;
+                if (isMath) levelNum = Math.max(1, Math.min(totalLevels, levelNum));
             }
 
-            // 加载词库：Random → 合并全部级；否则加载该级
+            // 加载/生成题目：数学走生成器，其他主题走词库
             let items = Array.isArray(topic.items) ? topic.items : [];
-            // 调用方显式传入自定义 items 且未指定级别时，尊重调用方（如测试/子集/自定义词包）
-            const hasCustomItems = Array.isArray(topic.items) && topic.items.length > 0;
-            const shouldLoad = !hasCustomItems || !!level || random || !!topic.forceLoad;
-            if (shouldLoad && DL && typeof DL.loadLevel === 'function') {
-                try {
-                    if (random && typeof DL.loadRange === 'function') {
-                        items = await DL.loadRange(lang, key, 1, totalLevels);
-                    } else {
-                        const loaded = await DL.loadLevel(lang, key, levelNum || 1);
-                        if (loaded && Array.isArray(loaded.items) && loaded.items.length) items = loaded.items;
-                    }
-                } catch (e) { console.warn('[game] 词库加载失败，回退种子', e); }
+            if (isMath) {
+                const gen = App.get('mathGen');
+                items = (gen && typeof gen.buildPool === 'function')
+                    ? gen.buildPool(random ? 0 : levelNum, totalLevels, 24)
+                    : [];
+            } else {
+                // 调用方显式传入自定义 items 且未指定级别时，尊重调用方（如测试/子集/自定义词包）
+                const hasCustomItems = Array.isArray(topic.items) && topic.items.length > 0;
+                const shouldLoad = !hasCustomItems || !!level || random || !!topic.forceLoad;
+                if (shouldLoad && DL && typeof DL.loadLevel === 'function') {
+                    try {
+                        if (random && typeof DL.loadRange === 'function') {
+                            items = await DL.loadRange(lang, key, 1, totalLevels);
+                        } else {
+                            const loaded = await DL.loadLevel(lang, key, levelNum || 1);
+                            if (loaded && Array.isArray(loaded.items) && loaded.items.length) items = loaded.items;
+                        }
+                    } catch (e) { console.warn('[game] 词库加载失败，回退种子', e); }
+                }
+                if (!items || !items.length) items = Array.isArray(topic.items) ? topic.items : [];
             }
-            if (!items || !items.length) items = Array.isArray(topic.items) ? topic.items : [];
 
             // 主题级玩法（poems 古诗、pair 反义词等）来自分片元信息
             let playMode = topic.playMode;
             let mode = topic.mode;
             let pairMode = topic.pairMode;
-            try {
-                const meta = DL && DL.getTopicMeta ? DL.getTopicMeta(lang, key) : null;
-                if (meta) {
-                    if (!playMode && meta.playMode) playMode = meta.playMode;
-                    if (!mode && meta.mode) mode = meta.mode;
-                    if (!pairMode && meta.pairMode) pairMode = meta.pairMode;
-                }
-            } catch (e) {}
+            if (!isMath) {
+                try {
+                    const meta = DL && DL.getTopicMeta ? DL.getTopicMeta(lang, key) : null;
+                    if (meta) {
+                        if (!playMode && meta.playMode) playMode = meta.playMode;
+                        if (!mode && meta.mode) mode = meta.mode;
+                        if (!pairMode && meta.pairMode) pairMode = meta.pairMode;
+                    }
+                } catch (e) {}
+            }
 
             const nextTopic = Object.assign({}, topic, {
-                id, key, lang, items,
+                id, key, lang: isMath ? 'math' : lang, items,
                 level: levelNum, manifestLevel: levelNum, totalLevels, random,
+                ...(isMath ? { generator: 'math', type: 'math', playType: 'math' } : {}),
                 ...(playMode ? { playMode } : {}),
                 ...(mode ? { mode } : {}),
                 ...(pairMode ? { pairMode } : {})
             });
 
             state.set('currentTopic', nextTopic);
-            state.set('language', lang);
+            state.set('language', nextTopic.lang);
             _selectedLevelId = random ? `${id}-lv0-random` : ((level && level.levelId) || `${id}-lv${levelNum}`);
             state.applyScales();
             exports.startGame(!!forceFighter);
@@ -225,8 +247,32 @@
         /** 保留主题全部档位（manifest 真实级数）+ 末尾追加「随机」 */
         function levelOptionsFor(topic) {
             if (!topic) return [];
-            const labels = ['入门', '进阶', '挑战', '高手', '大师'];
             const id = topic.id;
+            // 数学入口直接使用「学数字」前 3 级的元信息，不依赖 config.LEVELS
+            if (topic.generator === 'math') {
+                const src = (Array.isArray(topic.mathLevels) && topic.mathLevels.length)
+                    ? topic.mathLevels
+                    : (Array.isArray(topic.levels) ? topic.levels : []);
+                const out = src.map(lv => ({
+                    label: `第${lv.level}级`,
+                    level: {
+                        levelId: `${id}-lv${lv.level}`,
+                        categoryId: id,
+                        difficulty: lv.level,
+                        manifestLevel: lv.level,
+                        levelName: lv.name || lv.anchor || ''
+                    }
+                }));
+                if (out.length > 1) {
+                    out.push({
+                        label: '🎲 随机',
+                        random: true,
+                        level: { random: true, levelId: `${id}-lv0-random`, categoryId: id }
+                    });
+                }
+                return out;
+            }
+            const labels = ['入门', '进阶', '挑战', '高手', '大师'];
             let levels = (config.LEVELS || [])
                 .filter(l => l.categoryId === id)
                 .sort((a, b) => (Number(a.difficulty) || 1) - (Number(b.difficulty) || 1));
@@ -243,7 +289,7 @@
             }
             const out = levels.map((level, i) => {
                 const n = Number(level.difficulty) || i + 1;
-                return { label: `第${n}级`, level };
+                return { label: level.levelName || `第${n}级`, level };
             });
             // 仅当真实级数 > 1 时追加随机；单级（如学字母26字母）不分级、无随机
             if (out.length > 1) out.push({ label: '🎲 随机', random: true, level: { random: true, levelId: `${id}-lv0-random`, categoryId: id } });
@@ -558,6 +604,13 @@
             state.set('skipCount', 0);
 
             const topic = state.get('currentTopic');
+            const isMathTopic = !!(topic && (topic.generator === 'math' || topic.type === 'math' || topic.playType === 'math'));
+            const math = App.get('math');
+            if (isMathTopic) {
+                if (math && math.startSession) math.startSession(topic);
+            } else if (math && math.teardown) {
+                math.teardown();
+            }
 
             // v2.7：按关卡配置决定本局目标数 / 过关线 / 音效包
             const levels = config.LEVELS || [];
@@ -595,7 +648,8 @@
                 fighter.init();
             } else {
                 state.set('fighterMode', false);
-                applySkin(utils.randPick(config.SKINS));
+                const mathSkin = isMathTopic ? config.SKINS.find(s => s.id === 'space') : null;
+                applySkin(mathSkin || utils.randPick(config.SKINS));
             }
 
             ui.updateGameDisplay();
@@ -629,6 +683,10 @@
                 exports.endGame();
                 return;
             }
+
+            // 数学题换题时清掉上一题的选项，避免旧选项被误点到新题
+            const isMathTopic = !!(topic && (topic.generator === 'math' || topic.type === 'math' || topic.playType === 'math'));
+            if (isMathTopic) spawn.clearFlyingItems();
 
             // 题目级去重：最近 N 题不出现同一文本（按文本比较，避免同词重复条目对象不同而漏判）
             const uniqueTexts = new Set(items.map(i => i.text)).size;
@@ -682,8 +740,8 @@
                 }
                 staticLayout.renderBatch();
             } else {
-                // 动态拼句：换题后只请求补发，正确 token 会在随机延迟后随一批泡泡出现
-                if (state.get('currentMode') === 'build') {
+                // 动态拼句 / 数学：换题后请求成批补发
+                if (state.get('currentMode') === 'build' || state.get('currentMode') === 'math') {
                     spawn.requestRefill?.();
                 }
             }
@@ -729,6 +787,7 @@
             newSession();
             spawn.stopContinuousSpawn();
             audio.forceStop();
+            App.get('math')?.teardown?.();
             if (_hintTimer) { clearTimeout(_hintTimer); _hintTimer = null; }
             // 提示词由 pickNewTarget → showHintTemporarily 控制；级数>2 保持隐藏
             utils.$('target-display')?.classList.add('hint-hidden');
@@ -842,6 +901,7 @@
             utils.$('end-streak').textContent = state.get('maxStreak');
             utils.$('end-screen').classList.remove('hidden');
 
+            App.get('math')?.endSession?.({ percent, pass, done, total, stars, accuracy, wrongClicks });
             events.emit('game:end', { percent, pass, done, total, stars, accuracy, wrongClicks });
         };
 
@@ -988,6 +1048,29 @@
                     exports.runWhenActive(exports.replayTarget, 550);
                     break;
                 }
+                case 'math-correct': {
+                    _locked = true;
+                    const awarded = utilsGame.awardCorrect(state.get('streak'));
+                    App.get('math')?.onCorrect?.(awarded.coins);
+                    effects.celebrateHit(element);
+                    audio.playSound('success');
+                    popOutFlying(element);
+                    exports.runWhenActive(exports.pickNewTarget, 850);
+                    break;
+                }
+                case 'math-wrong': {
+                    const math = App.get('math');
+                    const outcome = math?.onWrong?.(state.get('mathQuestion'), item) || { shielded: false };
+                    if (!outcome.shielded) {
+                        _wrongClicks += 1;
+                        utilsGame.awardWrong();
+                        state.set('targetSpawnMiss', 1);
+                    }
+                    effects.showFail(element);
+                    audio.playSound('fail');
+                    exports.runWhenActive(exports.replayTarget, 550);
+                    break;
+                }
                 case 'build-correct':
                     utilsGame.handleBuildCorrect(element);
                     break;
@@ -1034,6 +1117,7 @@
                     : ({
                         find: '🔍 听一听，找到：',
                         build: '🧩 听一听，拼一拼：',
+                        math: '🧮 算一算，点出答案：',
                         'static-find': '🫧 静态点选 · 找到：',
                         'static-order': tapStyle ? '👆 点一点，拼一拼：' : '🧩 拖一拖，排一排：'
                     }[mode] || '🔍 听一听，找到：');
@@ -1045,12 +1129,21 @@
                     : ({
                         find: '🔍 找一找 · 点出听到的',
                         build: '🧩 拼一拼 · 按顺序点出',
+                        math: '🧮 答案流星雨 · 点出正确的得数',
                         'static-find': '🫧 静态点选 · 点出听到的',
                         'static-order': tapStyle ? '👆 依次点泡泡 · 按顺序拼句' : '🧩 拖拽排序 · 按顺序拖进方框'
                     }[mode] || '🔍 找一找');
             }
 
             if (!item || !targetEl) return;
+
+            // 数学：题面常驻显示算式；答案只在泡泡里找
+            if (mode === 'math') {
+                targetEl.textContent = item.prompt || item.text || '';
+                targetEl.dataset.plainText = targetEl.textContent;
+                targetEl.dataset.speakText = item.promptSpeak || targetEl.textContent;
+                return;
+            }
 
             if (mode === 'match') {
                 const prompt = state.get('pairPromptChar');
@@ -1080,10 +1173,10 @@
                 targetEl.textContent = targetText;
             }
             targetEl.dataset.plainText = targetText;
-            // 学拼音：item.text 是拉丁字母（b / zh / ü…），直接朗读会被念成英文字母，
-            // 因此改用其注音汉字（item.word，如 b→播）作为朗读文本；拼音字母仅作视觉提示。
+            // 学拼音 / 学数字：item.text 只是视觉提示（字母、负数、小数、分数、百分数…），
+            // 朗读统一用 item.word 的中文读法，避免 TTS 把 "1/2" 念成 "一斜杠二"。
             // 英文显示随机大小写，但朗读要用原词（避免 TTS 把全大写逐字母念）。
-            const zhSpeakText = (item.word && /^[A-Za-züÜ]+$/.test(item.text)) ? item.word : targetText;
+            const zhSpeakText = item.word ? item.word : targetText;
             targetEl.dataset.speakText = (state.get('language') === 'en') ? item.text : zhSpeakText;
         };
 

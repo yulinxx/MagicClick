@@ -26,7 +26,8 @@ App.get = function (name: string) {
 
 const LOAD_ORDER = [
     'config', 'utils', 'events', 'content', 'state', 'progress',
-    'audio', 'effects', 'render', 'visuals', 'spawn', 'ui', 'modes', 'game', 'fighter'
+    'audio', 'effects', 'render', 'visuals', 'spawn', 'ui', 'modes',
+    'mathGen', 'math', 'game', 'fighter'
 ];
 
 let _ready: Promise<any> | null = null;
@@ -80,7 +81,7 @@ function rebuildLevelsFromManifest(config: any) {
             const levels = (t.levels && t.levels.length) ? t.levels : [{ level: 1 }];
             for (const lv of levels) {
                 const n = (lv.level != null) ? lv.level : 1;
-                out.push({ ...def, levelId: `${id}-lv${n}`, subjectId: def.subjectId || 'language', categoryId: id, difficulty: n, manifestLevel: n, vocabSize: lv.count || def.vocabSize || 10, targetTotal: scaledTargetTotal(def.targetTotal || DEFAULTS.targetTotal, n, lv.count || def.vocabSize || 10), passRate: def.passRate != null ? def.passRate : DEFAULTS.passRate, speedLevel: def.speedLevel || DEFAULTS.speedLevel, skinId: def.skinId || 'default', soundPackId: def.soundPackId || 'classic', mode: def.mode || 'find' });
+                out.push({ ...def, levelId: `${id}-lv${n}`, subjectId: def.subjectId || 'language', categoryId: id, difficulty: n, manifestLevel: n, levelName: lv.name || '', vocabSize: lv.count || def.vocabSize || 10, targetTotal: scaledTargetTotal(def.targetTotal || DEFAULTS.targetTotal, n, lv.count || def.vocabSize || 10), passRate: def.passRate != null ? def.passRate : DEFAULTS.passRate, speedLevel: def.speedLevel || DEFAULTS.speedLevel, skinId: def.skinId || 'default', soundPackId: def.soundPackId || 'classic', mode: def.mode || 'find' });
             }
         }
     }

@@ -1,0 +1,91 @@
+{
+  "schema": "v1",
+  "language": "zh",
+  "topic": "numbers",
+  "level": 1,
+  "label": "学数字 · 初级",
+  "playType": "single",
+  "levelName": "初级",
+  "items": [
+    {
+      "text": "0",
+      "trad": "0",
+      "pinyin": "líng",
+      "word": "零",
+      "meaning": "zero",
+      "emoji": "0️⃣"
+    },
+    {
+      "text": "1",
+      "trad": "1",
+      "pinyin": "yī",
+      "word": "一",
+      "meaning": "one",
+      "emoji": "1️⃣"
+    },
+    {
+      "text": "2",
+      "trad": "2",
+      "pinyin": "èr",
+      "word": "二",
+      "meaning": "two",
+      "emoji": "2️⃣"
+    },
+    {
+      "text": "3",
+      "trad": "3",
+      "pinyin": "sān",
+      "word": "三",
+      "meaning": "three",
+      "emoji": "3️⃣"
+    },
+    {
+      "text": "4",
+      "trad": "4",
+      "pinyin": "sì",
+      "word": "四",
+      "meaning": "four",
+      "emoji": "4️⃣"
+    },
+    {
+      "text": "5",
+      "trad": "5",
+      "pinyin": "wǔ",
+      "word": "五",
+      "meaning": "five",
+      "emoji": "5️⃣"
+    },
+    {
+      "text": "6",
+      "trad": "6",
+      "pinyin": "liù",
+      "word": "六",
+      "meaning": "six",
+      "emoji": "6️⃣"
+    },
+    {
+      "text": "7",
+      "trad": "7",
+      "pinyin": "qī",
+      "word": "七",
+      "meaning": "seven",
+      "emoji": "7️⃣"
+    },
+    {
+      "text": "8",
+      "trad": "8",
+      "pinyin": "bā",
+      "word": "八",
+      "meaning": "eight",
+      "emoji": "8️⃣"
+    },
+    {
+      "text": "9",
+      "trad": "9",
+      "pinyin": "jiǔ",
+      "word": "九",
+      "meaning": "nine",
+      "emoji": "9️⃣"
+    }
+  ]
+}

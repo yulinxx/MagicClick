@@ -150,8 +150,8 @@
 
             const isAlphabet = topic.id === 'en-alphabet'
                 || (topic.type === 'single' && String(item.text || '').length === 1);
-            // 只有"单词"主题收敛为全小写；句子等其它英文内容保留原大小写
-            if (topic.type === 'word') return String(text).toLowerCase();
+            // 只有"学单词"主题收敛为全小写；星期 / 月份等其它英文内容保留原大小写
+            if (topic.id === 'en-words') return String(text).toLowerCase();
             if (!isAlphabet) return text;
 
             const key = `${_displaySeq}:${item.text || ''}`;
@@ -490,6 +490,10 @@
         // =============== 对外 API ===============
 
         function resolveMode(topic) {
+            // 数学题固定走 math 内核，不能被静态玩法接管
+            if (topic && (topic.generator === 'math' || topic.type === 'math' || topic.playType === 'math')) {
+                return MODES.math || MODES.find;
+            }
             // 静态玩法优先：主题显式 playMode 或玩家选择静态呈现时，交给 staticModes 解析
             const staticModes = App.get('staticModes');
             if (staticModes && typeof staticModes.resolve === 'function') {

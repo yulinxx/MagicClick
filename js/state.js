@@ -42,7 +42,7 @@
             flyingElements: { type: 'array', default: [] },
             globalFlyingCounter: { type: 'number', default: 0 },
             currentSkin: { type: 'string', default: null },
-            currentMode: { type: 'string', default: 'find', enum: ['find', 'build', 'match', 'static-find', 'static-order', 'basic', 'phrase', 'pair', 'fighter'] },
+            currentMode: { type: 'string', default: 'find', enum: ['find', 'build', 'match', 'static-find', 'static-order', 'math', 'basic', 'phrase', 'pair', 'fighter'] },
             fighterMode: { type: 'boolean', default: false },
             phraseChars: { type: 'array', default: [] },
             phrasePinyins: { type: 'array', default: [] },
@@ -67,7 +67,19 @@
             levelStars: { type: 'object', default: {} },
             levelBest: { type: 'object', default: {} },
             levelCleared: { type: 'object', default: {} },
-            easyWords: { type: 'array', default: [] }
+            easyWords: { type: 'array', default: [] },
+
+            // ===== 数学模式（P1：答案流星雨 / 能量条 / 学习报告）=====
+            mathQuestion: { type: 'object', default: null },
+            mathChoices: { type: 'array', default: [] },
+            mathEnergy: { type: 'number', default: 0 },
+            mathOverdriveUntil: { type: 'number', default: 0 },
+            mathShield: { type: 'boolean', default: false },
+            mathSession: { type: 'object', default: null },
+            mathQuestionStartedAt: { type: 'number', default: 0 },
+            // 跨局保留的数学掌握度与错题队列
+            mathSkills: { type: 'object', default: {} },
+            mathReview: { type: 'array', default: [] }
         };
 
         /** 设置项取值范围 — 与 index.html 滑块 min/max 保持一致，供档位文案统一换算 */
@@ -152,7 +164,9 @@
                 'staticOrderStyle', 'orderedStyle',
                 'language', 'currentTopic', 'currentSkin', 'fighterMode',
                 // v2.0/P1：关卡进度 / 易错词应跨局保留
-                'levelStars', 'levelBest', 'levelCleared', 'easyWords'
+                'levelStars', 'levelBest', 'levelCleared', 'easyWords',
+                // 数学掌握度 / 错题队列跨局保留
+                'mathSkills', 'mathReview'
             ]);
 
             const preserved = {};

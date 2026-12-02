@@ -49,11 +49,17 @@
             const title = utils.$('language-title');
             const topicGrid = utils.$('topic-grid');
             const tradSwitch = utils.$('trad-switch');
+            const playStyleBar = utils.$('play-style-bar');
             topicGrid.innerHTML = '';
             syncPlayStyleButtons();
 
+            if (playStyleBar) playStyleBar.style.display = (lang === 'math') ? 'none' : '';
+
             if (lang === 'en') {
                 title.textContent = '🇬🇧 Choose a Topic';
+                tradSwitch.classList.add('hidden');
+            } else if (lang === 'math') {
+                title.textContent = '🧮 选择数学关卡';
                 tradSwitch.classList.add('hidden');
             } else {
                 title.textContent = '🇨🇳 选择学习内容';
@@ -66,7 +72,10 @@
             // 主题来源：优先 DataLoader manifest（canonical id + key），种子 data.js 作 fallback 补充 items
             const seed = (window.topicsByLanguage || {})[lang] || [];
             let topics = seed;
-            if (window.DataLoader && typeof window.DataLoader.listTopics === 'function') {
+            if (lang === 'math') {
+                const math = App.get('math');
+                topics = (math && typeof math.listTopics === 'function') ? math.listTopics() : [];
+            } else if (window.DataLoader && typeof window.DataLoader.listTopics === 'function') {
                 try {
                     const list = window.DataLoader.listTopics(lang) || [];
                     if (list.length) {
@@ -175,8 +184,10 @@
             // 欢迎屏
             const btnEn = document.getElementById('btn-en');
             const btnZh = document.getElementById('btn-zh');
+            const btnMath = document.getElementById('btn-math');
             if (btnEn) btnEn.addEventListener('click', () => exports.showLanguageMenu('en'));
             if (btnZh) btnZh.addEventListener('click', () => exports.showLanguageMenu('zh'));
+            if (btnMath) btnMath.addEventListener('click', () => exports.showLanguageMenu('math'));
 
             // 语言菜单的 🏠 首页按钮 → 回欢迎页（此前从未绑定，点击无反应）
             const btnHome = document.getElementById('btn-home-menu');

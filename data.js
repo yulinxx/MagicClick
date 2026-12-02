@@ -237,6 +237,53 @@ const englishSentences = {
     ]
 };
 
+// 英语 - 数字 / 星期 / 月份（常用词）
+const englishCommon = {
+    id: 'en-common',
+    name: '数字·星期·月份',
+    icon: '🔢',
+    type: 'word',
+    emoji: '📅',
+    items: [
+        { text: 'zero', zh: '零', emoji: '0️⃣' },
+        { text: 'one', zh: '一', emoji: '1️⃣' },
+        { text: 'two', zh: '二', emoji: '2️⃣' },
+        { text: 'three', zh: '三', emoji: '3️⃣' },
+        { text: 'four', zh: '四', emoji: '4️⃣' },
+        { text: 'five', zh: '五', emoji: '5️⃣' },
+        { text: 'six', zh: '六', emoji: '6️⃣' },
+        { text: 'seven', zh: '七', emoji: '7️⃣' },
+        { text: 'eight', zh: '八', emoji: '8️⃣' },
+        { text: 'nine', zh: '九', emoji: '9️⃣' },
+        { text: 'ten', zh: '十', emoji: '🔟' },
+        { text: 'eleven', zh: '十一', emoji: '🔢' },
+        { text: 'twelve', zh: '十二', emoji: '🕛' },
+        { text: 'Monday', zh: '星期一', emoji: '📅' },
+        { text: 'Tuesday', zh: '星期二', emoji: '📅' },
+        { text: 'Wednesday', zh: '星期三', emoji: '📅' },
+        { text: 'Thursday', zh: '星期四', emoji: '📅' },
+        { text: 'Friday', zh: '星期五', emoji: '📅' },
+        { text: 'Saturday', zh: '星期六', emoji: '📅' },
+        { text: 'Sunday', zh: '星期日', emoji: '📅' },
+        { text: 'January', zh: '一月', emoji: '🗓️' },
+        { text: 'February', zh: '二月', emoji: '🗓️' },
+        { text: 'March', zh: '三月', emoji: '🗓️' },
+        { text: 'April', zh: '四月', emoji: '🗓️' },
+        { text: 'May', zh: '五月', emoji: '🗓️' },
+        { text: 'June', zh: '六月', emoji: '🗓️' },
+        { text: 'July', zh: '七月', emoji: '🗓️' },
+        { text: 'August', zh: '八月', emoji: '🗓️' },
+        { text: 'September', zh: '九月', emoji: '🗓️' },
+        { text: 'October', zh: '十月', emoji: '🗓️' },
+        { text: 'November', zh: '十一月', emoji: '🗓️' },
+        { text: 'December', zh: '十二月', emoji: '🗓️' },
+        { text: 'day', zh: '天', emoji: '📆' },
+        { text: 'week', zh: '星期', emoji: '📅' },
+        { text: 'month', zh: '月', emoji: '🗓️' },
+        { text: 'year', zh: '年', emoji: '🎊' }
+    ]
+};
+
 // 中文 - 拼音
 const chinesePinyin = {
     id: 'zh-pinyin',
@@ -272,6 +319,27 @@ const chinesePinyin = {
         { text: 'z', word: '资', emoji: '💰' },
         { text: 'c', word: '次', emoji: '✨' },
         { text: 's', word: '思', emoji: '💭' }
+    ]
+};
+
+// 中文 - 数字（阿拉伯数字 0–9；word 为中文读法，供朗读）
+const chineseNumbers = {
+    id: 'zh-numbers',
+    name: '学数字',
+    icon: '🔢',
+    type: 'single',
+    emoji: '🎲',
+    items: [
+        { text: '0', word: '零', pinyin: 'líng', meaning: 'zero', emoji: '0️⃣' },
+        { text: '1', word: '一', pinyin: 'yī', meaning: 'one', emoji: '1️⃣' },
+        { text: '2', word: '二', pinyin: 'èr', meaning: 'two', emoji: '2️⃣' },
+        { text: '3', word: '三', pinyin: 'sān', meaning: 'three', emoji: '3️⃣' },
+        { text: '4', word: '四', pinyin: 'sì', meaning: 'four', emoji: '4️⃣' },
+        { text: '5', word: '五', pinyin: 'wǔ', meaning: 'five', emoji: '5️⃣' },
+        { text: '6', word: '六', pinyin: 'liù', meaning: 'six', emoji: '6️⃣' },
+        { text: '7', word: '七', pinyin: 'qī', meaning: 'seven', emoji: '7️⃣' },
+        { text: '8', word: '八', pinyin: 'bā', meaning: 'eight', emoji: '8️⃣' },
+        { text: '9', word: '九', pinyin: 'jiǔ', meaning: 'nine', emoji: '9️⃣' }
     ]
 };
 
@@ -649,8 +717,8 @@ const chinesePoems = {
 
 // 按语言分组的主题数据（种子数据 + fallback）
 const topicsByLanguage = {
-    en: [englishAlphabet, englishWords, englishSentences],
-    zh: [chinesePinyin, chineseChars, chineseWords, chineseAntonyms, chineseSynonyms, chineseIdioms, chinesePhrases, chinesePoems]
+    en: [englishAlphabet, englishWords, englishCommon, englishSentences],
+    zh: [chinesePinyin, chineseNumbers, chineseChars, chineseWords, chineseAntonyms, chineseSynonyms, chineseIdioms, chinesePhrases, chinesePoems]
 };
 
 // 显式暴露到 window，供 ui.js / game.js 等 IIFE 模块访问

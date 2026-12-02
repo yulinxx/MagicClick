@@ -66,8 +66,9 @@
             const duration = config.SPEED_MAP[state.get('speedLevel')] || 10;
             const count = state.get('itemCount');
             const modeId = state.get('currentMode');
-            // 拼一拼 / 配一配 的字卡更高，屏上数量适当减少，避免叠在一起
-            const effectiveCount = (modeId === 'build' || modeId === 'match') ? Math.min(count, 4) : count;
+            // 拼一拼 / 配一配 / 数学 的字卡更高，屏上数量适当减少，避免叠在一起
+            const effectiveCount = (modeId === 'build' || modeId === 'match' || modeId === 'math')
+                ? Math.min(count, 4) : count;
             // 屏上数 ≈ effectiveCount → spawnsPerSec = count / duration
             const spawnsPerSec = Math.max(0.5, Math.min(15, effectiveCount / duration));
             return {
@@ -177,7 +178,9 @@
                 const vh = window.innerHeight;
                 const vw = window.innerWidth;
                 const narrow = vw <= 600;
-                const noEmojiMode = state.get('currentMode') === 'build' || state.get('currentMode') === 'match';
+                const noEmojiMode = state.get('currentMode') === 'build'
+                    || state.get('currentMode') === 'match'
+                    || state.get('currentMode') === 'math';
                 // 顶部安全区：找一找 / 配一配 要避开目标提示框；拼一拼目标框已隐藏，只避开槽位面板
                 const topSafePx = state.get('currentMode') === 'build'
                     ? (narrow ? 180 : 145)

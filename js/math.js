@@ -1,0 +1,393 @@
+// ====== math.js — 数学玩法内核 + 能量条 + 学习报告（P1）======
+// 玩法：答案流星雨。顶部显示算式，屏上飞过 3–4 个答案，点中正确得数。
+// 只处理“数学题”的判定、会话统计与 UI；出题在 js/math-gen.js，通用计分复用 utilsGame。
+
+(function () {
+    'use strict';
+
+    App.register('math', function (exports, App) {
+        const state = App.get('state');
+        const utils = App.get('utils');
+        const audio = App.get('audio');
+        const progress = App.get('progress');
+        const modes = App.get('modes');
+        const mathGen = App.get('mathGen');
+
+        const ENERGY_MAX = 5;
+        const OVERDRIVE_MS = 8000;
+        const REVIEW_INTERVAL_MS = 10 * 60 * 1000;
+
+        let _overdriveTimer = null;
+        let _toastTimer = null;
+
+        function now() { return Date.now(); }
+        function isMathTopic(topic) {
+            return !!(topic && (topic.generator === 'math' || topic.type === 'math' || topic.playType === 'math'));
+        }
+
+        function onScreenTexts() {
+            const set = new Set();
+            (state.all().flyingElements || []).forEach(el => {
+                if (!el || !el.isConnected || el.classList.contains('already-clicked')) return;
+                if (el.dataset && el.dataset.itemText) set.add(el.dataset.itemText);
+            });
+            return set;
+        }
+
+        function getSession() {
+            const s = state.get('mathSession');
+            return (s && typeof s === 'object') ? s : null;
+        }
+
+        function ensureSession() {
+            let s = getSession();
+            if (!s) {
+                s = {
+                    startedAt: now(), correct: 0, wrong: 0, forgiven: 0, attempts: 0,
+                    skills: {}, errorTags: {}, wrongOnCurrent: 0, reviewAdded: 0
+                };
+                state.set('mathSession', s);
+            }
+            return s;
+        }
+
+        function isOverdrive() {
+            return now() < (state.get('mathOverdriveUntil') || 0);
+        }
+
+        // ================= 玩法内核 =================
+        const MODE = {
+            id: 'math',
+            label: '算一算，点答案',
+            detect(topic) { return isMathTopic(topic); },
+
+            init(target) {
+                state.set('mathQuestion', target || null);
+                state.set('mathChoices', (target && target.choices) || []);
+                state.set('targetSpawnMiss', 0);
+                exports.onNewQuestion(target);
+            },
+
+            // 数学题用 pickBatch 一次铺开选项，不走单泡泡生成
+            pickSpawn() { return null; },
+
+            pickBatch() {
+                const q = state.get('mathQuestion');
+                if (!q || !Array.isArray(q.choices)) return null;
+                const screen = onScreenTexts();
+                const missing = q.choices.filter(c => !screen.has(c.text));
+                if (!missing.length) return null;
+                return missing.map(c => ({
+                    text: c.text,
+                    pinyin: '',
+                    _isMathChoice: true,
+                    _isAnswer: c.text === q.answer,
+                    _errorTag: c.errorTag || ''
+                }));
+            },
+
+            getDisplayText(item) { return (item && item.text) || ''; },
+            shouldSkipEmoji(item) { return !!(item && item._isMathChoice !== undefined); },
+
+            applyItemMetadata(el, item) {
+                if (item && item._isMathChoice !== undefined) {
+                    el.classList.add('math-choice');
+                    el.dataset.isMathChoice = 'true';
+                    el.dataset.isAnswer = item._isAnswer ? 'true' : 'false';
+                }
+            },
+
+            handleClick(el, item, displayText) {
+                const q = state.get('mathQuestion');
+                if (!q) return null;
+                return String(displayText).trim() === String(q.answer).trim()
+                    ? 'math-correct' : 'math-wrong';
+            },
+
+            handleMissed() { /* 选项飞走不扣分，pickBatch 会补回 */ }
+        };
+
+        if (modes && typeof modes.registerMode === 'function') modes.registerMode(MODE);
+
+        // ================= 数学菜单 =================
+        /**
+         * 数学入口的内容卡：级数直接取「学数字」前 3 级的元信息，
+         * 不另建一套级数；P1 只开放 1–3 级。
+         */
+        function listTopics() {
+            let src = [];
+            try {
+                src = mathGen.levels();
+            } catch (e) { src = []; }
+            const levels = src.slice(0, mathGen.P1_MAX_LEVEL).map(lv => ({
+                level: lv.level,
+                name: lv.name || lv.anchor || `第${lv.level}级`,
+                anchor: lv.anchor || '',
+                count: lv.count || 0
+            }));
+            return [{
+                id: 'zh-math',
+                key: 'numbers',
+                lang: 'math',
+                name: '数学闯关',
+                icon: '🧮',
+                emoji: '🧮',
+                type: 'math',
+                playType: 'math',
+                generator: 'math',
+                totalLevels: levels.length,
+                levels,
+                mathLevels: levels,
+                items: []
+            }];
+        }
+
+        // ================= 能量条 =================
+        function ensureBar() {
+            const gs = utils.$('game-screen') || document.body;
+            let bar = utils.$('math-energy');
+            if (!bar) {
+                bar = document.createElement('div');
+                bar.id = 'math-energy';
+                gs.appendChild(bar);
+            }
+            bar.classList.remove('hidden');
+            return bar;
+        }
+
+        function updateBar() {
+            const bar = utils.$('math-energy');
+            if (!bar) return;
+            const energy = state.get('mathEnergy') || 0;
+            const over = isOverdrive();
+            bar.classList.toggle('overdrive', over);
+            const dots = Array.from({ length: ENERGY_MAX }, (_, i) =>
+                `<span class="me-dot${i < energy ? ' on' : ''}"></span>`).join('');
+            bar.innerHTML = `<div class="me-label">⚡ 能量</div>`
+                + `<div class="me-dots">${dots}</div>`
+                + `<div class="me-state">${over ? '超能时刻！' : '连对 5 题触发'}</div>`;
+        }
+
+        function showToast(text, ms) {
+            if (!text) return;
+            const gs = utils.$('game-screen') || document.body;
+            let el = utils.$('math-hint-toast');
+            if (!el) {
+                el = document.createElement('div');
+                el.id = 'math-hint-toast';
+                gs.appendChild(el);
+            }
+            el.textContent = text;
+            el.classList.add('show');
+            if (_toastTimer) clearTimeout(_toastTimer);
+            _toastTimer = setTimeout(() => {
+                el.classList.remove('show');
+                _toastTimer = null;
+            }, ms || 1800);
+        }
+
+        function hideToast() {
+            if (_toastTimer) { clearTimeout(_toastTimer); _toastTimer = null; }
+            const el = utils.$('math-hint-toast');
+            if (el) el.classList.remove('show');
+        }
+
+        function scheduleOverdriveEnd() {
+            if (_overdriveTimer) clearTimeout(_overdriveTimer);
+            _overdriveTimer = setTimeout(() => {
+                _overdriveTimer = null;
+                state.set('mathShield', false);
+                updateBar();
+            }, OVERDRIVE_MS + 60);
+        }
+
+        // ================= 会话生命周期 =================
+        function startSession(topic) {
+            state.set('mathSession', {
+                startedAt: now(), correct: 0, wrong: 0, forgiven: 0, attempts: 0,
+                skills: {}, errorTags: {}, wrongOnCurrent: 0, reviewAdded: 0
+            });
+            state.set('mathEnergy', 0);
+            state.set('mathOverdriveUntil', 0);
+            state.set('mathShield', false);
+            state.set('mathQuestionStartedAt', now());
+            removeReport();
+            hideToast();
+            ensureBar();
+            updateBar();
+        }
+
+        function onNewQuestion(question) {
+            const s = ensureSession();
+            s.wrongOnCurrent = 0;
+            s.questionStartedAt = now();
+            state.set('mathSession', s);
+            state.set('mathQuestionStartedAt', now());
+            updateBar();
+        }
+
+        function elapsedSinceQuestion() {
+            const start = state.get('mathQuestionStartedAt') || now();
+            return Math.max(0, now() - start);
+        }
+
+        /** 答对：更新能量、技能统计、超能时刻金币翻倍 */
+        function onCorrect(baseCoins) {
+            const s = ensureSession();
+            const q = state.get('mathQuestion');
+            const skill = (q && q.skill) || 'add';
+            const rec = s.skills[skill] || { seen: 0, correct: 0 };
+            rec.seen += 1;
+            rec.correct += 1;
+            s.skills[skill] = rec;
+            s.correct += 1;
+            s.attempts += 1;
+
+            const wasOverdrive = isOverdrive();
+            progress.recordMathAnswer(q, true, '', elapsedSinceQuestion());
+            if (wasOverdrive && baseCoins > 0) {
+                state.addCoins(baseCoins);
+            }
+
+            let energy = (state.get('mathEnergy') || 0) + 1;
+            let msg = q ? `✅ ${q.explain}` : '✅ 答对了';
+            if (energy >= ENERGY_MAX) {
+                state.set('mathEnergy', 0);
+                state.set('mathOverdriveUntil', now() + OVERDRIVE_MS);
+                state.set('mathShield', true);
+                audio.playSound('levelUp');
+                msg = '⚡ 超能时刻！金币翻倍，错误抵消 1 次';
+                scheduleOverdriveEnd();
+            } else {
+                state.set('mathEnergy', energy);
+            }
+            state.set('mathSession', s);
+            showToast(msg, 1500);
+            updateBar();
+        }
+
+        /**
+         * 答错：记录错因与错题；超能护盾可抵消一次扣分。
+         * @returns {{shielded:boolean}}
+         */
+        function onWrong(question, item) {
+            const s = ensureSession();
+            const tag = (item && (item._errorTag || item.errorTag)) || '计算错';
+            const skill = (question && question.skill) || 'add';
+            const rec = s.skills[skill] || { seen: 0, correct: 0 };
+            rec.seen += 1;
+            s.skills[skill] = rec;
+            s.attempts += 1;
+            s.errorTags[tag] = (s.errorTags[tag] || 0) + 1;
+
+            const shielded = !!(state.get('mathShield') && isOverdrive());
+            if (shielded) {
+                state.set('mathShield', false);
+                s.forgiven += 1;
+                showToast('🛡️ 护盾抵消了这次错误', 1800);
+            } else {
+                s.wrong += 1;
+                s.wrongOnCurrent = (s.wrongOnCurrent || 0) + 1;
+                progress.addMathReview(question, tag, REVIEW_INTERVAL_MS);
+                s.reviewAdded = (s.reviewAdded || 0) + 1;
+                if (s.wrongOnCurrent >= 2) {
+                    showToast(`✅ ${question ? question.explain : ''}`, 2600);
+                } else {
+                    showToast(`💡 ${(question && question.hint) || '再想一想'}`, 2200);
+                }
+            }
+            progress.recordMathAnswer(question, false, tag, elapsedSinceQuestion());
+            state.set('mathSession', s);
+            updateBar();
+            return { shielded };
+        }
+
+        // ================= 学习报告 =================
+        function fmtDuration(ms) {
+            const total = Math.max(0, Math.round((Number(ms) || 0) / 1000));
+            const m = Math.floor(total / 60);
+            const s = total % 60;
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function removeReport() {
+            const el = utils.$('math-report');
+            if (el && el.parentNode) el.parentNode.removeChild(el);
+        }
+
+        function renderReport(result) {
+            const s = getSession();
+            if (!s) return;
+            const host = document.querySelector('#end-screen .end-content');
+            if (!host) return;
+            removeReport();
+
+            const acc = (result && result.percent != null) ? result.percent : 0;
+            const done = (result && result.done != null) ? result.done : s.correct;
+            const total = (result && result.total != null) ? result.total : (s.correct + s.wrong);
+            const rows = Object.keys(s.skills || {}).map(key => {
+                const r = s.skills[key] || { seen: 0, correct: 0 };
+                const pct = r.seen ? Math.round((r.correct / r.seen) * 100) : 0;
+                const name = key === 'add' ? '加法' : (key === 'sub' ? '减法' : key);
+                return `<div class="mr-row"><span>${name}</span>`
+                    + `<div class="mr-bar"><i style="width:${pct}%"></i></div>`
+                    + `<b>${r.correct}/${r.seen}</b></div>`;
+            }).join('');
+            const tags = Object.keys(s.errorTags || {})
+                .sort((a, b) => (s.errorTags[b] || 0) - (s.errorTags[a] || 0))
+                .slice(0, 3)
+                .map(t => `${t} ×${s.errorTags[t]}`)
+                .join('、') || '无';
+            const reviewTotal = (typeof progress.getMathReviewCount === 'function')
+                ? progress.getMathReviewCount() : 0;
+
+            const el = document.createElement('div');
+            el.id = 'math-report';
+            el.innerHTML = `<h3>🧮 本局学习报告</h3>`
+                + `<div class="mr-top">正确率 ${acc}% · 答对 ${done}/${total} · 用时 ${fmtDuration((s.endedAt || now()) - s.startedAt)}</div>`
+                + `<div class="mr-skills">${rows || '<div class="mr-empty">本局暂无技能数据</div>'}</div>`
+                + `<div class="mr-error">主要错因：${tags}</div>`
+                + `<div class="mr-review">📚 本局 ${s.reviewAdded || 0} 道错题已加入错题星球（共 ${reviewTotal} 道）</div>`;
+
+            const stars = utils.$('end-stars');
+            if (stars && stars.parentNode) stars.parentNode.insertBefore(el, stars.nextSibling);
+            else {
+                const stats = host.querySelector('.end-stats');
+                host.insertBefore(el, stats || null);
+            }
+        }
+
+        function endSession(result) {
+            const s = getSession();
+            if (!s) return;
+            s.endedAt = now();
+            s.durationMs = Math.max(0, s.endedAt - s.startedAt);
+            state.set('mathSession', s);
+            if (_overdriveTimer) { clearTimeout(_overdriveTimer); _overdriveTimer = null; }
+            hideToast();
+            const bar = utils.$('math-energy');
+            if (bar) bar.classList.add('hidden');
+            renderReport(result);
+        }
+
+        function teardown() {
+            if (_overdriveTimer) { clearTimeout(_overdriveTimer); _overdriveTimer = null; }
+            hideToast();
+            const bar = utils.$('math-energy');
+            if (bar) bar.classList.add('hidden');
+            removeReport();
+        }
+
+        exports.isMathTopic = isMathTopic;
+        exports.listTopics = listTopics;
+        exports.startSession = startSession;
+        exports.onNewQuestion = onNewQuestion;
+        exports.onCorrect = onCorrect;
+        exports.onWrong = onWrong;
+        exports.endSession = endSession;
+        exports.teardown = teardown;
+        exports.isOverdrive = isOverdrive;
+        exports.updateBar = updateBar;
+        exports.MODE = MODE;
+    });
+})();
