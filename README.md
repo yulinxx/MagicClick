@@ -12,19 +12,31 @@
 
 需要 Node.js 18+。
 
-```bash
-npm ci            # 或 npm install
-npm run dev       # http://127.0.0.1:5173
+### Windows PowerShell 用户
+
+PowerShell 默认的脚本执行策略会拦截 `npm.ps1`，推荐统一使用 `npm.cmd`：
+
+```powershell
+npm.cmd install     # 首次安装依赖（之后不需要重复执行）
+npm.cmd run dev     # 开发服务器，默认 http://127.0.0.1:5173
+npm.cmd run build   # 构建生产版本到 dist/
+npm.cmd run preview # 本地预览 dist/
 ```
 
-生产构建与本地预览：
+### macOS / Linux / Git Bash 用户
 
 ```bash
-npm run build     # 输出 dist/
-npm run preview   # 预览 dist/
+npm install        # 首次安装依赖
+npm run dev        # http://127.0.0.1:5173
+npm run build      # 输出 dist/
+npm run preview    # 预览 dist/
 ```
 
 > 入口是 `index.html` 里的 `<script type="module" src="/src/main.ts">`，**不能双击 `index.html` 用 `file://` 打开**；请使用 `npm run dev` 或构建后的 HTTP 服务。
+
+### 端口被占用
+
+Vite 会自动探测并切换端口（如 5174、5175），终端会显示实际访问地址。如需固定端口，可在 `vite.config.ts` 中设置 `server.port`。
 
 ### 常用命令
 
@@ -203,11 +215,39 @@ MagicClick/
 
 ## 部署
 
+### 构建
+
+```powershell
+# Windows PowerShell
+npm.cmd run build
+```
+
 ```bash
+# macOS / Linux
 npm run build
 ```
 
 构建产物在 `dist/`，可部署到 GitHub Pages、Netlify、Vercel、Cloudflare Pages 或任意静态服务器。`data/` 会在构建时进入 `dist/data/`，运行时通过 `data/manifest.json` 按需加载。
+
+### 本地用 Nginx / IIS 等静态服务器托管 dist/
+
+以 Nginx 为例：
+
+```nginx
+server {
+    listen 80;
+    server_name localhost;
+    root C:/path/to/MagicClick/dist;
+    index index.html;
+    location / { try_files $uri $uri/ /index.html; }
+}
+```
+
+### 直接预览
+
+```powershell
+npm.cmd run preview   # 等价于启动 vite preview，默认 http://127.0.0.1:4173
+```
 
 > 当前仓库没有写入固定线上地址；部署后请以实际平台地址为准。
 
