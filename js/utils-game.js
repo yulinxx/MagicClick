@@ -139,8 +139,7 @@
             if (game && typeof game.updatePhraseHints === 'function') game.updatePhraseHints();
 
             if (advancedLine) {
-                // 换句不清零整题进度：锁定上一句、朗读并展示下一句
-                audio.speak(advancedLine.text, lang());
+                // 换句不清零整题进度：锁定上一句、展示下一句；只报当前目标，不报其它
                 App.get('spawn')?.requestRefill?.();
                 events.emit('answer:correct', { mode: 'build', lineComplete: true });
             } else if (next >= chars.length) {
@@ -161,8 +160,7 @@
                     if (g2 && typeof g2.pickNewTarget === 'function') g2.pickNewTarget();
                 }, 1000);
             } else {
-                // 继续下一个字：只读一遍，避免拖沓；补发走随机延迟的成批补发
-                audio.speak(chars[next], lang());
+                // 继续下一个字：不额外朗读下一个字/提示，补发走随机延迟的成批补发
                 App.get('spawn')?.requestRefill?.();
                 events.emit('answer:correct', { mode: 'build', partial: true });
             }
@@ -170,10 +168,6 @@
 
         /** 拼一拼：答错（温和提示，不归零进度） */
         exports.handleBuildWrong = function (element) {
-            const chars = state.get('phraseChars') || [];
-            const nextIdx = state.get('phraseNextIdx') || 0;
-            const game = App.get('game');
-
             effects.showFail(element);
             // 只抖动不移除：错字泡泡继续飞，保持连续流水
             state.set('wrongAttempts', state.get('wrongAttempts') + 1);
@@ -181,14 +175,7 @@
             state.set('targetSpawnMiss', 1);   // 下一轮强制刷出当前需要的字
             audio.playSound('fail');
 
-            // 提示当前需要的字（保留进度，孩子继续找）
-            const need = chars[nextIdx];
-            if (need) {
-                const schedule = (game && typeof game.runWhenActive === 'function')
-                    ? (fn, ms) => game.runWhenActive(fn, ms)
-                    : (fn, ms) => setTimeout(fn, ms);
-                schedule(() => audio.speak(need, lang()), 250);
-            }
+            // 只报当前题目，不额外朗读提示字
             events.emit('answer:wrong', { mode: 'build' });
         };
 

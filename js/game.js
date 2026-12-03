@@ -119,6 +119,23 @@
         //  皮肤管理
         // ================================================================
 
+        /** 每局目标数统一兜底：最低不少于 config.MIN_TARGET_TOTAL，避免旧存档/手写关卡低于 15 */
+        function minTargetTotal() {
+            return Number(config.MIN_TARGET_TOTAL) || Number(config.TARGET_TOTAL) || 15;
+        }
+
+        function resolveTargetTotal(level) {
+            const min = minTargetTotal();
+            const raw = (level && level.targetTotal != null) ? level.targetTotal : config.TARGET_TOTAL;
+            return Math.max(min, Number(raw) || min);
+        }
+
+        function currentTargetTotal() {
+            const min = minTargetTotal();
+            const raw = state.get('targetTotal') || config.TARGET_TOTAL;
+            return Math.max(min, Number(raw) || min);
+        }
+
         function applySkin(skin) {
             if (!skin) return;
             const gs = utils.$('game-screen');
@@ -191,7 +208,7 @@
                     const date = App.get('math')?.todayKey?.() || '';
                     let daily = prog?.getMathDaily?.(date);
                     if (!daily || !Array.isArray(daily.questions) || !daily.questions.length) {
-                        const qs = gen.buildPool(0, 5, 10);
+                        const qs = gen.buildPool(0, 5, 15);
                         prog?.saveMathDaily?.(date, qs);
                         daily = { questions: qs };
                     }
@@ -632,7 +649,7 @@
                        || levels.find(l => l.levelId === topic.levelId)
                        || levels.find(l => l.categoryId === topic.id)
                        || null;
-            state.set('targetTotal', (level && level.targetTotal) || config.TARGET_TOTAL);
+            state.set('targetTotal', resolveTargetTotal(level));
             state.set('passRate', (level && level.passRate) || config.PASS_RATE);
             state.set('currentLevelId', _selectedLevelId || (level && level.levelId) || `${topic.id || 'level'}-lv1`);
             if (level && level.soundPackId) audio.setSoundPack(level.soundPackId);
@@ -687,7 +704,7 @@
             if (!state.get('gameActive') || state.get('paused')) return;
 
             // 达成目标数 → 结算（不再依赖词库是否用完）
-            const total = state.get('targetTotal') || config.TARGET_TOTAL;
+            const total = currentTargetTotal();
             if (state.get('correctOnce') >= total) {
                 exports.endGame();
                 return;
@@ -876,7 +893,7 @@
             _locked = true;
 
             const done = state.get('correctOnce');
-            const total = state.get('targetTotal') || config.TARGET_TOTAL;
+            const total = currentTargetTotal();
             // 准确率只统计主动点错；漏点按既有设计不惩罚，也不进入分母
             const wrongClicks = _wrongClicks;
             const skipped = state.get('skipCount') || 0;
@@ -1197,9 +1214,8 @@
                 const pinyin = state.get('pairPromptPinyin');
                 targetEl.innerHTML = pinyin ? render.makeRuby(prompt, pinyin) : prompt;
                 targetEl.dataset.plainText = prompt;
-                // 声音优先：同时说明找反义词还是同义词（与题目同形态）
-                const relationText = modes.displayTextFor({ text: matchRel === 'synonym' ? '同义词：' : '反义词：' });
-                targetEl.dataset.speakText = relationText + prompt;
+                // 只朗读题面这个词；「反义词 / 同义词」提示只显示在文字标签上，不进入语音
+                targetEl.dataset.speakText = prompt;
                 return;
             }
 

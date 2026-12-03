@@ -58,7 +58,7 @@
             pairRelation: { type: 'string', default: 'antonym', enum: ['antonym', 'synonym'] },
 
             // ===== v2.7：玩法重构 — 每局目标进度 / 出题保证 / 跳过次数 =====
-            targetTotal: { type: 'number', default: 8 },
+            targetTotal: { type: 'number', default: 15 },
             passRate: { type: 'number', default: 0.9 },
             targetSpawnMiss: { type: 'number', default: 0 },
             skipCount: { type: 'number', default: 0 },

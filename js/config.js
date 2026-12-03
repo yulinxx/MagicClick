@@ -58,7 +58,7 @@
 
         /**
          * 星级评定 — 准确率 = 答对次数 / (答对次数 + 点错次数)，漏点不计入。
-         * 90%：10 题最多错 1 次；70%：最多错 4 次；50%：最多错 10 次；低于 50% 为 0 星。
+         * 90%：15 题最多错 1 次；70%：最多错 6 次；50%：最多错 15 次；低于 50% 为 0 星。
          * 与 progress.js 的持久化阈值保持一致（90 / 70 / 50）。
          */
         exports.STAR_RULES = [
@@ -130,38 +130,39 @@
             }
         ];
 
-        /** 游戏目标数量 — 可配置 */
-        exports.TARGET_TOTAL = 10;
+        /** 游戏目标数量 — 可配置；所有关卡最低不少于 MIN_TARGET_TOTAL 题 */
+        exports.MIN_TARGET_TOTAL = 15;
+        exports.TARGET_TOTAL = exports.MIN_TARGET_TOTAL;
         exports.PASS_RATE = 0.9;
 
         /** v2.0/P0：关卡定义 — 学科/类别/难度 → 玩法参数 */
         exports.LEVELS = [
             // 语言 / 字母
-            { levelId: 'en-alphabet-lv1', subjectId: 'language', categoryId: 'en-alphabet', difficulty: 1, mode: 'find', vocabSize: 1, targetTotal: 10, passRate: 0.9, speedLevel: 3, skinId: 'default', soundPackId: 'classic' },
+            { levelId: 'en-alphabet-lv1', subjectId: 'language', categoryId: 'en-alphabet', difficulty: 1, mode: 'find', vocabSize: 1, targetTotal: 15, passRate: 0.9, speedLevel: 3, skinId: 'default', soundPackId: 'classic' },
             // 语言 / 单词（v2.0：词汇量递增，对应常用词库规模）
-            { levelId: 'en-word-lv1', subjectId: 'language', categoryId: 'en-words', difficulty: 1, mode: 'find', vocabSize: 10, targetTotal: 10, passRate: 0.9, speedLevel: 3, skinId: 'default', soundPackId: 'classic' },
-            { levelId: 'en-word-lv2', subjectId: 'language', categoryId: 'en-words', difficulty: 2, mode: 'find', vocabSize: 50, targetTotal: 10, passRate: 0.9, speedLevel: 3, skinId: 'default', soundPackId: 'classic' },
-            { levelId: 'en-word-lv3', subjectId: 'language', categoryId: 'en-words', difficulty: 3, mode: 'find', vocabSize: 150, targetTotal: 12, passRate: 0.9, speedLevel: 3, skinId: 'default', soundPackId: 'classic' },
-            { levelId: 'en-word-lv4', subjectId: 'language', categoryId: 'en-words', difficulty: 4, mode: 'find', vocabSize: 300, targetTotal: 14, passRate: 0.9, speedLevel: 3, skinId: 'default', soundPackId: 'classic' },
+            { levelId: 'en-word-lv1', subjectId: 'language', categoryId: 'en-words', difficulty: 1, mode: 'find', vocabSize: 10, targetTotal: 15, passRate: 0.9, speedLevel: 3, skinId: 'default', soundPackId: 'classic' },
+            { levelId: 'en-word-lv2', subjectId: 'language', categoryId: 'en-words', difficulty: 2, mode: 'find', vocabSize: 50, targetTotal: 15, passRate: 0.9, speedLevel: 3, skinId: 'default', soundPackId: 'classic' },
+            { levelId: 'en-word-lv3', subjectId: 'language', categoryId: 'en-words', difficulty: 3, mode: 'find', vocabSize: 150, targetTotal: 15, passRate: 0.9, speedLevel: 3, skinId: 'default', soundPackId: 'classic' },
+            { levelId: 'en-word-lv4', subjectId: 'language', categoryId: 'en-words', difficulty: 4, mode: 'find', vocabSize: 300, targetTotal: 15, passRate: 0.9, speedLevel: 3, skinId: 'default', soundPackId: 'classic' },
             { levelId: 'en-word-lv5', subjectId: 'language', categoryId: 'en-words', difficulty: 5, mode: 'find', vocabSize: 600, targetTotal: 16, passRate: 0.9, speedLevel: 3, skinId: 'default', soundPackId: 'classic' },
             // 语言 / 拼音（两档：题量与识读范围递进）
-            { levelId: 'zh-pinyin-lv1', subjectId: 'language', categoryId: 'zh-pinyin', difficulty: 1, mode: 'find', vocabSize: 12, targetTotal: 10, passRate: 0.9, speedLevel: 3, skinId: 'default', soundPackId: 'classic' },
-            { levelId: 'zh-pinyin-lv2', subjectId: 'language', categoryId: 'zh-pinyin', difficulty: 2, mode: 'find', vocabSize: 27, targetTotal: 10, passRate: 0.9, speedLevel: 3, skinId: 'default', soundPackId: 'classic' },
+            { levelId: 'zh-pinyin-lv1', subjectId: 'language', categoryId: 'zh-pinyin', difficulty: 1, mode: 'find', vocabSize: 12, targetTotal: 15, passRate: 0.9, speedLevel: 3, skinId: 'default', soundPackId: 'classic' },
+            { levelId: 'zh-pinyin-lv2', subjectId: 'language', categoryId: 'zh-pinyin', difficulty: 2, mode: 'find', vocabSize: 27, targetTotal: 15, passRate: 0.9, speedLevel: 3, skinId: 'default', soundPackId: 'classic' },
             // 语言 / 汉字（两档：题量与字库范围递进）
-            { levelId: 'zh-char-lv1', subjectId: 'language', categoryId: 'zh-chars', difficulty: 1, mode: 'find', vocabSize: 20, targetTotal: 10, passRate: 0.9, speedLevel: 3, skinId: 'default', soundPackId: 'classic' },
-            { levelId: 'zh-char-lv2', subjectId: 'language', categoryId: 'zh-chars', difficulty: 2, mode: 'find', vocabSize: 50, targetTotal: 10, passRate: 0.9, speedLevel: 3, skinId: 'default', soundPackId: 'classic' },
+            { levelId: 'zh-char-lv1', subjectId: 'language', categoryId: 'zh-chars', difficulty: 1, mode: 'find', vocabSize: 20, targetTotal: 15, passRate: 0.9, speedLevel: 3, skinId: 'default', soundPackId: 'classic' },
+            { levelId: 'zh-char-lv2', subjectId: 'language', categoryId: 'zh-chars', difficulty: 2, mode: 'find', vocabSize: 50, targetTotal: 15, passRate: 0.9, speedLevel: 3, skinId: 'default', soundPackId: 'classic' },
             // 语言 / 成语
-            { levelId: 'zh-idiom-lv1', subjectId: 'language', categoryId: 'zh-idioms', difficulty: 1, mode: 'build', vocabSize: 4, targetTotal: 10, passRate: 0.9, speedLevel: 3, skinId: 'default', soundPackId: 'classic' },
+            { levelId: 'zh-idiom-lv1', subjectId: 'language', categoryId: 'zh-idioms', difficulty: 1, mode: 'build', vocabSize: 4, targetTotal: 15, passRate: 0.9, speedLevel: 3, skinId: 'default', soundPackId: 'classic' },
             // 语言 / 词句
-            { levelId: 'zh-phrase-lv1', subjectId: 'language', categoryId: 'zh-phrases', difficulty: 1, mode: 'build', vocabSize: 5, targetTotal: 10, passRate: 0.9, speedLevel: 3, skinId: 'default', soundPackId: 'classic' },
+            { levelId: 'zh-phrase-lv1', subjectId: 'language', categoryId: 'zh-phrases', difficulty: 1, mode: 'build', vocabSize: 5, targetTotal: 15, passRate: 0.9, speedLevel: 3, skinId: 'default', soundPackId: 'classic' },
             // 语言 / 中文词语（拼字）
-            { levelId: 'zh-word-lv1', subjectId: 'language', categoryId: 'zh-words', difficulty: 1, mode: 'build', vocabSize: 20, targetTotal: 10, passRate: 0.9, speedLevel: 3, skinId: 'default', soundPackId: 'classic' },
+            { levelId: 'zh-word-lv1', subjectId: 'language', categoryId: 'zh-words', difficulty: 1, mode: 'build', vocabSize: 20, targetTotal: 15, passRate: 0.9, speedLevel: 3, skinId: 'default', soundPackId: 'classic' },
             // 语言 / 反义词 / 同义词（配对）
-            { levelId: 'zh-antonym-lv1', subjectId: 'language', categoryId: 'zh-antonyms', difficulty: 1, mode: 'match', vocabSize: 10, targetTotal: 10, passRate: 0.9, speedLevel: 3, skinId: 'default', soundPackId: 'classic' },
-            { levelId: 'zh-synonym-lv1', subjectId: 'language', categoryId: 'zh-synonyms', difficulty: 1, mode: 'match', vocabSize: 10, targetTotal: 10, passRate: 0.9, speedLevel: 3, skinId: 'default', soundPackId: 'classic' },
+            { levelId: 'zh-antonym-lv1', subjectId: 'language', categoryId: 'zh-antonyms', difficulty: 1, mode: 'match', vocabSize: 10, targetTotal: 15, passRate: 0.9, speedLevel: 3, skinId: 'default', soundPackId: 'classic' },
+            { levelId: 'zh-synonym-lv1', subjectId: 'language', categoryId: 'zh-synonyms', difficulty: 1, mode: 'match', vocabSize: 10, targetTotal: 15, passRate: 0.9, speedLevel: 3, skinId: 'default', soundPackId: 'classic' },
             // 语言 / 古诗 / 日常口语句（静态拖拽排序）
-            { levelId: 'zh-poem-lv1', subjectId: 'language', categoryId: 'zh-poems', difficulty: 1, mode: 'static-order', vocabSize: 12, targetTotal: 10, passRate: 0.9, speedLevel: 3, skinId: 'default', soundPackId: 'classic' },
-            { levelId: 'en-sentence-lv1', subjectId: 'language', categoryId: 'en-sentences', difficulty: 1, mode: 'static-order', vocabSize: 10, targetTotal: 10, passRate: 0.9, speedLevel: 3, skinId: 'default', soundPackId: 'classic' }
+            { levelId: 'zh-poem-lv1', subjectId: 'language', categoryId: 'zh-poems', difficulty: 1, mode: 'static-order', vocabSize: 12, targetTotal: 15, passRate: 0.9, speedLevel: 3, skinId: 'default', soundPackId: 'classic' },
+            { levelId: 'en-sentence-lv1', subjectId: 'language', categoryId: 'en-sentences', difficulty: 1, mode: 'static-order', vocabSize: 10, targetTotal: 15, passRate: 0.9, speedLevel: 3, skinId: 'default', soundPackId: 'classic' }
         ];
 
     });

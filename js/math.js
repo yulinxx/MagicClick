@@ -177,8 +177,8 @@
                     ? `今日最好 ${daily.bestPercent || 0}%`
                     : '今日新挑战',
                 totalLevels: 1,
-                levels: [{ level: 1, name: '今日挑战', anchor: '5 级混合', count: 10 }],
-                mathLevels: [{ level: 1, name: '今日挑战', anchor: '5 级混合', count: 10 }],
+                levels: [{ level: 1, name: '今日挑战', anchor: '5 级混合', count: 15 }],
+                mathLevels: [{ level: 1, name: '今日挑战', anchor: '5 级混合', count: 15 }],
                 items: []
             });
             const reviewCount = (typeof progress.getMathReviewCount === 'function')
