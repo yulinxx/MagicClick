@@ -19,6 +19,8 @@
             emojiScaleValue: { type: 'number', default: 20, storage: 'funnytype_emoji' },
             voiceProfile: { type: 'string', default: 'teacher_female', storage: 'funnytype_voice' },
             tradMode: { type: 'boolean', default: false, storage: 'funnytype_trad' },
+            // 题面常显：级数>2 时默认隐藏提示词，开启后始终显示（听障/看读儿童友好）
+            showHintAlways: { type: 'boolean', default: false, storage: 'funnytype_show_hint' },
             // 玩法呈现：dynamic=持续漂动（原流水线）；static=静态点选 / 静态拖拽排序
             playStyle: { type: 'string', default: 'dynamic', storage: 'funnytype_play_style', enum: ['dynamic', 'static'] },
             // 静态拼句操作方式：drag=拖进方框（原有）；tap=依次点击泡泡拼句
@@ -161,7 +163,7 @@
             // 要保持的键集合 - 持久化配置 + 游戏上下文
             const keepKeys = new Set([
                 'coins', 'itemCount', 'speedLevel', 'fontScaleValue',
-                'emojiScaleValue', 'voiceProfile', 'tradMode', 'playStyle',
+                'emojiScaleValue', 'voiceProfile', 'tradMode', 'showHintAlways', 'playStyle',
                 'staticOrderStyle', 'orderedStyle',
                 'language', 'currentTopic', 'currentSkin', 'fighterMode',
                 // v2.0/P1：关卡进度 / 易错词应跨局保留

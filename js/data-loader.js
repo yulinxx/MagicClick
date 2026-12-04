@@ -89,7 +89,8 @@ const DataLoader = (() => {
             playMode: val.playMode,
             totalItems: val.totalItems,
             totalLevels: val.totalLevels,
-            levels: val.levels || []
+            levels: val.levels || [],
+            hiddenInMenu: !!val.hiddenInMenu
         }));
     }
 

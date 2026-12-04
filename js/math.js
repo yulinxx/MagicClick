@@ -40,9 +40,39 @@
             const set = new Set();
             (state.all().flyingElements || []).forEach(el => {
                 if (!el || !el.isConnected || el.classList.contains('already-clicked')) return;
+                // 上一题残留的「过期选项」不算数：否则新题答案若与旧选项同文本会被误判为已存在而漏发
+                if (el.classList.contains('math-choice-expired')) return;
                 if (el.dataset && el.dataset.itemText) set.add(el.dataset.itemText);
             });
             return set;
+        }
+
+        /**
+         * 把当前屏上的数学选项标记为「过期」：不清屏、继续按寿命飞走，
+         * 但不再是当前题的有效选项（点击不计对错、不参与补发去重）。
+         * 这样答对后画面上始终有泡泡连续流动，不会「答对就清屏」。
+         */
+        function expireOldChoices() {
+            (state.all().flyingElements || []).forEach(el => {
+                if (!el || !el.isConnected) return;
+                if (!el.classList.contains('math-choice')) return;
+                if (el.classList.contains('already-clicked')) return;
+                el.classList.add('math-choice-expired');
+                el.dataset.expired = 'true';
+                // 暂停其动画进度：过期泡泡保持当前位置缓缓淡出，不再干扰新题阅读
+                try { el.style.opacity = '0.28'; } catch (e) {}
+                // 兜底清理：快速连续换题时，避免过期泡泡短时堆积过多占用画面
+                if (!el._expireTimer) {
+                    el._expireTimer = setTimeout(() => {
+                        el._expireTimer = null;
+                        if (!el.isConnected) return;
+                        const list = state.all().flyingElements;
+                        const idx = list.indexOf(el);
+                        if (idx >= 0) list.splice(idx, 1);
+                        el.remove();
+                    }, 3500);
+                }
+            });
         }
 
         function getSession() {
@@ -97,7 +127,8 @@
                     _value: c.value,
                     _frac: c.frac,
                     _isMathFraction: !!c.frac,
-                    _errorTag: c.errorTag || ''
+                    _errorTag: c.errorTag || '',
+                    _questionId: q && q.id
                 }));
             },
 
@@ -114,8 +145,12 @@
             },
 
             handleClick(el, item, displayText) {
+                // 过期选项（上一题残留）：不再参与判定，由 game 层静默忽略
+                if (el && el.classList.contains('math-choice-expired')) return 'stale';
                 const q = state.get('mathQuestion');
                 if (!q) return null;
+                // 双重保险：气泡自带的题目 id 与当前题不符也视为过期
+                if (item && item._questionId && q.id && item._questionId !== q.id) return 'stale';
                 const choice = {
                     text: displayText,
                     value: item && item._value,
@@ -177,6 +212,32 @@
                 mathLevels: [{ level: 1, name: '随机练习', anchor: '1–9 乘法口诀', count: 15 }],
                 items: []
             });
+
+            // 「学数字」移到数学菜单：沿用 zh/numbers 五档词库，作为普通 find 模式
+            try {
+                const numMeta = (window.DataLoader && typeof window.DataLoader.getTopicMeta === 'function')
+                    ? window.DataLoader.getTopicMeta('zh', 'numbers')
+                    : null;
+                const numLevels = (numMeta && numMeta.totalLevels) || 5;
+                out.push({
+                    id: 'zh-numbers',
+                    key: 'numbers',
+                    lang: 'zh',
+                    name: '学数字',
+                    icon: '🔢',
+                    emoji: '🎲',
+                    type: 'find',
+                    playType: 'find',
+                    totalLevels: numLevels,
+                    levels: Array.from({ length: numLevels }, (_, i) => ({
+                        level: i + 1,
+                        name: `第${i + 1}级`,
+                        anchor: i === 0 ? '阿拉伯数字 0–9' : (i === 1 ? '一百以内的整数' : `第${i + 1}级`),
+                        count: 0
+                    })),
+                    items: []
+                });
+            } catch (e) { /* 忽略元信息读取失败 */ }
             const daily = (typeof progress.getMathDaily === 'function')
                 ? progress.getMathDaily(todayKey()) : null;
             out.push({
@@ -708,6 +769,7 @@
             removeReport();
         }
 
+        exports.expireOldChoices = expireOldChoices;
         exports.isMathTopic = isMathTopic;
         exports.listTopics = listTopics;
         exports.getRankInfo = getRankInfo;

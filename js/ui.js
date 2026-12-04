@@ -26,8 +26,6 @@
         };
 
         /** 选择语言后显示主题菜单 */
-        // 战斗机模式是一次性选择：进入后自动复位，退出不会影响普通模式下一次开局
-        let _fighterPreferred = false;
         const LEVEL_LABELS = ['入门', '进阶', '挑战', '高手', '大师'];
         function levelLabel(difficulty) {
             const idx = Math.max(0, Math.min(LEVEL_LABELS.length - 1, (Number(difficulty) || 1) - 1));
@@ -81,19 +79,21 @@
                 try {
                     const list = window.DataLoader.listTopics(lang) || [];
                     if (list.length) {
-                        topics = list.map(t => {
-                            const s = seed.find(x => x.id === (t.id || `${lang}-${t.key}`)) || {};
-                            return {
-                                ...s, ...t,
-                                id: t.id || s.id || `${lang}-${t.key}`,
-                                key: t.key, lang: t.lang || lang,
-                                name: t.label || s.name || t.key,
-                                icon: t.icon || s.icon || '',
-                                emoji: t.emoji || s.emoji || '',
-                                type: t.playType || s.type,
-                                items: s.items || []
-                            };
-                        });
+                        topics = list
+                            .filter(t => !t.hiddenInMenu)
+                            .map(t => {
+                                const s = seed.find(x => x.id === (t.id || `${lang}-${t.key}`)) || {};
+                                return {
+                                    ...s, ...t,
+                                    id: t.id || s.id || `${lang}-${t.key}`,
+                                    key: t.key, lang: t.lang || lang,
+                                    name: t.label || s.name || t.key,
+                                    icon: t.icon || s.icon || '',
+                                    emoji: t.emoji || s.emoji || '',
+                                    type: t.playType || s.type,
+                                    items: s.items || []
+                                };
+                            });
                     }
                 } catch (e) { /* fallback seed */ }
             }
@@ -110,31 +110,6 @@
                         + `<span class="mr-meta">已答 ${rank.seen} 题 · 正确率 ${rank.accuracy}%</span>`;
                     topicGrid.parentNode.insertBefore(bar, topicGrid);
                 }
-            }
-
-            // 玩法模式开关：开启后点任意主题即进入战斗机模式
-            if (topics.length > 0) {
-                const modeRow = document.createElement('div');
-                modeRow.style.cssText = 'grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:3px;margin:0 0 6px;';
-                const modeBtn = document.createElement('button');
-                modeBtn.type = 'button';
-                modeBtn.id = 'fighter-mode-toggle';
-                modeBtn.style.cssText = 'padding:9px 18px;border-radius:999px;border:3px solid #FFE6A6;background:#fff;font:inherit;font-weight:800;color:#8C7A6D;cursor:pointer;box-shadow:0 5px 14px rgba(210,170,100,0.18);transition:transform .15s ease,background .15s ease;';
-                const hint = document.createElement('div');
-                hint.textContent = '开启后点任意主题开战（战斗机使用动态玩法）；退出后自动恢复普通模式';
-                hint.style.cssText = 'font-size:.76em;color:#A8968A;';
-                const syncModeBtn = () => {
-                    modeBtn.textContent = `✈️ 战斗机模式：${_fighterPreferred ? '开' : '关'}`;
-                    modeBtn.style.background = _fighterPreferred ? '#FFF3CD' : '#fff';
-                };
-                modeBtn.addEventListener('click', () => {
-                    _fighterPreferred = !_fighterPreferred;
-                    syncModeBtn();
-                });
-                syncModeBtn();
-                modeRow.appendChild(modeBtn);
-                modeRow.appendChild(hint);
-                topicGrid.appendChild(modeRow);
             }
 
             const levels = config.LEVELS || [];
@@ -155,9 +130,8 @@
                 card.addEventListener('click', () => {
                     const game = App.get('game');
                     if (game && game.enterTopic) {
-                        const useFighter = _fighterPreferred;
-                        _fighterPreferred = false;
-                        game.enterTopic(topic, entryLevel, useFighter);
+                        // 皮肤由 startGame 每次随机（飞机=sky 只是外观之一，不再绑定战斗机玩法）
+                        game.enterTopic(topic, entryLevel);
                     } else {
                         console.error('游戏模块未就绪，无法开始游戏');
                     }
@@ -211,9 +185,21 @@
             const btnHome = document.getElementById('btn-home-menu');
             if (btnHome) btnHome.addEventListener('click', exports.goHome);
 
-            // 语言菜单里的 ⚙️ 设置浮按钮 → 打开设置面板（此前完全未绑定，点击无反应）
+            // 语言菜单里的 ⚙️ 设置浮按钮 → 打开设置面板
             const btnSettings = document.getElementById('btn-settings-from-menu');
             if (btnSettings) btnSettings.addEventListener('click', () => exports.openSettingsPanel());
+
+            // 欢迎页的「家长设置」入口 → 打开同一个设置面板（无 topic 时开始按钮自动隐藏）
+            const btnWelcomeSettings = document.getElementById('btn-settings-from-welcome');
+            if (btnWelcomeSettings) btnWelcomeSettings.addEventListener('click', () => exports.openSettingsPanel());
+
+            // 题面常显开关
+            const hintToggle = document.getElementById('hint-toggle');
+            if (hintToggle) {
+                hintToggle.addEventListener('change', e => {
+                    try { state.savePref('showHintAlways', e.target.checked); } catch (err) { console.error(err); }
+                });
+            }
 
             // 玩法呈现切换：动态流水线 / 静态点选 + 拖拽排序
             document.querySelectorAll('.play-style-btn').forEach(btn => {
@@ -326,6 +312,19 @@
                 vsel.onchange = e => {
                     try { state.savePref('voiceProfile', e.target.value); } catch (err) { console.error(err); }
                 };
+            }
+
+            // 同步题面常显开关
+            const hintToggle = utils.$('hint-toggle');
+            if (hintToggle) hintToggle.checked = !!state.get('showHintAlways');
+
+            // 只有已经选好主题（currentTopic 有 items）时「开始游戏」才有意义；
+            // 从欢迎页打开设置时隐藏它，避免无 topic 时误点跳回英文菜单。
+            const startBtn = utils.$('btn-start-from-settings');
+            if (startBtn) {
+                const topic = state.get('currentTopic');
+                const canStart = !!(topic && topic.items && state.get('gameActive') === false);
+                startBtn.classList.toggle('hidden', !canStart);
             }
 
             panel.classList.remove('hidden');

@@ -15,6 +15,70 @@
         // 动态拼句的成批补发：延迟随机 + 同一时刻只排一批
         let _batchTimer = null;
         let _batchPending = false;
+        // 错开发射队列：开局铺底 / 成批补发都通过这里逐个投放，
+        // 保证同一时刻最多只有一个泡泡出生，避免多个大字卡叠在一起互相遮挡。
+        let _staggerTimers = [];
+        // 队列中尚未出生的泡泡数（含立即发射的那一个）。持续生成的 tick 据此让路，
+        // 保证错开队列执行期间不会被持续 tick 插进来叠出泡泡。
+        let _emitPending = 0;
+
+        /**
+         * 是否纵向飞行（手机竖屏）：泡泡从屏幕底部升起、自下而上穿过。
+         * 判定依据实际视口比例而非 UA——手机横屏、平板竖屏都按真实宽高决定，
+         * 桌面窄窗（宽度大但高度更大）同样会得到纵向，视觉上依旧合理。
+         * 400px 下限避免极端矮窗（如 320×200）把可用高度压到没有轨道。
+         */
+        function isVerticalFlow() {
+            const vw = window.innerWidth;
+            const vh = window.innerHeight;
+            return vh > vw && vh >= 400;
+        }
+
+        /** 相邻两个泡泡的出生间隔（毫秒）。大字卡模式留更宽间隔，横向拉开更明显 */
+        function staggerGapMs() {
+            const modeId = state.get('currentMode');
+            const bigCard = (modeId === 'build' || modeId === 'match' || modeId === 'math');
+            return bigCard ? 480 : 300;
+        }
+
+        /**
+         * 把若干「发射一个泡泡」的动作排成错开队列：第 0 个立即执行，其余按间隔依次投放。
+         * 每个动作执行前都复核游戏状态，避免暂停/换关后仍往旧舞台塞泡泡。
+         * @param {Array<function():void>} emitters
+         */
+        function emitStaggered(emitters) {
+            if (!emitters || !emitters.length) return;
+            const gap = staggerGapMs();
+            _emitPending += emitters.length;
+            emitters.forEach((emit, i) => {
+                const fire = () => {
+                    _emitPending = Math.max(0, _emitPending - 1);
+                    emit();
+                };
+                if (i === 0) {
+                    if (state.get('gameActive') && !state.get('paused')) fire();
+                    else _emitPending = Math.max(0, _emitPending - 1);
+                    return;
+                }
+                const timer = setTimeout(() => {
+                    const idx = _staggerTimers.indexOf(timer);
+                    if (idx >= 0) _staggerTimers.splice(idx, 1);
+                    if (!state.get('gameActive') || state.get('paused') || !tickSpawn) {
+                        _emitPending = Math.max(0, _emitPending - 1);
+                        return;
+                    }
+                    fire();
+                }, i * gap);
+                _staggerTimers.push(timer);
+            });
+        }
+
+        /** 清空尚未执行的错开发射（停止生成 / 换关时调用） */
+        function clearStaggerQueue() {
+            _staggerTimers.forEach(t => clearTimeout(t));
+            _staggerTimers = [];
+            _emitPending = 0;
+        }
 
         const PROX = config.PROXIMITY_ASSIST || {};
         const PROX_RADIUS = PROX.radiusPx || 120;
@@ -101,22 +165,32 @@
                 const vh = window.innerHeight;
                 const vw = window.innerWidth;
                 const narrow = vw <= 600;
+                // 纵向模式：轨道沿水平方向排布，可用跨度是宽度而非高度，
+                // 因此安全边距与轨道间距要按 X 计算，复用同一套避让逻辑。
+                const vertical = isVerticalFlow();
+                const trackSpan = (vertical ? vw : vh);
                 const bubbleTextScale = (() => {
                     const raw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bubble-text-scale'));
                     return isFinite(raw) && raw > 0 ? raw : 1;
                 })();
                 const visualH = (narrow ? 80 : 100) + (bubbleTextScale - 1) * 55;
                 const topSafePx = narrow ? 180 : 145;
-                const MIN_Y = Math.max(4, topSafePx / vh * 100);
-                const MAX_Y = Math.max(MIN_Y + 2, Math.min(94, (vh - visualH - 10) / vh * 100));
-                const gapPct = Math.max(8, (visualH + 10) / vh * 100);
-                const used = [];
-                batch.forEach(item => {
+                // 纵向：左右各留 10% 与半个泡泡宽度，避免泡泡贴着屏幕边缘（手势区）出现
+                const MIN_Y = vertical
+                    ? Math.max(6, 10)
+                    : Math.max(4, topSafePx / vh * 100);
+                const MAX_Y = vertical
+                    ? Math.min(94, 90)
+                    : Math.max(MIN_Y + 2, Math.min(94, (vh - visualH - 10) / vh * 100));
+                const gapPct = vertical
+                    ? Math.max(14, (visualH + 16) / vw * 100)
+                    : Math.max(8, (visualH + 10) / vh * 100);
+                const emitters = batch.map(item => () => {
                     let y = MIN_Y + Math.random() * (MAX_Y - MIN_Y);
                     let bestY = y;
                     let bestGap = -Infinity;
                     for (let tries = 0; tries < 20; tries++) {
-                        const refs = _lastSpawnY.concat(used);
+                        const refs = _lastSpawnY;
                         const minGap = refs.length
                             ? Math.min.apply(null, refs.map(ly => Math.abs(ly - y)))
                             : Infinity;
@@ -124,7 +198,8 @@
                         if (minGap > bestGap) { bestGap = minGap; bestY = y; }
                         y = MIN_Y + Math.random() * (MAX_Y - MIN_Y);
                     }
-                    used.push(bestY);
+                    _lastSpawnY.push(bestY);
+                    if (_lastSpawnY.length > 8) _lastSpawnY.shift();
                     // 出生进度随机（0~12%）：同批泡泡的进入位置不同，
                     // 「最右边 / 最新」不再固定对应正确答案；干扰项寿命更短，防止快速作答时堆积
                     const isDecoy = !item._isNeed;
@@ -133,25 +208,43 @@
                         durationFactor: isDecoy ? 0.6 : 1
                     });
                 });
-                _lastSpawnY = _lastSpawnY.concat(used).slice(-8);
+                // batch 已由 modes.pickBatch 洗牌，逐个错开发射后出场顺序依旧随机，
+                // 不会出现「最新那个必是正确答案」。
+                emitStaggered(emitters);
             };
 
-            /** 随机延迟后再补一批：避免「点对 → 马上出 → 必定正确」的固定节奏 */
+            /** 随机延迟后再补一批：避免「点对 → 马上出 → 必定正确」的固定节奏。
+                数学为纯选项流星雨，短延迟让泡泡连续不断档；拼一拼保留较长的随机节奏。 */
             const scheduleBatch = () => {
                 if (_batchPending) return;
                 _batchPending = true;
-                _batchTimer = setTimeout(() => {
-                    _batchTimer = null;
-                    _batchPending = false;
-                    if (!state.get('gameActive') || state.get('paused') || !tickSpawn) return;
-                    const batch = modes.pickBatch ? modes.pickBatch() : null;
-                    if (batch && batch.length) spawnBatchItems(batch);
-                }, 250 + Math.random() * 850);
+                const fireBatch = () => {
+                    const isMath = state.get('currentMode') === 'math';
+                    const delay = isMath
+                        ? 90 + Math.random() * 160          // 数学：90~250ms，衔接换题几乎无空窗
+                        : 250 + Math.random() * 850;        // 拼一拼：沿用原随机节奏
+                    _batchTimer = setTimeout(() => {
+                        _batchTimer = null;
+                        // 上一批/铺底尚未出完：稍后再试，避免两批泡泡的出生时刻撞在一起
+                        if (_emitPending > 0) { fireBatch(); return; }
+                        _batchPending = false;
+                        if (!state.get('gameActive') || state.get('paused') || !tickSpawn) return;
+                        const batch = modes.pickBatch ? modes.pickBatch() : null;
+                        if (batch && batch.length) spawnBatchItems(batch);
+                    }, delay);
+                };
+                fireBatch();
             };
 
-            /** 生成一个飞行物（含 Y 位置避让 + 可见性修正） */
-            const tick = () => {
+            /**
+             * 生成一个飞行物（含 Y 位置避让 + 可见性修正）
+             * @param {boolean} fromStagger true=来自开局铺底的错开队列（不受"队列忙"守卫约束）
+             */
+            const tick = (fromStagger) => {
                 if (!state.get('gameActive') || state.get('paused')) return;
+                // 错开发射进行中：持续生成的本拍跳过，避免与补发/铺底撞在同一时刻叠出两个泡泡。
+                // 来自错开队列自身的发射（fromStagger）不受此限，确保队列里的每一个都如期出生。
+                if (!fromStagger && _emitPending > 0) return;
                 // 动态拼句：正确 token 缺场时只排"随机延迟的成批补发"，不单独补正确项
                 const batch = modes.pickBatch ? modes.pickBatch() : null;
                 if (batch && batch.length) { scheduleBatch(); return; }
@@ -174,9 +267,11 @@
                 );
                 if (duplicated) return;
 
-                // ===== Y 位置（避免重叠 + 保证整个飞行物可见）=====
+                // ===== 轨道位置（避免重叠 + 保证整个飞行物可见）=====
+                // 横屏：Y 是垂直轨道；竖屏纵向：同一变量改为水平列位置，逻辑对称复用。
                 const vh = window.innerHeight;
                 const vw = window.innerWidth;
+                const vertical = isVerticalFlow();
                 const narrow = vw <= 600;
                 const noEmojiMode = state.get('currentMode') === 'build'
                     || state.get('currentMode') === 'match'
@@ -194,10 +289,17 @@
                     ? (narrow ? 80 : 100)
                     : (narrow ? 90 : 110);
                 const visualH = baseVisualH + (bubbleTextScale - 1) * (noEmojiMode ? 55 : 50);
-                const gapPct = Math.max(8, (visualH + 10) / vh * 100);
-                const MIN_Y = Math.max(4, topSafePx / vh * 100);
-                const MAX_Y = Math.max(MIN_Y + 2, Math.min(94, (vh - visualH - 10) / vh * 100));
-                // Y 避让：优先找与最近 8 个生成点都拉开 gapPct 的位置；
+                // 纵向：轨道跨度取宽度，间距按泡泡宽度换算；横屏仍按视口高度
+                const gapPct = vertical
+                    ? Math.max(14, (visualH + 16) / vw * 100)
+                    : Math.max(8, (visualH + 10) / vh * 100);
+                const MIN_Y = vertical
+                    ? 8
+                    : Math.max(4, topSafePx / vh * 100);
+                const MAX_Y = vertical
+                    ? 92
+                    : Math.max(MIN_Y + 2, Math.min(94, (vh - visualH - 10) / vh * 100));
+                // 轨道避让：优先找与最近 8 个生成点都拉开 gapPct 的位置；
                 // 若 20 次都没找到（泡泡多、可用轨道少），取"最小间距最大"的候选，
                 // 避免随机落点扎堆造成同车道重叠（速度差只影响前后距离，不会自动错开 Y）。
                 let y = MIN_Y + Math.random() * (MAX_Y - MIN_Y);
@@ -226,9 +328,10 @@
                 if (batch && batch.length) scheduleBatch();
             };
             if (resupply) {
-                // 开局先铺 2~3 个，避免孩子盯着空屏等；暂停恢复不补铺
+                // 开局铺 2~3 个，避免孩子盯着空屏等；但逐个错开发射，
+                // 不在同一瞬间把多个大字卡叠到出生点（暂停恢复不补铺）
                 const initial = Math.min(3, Math.max(2, computeTiming().effectiveCount));
-                for (let i = 0; i < initial; i++) tick();
+                emitStaggered(Array.from({ length: initial }, () => () => tick(true)));
             }
             scheduleNext();
         };
@@ -249,6 +352,7 @@
             if (_spawnTimer) { clearTimeout(_spawnTimer); _spawnTimer = null; }
             if (_batchTimer) { clearTimeout(_batchTimer); _batchTimer = null; }
             _batchPending = false;
+            clearStaggerQueue();
             stopProximityLoop();
             resetProximityRates();
             tickSpawn = null;
@@ -440,14 +544,17 @@
         function laneSpeedCap(laneY, visualH) {
             let cap = SPEED.max;
             const els = state.all().flyingElements || [];
-            const vh = window.innerHeight;
-            const D = window.innerWidth + 200;   // 与 CSS 关键帧总位移一致
+            // 纵向模式下 laneY 代表列位置(%)，同轨判断要换成水平方向，
+            // 否则所有列都会被当成"同一轨道"而被互相限速。
+            const vertical = isVerticalFlow();
+            const span = vertical ? window.innerWidth : window.innerHeight;
+            const D = vertical ? (window.innerHeight + 200) : (window.innerWidth + 200);   // 与 CSS 关键帧总位移一致
             els.forEach(el => {
                 if (!el || !el.isConnected || el.classList.contains('already-clicked')) return;
                 const fOld = Number(el.dataset.speedFactor);
                 const pct = parseFloat(el.dataset.topPct);
                 if (!isFinite(fOld) || !isFinite(pct)) return;
-                const dyPx = Math.abs(pct - laneY) / 100 * vh;
+                const dyPx = Math.abs(pct - laneY) / 100 * span;
                 const band = parseFloat(el.dataset.visualH) || visualH || 120;
                 if (dyPx > band * 0.8) return;   // 不同车道，允许并行/超车
                 const anim = el._flyAnimation || (el.getAnimations && el.getAnimations()[0]);
@@ -500,8 +607,12 @@
             flying.className = 'flying-item';
             if (skin.motion && !noEmoji) flying.classList.add(skin.motion);
 
-            flying.style.left = '100%';
-            flying.style.top = laneY + '%';
+            // 竖屏纵向模式：laneY 被当作「列位置(%)」使用，泡泡从底部升起。
+            // 横屏保持原样：left 固定在屏外右侧，laneY 是垂直轨道。
+            const vertical = isVerticalFlow();
+            if (vertical) flying.classList.add('flow-up');
+            flying.style.left = vertical ? (laneY + '%') : '100%';
+            flying.style.top = vertical ? '100%' : (laneY + '%');
             // 单次生成可带寿命系数：成批补发的干扰项寿命更短，避免快速作答时泡泡堆积
             const durFactor = options && Number(options.durationFactor);
             const durSec = duration * (isFinite(durFactor) && durFactor > 0 ? durFactor : 1);
@@ -579,6 +690,16 @@
             utils.$('flying-items').appendChild(flying);
             state.all().flyingElements.push(flying);
 
+            // 纵向模式：把 left 从「列左边缘」修正为「列中心」，避免不同宽度的气泡
+            // 一边贴着轨道线、一边偏出屏幕。宽度需在入 DOM 后实测，此处动画已开始但
+            // 只在水平方向微调，肉眼不可见。
+            if (vertical) {
+                const halfW = (flying.getBoundingClientRect().width || 0) / 2;
+                if (halfW > 0) {
+                    flying.style.left = `calc(${laneY}% - ${halfW}px)`;
+                }
+            }
+
             // 英文单词卡片：强制单行，按视口可用宽度实测收缩（写入 --find-label-fit，下限 0.5）。
             // 预留 96px = 载体（约 1.4×字号）+ 间距 + 两侧安全边距，保证整张卡片不超出屏幕。
             // 载体字号由同一变量派生，因此图形与文字同步缩小，不会出现图大字小的错位。
@@ -598,6 +719,10 @@
             // （标签在 flying 下方 75px，字号放大后容易超出屏幕底部/压住顶部提示）
             // 注意：拆字/反义词模式的 flying 容器本身 0 尺寸，必须用 label 的实际范围
             (function clampVisible() {
+                // 纵向模式：起点在屏幕下方之外是刻意的（泡泡正从底部升起），
+                // 此时不能按「顶部安全线」平移，否则会把它直接拽进屏内、失去上升过程。
+                // 只需保证水平方向不越界（left 由列比例决定，正常情况下已在内）。
+                if (vertical) return;
                 const vr = flying.getBoundingClientRect();
                 const labelEl = flying.querySelector('.flying-label');
                 const lr = labelEl ? labelEl.getBoundingClientRect() : null;

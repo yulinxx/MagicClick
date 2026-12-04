@@ -11,7 +11,7 @@
 
     <title>趣味学习乐园 🎈</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎈</text></svg>">
-    <link rel="stylesheet" href="style.css?v=1796125000">
+    <link rel="stylesheet" href="style.css?v=1796698710">
 </head>
 <body>
     <!-- 背景装饰层（纯装饰，不拦截点击） -->
@@ -37,15 +37,24 @@
             <div class="main-menu">
                 <button id="btn-en" class="big-btn english-btn">
                     <span class="btn-emoji">🇬🇧</span>
-                    <span class="btn-text">English 英语</span>
+                    <span class="btn-text">
+                        <span class="btn-main">English 英语</span>
+                        <span class="btn-pinyin">Yīngyǔ</span>
+                    </span>
                 </button>
                 <button id="btn-zh" class="big-btn chinese-btn">
                     <span class="btn-emoji">🇨🇳</span>
-                    <span class="btn-text">中文</span>
+                    <span class="btn-text">
+                        <span class="btn-main">中文</span>
+                        <span class="btn-pinyin">Zhōngwén</span>
+                    </span>
                 </button>
                 <button id="btn-math" class="big-btn math-btn">
                     <span class="btn-emoji">🧮</span>
-                    <span class="btn-text">数学 Math</span>
+                    <span class="btn-text">
+                        <span class="btn-main">数学 Math</span>
+                        <span class="btn-pinyin">Shùxué</span>
+                    </span>
                 </button>
             </div>
             <div class="coin-display">
@@ -53,6 +62,11 @@
                 <span id="welcome-coins">0</span>
                 <span class="coin-label">金币</span>
             </div>
+            <button class="welcome-settings-btn" id="btn-settings-from-welcome" type="button">
+                <span class="btn-main">⚙️ 游戏设置</span>
+                <span class="btn-pinyin">Yóuxì Shèzhì</span>
+            </button>
+            <p class="welcome-hint">游戏中：数字键 1-9 快速作答 · 空格暂停 · R 重听 · Esc 返回</p>
         </div>
         <div class="floating-decor">
             <span class="decor-item">⭐</span>
@@ -66,7 +80,10 @@
     <!-- 语言菜单 -->
     <div id="language-menu" class="screen">
         <div class="menu-header">
-            <button class="back-btn" id="btn-home-menu">🏠 首页</button>
+            <button class="back-btn" id="btn-home-menu">
+                <span class="btn-main">🏠 首页</span>
+                <span class="btn-pinyin">Shǒuyè</span>
+            </button>
             <div class="coin-display small">
                 <span class="coin-icon">🪙</span>
                 <span id="menu-coins">0</span>
@@ -75,20 +92,32 @@
         <h2 id="language-title" class="menu-title">选择学习内容</h2>
         <!-- 玩法呈现：动态流水线 / 静态点选 + 拖拽排序 -->
         <div id="play-style-bar" class="play-style-bar" role="group" aria-label="玩法模式">
-            <button type="button" class="play-style-btn" data-play-style="dynamic">🎬 动态</button>
-            <button type="button" class="play-style-btn" data-play-style="static">🧊 静态</button>
+            <button type="button" class="play-style-btn" data-play-style="dynamic">
+                <span class="btn-main">🎬 动态</span>
+                <span class="btn-pinyin">Dòngtài</span>
+            </button>
+            <button type="button" class="play-style-btn" data-play-style="static">
+                <span class="btn-main">🧊 静态</span>
+                <span class="btn-pinyin">Jìngtài</span>
+            </button>
         </div>
         <!-- 静态拼句（成语/诗词/日常口语）的呈现方式已移入游戏内右下角，由玩家切换 -->
         <div id="topic-grid" class="topic-grid"></div>
 
-        <button class="settings-float-btn" id="btn-settings-from-menu">⚙️ 设置（速度/大小）</button>
+        <button class="settings-float-btn" id="btn-settings-from-menu">
+            <span class="btn-main">⚙️ 设置（速度/大小）</span>
+            <span class="btn-pinyin">Shèzhì</span>
+        </button>
 
         <div id="trad-switch" class="trad-switch hidden">
             <label class="switch-label">
                 <input type="checkbox" id="trad-toggle">
                 <span class="switch-slider"></span>
             </label>
-            <span id="trad-label">简体</span>
+            <span id="trad-label">
+                <span class="btn-main">简体</span>
+                <span class="btn-pinyin">Jiǎntǐ</span>
+            </span>
         </div>
     </div>
 
@@ -98,30 +127,65 @@
             <button class="settings-close-btn" id="btn-close-settings" type="button" aria-label="关闭设置">✕</button>
             <h3>⚙️ 游戏设置</h3>
             <div class="setting-row">
-                <label>飞行物数量: <span id="count-value">3</span></label>
+                <label>
+                    <span class="label-main">飞行物数量:</span>
+                    <span class="label-pinyin">Fēixíngwù Shùliàng</span>
+                    <span id="count-value">3</span>
+                </label>
                 <input type="range" id="count-slider" min="1" max="20" value="3">
             </div>
             <div class="setting-row">
-                <label>飞行速度: <span id="speed-value">中</span></label>
+                <label>
+                    <span class="label-main">飞行速度:</span>
+                    <span class="label-pinyin">Fēixíng Sùdù</span>
+                    <span id="speed-value">中</span>
+                </label>
                 <input type="range" id="speed-slider" min="1" max="5" value="3">
             </div>
             <div class="setting-row">
-                <label>文字大小: <span id="font-value">大</span></label>
+                <label>
+                    <span class="label-main">文字大小:</span>
+                    <span class="label-pinyin">Wénzì Dàxiǎo</span>
+                    <span id="font-value">大</span>
+                </label>
                 <input type="range" id="font-slider" min="6" max="14" value="9">
             </div>
             <div class="setting-row">
-                <label>飞行物大小: <span id="emoji-value">很大</span></label>
+                <label>
+                    <span class="label-main">飞行物大小:</span>
+                    <span class="label-pinyin">Fēixíngwù Dàxiǎo</span>
+                    <span id="emoji-value">很大</span>
+                </label>
                 <input type="range" id="emoji-slider" min="8" max="30" value="20">
             </div>
             <div class="setting-row">
-                <label>🔊 声音角色:</label>
+                <label>
+                    <span class="label-main">🔊 声音角色:</span>
+                    <span class="label-pinyin">Shēngyīn Juésè</span>
+                </label>
                 <select id="voice-select" class="voice-select"></select>
-                <button type="button" id="voice-test-btn" class="voice-test-btn">🔈 试听</button>
+                <button type="button" id="voice-test-btn" class="voice-test-btn">
+                    <span class="btn-main">🔈 试听</span>
+                    <span class="btn-pinyin">Shìtīng</span>
+                </button>
+            </div>
+            <div class="setting-row setting-row-toggle" title="开启后，高等级题目也会一直显示文字，方便看读学习或听障儿童">
+                <label for="hint-toggle">
+                    <span class="label-main">📖 题面常显:</span>
+                    <span class="label-pinyin">Tímiàn Chángxiǎn</span>
+                </label>
+                <label class="mini-switch">
+                    <input type="checkbox" id="hint-toggle">
+                    <span class="mini-slider"></span>
+                </label>
             </div>
             <p class="asset-credit" style="margin:2px 0 10px;font-size:12px;line-height:1.5;color:#8a8a8a;text-align:center">
                 图形素材来自 <a href="https://github.com/jdecked/twemoji" target="_blank" rel="noopener" style="color:#4aa3df">Twemoji</a>，许可 CC BY 4.0
             </p>
-            <button class="start-btn" id="btn-start-from-settings">🚀 开始游戏</button>
+            <button class="start-btn" id="btn-start-from-settings">
+                <span class="btn-main">🚀 开始游戏</span>
+                <span class="btn-pinyin">Kāishǐ Yóuxì</span>
+            </button>
         </div>
     </div>
 

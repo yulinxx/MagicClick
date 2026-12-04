@@ -12,6 +12,7 @@ import '../js/skins/space.js';
 import '../js/skins/candy.js';
 import '../js/skins/desert.js';
 import '../js/skins/snow.js';
+import '../js/skins/fireworks.js';
 import '../js/config.js';
 import '../js/content.js';
 import '../js/state.js';

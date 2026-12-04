@@ -82,8 +82,10 @@
         }
         exports.currentLevelNumber = currentLevelNumber;
 
-        /** 级数超过 2 级：不显示提示词（或更快隐藏），避免边对照边选 */
+        /** 级数超过 2 级：不显示提示词（或更快隐藏），避免边对照边选。
+         *  开启「题面常显」后无视级数，始终显示（听障 / 看读学习儿童友好）。 */
         function hintDurationMs() {
+            if (state.get('showHintAlways')) return Infinity;   // 常显，自动隐藏逻辑据此跳过
             const lv = currentLevelNumber();
             if (lv > 2) return 0;        // 不显示
             return 2000;
@@ -102,6 +104,8 @@
             if (dur <= 0) { td.classList.add('hint-hidden'); return; }
             td.classList.remove('hint-hidden');
             if (_hintTimer) { clearTimeout(_hintTimer); _hintTimer = null; }
+            // Infinity = 题面常显：不安排自动隐藏
+            if (!isFinite(dur)) return;
             _hintTimer = setTimeout(() => {
                 const td2 = utils.$('target-display');
                 if (td2) td2.classList.add('hint-hidden');
@@ -170,9 +174,9 @@
          * 从菜单点进主题（异步：先加载该级词库，再开局）
          * @param {object} topic 主题数据
          * @param {object|null} [level] 选中的关卡档位；{ random:true } 表示随机级
-         * @param {boolean} [forceFighter] 是否以战斗机模式开始
+         * @param {boolean} [_legacyFighter] 已废弃：飞机现为随机皮肤，不再强制战斗机玩法
          */
-        exports.enterTopic = async function (topic, level, forceFighter) {
+        exports.enterTopic = async function (topic, level, _legacyFighter) {
             const isMath = !!(topic && (topic.generator === 'math' || topic.type === 'math' || topic.playType === 'math'));
             const lang = topic.lang || langFromId(topic.id) || state.get('language') || 'zh';
             const key = topic.key || keyFromId(topic.id, lang);
@@ -268,7 +272,7 @@
             state.set('language', nextTopic.lang);
             _selectedLevelId = random ? `${id}-lv0-random` : ((level && level.levelId) || `${id}-lv${levelNum}`);
             state.applyScales();
-            exports.startGame(!!forceFighter);
+            exports.startGame();
         };
 
         // ================================================================
@@ -594,8 +598,8 @@
         //  游戏主流程
         // ================================================================
 
-        /** 开始一局（可传 forceFighter 强制战斗机模式） */
-        exports.startGame = function (forceFighter) {
+        /** 开始一局（皮肤在内部随机，战斗机玩法不再由外部强制） */
+        exports.startGame = function () {
             spawn.stopContinuousSpawn();
             // 上一局的飞行物（含暂停时被冻结的节点）必须一并清掉，否则重开/换档会留下
             // 不可回收但仍绑定点击的旧泡泡，可能参与新一局的判定。
@@ -677,16 +681,11 @@
             }
             utils.$('skip-target-btn')?.classList.add('hidden');
 
-            // 战斗机模式下先用 sky 皮肤
-            if (forceFighter) {
-                state.set('fighterMode', true);
-                applySkin(config.SKINS.find(s => s.id === 'sky'));
-                fighter.init();
-            } else {
-                state.set('fighterMode', false);
-                const mathSkin = isMathTopic ? config.SKINS.find(s => s.id === 'space') : null;
-                applySkin(mathSkin || utils.randPick(config.SKINS));
-            }
+            // 每次开局从全部皮肤中随机一款（含天空/飞机皮肤）。
+            // 飞机只是飞行物的外观，不再绑定战斗机导弹玩法；玩法统一为直接点泡泡。
+            state.set('fighterMode', false);
+            const skins = config.SKINS || [];
+            applySkin(skins.length ? utils.randPick(skins) : null);
 
             ui.updateGameDisplay();
             ui.showScreen('game-screen');
@@ -720,9 +719,10 @@
                 return;
             }
 
-            // 数学题换题时清掉上一题的选项，避免旧选项被误点到新题
+            // 数学题换题：不清屏。上一题选项标记为「过期」后继续飞走，
+            // 新题选项连续补入，画面上始终有泡泡流动（点击过期泡泡不计对错）。
             const isMathTopic = !!(topic && (topic.generator === 'math' || topic.type === 'math' || topic.playType === 'math'));
-            if (isMathTopic) spawn.clearFlyingItems();
+            if (isMathTopic) App.get('math')?.expireOldChoices?.();
 
             // 题目级去重：最近 N 题不出现同一文本（按文本比较，避免同词重复条目对象不同而漏判）
             const uniqueTexts = new Set(items.map(i => i.text)).size;
@@ -798,6 +798,7 @@
         exports.skipCurrentTarget = function () {
             if (!state.get('gameActive') || state.get('paused') || _locked) return;
             state.set('skipCount', (state.get('skipCount') || 0) + 1);
+            showLevelToast('🔄 已换一题（不影响准确率）');
             state.set('targetSpawnMiss', 0);
             state.set('phraseNextIdx', 0);
             _locked = true;
@@ -900,8 +901,9 @@
             // 准确率只统计主动点错；漏点按既有设计不惩罚，也不进入分母
             const wrongClicks = _wrongClicks;
             const skipped = state.get('skipCount') || 0;
-            // 跳过计入分母（不再免费跳题刷准确率）
-            const attempts = done + wrongClicks + skipped;
+            // 「换一个」不计入准确率：它只是换题，不是答错。孩子遇到不会的题主动跳过时
+            // 不应被当成错误惩罚，否则会诱导乱点刷题。分母只统计真实作答（答对+点错）。
+            const attempts = done + wrongClicks;
             const accuracy = attempts > 0 ? done / attempts : 1;
             const percent = Math.round(accuracy * 100);
             const pass = accuracy >= (state.get('passRate') || config.PASS_RATE);
@@ -1068,7 +1070,10 @@
                 if (element && element.classList && element.classList.contains('flying-item')) {
                     popOutFlying(element);
                 }
-                exports.runWhenActive(exports.pickNewTarget, 850);
+                // 答对瞬间把本题其余选项淡化为「过期」，它们继续飞走；新题选项随后连续补入，不清屏
+                math?.expireOldChoices?.();
+                // 数学是纯选项流星雨：缩短换题等待，配合短补发延迟让泡泡连续不断档
+                exports.runWhenActive(exports.pickNewTarget, 300);
             } else {
                 const outcome = math?.onWrong?.(state.get('mathQuestion'), { _errorTag: errorTag || '计算错' })
                     || { shielded: false };
@@ -1093,6 +1098,9 @@
 
             const result = modes.handleClick(element, item, displayText);
             switch (result) {
+                case 'stale':
+                    // 上一题的过期选项：静默忽略，不计对也不计错，保持当前题流程
+                    break;
                 case 'correct':
                 case 'match-correct': {
                     _locked = true;
@@ -1348,20 +1356,80 @@
         //  初始化
         // ================================================================
 
+        /** 数字键作答：取屏上未点击的飞行泡泡，按从左到右排序后映射 1~9 */
+        function clickFlyingByNumber(n) {
+            if (state.get('paused') || _locked || state.get('fighterMode')) return;
+            const els = (state.all().flyingElements || [])
+                .filter(el => el && el.isConnected && !el.classList.contains('already-clicked')
+                    && !el.classList.contains('math-choice-expired'))
+                .map(el => ({ el, x: el.getBoundingClientRect().left }))
+                .sort((a, b) => a.x - b.x)
+                .slice(0, 9);
+            const hit = els[n - 1];
+            if (!hit) return;
+            const item = hit.el._itemData || { text: hit.el.dataset.itemText, emoji: '' };
+            exports.handleFlyingClick(hit.el, item, hit.el.dataset.itemText);
+        }
+
+        /** Esc 返回：按最上层浮层 → 暂停 → 退出的顺序处理，保证返回路径可预期 */
+        function handleEscape() {
+            // 级数浮层 / 呈现方式浮层等临时弹层
+            const pop = document.getElementById('level-picker-overlay') || document.getElementById('order-picker-overlay');
+            if (pop && pop.isConnected) { pop.remove(); return; }
+            // 设置面板：关闭并按来源恢复（源自游戏中暂停的设置会继续游戏）
+            const settings = utils.$('settings-panel');
+            if (settings && !settings.classList.contains('hidden')) { ui.closeSettingsPanel(); return; }
+            if (!state.get('gameActive')) return;
+            // 游戏中：暂停态 → 返回菜单；正常态 → 暂停（再按一次 Esc 才退出，防误触）
+            if (state.get('paused')) exports.exitGame();
+            else exports.togglePause();
+        }
+
         exports.init = function () {
             // 键盘快捷键
             document.addEventListener('keydown', e => {
-                // 设置面板打开时不响应快捷键，避免绕过面板状态
+                // 输入框/下拉框/按钮获得焦点时，让原生按键行为优先（避免 Space 误触按钮被劫持）
+                const t = e.target;
+                const typing = t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
+                if (typing) return;
+
+                // Esc：全局返回键（浮层/设置/暂停/游戏）
+                if (e.code === 'Escape') { e.preventDefault(); handleEscape(); return; }
+
+                // 设置面板打开时不响应其余快捷键，避免绕过面板状态
                 const settingsOpen = !utils.$('settings-panel')?.classList.contains('hidden');
                 if (settingsOpen) return;
-                if (e.code === 'Space' && state.get('gameActive')) { e.preventDefault(); exports.togglePause(); }
-                if (e.code === 'KeyR' && state.get('gameActive') && !state.get('paused')) exports.replayTarget();
+
+                // 空格：焦点在按钮上时交给按钮自己激活，不劫持为暂停
+                const onButton = t && t.tagName === 'BUTTON';
+                if (e.code === 'Space' && state.get('gameActive') && !onButton) {
+                    e.preventDefault();
+                    exports.togglePause();
+                    return;
+                }
+                if (e.code === 'KeyR' && state.get('gameActive') && !state.get('paused')) {
+                    exports.replayTarget();
+                    return;
+                }
+                // 数字键 1~9：按屏幕从左到右直接点选对应的飞行泡泡
+                if (/^Digit[1-9]$/.test(e.code) && state.get('gameActive') && !state.get('paused')) {
+                    clickFlyingByNumber(parseInt(e.code.slice(5), 10));
+                }
             });
 
             // ---- 游戏界面 ----
             bind('btn-toggle-pause', exports.togglePause);
-            // 顶部「返回」= 直接回菜单；暂停/设置只由右上角 ⏸️ 触发，避免两个热区语义混淆
+            // 顶部「返回」：有进度时二次确认（4 秒内再点一次），避免误触丢失成绩；
+            // 尚无作答进度时直接返回。暂停/设置只由右上角 ⏸️ 触发，避免热区语义混淆。
+            let _exitConfirmUntil = 0;
             bind('btn-exit-game', function () {
+                const progressed = (state.get('correctOnce') || 0) > 0 || (state.get('wrongAttempts') || 0) > 0;
+                if (progressed && Date.now() > _exitConfirmUntil) {
+                    _exitConfirmUntil = Date.now() + 4000;
+                    showLevelToast('再点一次「返回」退出本局');
+                    return;
+                }
+                _exitConfirmUntil = 0;
                 exports.exitGame();
             });
             bind('replay-btn', exports.replayTarget);

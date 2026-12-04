@@ -127,6 +127,7 @@
                 let best = null, fallback = null;
                 for (const el of state.all().flyingElements) {
                     if (el.classList.contains('already-clicked')) continue;
+                    if (el.classList.contains('math-choice-expired')) continue;   // 上一题残留的过期选项，子弹直接穿过
                     let r = el.getBoundingClientRect();
                     // 拆字/反义词模式容器 0 尺寸，用标签实际矩形做碰撞
                     if (!r.width || !r.height) {

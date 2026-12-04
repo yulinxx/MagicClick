@@ -718,7 +718,7 @@ const chinesePoems = {
 // 按语言分组的主题数据（种子数据 + fallback）
 const topicsByLanguage = {
     en: [englishAlphabet, englishWords, englishCommon, englishSentences],
-    zh: [chinesePinyin, chineseNumbers, chineseChars, chineseWords, chineseAntonyms, chineseSynonyms, chineseIdioms, chinesePhrases, chinesePoems]
+    zh: [chinesePinyin, chineseChars, chineseWords, chineseAntonyms, chineseSynonyms, chineseIdioms, chinesePhrases, chinesePoems]
 };
 
 // 显式暴露到 window，供 ui.js / game.js 等 IIFE 模块访问

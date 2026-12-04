@@ -340,6 +340,7 @@
           "playType": "single",
           "totalItems": 1499,
           "totalLevels": 5,
+          "hiddenInMenu": true,
           "levels": [
             {
               "level": 1,
