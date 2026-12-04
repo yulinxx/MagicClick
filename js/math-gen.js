@@ -208,7 +208,8 @@
 
         /** 天平缺数题：把算式中的一个数盖住，用逆运算找回 */
         function makeBalance(lv) {
-            const base = lv >= 4 ? makeLevel4(4) : makeArithmetic(Math.min(3, Math.max(1, lv)));
+            // 天平题只做整数四则：即使 4/5 级也复用 1–3 级范围，避免负数/多位小数心算
+            const base = makeArithmetic(Math.min(3, Math.max(1, lv)));
             const hideSecond = Math.random() < 0.5;
             const missing = hideSecond ? base.b : base.a;
             const known = hideSecond ? base.a : base.b;
@@ -235,7 +236,7 @@
                 explain: `${fmt(base.a)} ${base.op} ${fmt(base.b)} = ${fmt(base.ans)}`,
                 choices: buildNumericChoices(missing, {
                     op: base.op, a: base.a, b: base.b,
-                    negative: lv >= 4, decimal
+                    negative: false, decimal
                 })
             };
         }
@@ -308,7 +309,7 @@
                     b = randInt(2, 9);
                     op = pick(['+', '−', '×']);
                 } else {
-                    a = randInt(10, 60);
+                    a = randInt(10, 40);
                     b = randInt(2, 9);
                     op = pick(['+', '−', '×', '÷']);
                 }
@@ -386,34 +387,40 @@
             };
         }
 
-        /** 三级：正负数与小数 */
+        /** 三级：一位小数与负数，范围控制在小学高年级/初中口算难度 */
         function makeLevel4(lv, opts) {
             if (opts && opts.boss) return makeBossArithmetic(lv);
-            const ops = ['+', '−', '×', '÷'];
-            const op = pick(ops);
-            const useDecimal = Math.random() < 0.5;
-            const allowNegative = Math.random() < 0.6;
-            const dec = (n) => useDecimal ? round2(n + randInt(-99, 99) / 100) : Math.trunc(n);
+            const op = pick(['+', '−', '×', '÷']);
+            const withDecimal = Math.random() < 0.7;
+            // 只给一个操作数加负号，避免两个符号同时变化造成额外负担
+            const allowNegative = (op === '+' || op === '−')
+                ? Math.random() < 0.45
+                : Math.random() < 0.2;
+            const oneDecimal = (max) => round2(randInt(1, max) + randInt(1, 9) / 10);
             let a, b, ans;
             if (op === '+' || op === '−') {
-                a = dec(randInt(1, 999));
-                b = dec(randInt(1, 999));
+                // 100 以内、最多一位小数；不做四位数/两位小数心算
+                a = withDecimal ? oneDecimal(99) : randInt(1, 99);
+                b = withDecimal ? oneDecimal(99) : randInt(1, 99);
                 if (allowNegative && Math.random() < 0.5) a = -a;
                 if (allowNegative && Math.random() < 0.5) b = -b;
                 ans = op === '+' ? round2(a + b) : round2(a - b);
             } else if (op === '×') {
-                a = dec(randInt(1, 99));
+                // 20 以内一位小数 × 一位整数：例如 12.5 × 4，可拆成整数部分和半/小数部分
+                a = withDecimal ? oneDecimal(20) : randInt(2, 20);
                 b = randInt(2, 9);
-                if (allowNegative && Math.random() < 0.5) a = -a;
+                if (allowNegative) a = -a;
                 ans = round2(a * b);
             } else {
+                // 除数 2–9，商为一位小数（0.5–5.0）或整数，保证能整除
                 b = randInt(2, 9);
-                const q = randInt(1, 99);
-                a = round2(b * q + (useDecimal ? randInt(0, 9) / 10 : 0));
-                if (allowNegative && Math.random() < 0.5) a = -a;
+                const q = withDecimal ? round2(randInt(5, 50) / 10) : randInt(2, 9);
+                a = round2(b * q);
+                if (allowNegative) a = -a;
                 ans = round2(a / b);
             }
             const prompt = `${fmt(a)} ${op} ${fmt(b)} = ?`;
+            const decimal = String(fmt(ans)).includes('.');
             return {
                 id: `math-${lv}-${Date.now()}-${randInt(1000, 9999)}`,
                 key: `num4:${fmt(a)}${op}${fmt(b)}`,
@@ -424,9 +431,15 @@
                 answerValue: ans,
                 a, b, op, ans, level: lv,
                 skill: ({ '+': 'add', '−': 'sub', '×': 'mul', '÷': 'div' })[op],
-                hint: (allowNegative ? '先定符号，再算绝对值；减去负数等于加上正数。' : (useDecimal ? '小数点对齐，再按整数的方法计算。' : '先估一估结果大概是多少。')),
+                hint: allowNegative
+                    ? ((op === '+' || op === '−')
+                        ? '先定符号，再算绝对值；减去负数等于加上正数。'
+                        : `先定符号，再把绝对值${op === '×' ? '相乘' : '相除'}。`)
+                    : (decimal ? '先按整数算，再点上小数点，最后检查小数位数。' : '先估一估结果大概是多少。'),
                 explain: `${fmt(a)} ${op} ${fmt(b)} = ${fmt(ans)}`,
-                choices: buildNumericChoices(ans, { op, a, b, negative: allowNegative, decimal: useDecimal })
+                choices: buildNumericChoices(ans, {
+                    op, a, b, negative: allowNegative, decimal
+                })
             };
         }
 
@@ -445,34 +458,59 @@
             return `${fractionHTML(n1, d1)} <span class="math-op">${op}</span> ${fractionHTML(n2, d2)} <span class="math-op">=</span> <b>?</b>`;
         }
 
+        // 分数题只使用小分母与好通分的组合：同分母，或一个分母是另一个的倍数
+        const FRACTION_DENOMS = [3, 4, 5, 6, 8, 10, 12];
+        const FRACTION_RELATED_PAIRS = [
+            [2, 4], [2, 6], [2, 8], [2, 10], [2, 12],
+            [3, 6], [3, 9], [3, 12],
+            [4, 8], [4, 12],
+            [5, 10],
+            [6, 12],
+            [2, 3], [3, 4]
+        ];
+
         function makeFraction(lv, opts) {
             const boss = !!(opts && opts.boss);
-            const sameDen = !boss && Math.random() < 0.45;
             let n1, d1, n2, d2, n3, d3, op;
             let num, den;
             let guard = 0;
-            while (guard++ < 50) {
-                d1 = randInt(2, 12);
-                d2 = sameDen ? d1 : randInt(2, 12);
-                n1 = randInt(1, d1 - 1);
-                n2 = randInt(1, d2 - 1);
-                op = Math.random() < 0.55 ? '+' : '−';
-                if (boss) {
-                    d3 = randInt(2, 12);
-                    n3 = randInt(1, d3 - 1);
-                    num = n1 * d2 * d3 + n2 * d1 * d3 + n3 * d1 * d2;
-                    den = d1 * d2 * d3;
+
+            if (boss) {
+                // Boss 固定同分母三分数相加，结果小于 1：不做三分母大通分
+                d1 = d2 = d3 = pick([4, 5, 6, 8]);
+                while (guard++ < 80) {
+                    n1 = randInt(1, d1 - 1);
+                    n2 = randInt(1, d1 - 1);
+                    n3 = randInt(1, d1 - 1);
+                    num = n1 + n2 + n3;
+                    den = d1;
+                    if (num > 0 && num < den) break;
+                }
+                op = '+';
+            } else {
+                const sameDen = Math.random() < 0.55;
+                if (sameDen) {
+                    d1 = d2 = pick(FRACTION_DENOMS);
                 } else {
+                    const pair = pick(FRACTION_RELATED_PAIRS);
+                    d1 = pair[0];
+                    d2 = pair[1];
+                }
+                while (guard++ < 80) {
+                    n1 = randInt(1, d1 - 1);
+                    n2 = randInt(1, d2 - 1);
+                    op = Math.random() < 0.55 ? '+' : '−';
                     num = op === '+' ? n1 * d2 + n2 * d1 : n1 * d2 - n2 * d1;
                     den = d1 * d2;
+                    if (num <= 0) continue;
+                    if (num >= den) continue;
+                    break;
                 }
-                if (num <= 0) continue;
-                if (op === '+' && num > den) continue;
-                if (op === '−' && num >= den) continue;
-                break;
             }
+
             const [sn, sd] = simplify(num, den);
-            const displayOp = boss ? '+' : op;
+            const sameDen = d1 === d2;
+            const displayOp = op;
             const prompt = boss
                 ? `${n1}/${d1} + ${n2}/${d2} + ${n3}/${d3} = ?`
                 : `${n1}/${d1} ${op} ${n2}/${d2} = ?`;
@@ -491,8 +529,13 @@
             };
             add(sn, sd, '');
             add(num, den, '忘记约分');
-            add(n1 + n2, d1 + d2, '分母也相加了');
-            add(n1 + n2, Math.max(d1, d2), '只把分子相加');
+            if (boss) {
+                add(n1 + n2, d1, '漏加一个分数');
+                add(num + 1, den, '分子算错');
+            } else {
+                add(n1 + n2, d1 + d2, '分母也相加了');
+                add(n1 + n2, Math.max(d1, d2), '只把分子相加');
+            }
             add(sn + 1, sd, '分子算错');
             add(sn, sd + 1, '分母算错');
             add(n1 * n2, d1 * d2, '分子分母交叉相乘');
@@ -507,7 +550,7 @@
             }
             shuffle(picked);
             const steps = boss
-                ? [`先通分：把三个分数化成分母相同的分数`, `按顺序相加，最后约分得到 ${fracStr(sn, sd)}`]
+                ? [`三个分数分母相同，分子相加：${n1} + ${n2} + ${n3} = ${num}`, `得到 ${fracStr(num, den)}，约分后是 ${fracStr(sn, sd)}`]
                 : (sameDen
                     ? [`分母相同，分子${op === '+' ? '相加' : '相减'}：${n1} ${op} ${n2} = ${num}`, `得到 ${fracStr(num, den)}，约分后是 ${fracStr(sn, sd)}`]
                     : [`通分：${n1}/${d1} = ${n1 * d2}/${d1 * d2}，${n2}/${d2} = ${n2 * d1}/${d1 * d2}`, `分子${op === '+' ? '相加' : '相减'}得 ${num}/${den}，约分后是 ${fracStr(sn, sd)}`]);
@@ -528,9 +571,11 @@
                 level: lv,
                 skill: boss ? 'frac-mixed' : (op === '+' ? 'frac-add' : 'frac-sub'),
                 boss,
-                hint: sameDen
-                    ? '分母相同，只把分子相加减，分母不变'
-                    : '分母不同，先通分再加减，最后别忘了约分',
+                hint: boss
+                    ? '三个分数分母相同，只把分子相加，最后别忘了约分'
+                    : (sameDen
+                        ? '分母相同，只把分子相加减，分母不变'
+                        : '分母不同，先化成同分母再加减，最后别忘了约分'),
                 explain: `${prompt.replace(' = ?', '')} = ${fracStr(sn, sd)}（${steps.join('；')}）`,
                 steps,
                 choices: picked
@@ -539,7 +584,7 @@
 
         function makePercent(lv) {
             const p = pick([10, 20, 25, 50, 75, 100]);
-            const base = pick([40, 60, 80, 100, 120, 200, 400]);
+            const base = pick([40, 60, 80, 100, 120, 200]);
             const ans = round2(base * p / 100);
             const prompt = `${base} 的 ${p}% = ?`;
             return {

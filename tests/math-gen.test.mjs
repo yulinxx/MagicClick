@@ -191,3 +191,51 @@ test('数学题：九九乘法表随机抽题、1–9 口诀且选项唯一', ()
     // 题量高于 45 条口诀时仍能继续生成
     assert.equal(gen.buildMulTablePool(50).length, 50);
 });
+
+test('数学题：小数与分数控制在小学/初中口算范围', () => {
+    const gen = loadMathGen();
+    const gcd = (a, b) => {
+        let x = Math.abs(a), y = Math.abs(b);
+        while (y) { const t = x % y; x = y; y = t; }
+        return x || 1;
+    };
+    const lcm = (a, b) => Math.abs(a * b) / gcd(a, b);
+    const decimals = (n) => {
+        const s = String(Math.abs(Number(n)));
+        return s.includes('.') ? s.split('.')[1].length : 0;
+    };
+
+    // 4 级：最多一位小数；乘法只到“20 以内 × 一位整数”，除法商不超过 9
+    for (let i = 0; i < 300; i++) {
+        const q = gen.makeQuestion(4);
+        assert.ok(decimals(q.a) <= 1 && decimals(q.b) <= 1 && decimals(q.ans) <= 1,
+            `小数位数受控: ${q.prompt}`);
+        if (q.op === '×') {
+            assert.ok(Math.abs(q.a) <= 20.9, `乘法不出现大数: ${q.prompt}`);
+            assert.ok(q.b >= 2 && q.b <= 9);
+        } else if (q.op === '÷') {
+            assert.ok(q.b >= 2 && q.b <= 9);
+            assert.ok(Math.abs(q.ans) <= 9, `除法商受控: ${q.prompt}`);
+        } else {
+            assert.ok(Math.abs(q.a) <= 99.9 && Math.abs(q.b) <= 99.9,
+                `加减法在 100 以内: ${q.prompt}`);
+        }
+    }
+
+    // 天平题即使 4 级也只做整数四则，不叠加负数/多位小数
+    for (let i = 0; i < 50; i++) {
+        const q = gen.makeQuestion(4, { form: 'balance' });
+        assert.match(q.answer, /^-?\d+$/, `天平答案为整数: ${q.prompt}`);
+    }
+
+    // 5 级分数：真分数结果，分母只使用小分母或好通分组合
+    for (let i = 0; i < 300; i++) {
+        const q = gen.makeQuestion(5);
+        if (!q.answerFrac) continue;
+        assert.ok(q.answerFrac[0] > 0 && q.answerFrac[0] < q.answerFrac[1], `结果为真分数: ${q.prompt}`);
+        const dens = [q.d1, q.d2, q.d3].filter(Boolean);
+        dens.forEach(d => assert.ok([2, 3, 4, 5, 6, 8, 9, 10, 12].includes(d), `分母在常见范围: ${q.prompt}`));
+        if (q.d3) assert.equal(q.d3, q.d1, 'Boss 使用同分母，避免三分母通分');
+        assert.ok(lcm(q.d1, q.d2) <= 12, `通分公倍数不超过 12: ${q.prompt}`);
+    }
+});
