@@ -160,6 +160,23 @@
                 mathLevels: levels,
                 items: []
             }];
+            out.push({
+                id: 'zh-math-mul',
+                key: 'numbers',
+                lang: 'math',
+                name: '九九乘法表',
+                icon: '✖️',
+                emoji: '✖️',
+                type: 'math',
+                playType: 'math',
+                generator: 'math',
+                mulTableMode: true,
+                badge: '1–9 随机抽题',
+                totalLevels: 1,
+                levels: [{ level: 1, name: '随机练习', anchor: '1–9 乘法口诀', count: 15 }],
+                mathLevels: [{ level: 1, name: '随机练习', anchor: '1–9 乘法口诀', count: 15 }],
+                items: []
+            });
             const daily = (typeof progress.getMathDaily === 'function')
                 ? progress.getMathDaily(todayKey()) : null;
             out.push({

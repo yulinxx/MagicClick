@@ -267,6 +267,24 @@ const PAGE_HELPERS = `window.__ftest = {
     card.click();
     return true;
   },
+  mathInfo() {
+    const st = App.get('state');
+    const topic = st.get('currentTopic') || {};
+    const q = st.get('mathQuestion') || null;
+    return {
+      mode: st.get('currentMode'),
+      active: st.get('gameActive'),
+      topicId: topic.id,
+      targetTotal: st.get('targetTotal'),
+      poolSize: Array.isArray(topic.items) ? topic.items.length : 0,
+      question: q ? {
+        text: q.text, a: q.a, b: q.b, ans: q.ans,
+        mulTable: !!q.mulTable, promptSpeak: q.promptSpeak
+      } : null,
+      choiceCount: (st.get('mathChoices') || []).length,
+      display: (document.getElementById('target-text') || {}).textContent || ''
+    };
+  },
   fighterInfo() {
     const st = App.get('state');
     const sw = document.getElementById('order-style-switch');
@@ -324,6 +342,24 @@ async function main() {
         await cdp.eval(`document.getElementById('btn-zh').click()`); await sleep(150);
         check('首页「中文」按钮可进入中文菜单', (await cdp.eval(`document.querySelector('.screen.active')?.id`)) === 'language-menu' && (await cdp.eval(`App.get('state').get('language')`)) === 'zh', { active: await cdp.eval(`document.querySelector('.screen.active')?.id`), lang: await cdp.eval(`App.get('state').get('language')`) });
         await cdp.eval(`App.get('ui').goHome()`); await sleep(120);
+
+        // ---- 0b. 数学：九九乘法表选项卡 ----
+        await cdp.eval(`App.get('ui').showLanguageMenu('math')`); await sleep(150);
+        const hasMulCard = await cdp.eval(`[...document.querySelectorAll('.topic-card .topic-name')].some(n => n.textContent.includes('九九乘法表'))`);
+        check('数学菜单新增「九九乘法表」选项卡', hasMulCard === true, { hasMulCard });
+
+        const clickedMul = await cdp.eval(`__ftest.enterByCard('math', '九九乘法表')`);
+        await sleep(600);
+        const mulInfo = await cdp.eval('__ftest.mathInfo()');
+        check('九九乘法表：随机 1–9 乘法题，每局至少 15 题',
+            clickedMul === true && mulInfo.mode === 'math' && mulInfo.active === true
+            && mulInfo.topicId === 'zh-math-mul' && mulInfo.targetTotal >= 15
+            && mulInfo.poolSize >= 15 && mulInfo.question && mulInfo.question.mulTable
+            && mulInfo.question.a >= 1 && mulInfo.question.a <= 9
+            && mulInfo.question.b >= 1 && mulInfo.question.b <= 9
+            && mulInfo.question.ans === mulInfo.question.a * mulInfo.question.b
+            && mulInfo.choiceCount === 4,
+            mulInfo);
 
         // ---- 1. 模式解析 ----
         const ids = await cdp.eval('__ftest.resolveIds()');

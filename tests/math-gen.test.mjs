@@ -160,3 +160,34 @@ test('数学题：随机级在 5 级内混题且题面不重复', () => {
     assert.equal(new Set(pool.map(q => q.text)).size, 40);
     pool.forEach(q => assert.ok(q.level >= 1 && q.level <= 5));
 });
+
+test('数学题：九九乘法表随机抽题、1–9 口诀且选项唯一', () => {
+    const gen = loadMathGen();
+    const pool = gen.buildMulTablePool(24);
+    assert.equal(pool.length, 24);
+    assert.equal(new Set(pool.map(q => q.text)).size, 24, '同一局不应出现重复口诀');
+    pool.forEach(q => {
+        assert.equal(q.mulTable, true);
+        assert.equal(q.op, '×');
+        assert.equal(q.skill, 'mul');
+        assert.ok(q.a >= 1 && q.a <= 9, '第一个因数在 1–9');
+        assert.ok(q.b >= 1 && q.b <= 9, '第二个因数在 1–9');
+        assert.ok(q.a <= q.b, '按九九乘法表取 a ≤ b');
+        assert.equal(q.answerValue, q.a * q.b);
+        assert.equal(q.choices.length, 4);
+        assert.equal(new Set(q.choices.map(c => c.text)).size, 4, '选项不能重复');
+        assert.ok(q.choices.some(c => gen.isCorrect(q, c)), '必须包含正确答案');
+        assert.ok(!q.promptSpeak.includes(String(q.answer)), '朗读只报题面，不能报出答案');
+    });
+
+    // 每次练习重新洗牌抽题
+    const first = new Set(pool.map(q => q.text));
+    let reshuffled = false;
+    for (let i = 0; i < 5 && !reshuffled; i++) {
+        reshuffled = gen.buildMulTablePool(24).some(q => !first.has(q.text));
+    }
+    assert.ok(reshuffled, '每次进入应重新随机抽取口诀');
+
+    // 题量高于 45 条口诀时仍能继续生成
+    assert.equal(gen.buildMulTablePool(50).length, 50);
+});

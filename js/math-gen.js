@@ -603,6 +603,56 @@
             return makeArithmetic(lv, opts);
         }
 
+        // ================= 九九乘法表 =================
+        const MUL_MAX = 9;
+
+        /** 一道 1–9 乘法口诀题；题面与语音只报当前算式，不报答案 */
+        function makeMulTableQuestion(a, b) {
+            const x = clamp(Number(a) || 1, 1, MUL_MAX);
+            const y = clamp(Number(b) || 1, 1, MUL_MAX);
+            const ans = x * y;
+            const prompt = `${x} × ${y} = ?`;
+            return {
+                id: `math-mul-${x}x${y}-${Date.now()}-${randInt(1000, 9999)}`,
+                key: `mul:${x}x${y}`,
+                text: prompt,
+                prompt,
+                promptSpeak: `${readZh(x)}乘${readZh(y)}等于几`,
+                answer: String(ans),
+                answerValue: ans,
+                a: x, b: y, op: '×', ans, level: 1,
+                skill: 'mul',
+                mulTable: true,
+                hint: '想一想对应的乘法口诀',
+                explain: `${x} × ${y} = ${ans}`,
+                choices: buildNumericChoices(ans, { op: '×', a: x, b: y })
+            };
+        }
+
+        /**
+         * 九九乘法表随机题池：从 45 条口诀（a ≤ b，1–9）中洗牌抽取。
+         * 每局重新洗牌；题量超过 45 时循环复用，保证练习可继续。
+         */
+        function buildMulTablePool(count) {
+            const n = Math.max(1, Number(count) || 15);
+            const pairs = [];
+            for (let a = 1; a <= MUL_MAX; a++) {
+                for (let b = a; b <= MUL_MAX; b++) pairs.push([a, b]);
+            }
+            shuffle(pairs);
+            const out = [];
+            let idx = 0;
+            while (out.length < n) {
+                if (idx >= pairs.length) {
+                    shuffle(pairs);
+                    idx = 0;
+                }
+                const [a, b] = pairs[idx++];
+                out.push(makeMulTableQuestion(a, b));
+            }
+            return out;
+        }
+
         /**
          * 错题星球题池：优先按到期时间排序，直接复用错题快照。
          * 旧版本错题没有 question 快照时跳过，不阻塞复习。
@@ -644,6 +694,7 @@
         exports.readFraction = readFraction;
         exports.makeQuestion = makeQuestion;
         exports.buildPool = buildPool;
+        exports.buildMulTablePool = buildMulTablePool;
         exports.buildReviewPool = buildReviewPool;
         exports.isCorrect = isCorrect;
         exports.simplify = simplify;
