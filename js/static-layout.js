@@ -34,6 +34,13 @@
 
         function game() { return App.get('game'); }
 
+        /** 当前皮肤：静态泡泡的无图词条要用同一套默认图标 */
+        function currentSkin() {
+            const config = App.get('config');
+            const skins = (config && config.SKINS) || [];
+            return skins.find(s => s.id === state.get('currentSkin')) || skins[0] || null;
+        }
+
         function isBusy() {
             if (!state.get('gameActive') || state.get('paused')) return true;
             const g = game();
@@ -282,12 +289,15 @@
             el.className = 'static-bubble';
             el.dataset.itemText = displayText;
 
-            if (!modes.shouldSkipEmoji(item) && item.emoji) {
+            const emoji = modes.shouldSkipEmoji(item)
+                ? ''
+                : visuals.resolveCarrierEmoji(item, (currentSkin() || {}).flying);
+            if (emoji) {
                 const emojiEl = document.createElement('span');
                 emojiEl.className = 'static-bubble-emoji';
-                const carrier = visuals.renderCarrier(item.emoji);
+                const carrier = visuals.renderCarrier(emoji);
                 if (carrier) emojiEl.innerHTML = carrier;
-                else emojiEl.textContent = item.emoji;
+                else emojiEl.textContent = emoji;
                 el.appendChild(emojiEl);
             }
 

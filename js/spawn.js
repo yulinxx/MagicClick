@@ -493,8 +493,8 @@
         exports.spawnFlyingOne = function (item, duration, skin, laneY, visualH, options) {
             const displayText = modes.getDisplayText(item);
             const noEmoji = modes.shouldSkipEmoji(item);
-            // 显式空字符串表示该词条不配图（抽象概念），不得回退为皮肤 emoji
-            const emoji = noEmoji ? '' : (item.emoji != null ? item.emoji : utils.randPick(skin.flying));
+            // emoji 为空（部分汉字/词语）时回退到皮肤默认图标，避免泡泡没有图标
+            const emoji = noEmoji ? '' : App.get('visuals').resolveCarrierEmoji(item, skin && skin.flying);
 
             const flying = document.createElement('div');
             flying.className = 'flying-item';

@@ -150,3 +150,32 @@ test('progress: 通关后失败不会清除 cleared', () => {
     exportsObj.recordResult('zh-chars-lv1', { percent: 10, pass: false });
     assert.equal(stateData.levelCleared['zh-chars-lv1'], true, '一旦通关永久保留');
 });
+
+// ===== 泡泡载体图标回退 =====
+function loadVisuals() {
+    const reg = {};
+    const win = {};
+    const App = {
+        register(n, f) { reg[n] = f; },
+        get() { return {}; }
+    };
+    const src = fs.readFileSync(path.join(ROOT, 'js', 'visuals.js'), 'utf-8');
+    new Function('App', 'window', src)(App, win);
+    const exportsObj = {};
+    reg.visuals(exportsObj, App);
+    return exportsObj;
+}
+
+test('泡泡载体：词条没有 emoji 时回退默认图标', () => {
+    const visuals = loadVisuals();
+    const skinPool = ['🚀', '🛸'];
+    assert.equal(visuals.resolveCarrierEmoji({ text: '山', emoji: '⛰️' }, skinPool), '⛰️');
+    for (let i = 0; i < 12; i++) {
+        const empty = visuals.resolveCarrierEmoji({ text: '山', emoji: '' }, skinPool);
+        assert.ok(skinPool.includes(empty), '空 emoji 应回退皮肤图标池');
+        const missing = visuals.resolveCarrierEmoji({ text: '山' }, skinPool);
+        assert.ok(skinPool.includes(missing), '缺失 emoji 应回退皮肤图标池');
+    }
+    assert.ok(visuals.resolveCarrierEmoji({ text: '山', emoji: '' }), '没有皮肤池时使用通用默认图标');
+    assert.equal(visuals.resolveCarrierEmoji(null, skinPool), '');
+});

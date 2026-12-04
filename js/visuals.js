@@ -282,6 +282,25 @@
         return TWEMOJI_MAP[key] || TWEMOJI_MAP_PLAIN[key.replace(/\uFE0F/g, '')] || '';
     }
 
+    // 数据里没有配图的词条（部分汉字/词语的 emoji 是空字符串）用这组图标兜底。
+    // 优先使用调用方传入的皮肤图标池（skin.flying），没有时退回学习主题图标。
+    var DEFAULT_CARRIER_EMOJIS = ['📖', '✏️', '💡', '🌟', '📚'];
+    var _fallbackEmojiIdx = 0;
+
+    function pickFallbackEmoji(pool) {
+        var list = [];
+        if (Array.isArray(pool)) {
+            for (var i = 0; i < pool.length; i++) {
+                if (pool[i]) list.push(pool[i]);
+            }
+        }
+        if (!list.length) list = DEFAULT_CARRIER_EMOJIS;
+        // 轮转而不是纯随机：同一批泡泡默认图标分布均匀，也不会连续重复
+        var picked = list[_fallbackEmojiIdx % list.length];
+        _fallbackEmojiIdx++;
+        return picked;
+    }
+
     App.register('visuals', function (exports) {
         /** 渐变 id 计数器 — 同屏多个载体必须使用不同 id */
         let _uid = 0;
@@ -299,6 +318,20 @@
 
         /** 映射表条目数（供自检/验证脚本使用） */
         exports.assetCount = Object.keys(TWEMOJI_MAP).length;
+
+        /**
+         * 解析词条在泡泡上使用的图标。
+         * 有 emoji 直接用；emoji 为空或缺失时回退到皮肤图标池 / 通用默认图标，
+         * 避免部分汉字、词语等题目只剩文字、没有泡泡图标。
+         * @param {{emoji?: string}} item
+         * @param {string[]} [fallbackPool] 默认图标池（通常传当前皮肤的 flying）
+         * @returns {string}
+         */
+        exports.resolveCarrierEmoji = function (item, fallbackPool) {
+            if (!item) return '';
+            if (item.emoji) return item.emoji;
+            return pickFallbackEmoji(fallbackPool);
+        };
 
         /**
          * 单行文字「测量后定字号」：把文字宽度压进可用宽度，结果写入 CSS 变量。
