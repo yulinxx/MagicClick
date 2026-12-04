@@ -197,7 +197,15 @@
             const hintToggle = document.getElementById('hint-toggle');
             if (hintToggle) {
                 hintToggle.addEventListener('change', e => {
-                    try { state.savePref('showHintAlways', e.target.checked); } catch (err) { console.error(err); }
+                    try {
+                        state.savePref('showHintAlways', e.target.checked);
+                        const game = App.get('game');
+                        if (state.get('gameActive') && ['static-order', 'build'].includes(state.get('currentMode'))) {
+                            game?.updateTargetDisplay?.();
+                            if (e.target.checked) game?.showHint?.();
+                            else game?.hideHint?.();
+                        }
+                    } catch (err) { console.error(err); }
                 });
             }
 

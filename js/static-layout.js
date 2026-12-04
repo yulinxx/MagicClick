@@ -59,7 +59,10 @@
         }
 
         function isVisible(el) {
-            return !!(el && el.offsetParent !== null);
+            if (!el || !el.isConnected) return false;
+            const cs = getComputedStyle(el);
+            // fixed 元素的 offsetParent 通常为 null，不能用它判断底部浮栏是否可见。
+            return cs.display !== 'none' && cs.visibility !== 'hidden' && el.getClientRects().length > 0;
         }
 
         /** 顶部实际占用：header、静态点选题面、「换一个」按钮，取最低下沿 */
@@ -74,20 +77,22 @@
             return bottom + 12;
         }
 
-        /** 底部实际占用：模式提示、皮肤角标，取最高上沿 */
+        /** 底部实际占用：模式提示、呈现方式/级数开关、皮肤角标，取最高上沿 */
         function measureBottomEdge(stageRect, vh) {
             let edge = vh - 10;
-            const hint = document.querySelector('.mode-hint');
-            if (isVisible(hint)) {
-                const r = hint.getBoundingClientRect();
-                if (r.height > 0) edge = Math.min(edge, r.top - stageRect.top - 10);
-            }
-            const badge = utils.$('skin-badge');
-            if (isVisible(badge)) {
-                const r = badge.getBoundingClientRect();
+            const bottomEls = [
+                document.querySelector('.mode-hint'),
+                utils.$('order-style-switch'),
+                utils.$('level-switch'),
+                utils.$('skin-badge')
+            ];
+            bottomEls.forEach(el => {
+                if (!isVisible(el)) return;
+                const r = el.getBoundingClientRect();
                 if (r.height > 0) edge = Math.min(edge, r.top - stageRect.top - 8);
-            }
-            return Math.max(edge, 120);
+            });
+            // 只保留 1px 的数学下限；真实空间不足时由降档/减干扰项兜底，不能再虚报 120px。
+            return Math.max(1, edge);
         }
 
         /** 在给定区域内选择行列组合，使单元格最小边最大（避免硬编码列数） */
@@ -123,7 +128,8 @@
         }
 
         function isShortViewport() {
-            return window.innerHeight <= 430;
+            // 520px 覆盖常见手机横屏，以及无头浏览器约 470px 的默认内容高度。
+            return window.innerHeight <= 520;
         }
 
         /** 用主题里“最宽/最高”的条目做确定性档位评估，避免干扰项随机导致档位跳动 */
@@ -163,11 +169,7 @@
             if (!isActiveMode(mode) || !_layer || !_layer.isConnected) return;
             if (mode === 'static-find' && _findCtx) layoutFindBatch(_findCtx);
             else if (mode === 'static-order') {
-                if (_tapCtx) {
-                    settleTapTier(_tapCtx);
-                    resizeTapSlots(_tapCtx);
-                    layoutTapBoard(_tapCtx);
-                }
+                if (_tapCtx) fitTapBoard(_tapCtx);
                 else if (_orderCtx) layoutOrderTokens(_orderCtx);
             }
         };
@@ -233,8 +235,7 @@
         exports.stop = function () {
             clearLayerDom();
             const gs = utils.$('game-screen');
-            gs?.classList.remove('static-order-mode');
-            gs?.classList.remove('static-find-mode');
+            gs?.classList.remove('static-order-mode', 'static-find-mode', 'order-hint-visible');
             if (_layer && _layer.parentNode) _layer.parentNode.removeChild(_layer);
             _layer = null;
             if (_resizeTimer) { clearTimeout(_resizeTimer); _resizeTimer = null; }
@@ -393,7 +394,9 @@
             const areaWidth = Math.max(120, vw - 20);
             const areaTop = measureTopEdge(stageRect);
             const areaBottom = measureBottomEdge(stageRect, vh);
-            const areaHeight = Math.max(120, areaBottom - areaTop);
+            // 不能给 areaHeight 设 120px 下限：矮屏实际可用高度可能不足 100px，
+            // 虚增高度会让整行按错误中心摆放，直接压到下方提示条。
+            const areaHeight = Math.max(1, areaBottom - areaTop);
             const tiers = textTiers();
             const lowest = tiers[tiers.length - 1];
             const minTouch = minTouchTarget();
@@ -603,7 +606,7 @@
 
             // ---- token 层（先建 token，才能按真实文字宽度决定槽位大小）----
             const panel = document.createElement('div');
-            panel.className = 'static-order-panel';
+            panel.className = 'static-order-panel' + (isShortViewport() ? ' short-screen' : '');
             panel.id = 'static-order-panel';
 
             const slotsWrap = document.createElement('div');
@@ -766,18 +769,86 @@
             ctx.tier = tiers[tiers.length - 1];
         }
 
-        /** 按降档后的最终 token 尺寸回收槽位占位（不改变已放槽的 token） */
+        /**
+         * 按降档后的最终 token 尺寸回收槽位占位（不改变已放槽的 token）。
+         * 长句（如 7 言诗）在窄屏上若沿用 token 宽度，槽位会换行成 2~3 行，
+         * 把候选字池挤出屏幕/压到底部开关下面。这里优先把槽位压成一行：
+         * 按槽数均分面板可用宽度，窄槽同步缩小内边距与字号。
+         */
         function resizeTapSlots(ctx) {
             if (!ctx || !ctx.slots || !ctx.tokens) return;
             const baseW = ctx.baseSlotW || 48;
             const baseH = ctx.baseSlotH || 52;
+            const short = isShortViewport();
+            const wrap = ctx.slots[0] && ctx.slots[0].parentElement;
+            const n = ctx.slots.length;
+            // 面板内容宽：优先用 slots 容器自身宽度（块级/flex 子项可能收缩），
+            // 回退到面板宽减去左右 padding。
+            let avail = 0;
+            if (wrap) avail = wrap.clientWidth;
+            const panel = ctx.panel;
+            if ((!avail || avail < 40) && panel) {
+                const cs = getComputedStyle(panel);
+                avail = panel.clientWidth - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0);
+            }
+            const gap = 6;
+            const perSlot = n > 0 && avail > 0 ? (avail - gap * (n - 1)) / n : Infinity;
+            // 低于该宽度就不再硬压（英文长单词需要更宽），允许自然换行，
+            // 但仍通过下面的 compact 样式尽量节省高度。
+            const forceSingleRow = perSlot >= 30;
+            const compact = perSlot <= 52;
+            if (panel) {
+                panel.classList.toggle('slots-compact', compact);
+                panel.classList.toggle('short-screen', short);
+            }
+            if (ctx.board) ctx.board.classList.toggle('tap-compact', compact || short);
             ctx.slots.forEach((slot, i) => {
                 const text = ctx.expectedTexts[i];
                 const twin = ctx.tokens.find(t => t.dataset.text === text && !t._used);
-                if (!twin) return;
-                slot.style.minWidth = Math.max(baseW, Math.round(twin.offsetWidth) + 12) + 'px';
-                slot.style.minHeight = Math.max(baseH, Math.round(twin.offsetHeight) + 8) + 'px';
+                const twinW = twin ? Math.round(twin.offsetWidth) + 12 : baseW;
+                const wantW = Math.max(baseW, twinW);
+                if (forceSingleRow && isFinite(perSlot)) {
+                    const basis = Math.max(26, Math.min(wantW, Math.floor(perSlot)));
+                    slot.style.minWidth = basis + 'px';
+                    // 长句按可用宽度压缩；短句保持内容宽度，避免一两个字被拉成整条宽。
+                    slot.style.flex = `0 1 ${basis}px`;
+                    slot.style.maxWidth = '100%';
+                } else {
+                    slot.style.minWidth = wantW + 'px';
+                    slot.style.flex = '';
+                }
+                // compact 时不能再写 66/80px 的内联高度，否则 CSS 收紧无效；
+                // 48px 仍大于儿童点按建议的 44px，且足够显示汉字与拼音。
+                if (short) {
+                    slot.style.minHeight = '46px';
+                } else if (compact) {
+                    slot.style.minHeight = '48px';
+                } else if (twin) {
+                    slot.style.minHeight = Math.max(baseH, Math.round(twin.offsetHeight) + 8) + 'px';
+                }
             });
+        }
+
+        /** 降档 → 收紧槽位 → 重排；极端小屏仍放不下时移除可选干扰项，保证答案可点 */
+        function fitTapBoard(ctx) {
+            if (!ctx || ctx.completed || ctx.lineDone) return;
+            // 先按槽数收紧面板，再判断文字档位；否则初始 66/80px 槽高会白白触发最低档。
+            resizeTapSlots(ctx);
+            settleTapTier(ctx);
+            resizeTapSlots(ctx);
+            layoutTapBoard(ctx);
+            if (!tapBoardFits(ctx) && ctx.tokens.some(t => t.dataset.answer === '0' && t.isConnected)) {
+                ctx.tokens = ctx.tokens.filter(t => {
+                    if (t.dataset.answer === '0') {
+                        t.remove();
+                        return false;
+                    }
+                    return true;
+                });
+                settleTapTier(ctx);
+                resizeTapSlots(ctx);
+                layoutTapBoard(ctx);
+            }
         }
 
         /** 重算进度面板位置与泡泡区可用范围；resize 时只重排，不动已完成进度 */
@@ -789,6 +860,7 @@
             ctx.panel.style.top = Math.round(measureTopEdge(stageRect)) + 'px';
             const panelRect = ctx.panel.getBoundingClientRect();
             const areaTop = Math.max(panelRect.bottom - stageRect.top + 12, measureTopEdge(stageRect) + 8);
+            // 极矮视口不能把区域最小高度强行抬到 120px，否则 top+bottom 会超出舞台。
             const areaBottom = measureBottomEdge(stageRect, stageRect.height);
             ctx.board.style.top = Math.round(areaTop) + 'px';
             ctx.board.style.bottom = Math.max(10, Math.round(stageRect.height - areaBottom)) + 'px';
@@ -876,7 +948,7 @@
 
             // ---- 进度槽位：按对应答案 token 预占位，移动进槽后不引起面板重排 ----
             const baseSlotW = short ? 48 : (narrow ? 56 : 72);
-            const baseSlotH = short ? 52 : (narrow ? 66 : 80);
+            const baseSlotH = short ? 46 : (narrow ? 66 : 80);
             expectedTexts.forEach((text, i) => {
                 const twin = ctx.tokens.find(t => t.dataset.text === text);
                 const minW = twin ? Math.max(baseSlotW, Math.round(twin.offsetWidth) + 12) : baseSlotW;
@@ -907,11 +979,7 @@
             ctx.baseSlotH = baseSlotH;
             applyTapScale();
             layoutTapBoard(ctx);
-            settleTapTier(ctx);
-            // 降档后按最终泡泡尺寸回收槽位占位，避免窄屏上面板过高把泡泡区挤没
-            resizeTapSlots(ctx);
-            layoutTapBoard(ctx);
-            if (!tapBoardFits(ctx)) settleTapTier(ctx);
+            fitTapBoard(ctx);
             updateCounter(ctx);
             scheduleSettleLayout();
         }
@@ -981,7 +1049,7 @@
             const short = isShortViewport();
             const narrow = window.innerWidth <= 600;
             const baseW = short ? 48 : (narrow ? 56 : 72);
-            const baseH = short ? 52 : (narrow ? 66 : 80);
+            const baseH = short ? 46 : (narrow ? 66 : 80);
             ctx.slots.forEach((slot, i) => {
                 const text = ctx.expectedTexts[i];
                 const twin = ctx.tokenEls.find(t => t.dataset.text === text);
@@ -1018,7 +1086,7 @@
             const areaWidth = Math.max(120, vw - 20);
             const areaBottom = measureBottomEdge(stageRect, vh);
             let areaTop = Math.max(panelRect.bottom - stageRect.top + 14, 120);
-            let areaHeight = Math.max(120, areaBottom - areaTop);
+            let areaHeight = Math.max(1, areaBottom - areaTop);
 
             const n = ctx.tokenEls.length;
             const maxTextW = short
@@ -1053,7 +1121,7 @@
                 updateSlotSizes(ctx);
                 panelRect = ctx.panel.getBoundingClientRect();
                 areaTop = Math.max(panelRect.bottom - stageRect.top + 14, 120);
-                areaHeight = Math.max(120, areaBottom - areaTop);
+                areaHeight = Math.max(1, areaBottom - areaTop);
                 rows = Math.ceil(n / cols);
                 cellH = Math.max(1, areaHeight / rows);
 
@@ -1080,7 +1148,7 @@
             updateSlotSizes(ctx);
             panelRect = ctx.panel.getBoundingClientRect();
             areaTop = Math.max(panelRect.bottom - stageRect.top + 14, 120);
-            areaHeight = Math.max(120, areaBottom - areaTop);
+            areaHeight = Math.max(1, areaBottom - areaTop);
             rows = Math.ceil(n / cols);
             cellH = Math.max(1, areaHeight / rows);
 
@@ -1488,6 +1556,8 @@
             // 进入下一句：进度归零只发生在这里（句已完成），不是回退
             state.set('phraseNextIdx', 0);
             const g = game();
+            // 「题面常显」下同步刷新为当前句，避免顶部一直停留在第一句
+            if (g && typeof g.updateTargetDisplay === 'function') g.updateTargetDisplay();
             const next = () => exports.renderBatch();
             if (g && typeof g.runWhenActive === 'function') g.runWhenActive(next, 700);
             else setTimeout(next, 700);

@@ -50,6 +50,23 @@
             } catch (e) {}
         };
 
+        /** 动态拼句常显题面：放在实测槽位面板下方，避免长句换行后互相遮挡 */
+        exports.positionBuildHint = function () {
+            const td = utils.$('target-display');
+            const panel = utils.$('phrase-slot-panel');
+            if (!td) return;
+            if (state.get('currentMode') !== 'build' || !state.get('showHintAlways') || !panel) {
+                td.style.top = '';
+                return;
+            }
+            const stage = utils.$('stage') || document.body;
+            const stageRect = stage.getBoundingClientRect();
+            const panelRect = panel.getBoundingClientRect();
+            if (panelRect.height > 0) {
+                td.style.top = Math.max(56, Math.round(panelRect.bottom - stageRect.top + 8)) + 'px';
+            }
+        };
+
         /** 更新顶部目标进度（⭐ 已完成 / 本局目标数） */
         exports.updateGameDisplay = function () {
             const total = state.get('targetTotal') || config.TARGET_TOTAL;
@@ -72,7 +89,9 @@
                 utils.$('game-screen')?.classList.remove('phrase-mode');
                 return;
             }
-            utils.$('game-screen')?.classList.add('phrase-mode');
+            const gs = utils.$('game-screen');
+            gs?.classList.add('phrase-mode');
+            gs?.classList.toggle('order-hint-visible', !!state.get('showHintAlways'));
             let panel = utils.$('phrase-slot-panel');
             if (!panel) {
                 panel = document.createElement('div');
@@ -106,6 +125,7 @@
             panel.appendChild(replay);
 
             if (next >= chars.length) effects.celebratePhraseCompletion();
+            requestAnimationFrame(() => exports.positionBuildHint());
         };
 
         /** 兼容旧名 */
@@ -137,6 +157,9 @@
             }
             state.set('phraseNextIdx', advancedLine ? 0 : next);
             if (game && typeof game.updatePhraseHints === 'function') game.updatePhraseHints();
+            if (advancedLine && state.get('showHintAlways') && typeof game?.updateTargetDisplay === 'function') {
+                game.updateTargetDisplay();
+            }
 
             if (advancedLine) {
                 // 换句不清零整题进度：锁定上一句、展示下一句；只报当前目标，不报其它

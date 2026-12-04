@@ -291,7 +291,7 @@ const PAGE_HELPERS = `window.__ftest = {
     return {
       mode: st.get('currentMode'),
       fighter: st.get('fighterMode'),
-      active: !!document.querySelector('#fighter-container.active'),
+      active: !!st.get('gameActive'),
       staticLayer: !!document.querySelector('#static-layer'),
       orderSwitch: sw ? getComputedStyle(sw).display : 'missing'
     };
@@ -613,42 +613,233 @@ async function main() {
             && randomAfter.items === randomBefore.items,
             { before: randomBefore, after: randomAfter });
 
-        // ---- 10.5 战斗机模式与静态玩法冲突 ----
+        // ---- 10.5 静态偏好回归（战斗机入口已下线，不应残留开关或强制动态） ----
         await cdp.eval(`App.get('state').savePref('playStyle','static'); App.get('state').savePref('orderedStyle','tap');`);
         await cdp.eval(`App.get('ui').showLanguageMenu('zh')`); await sleep(150);
-        const fighterLabelOff = await cdp.eval(`document.getElementById('fighter-mode-toggle').textContent`);
-        await cdp.eval(`document.getElementById('fighter-mode-toggle').click()`); await sleep(120);
-        const fighterLabelOn = await cdp.eval(`document.getElementById('fighter-mode-toggle').textContent`);
-        const fighterCardClicked = await cdp.eval(`__ftest.enterByCard('zh','学汉字')`);
+        const fighterEntry = await cdp.eval(`!!document.getElementById('fighter-mode-toggle')`);
+        const staticCardClicked = await cdp.eval(`__ftest.enterByCard('zh','学汉字')`);
         await sleep(1000);
-        const fighterStaticInfo = await cdp.eval(`__ftest.fighterInfo()`);
-        check('静态玩法下开战斗机：仍进入动态 find，战斗机不被静默关闭',
-            /关/.test(fighterLabelOff) && /开/.test(fighterLabelOn) && fighterCardClicked
-            && fighterStaticInfo.mode === 'find' && fighterStaticInfo.fighter === true
-            && fighterStaticInfo.active === true && fighterStaticInfo.staticLayer === false,
-            { off: fighterLabelOff, on: fighterLabelOn, clicked: fighterCardClicked, info: fighterStaticInfo });
+        const staticInfo = await cdp.eval(`__ftest.fighterInfo()`);
+        check('静态玩法：无战斗机入口残留，汉字进入 static-find',
+            fighterEntry === false && staticCardClicked
+            && staticInfo.mode === 'static-find' && staticInfo.fighter === false
+            && staticInfo.active === true && staticInfo.staticLayer === true,
+            { fighterEntry, clicked: staticCardClicked, info: staticInfo });
 
         await cdp.eval(`document.getElementById('btn-exit-game').click()`); await sleep(300);
-        await cdp.eval(`App.get('ui').showLanguageMenu('zh')`); await sleep(120);
-        await cdp.eval(`document.getElementById('fighter-mode-toggle').click()`); await sleep(120);
         const orderedCardClicked = await cdp.eval(`__ftest.enterByCard('zh','学词语')`);
         await sleep(1000);
-        const fighterOrderInfo = await cdp.eval(`__ftest.fighterInfo()`);
-        check('静态呈现下开战斗机：有序主题走动态 build，且隐藏呈现切换',
-            orderedCardClicked && fighterOrderInfo.mode === 'build' && fighterOrderInfo.fighter === true
-            && fighterOrderInfo.active === true && fighterOrderInfo.staticLayer === false
-            && fighterOrderInfo.orderSwitch === 'none',
-            { clicked: orderedCardClicked, info: fighterOrderInfo });
+        const orderedInfo = await cdp.eval(`__ftest.fighterInfo()`);
+        check('静态呈现：词语进入 static-order，呈现切换可见',
+            orderedCardClicked && orderedInfo.mode === 'static-order' && orderedInfo.fighter === false
+            && orderedInfo.active === true && orderedInfo.staticLayer === true
+            && orderedInfo.orderSwitch !== 'none',
+            { clicked: orderedCardClicked, info: orderedInfo });
 
         await cdp.eval(`document.getElementById('btn-exit-game').click()`); await sleep(300);
         const normalCardClicked = await cdp.eval(`__ftest.enterByCard('zh','学汉字')`);
         await sleep(900);
-        const normalAfterFighter = await cdp.eval(`__ftest.fighterInfo()`);
-        check('退出战斗机后静态玩法偏好保留',
-            normalCardClicked && normalAfterFighter.mode === 'static-find'
-            && normalAfterFighter.fighter === false && normalAfterFighter.staticLayer === true,
-            { clicked: normalCardClicked, info: normalAfterFighter });
+        const normalInfo = await cdp.eval(`__ftest.fighterInfo()`);
+        check('退出后静态玩法偏好保留',
+            normalCardClicked && normalInfo.mode === 'static-find'
+            && normalInfo.fighter === false && normalInfo.staticLayer === true,
+            { clicked: normalCardClicked, info: normalInfo });
         await cdp.eval(`App.get('state').savePref('playStyle','dynamic'); App.get('state').savePref('orderedStyle','tap');`);
+
+        // ---- 10.6 深色皮肤下白卡片文字必须保持高对比，底部提示不与级数按钮重叠 ----
+        const contrastInfo = await cdp.eval(`(async () => {
+            const g = App.get('game'), st = App.get('state');
+            const skins = App.get('config').SKINS || [];
+            st.savePref('playStyle','static');
+            App.get('ui').showLanguageMenu('zh');
+            await g.enterTopic(window.topicsByLanguage.zh.find(t => t.id === 'zh-chars'), { level: 1 });
+            await new Promise(r => setTimeout(r, 500));
+            const gs = document.getElementById('game-screen');
+            gs.classList.remove(...skins.map(s => 'skin-' + s.id));
+            gs.classList.add('skin-fireworks');
+            const bubble = document.querySelector('#static-layer .static-bubble');
+            const textEl = bubble && (bubble.querySelector('.hanzi-char') || bubble.querySelector('.static-bubble-text'));
+            const color = textEl ? getComputedStyle(textEl).color : '';
+            const hint = document.getElementById('mode-hint');
+            const level = document.getElementById('level-switch');
+            const hr = hint.getBoundingClientRect(), lr = level.getBoundingClientRect();
+            const overlap = !(hr.right <= lr.left || hr.left >= lr.right || hr.bottom <= lr.top || hr.top >= lr.bottom);
+            g.exitGame();
+            return { color, overlap, hintRight: Math.round(hr.right), levelLeft: Math.round(lr.left) };
+        })()`);
+        check('深色皮肤白卡片文字为深色、底部提示与级数按钮不重叠',
+            /rgb\(75, 59, 51\)/.test(contrastInfo.color) && contrastInfo.overlap === false,
+            contrastInfo);
+
+        // ---- 10.7 题面常显：拼句/排序模式默认无答案，开启后必须显示可见题面 ----
+        const hintInfo = await cdp.eval(`(async () => {
+            const g = App.get('game'), st = App.get('state');
+            st.savePref('playStyle','static'); st.savePref('orderedStyle','tap');
+            st.savePref('showHintAlways', false);
+            App.get('ui').showLanguageMenu('zh');
+            await g.enterTopic(window.topicsByLanguage.zh.find(t => t.id === 'zh-words'), { level: 1 });
+            await new Promise(r => setTimeout(r, 500));
+            const hidden = document.getElementById('target-text').textContent.trim();
+            const hiddenDisplay = getComputedStyle(document.getElementById('target-display')).display;
+            g.exitGame(); await new Promise(r => setTimeout(r, 250));
+            st.savePref('showHintAlways', true);
+            await g.enterTopic(window.topicsByLanguage.zh.find(t => t.id === 'zh-words'), { level: 1 });
+            await new Promise(r => setTimeout(r, 500));
+            const shown = document.getElementById('target-text').textContent.trim();
+            const targetDisplay = document.getElementById('target-display');
+            const shownBox = targetDisplay.getBoundingClientRect();
+            const panel = document.querySelector('.tap-progress-panel').getBoundingClientRect();
+            const order = App.get('staticModes').getOrderData();
+            const visible = shownBox.width > 0 && shownBox.height > 0
+                && getComputedStyle(targetDisplay).display !== 'none'
+                && getComputedStyle(document.getElementById('target-text')).opacity !== '0';
+            const separated = shownBox.bottom <= panel.top + 2;
+            const toggle = document.getElementById('hint-toggle');
+            toggle.checked = false;
+            toggle.dispatchEvent(new Event('change', { bubbles: true }));
+            await new Promise(r => setTimeout(r, 300));
+            const immediateHidden = getComputedStyle(targetDisplay).display === 'none';
+            toggle.checked = true;
+            toggle.dispatchEvent(new Event('change', { bubbles: true }));
+            await new Promise(r => setTimeout(r, 300));
+            const immediateBox = targetDisplay.getBoundingClientRect();
+            const immediatePanel = document.querySelector('.tap-progress-panel').getBoundingClientRect();
+            const immediateShown = immediateBox.width > 0 && immediateBox.height > 0
+                && immediateBox.bottom <= immediatePanel.top + 2;
+            g.exitGame();
+            st.savePref('showHintAlways', false);
+            return { hidden, hiddenDisplay,
+                shown, expected: order && order.expected.join(''), visible, separated,
+                immediateHidden, immediateShown,
+                targetBottom: Math.round(shownBox.bottom), panelTop: Math.round(panel.top) };
+        })()`);
+        check('题面常显：排序模式默认隐藏，开启后可见且不与槽位面板重叠',
+            hintInfo.hidden === '' && hintInfo.hiddenDisplay === 'none'
+            && hintInfo.shown.length >= 2 && hintInfo.expected && hintInfo.shown === hintInfo.expected
+            && hintInfo.visible === true && hintInfo.separated === true
+            && hintInfo.immediateHidden === true && hintInfo.immediateShown === true,
+            hintInfo);
+
+        // ---- 10.8 iPhone SE 窄屏：七言诗候选字不得被底部呈现方式开关遮挡 ----
+        await cdp.send('Emulation.setDeviceMetricsOverride', { width: 320, height: 568, deviceScaleFactor: 2, mobile: true });
+        const smallScreenInfo = await cdp.eval(`(async () => {
+            const g = App.get('game'), st = App.get('state'), sm = App.get('staticModes');
+            st.savePref('playStyle','static'); st.savePref('orderedStyle','tap');
+            st.savePref('showHintAlways', true);
+            App.get('ui').showLanguageMenu('zh');
+            const base = window.topicsByLanguage.zh.find(t => t.id === 'zh-poems');
+            const seven = base.items.find(it => (it.lines || []).some(line => String(line).length === 7));
+            const topic = Object.assign({}, base, { items: [seven] });
+            await g.enterTopic(topic);
+            await new Promise(r => setTimeout(r, 650));
+
+            function measure() {
+                const sw = document.getElementById('order-style-switch').getBoundingClientRect();
+                const tokens = [...document.querySelectorAll('.tap-token:not(.used)')].map(el => {
+                    const r = el.getBoundingClientRect();
+                    return { text: el.dataset.text, top: r.top, bottom: r.bottom, left: r.left, right: r.right, width: r.width, height: r.height };
+                });
+                const hint = document.getElementById('target-display').getBoundingClientRect();
+                const panel = document.querySelector('.tap-progress-panel').getBoundingClientRect();
+                return {
+                    expected: sm.getOrderData().expected.join(''),
+                    lineIdx: sm.getOrderData().lineIdx,
+                    hintText: document.getElementById('target-text').textContent.trim(),
+                    hintVisible: hint.width > 0 && hint.height > 0,
+                    hintSeparated: hint.bottom <= panel.top + 2,
+                    covered: tokens.filter(r => r.bottom > sw.top && r.top < sw.bottom && r.right > sw.left && r.left < sw.right).map(r => r.text),
+                    out: tokens.filter(r => r.left < -1 || r.right > 321 || r.top < 0 || r.bottom > 569).map(r => r.text),
+                    tooSmall: tokens.filter(r => r.width < 44 || r.height < 44).map(r => r.text)
+                };
+            }
+            const first = measure();
+            // 完成第一句，验证“已完成诗句”增加面板高度后，第二句仍然安全。
+            for (let i = 0; i < 7; i++) {
+                const d = sm.getOrderData();
+                const idx = Number(st.get('phraseNextIdx') || 0);
+                const el = [...document.querySelectorAll('.tap-token:not(.used)')].find(x => x.dataset.text === d.expected[idx]);
+                if (!el) throw new Error('small-screen missing token: ' + d.expected[idx]);
+                el.click();
+                await new Promise(r => setTimeout(r, 45));
+            }
+            await new Promise(r => setTimeout(r, 900));
+            const second = measure();
+            g.exitGame();
+            st.savePref('showHintAlways', false);
+            return { first, second };
+        })()`);
+        check('320×568 七言诗：候选字无越界/遮挡，点按尺寸足够，常显题面随诗句更新',
+            smallScreenInfo.first.expected.length === 7
+            && smallScreenInfo.first.hintText === smallScreenInfo.first.expected
+            && smallScreenInfo.first.hintVisible && smallScreenInfo.first.hintSeparated
+            && smallScreenInfo.first.covered.length === 0 && smallScreenInfo.first.out.length === 0
+            && smallScreenInfo.first.tooSmall.length === 0
+            && smallScreenInfo.second.lineIdx === 1
+            && smallScreenInfo.second.hintText === smallScreenInfo.second.expected
+            && smallScreenInfo.second.hintText !== smallScreenInfo.first.hintText
+            && smallScreenInfo.second.hintVisible && smallScreenInfo.second.hintSeparated
+            && smallScreenInfo.second.covered.length === 0 && smallScreenInfo.second.out.length === 0
+            && smallScreenInfo.second.tooSmall.length === 0,
+            smallScreenInfo);
+        // ---- 10.9 手机横屏：静态点选不能压到提示条/级数按钮 ----
+        await cdp.send('Emulation.setDeviceMetricsOverride', { width: 667, height: 375, deviceScaleFactor: 2, mobile: true });
+        const landscapeFind = await cdp.eval(`(async () => {
+            const g = App.get('game'), st = App.get('state');
+            st.savePref('playStyle','static');
+            await __ftest.enter('zh','zh-chars');
+            await new Promise(r => setTimeout(r, 650));
+            const hint = document.getElementById('mode-hint').getBoundingClientRect();
+            const level = document.getElementById('level-switch').getBoundingClientRect();
+            const bubbles = [...document.querySelectorAll('#static-layer .static-bubble')].map(el => {
+                const r = el.getBoundingClientRect();
+                const hit = c => !!c && r.bottom > c.top && r.top < c.bottom && r.right > c.left && r.left < c.right;
+                return {
+                    width: Math.round(r.width), height: Math.round(r.height),
+                    out: r.left < -1 || r.right > 668 || r.top < 0 || r.bottom > 376,
+                    hint: hit(hint), level: hit(level)
+                };
+            });
+            g.exitGame();
+            return { count: bubbles.length, bad: bubbles.filter(b => b.out || b.hint || b.level), bubbles };
+        })()`);
+        check('667×375 横屏点选：泡泡不越界、不压提示条/级数按钮',
+            landscapeFind.count >= 4 && landscapeFind.bad.length === 0,
+            { count: landscapeFind.count, bad: landscapeFind.bad });
+        await cdp.send('Emulation.clearDeviceMetricsOverride');
+
+        // ---- 10.10 动态拼一拼：题面常显同样有效，且定位在槽位面板下方 ----
+        const buildHintInfo = await cdp.eval(`(async () => {
+            const g = App.get('game'), st = App.get('state');
+            st.savePref('playStyle','dynamic'); st.savePref('orderedStyle','dynamic'); st.savePref('showHintAlways',false);
+            await __ftest.enter('zh','zh-words');
+            await new Promise(r => setTimeout(r, 600));
+            const td = document.getElementById('target-display');
+            const toggle = document.getElementById('hint-toggle');
+            const hiddenDisplay = getComputedStyle(td).display;
+            toggle.checked = true;
+            toggle.dispatchEvent(new Event('change', { bubbles: true }));
+            await new Promise(r => setTimeout(r, 350));
+            const panel = document.getElementById('phrase-slot-panel');
+            const tr = td.getBoundingClientRect(), pr = panel.getBoundingClientRect();
+            const chars = (st.get('phraseChars') || []).join('');
+            const shown = document.getElementById('target-text').textContent.trim();
+            const visible = tr.width > 0 && tr.height > 0 && getComputedStyle(td).display !== 'none';
+            const belowPanel = tr.top >= pr.bottom - 2 && tr.left >= pr.left - 2;
+            toggle.checked = false;
+            toggle.dispatchEvent(new Event('change', { bubbles: true }));
+            await new Promise(r => setTimeout(r, 300));
+            const immediateHidden = getComputedStyle(td).display === 'none';
+            g.exitGame();
+            st.savePref('showHintAlways', false);
+            st.savePref('playStyle','static');
+            return { mode: st.get('currentMode'), hiddenDisplay, shown, chars, visible, belowPanel, immediateHidden,
+                targetTop: Math.round(tr.top), panelBottom: Math.round(pr.bottom) };
+        })()`);
+        check('动态拼一拼：常显当前词句，不遮挡槽位，开关即时生效',
+            buildHintInfo.mode === 'build' && buildHintInfo.hiddenDisplay === 'none'
+            && buildHintInfo.shown === buildHintInfo.chars && buildHintInfo.visible && buildHintInfo.belowPanel
+            && buildHintInfo.immediateHidden,
+            buildHintInfo);
 
         // ---- 11. 控制台零错误 ----
         check('控制台零错误', cdp.errors.length === 0, cdp.errors);

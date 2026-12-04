@@ -52,6 +52,27 @@ test('数据质量: 拼音无 "*", 不重复填充', () => {
     }
 });
 
+test('拼音分级：各级内容不重复，且覆盖声母/韵母/整体认读', () => {
+    const levels = manifest.languages.zh.topics.pinyin.levels.map(lv => {
+        const d = JSON.parse(fs.readFileSync(path.join(DATA, lv.file), 'utf-8'));
+        return new Set(d.items.map(it => it.text));
+    });
+    // 相邻等级不应是同一批卡片的复制
+    for (let i = 1; i < levels.length; i++) {
+        const prev = [...levels[i - 1]];
+        const overlap = prev.filter(x => levels[i].has(x)).length;
+        assert.ok(overlap < prev.length / 2, `L${i} 与 L${i + 1} 重复过多（${overlap}/${prev.length}）`);
+    }
+    assert.ok(levels[0].has('b') && levels[0].has('a'), 'L1 含声母与单韵母');
+    assert.ok(levels[1].has('ai') && levels[1].has('an'), 'L2 含复韵母与前鼻韵母');
+    assert.ok(levels[2].has('ang') && levels[2].has('zhi'), 'L3 含后鼻韵母与整体认读音节');
+    // 每张拼音卡都要有可朗读的例字，否则低龄儿童听不到对应发音
+    for (const lv of manifest.languages.zh.topics.pinyin.levels) {
+        const d = JSON.parse(fs.readFileSync(path.join(DATA, lv.file), 'utf-8'));
+        for (const it of d.items) assert.ok(it.word, `${lv.file} ${it.text} 缺少例字 word`);
+    }
+});
+
 test('词汇量已扩大', () => {
     assert.ok(manifest.languages.zh.topics.chars.totalItems >= 3000, 'chars >=3000');
     assert.ok(manifest.languages.zh.topics.words.totalItems >= 1000, 'words >=1000');

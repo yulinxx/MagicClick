@@ -3,143 +3,28 @@
   "language": "zh",
   "topic": "pinyin",
   "level": 3,
-  "label": "学拼音 · L3",
+  "label": "学拼音 · L3 后鼻韵母与整体认读音节",
   "playType": "single",
   "items": [
-    {
-      "text": "a",
-      "word": "啊",
-      "emoji": "😮"
-    },
-    {
-      "text": "o",
-      "word": "哦",
-      "emoji": "😯"
-    },
-    {
-      "text": "e",
-      "word": "鹅",
-      "emoji": "🦢"
-    },
-    {
-      "text": "i",
-      "word": "衣",
-      "emoji": "👕"
-    },
-    {
-      "text": "u",
-      "word": "乌",
-      "emoji": "🦅"
-    },
-    {
-      "text": "ü",
-      "word": "鱼",
-      "emoji": "🐟"
-    },
-    {
-      "text": "b",
-      "word": "播",
-      "emoji": "📻"
-    },
-    {
-      "text": "p",
-      "word": "坡",
-      "emoji": "⛰️"
-    },
-    {
-      "text": "m",
-      "word": "摸",
-      "emoji": "👋"
-    },
-    {
-      "text": "f",
-      "word": "佛",
-      "emoji": "🙏"
-    },
-    {
-      "text": "d",
-      "word": "得",
-      "emoji": "👍"
-    },
-    {
-      "text": "t",
-      "word": "特",
-      "emoji": "✋"
-    },
-    {
-      "text": "n",
-      "word": "呢",
-      "emoji": "🤔"
-    },
-    {
-      "text": "l",
-      "word": "了",
-      "emoji": "📏"
-    },
-    {
-      "text": "g",
-      "word": "哥",
-      "emoji": "👦"
-    },
-    {
-      "text": "k",
-      "word": "可",
-      "emoji": "🤗"
-    },
-    {
-      "text": "h",
-      "word": "喝",
-      "emoji": "🥤"
-    },
-    {
-      "text": "j",
-      "word": "鸡",
-      "emoji": "🐔"
-    },
-    {
-      "text": "q",
-      "word": "气",
-      "emoji": "💨"
-    },
-    {
-      "text": "x",
-      "word": "西",
-      "emoji": "🍉"
-    },
-    {
-      "text": "zh",
-      "word": "知",
-      "emoji": "🐷"
-    },
-    {
-      "text": "ch",
-      "word": "吃",
-      "emoji": "🍽️"
-    },
-    {
-      "text": "sh",
-      "word": "诗",
-      "emoji": "📜"
-    },
-    {
-      "text": "r",
-      "word": "日",
-      "emoji": "☀️"
-    },
-    {
-      "text": "z",
-      "word": "资",
-      "emoji": "💰"
-    },
-    {
-      "text": "c",
-      "word": "次",
-      "emoji": "✨"
-    },
-    {
-      "text": "s",
-      "word": "思",
-      "emoji": "💭"
-    }
+    { "text": "ang", "word": "羊", "emoji": "🐑" },
+    { "text": "eng", "word": "灯", "emoji": "💡" },
+    { "text": "ing", "word": "星", "emoji": "⭐" },
+    { "text": "ong", "word": "龙", "emoji": "🐉" },
+    { "text": "zhi", "word": "纸", "emoji": "📄" },
+    { "text": "chi", "word": "吃", "emoji": "🍚" },
+    { "text": "shi", "word": "狮", "emoji": "🦁" },
+    { "text": "ri", "word": "日", "emoji": "☀️" },
+    { "text": "zi", "word": "字", "emoji": "🔤" },
+    { "text": "ci", "word": "刺", "emoji": "🌵" },
+    { "text": "si", "word": "丝", "emoji": "🧵" },
+    { "text": "yi", "word": "衣", "emoji": "👕" },
+    { "text": "wu", "word": "乌", "emoji": "🐦" },
+    { "text": "yu", "word": "鱼", "emoji": "🐟" },
+    { "text": "ye", "word": "叶", "emoji": "🍃" },
+    { "text": "yue", "word": "月", "emoji": "🌙" },
+    { "text": "yuan", "word": "圆", "emoji": "⭕" },
+    { "text": "yin", "word": "音", "emoji": "🎵" },
+    { "text": "yun", "word": "云", "emoji": "☁️" },
+    { "text": "ying", "word": "鹰", "emoji": "🦅" }
   ]
 }

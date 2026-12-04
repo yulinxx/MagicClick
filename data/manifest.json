@@ -309,7 +309,7 @@
           "icon": "🔡",
           "emoji": "🚂",
           "playType": "single",
-          "totalItems": 81,
+          "totalItems": 61,
           "totalLevels": 3,
           "id": "zh-pinyin",
           "levels": [
@@ -317,19 +317,19 @@
               "level": 1,
               "file": "zh/pinyin_L01.json",
               "count": 27,
-              "anchor": "L1"
+              "anchor": "声母与单韵母"
             },
             {
               "level": 2,
               "file": "zh/pinyin_L02.json",
-              "count": 27,
-              "anchor": "L2"
+              "count": 14,
+              "anchor": "复韵母与前鼻韵母"
             },
             {
               "level": 3,
               "file": "zh/pinyin_L03.json",
-              "count": 27,
-              "anchor": "L3"
+              "count": 20,
+              "anchor": "后鼻韵母与整体认读音节"
             }
           ]
         },

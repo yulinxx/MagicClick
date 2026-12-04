@@ -122,6 +122,7 @@
             _scaleTimer = setTimeout(function () {
                 _scaleTimer = null;
                 exports.applyDynamicBubbleScale();
+                App.get('utilsGame')?.positionBuildHint?.();
             }, 150);
         });
 

@@ -1263,6 +1263,11 @@ input:checked + .switch-slider:before {
     background: transparent;
     box-shadow: none;
 }
+/* find-card 标签在白色卡片内（或直接位于深色背景上），统一用深色，
+   不受皮肤 --ink 影响；背景透明时由 .flying-label 的白底胶囊兜底。 */
+.flying-item.find-card .flying-label {
+    color: #4B3B33;
+}
 
 /* 纯文字字母卡（无 emoji 载体）：沿用同一基线，不再单独用更大的字号。
    > span 排除汉字卡（其标签子节点为 ruby），不影响汉字、词语与有图卡片。 */
@@ -1295,7 +1300,8 @@ input:checked + .switch-slider:before {
 .flying-label ruby {
     font-size: calc(clamp(1.4rem, 4vw, 2.4rem) * var(--font-scale) * var(--bubble-text-scale, 1));
     font-weight: 800;
-    color: var(--ink);
+    /* 白底标签固定深色字，避免深色皮肤（烟花）把 --ink 改浅后白字白底 */
+    color: #4B3B33;
     background: rgba(255, 255, 255, 0.96);
     padding: 4px 14px;
     border-radius: 14px;
@@ -1489,6 +1495,9 @@ input:checked + .switch-slider:before {
     font-weight: 800;
     letter-spacing: 0.5px;
     white-space: nowrap;
+    max-width: calc(100% - 40px);
+    overflow: hidden;
+    text-overflow: ellipsis;
     pointer-events: none;
     border: 2px solid #fff;
     box-shadow: 0 6px 16px rgba(140, 110, 85, 0.18);
@@ -2190,7 +2199,18 @@ input:checked + .switch-slider:before {
     }
     /* 装饰性皮肤徽章在手机上隐藏，避免和底部模式提示重叠 */
     #skin-badge { display: none !important; }
-    .mode-hint { bottom: 10px; font-size: 0.9rem; padding: 6px 14px; }
+    /* 窄屏底部：提示条靠左、右侧给「级数」按钮留 104px，避免文字被遮住；
+       有序主题上方还有「点击/拖拽/动态」开关，提示条保持最底行即可。 */
+    .mode-hint {
+        bottom: 10px;
+        left: 10px;
+        right: 108px;
+        transform: none;
+        max-width: none;
+        font-size: 0.85rem;
+        padding: 6px 12px;
+        text-align: left;
+    }
     .phrase-slot {
         min-width: clamp(1.5rem, 5vw, 2rem);
         min-height: clamp(1.8rem, 5.5vw, 2.4rem);
@@ -2202,17 +2222,6 @@ input:checked + .switch-slider:before {
     .phrase-counter { font-size: 0.95rem; margin-left: 4px; }
     #phrase-slot-panel > div:last-child {
         font-size: 1.05rem;
-    }
-}
-
-/* ====== 拆字模式：只要槽位面板存在，目标框就下移让位（不依赖 phrase-mode class）====== */
-#game-screen:has(#phrase-slot-panel) .target-display {
-    top: 150px;
-}
-
-@media (max-width: 600px) {
-    #game-screen:has(#phrase-slot-panel) .target-display {
-        top: 96px;
     }
 }
 
@@ -2288,7 +2297,9 @@ input:checked + .switch-slider:before {
 .static-bubble-text {
     font-size: var(--bubble-text-px);
     font-weight: 800;
-    color: var(--ink);
+    /* 卡片底色恒为白色，文字必须固定深色；不能用皮肤的 --ink（烟花皮肤是浅色，
+       会导致白字白底、孩子看不清选项）。 */
+    color: #4B3B33;
     line-height: 1.08;
     white-space: normal;
     overflow-wrap: anywhere;
@@ -2341,7 +2352,63 @@ input:checked + .switch-slider:before {
 }
 
 /* ---- 静态拖拽排序：隐藏顶部目标框（与拼一拼一致，由槽位面板出题） ---- */
-#game-screen.static-order-mode .target-display { display: none; }
+#game-screen.static-order-mode:not(.order-hint-visible) .target-display,
+#game-screen.phrase-mode:not(.order-hint-visible) .target-display { display: none; }
+#game-screen.static-order-mode.order-hint-visible .target-display {
+    display: block;
+    top: 72px;
+    max-width: calc(100% - 180px);
+}
+#game-screen.phrase-mode.order-hint-visible .target-display {
+    display: block;
+    top: 150px;
+    max-width: calc(100% - 40px);
+}
+#game-screen.static-order-mode.order-hint-visible .target-text,
+#game-screen.phrase-mode.order-hint-visible .target-text {
+    font-size: clamp(1.05rem, 2.6vw, 1.55rem);
+}
+#game-screen.static-order-mode.order-hint-visible .target-label,
+#game-screen.phrase-mode.order-hint-visible .target-label {
+    font-size: 0.8rem;
+}
+@media (max-width: 600px) {
+    #game-screen.static-order-mode.order-hint-visible .target-display {
+        top: 104px;
+        max-width: calc(100% - 128px);
+    }
+    #game-screen.phrase-mode.order-hint-visible .target-display {
+        top: 148px;
+        max-width: calc(100% - 24px);
+    }
+    #game-screen.static-order-mode.order-hint-visible .target-label,
+    #game-screen.phrase-mode.order-hint-visible .target-label { display: none; }
+    #game-screen.static-order-mode.order-hint-visible .target-text,
+    #game-screen.phrase-mode.order-hint-visible .target-text {
+        font-size: 1.05rem;
+        line-height: 1.15;
+    }
+}
+@media (max-height: 520px) {
+    #game-screen.static-order-mode.order-hint-visible .target-display {
+        top: 62px;
+        max-width: calc(100% - 120px);
+    }
+    #game-screen.phrase-mode.order-hint-visible .target-display { top: 116px; }
+    #game-screen.static-order-mode.order-hint-visible .target-label,
+    #game-screen.phrase-mode.order-hint-visible .target-label { display: none; }
+    #game-screen.static-order-mode.order-hint-visible .target-text,
+    #game-screen.phrase-mode.order-hint-visible .target-text { font-size: 0.95rem; }
+}
+@media (max-height: 430px) {
+    #game-screen.static-order-mode.order-hint-visible .target-display {
+        top: 46px;
+        max-width: calc(100% - 112px);
+    }
+    #game-screen.phrase-mode.order-hint-visible .target-display { top: 88px; }
+    #game-screen.static-order-mode.order-hint-visible .target-text,
+    #game-screen.phrase-mode.order-hint-visible .target-text { font-size: 0.85rem; }
+}
 
 .static-order-panel {
     position: absolute;
@@ -2368,6 +2435,21 @@ input:checked + .switch-slider:before {
     align-items: center;
     justify-content: center;
     gap: 6px;
+    width: 100%;
+}
+/* 长句窄屏：槽位均分成一行后收紧内边距与字号，避免面板过高挤走候选字池 */
+.static-order-panel.slots-compact { gap: 5px; }
+.static-order-panel.slots-compact .static-slot {
+    padding: 2px 3px;
+    border-radius: 10px;
+    min-height: 48px;
+}
+.static-order-panel.slots-compact .static-slot .slot-order {
+    font-size: 8px;
+}
+.static-order-panel.slots-compact .static-slot .token-hanzi,
+.static-order-panel.slots-compact .static-slot .token-text {
+    font-size: calc(clamp(1rem, 4.6vw, 1.35rem) * var(--slot-text-fit, 1));
 }
 .static-slot {
     position: relative;
@@ -2537,6 +2619,136 @@ input:checked + .switch-slider:before {
     pointer-events: auto;
 }
 .tap-board .tap-token.used { pointer-events: none; }
+/* 七言诗等长句：候选区同步压缩间距/高度，给底部操作栏留出空间 */
+.tap-board.tap-compact { gap: 7px 8px; }
+.tap-board.tap-compact .tap-token:not(.in-slot) {
+    /* 覆盖按 trialSize 写入的 57px 内联最小宽，让 10 个单字在 320px 屏排成两行。
+       仅缩小最小占位；英文长词仍由内容和 max-width 自然撑宽。 */
+    min-width: 48px !important;
+    min-height: 48px;
+    padding: 3px 6px;
+}
+
+/* 矮屏（手机横屏 / 小窗口）：面板不再让计数与按钮独占一整行，
+   顶部“换一个”也缩小，给候选泡泡留出至少一行可点区域。 */
+@media (max-height: 520px) {
+    #skip-target-btn {
+        top: 64px !important;
+        right: 10px !important;
+        padding: 6px 12px !important;
+        font-size: 0.9rem !important;
+        border-width: 2px !important;
+    }
+    .static-order-panel.short-screen {
+        top: 126px;
+        gap: 4px 8px;
+        padding: 5px 8px;
+        border-radius: 14px;
+    }
+    .static-order-panel.short-screen .poem-head {
+        flex: 1 1 calc(100% - 92px);
+        text-align: left;
+        font-size: 0.85rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .static-order-panel.short-screen .static-order-slots {
+        flex: 1 1 calc(100% - 88px);
+        width: auto;
+        min-width: 0;
+        justify-content: center;
+        gap: 4px;
+    }
+    .static-order-panel.short-screen .static-order-tools {
+        flex: 0 0 auto;
+        flex-direction: column;
+        gap: 3px;
+    }
+    .static-order-panel.short-screen .static-slot {
+        min-height: 46px;
+        padding: 2px 4px;
+        border-width: 2px;
+        border-radius: 10px;
+    }
+    .static-order-panel.short-screen .static-order-counter {
+        font-size: 0.78rem;
+    }
+    .static-order-panel.short-screen .static-replay-btn {
+        font-size: 0.85rem;
+        padding: 3px 7px;
+    }
+    .static-order-panel.short-screen .poem-done-lines {
+        flex-basis: 100%;
+        gap: 0;
+    }
+    .static-order-panel.short-screen .poem-done-line {
+        font-size: 0.78rem;
+        line-height: 1.1;
+    }
+    .tap-board.tap-compact { gap: 6px 8px; }
+    .tap-board.tap-compact .tap-token:not(.in-slot) {
+        min-height: 46px;
+        padding-top: 2px;
+        padding-bottom: 2px;
+    }
+    /* 底部提示在矮屏缩成一行，减少对游戏区的侵占 */
+    .mode-hint {
+        bottom: 8px;
+        padding: 4px 12px;
+        font-size: 0.78rem;
+        white-space: nowrap;
+    }
+    #order-style-switch { bottom: 54px !important; }
+    #level-switch { bottom: 8px !important; }
+}
+
+/* 极小横屏（如 568×320）：进一步压缩顶栏与浮栏，优先保留一行候选字。 */
+@media (max-height: 430px) {
+    .game-header { padding: 5px 10px; gap: 6px; }
+    .back-btn.small-back { padding: 5px 10px; font-size: 0.78rem; }
+    .game-info { gap: 5px; }
+    .game-info .coin-display.small { padding: 4px 9px; font-size: 0.85rem; }
+    .score-display { padding: 3px 9px; font-size: 0.88rem; border-width: 2px; }
+    .settings-btn { width: 40px; height: 40px; font-size: 1.2rem; border-width: 2px; }
+    #skip-target-btn { top: 48px !important; padding: 4px 10px !important; font-size: 0.78rem !important; }
+    .static-order-panel.short-screen { top: 96px; padding: 4px 7px; gap: 3px 6px; }
+    .static-order-panel.short-screen .poem-head {
+        flex: 1 1 auto;
+        font-size: 0.76rem;
+        line-height: 1.1;
+    }
+    .static-order-panel.short-screen .static-order-slots {
+        flex-basis: 100%;
+        gap: 4px;
+    }
+    .static-order-panel.short-screen .static-order-tools {
+        position: absolute;
+        right: 8px;
+        top: 4px;
+        flex-direction: row;
+    }
+    .static-order-panel.short-screen .static-order-counter { font-size: 0.72rem; }
+    .static-order-panel.short-screen .static-replay-btn { font-size: 0.76rem; padding: 2px 6px; }
+    .static-order-panel.short-screen .static-slot { min-height: 44px; }
+    .mode-hint { display: none; }
+    #level-switch {
+        width: 42px;
+        height: 38px;
+        min-width: 0;
+        padding: 4px !important;
+        font-size: 0.78rem !important;
+        bottom: 6px !important;
+    }
+    #order-style-switch {
+        bottom: 48px !important;
+        padding: 2px !important;
+        gap: 2px !important;
+    }
+    #order-style-switch button { padding: 5px 7px !important; font-size: 0.76rem !important; }
+    .tap-board.tap-compact { gap: 5px 7px; }
+    .tap-board.tap-compact .tap-token:not(.in-slot) { min-height: 44px; }
+}
 .tap-placeholder {
     display: inline-block;
     flex: 0 0 auto;

@@ -95,9 +95,13 @@
         function showHintTemporarily() {
             const td = utils.$('target-display');
             if (!td) return;
-            // 数学题面必须常驻：算式不是“听写提示”，隐藏后无法作答
-            if (state.get('currentMode') === 'math') {
+            const mode = state.get('currentMode');
+            // 数学题面必须常驻：算式不是“听写提示”，隐藏后无法作答。
+            // 拼句模式只有开启「题面常显」才显示顶部答案，默认仍由槽位面板/语音出题。
+            if (mode === 'math' || ((mode === 'static-order' || mode === 'build') && state.get('showHintAlways'))) {
                 td.classList.remove('hint-hidden');
+                if (mode === 'static-order') requestAnimationFrame(() => App.get('staticLayout')?.relayout?.());
+                if (mode === 'build') requestAnimationFrame(() => App.get('utilsGame')?.positionBuildHint?.());
                 return;
             }
             const dur = hintDurationMs();
@@ -117,7 +121,15 @@
             if (_hintTimer) { clearTimeout(_hintTimer); _hintTimer = null; }
             const td = utils.$('target-display');
             if (td) td.classList.add('hint-hidden');
+            if (state.get('currentMode') === 'static-order') {
+                requestAnimationFrame(() => App.get('staticLayout')?.relayout?.());
+            } else if (state.get('currentMode') === 'build') {
+                requestAnimationFrame(() => App.get('utilsGame')?.positionBuildHint?.());
+            }
         }
+
+        exports.showHint = showHintTemporarily;
+        exports.hideHint = hideHintNow;
 
         // ================================================================
         //  皮肤管理
@@ -675,7 +687,7 @@
             utils.$('order-panel')?.remove();
             utils.$('order-hint')?.remove();
             utils.$('phrase-slot-panel')?.remove();
-            utils.$('game-screen')?.classList.remove('phrase-mode');
+            utils.$('game-screen')?.classList.remove('phrase-mode', 'order-hint-visible');
             if (fighter && typeof fighter.disable === 'function') {
                 fighter.disable();
             }
@@ -840,7 +852,7 @@
             config.SKINS.forEach(s => utils.$('game-screen')?.classList.remove('skin-' + s.id));
             utils.$('skin-badge')?.remove();
             utils.$('phrase-slot-panel')?.remove();
-            utils.$('game-screen')?.classList.remove('phrase-mode');
+            utils.$('game-screen')?.classList.remove('phrase-mode', 'order-hint-visible');
             utils.$('skip-target-btn')?.classList.add('hidden');
 
             // 金币落盘
@@ -1165,6 +1177,7 @@
             const targetEl = utils.$('target-text');
             const labelEl = utils.$('target-label');
             const mode = state.get('currentMode');
+            if (mode !== 'build') utils.$('target-display')?.style.removeProperty('top');
             const lang = state.get('language') === 'en' ? 'en-US' : 'zh-CN';
 
             // 顶部模式说明（始终跟随模式）
@@ -1232,11 +1245,28 @@
                 return;
             }
 
-            // 拼一拼 / 静态排序：纯语音出题，顶部不显示答案（槽位面板负责展示）
+            // 拼一拼 / 静态排序：默认纯语音出题，顶部不显示答案（槽位面板负责展示）；
+            // 开启「题面常显」后必须给出可见题面，否则听障 / 看读儿童完全无法作答。
             if (mode === 'build' || mode === 'static-order') {
-                targetEl.innerHTML = '';
-                targetEl.dataset.plainText = '';
-                targetEl.dataset.speakText = modes.displayTextFor(item);
+                const fullText = modes.displayTextFor(item);
+                utils.$('game-screen')?.classList.toggle('order-hint-visible', !!state.get('showHintAlways'));
+                if (state.get('showHintAlways')) {
+                    // 古诗按当前句提示（整首直接摆出会让逐句排序失去意义）
+                    const order = App.get('staticModes')?.getOrderData?.();
+                    const buildChars = state.get('phraseChars') || [];
+                    let shown = fullText;
+                    if (mode === 'static-order' && order && order.isPoem && Array.isArray(order.expected)) {
+                        shown = order.expected.join('');
+                    } else if (mode === 'build' && buildChars.length) {
+                        shown = buildChars.join('');
+                    }
+                    targetEl.textContent = shown;
+                    targetEl.dataset.plainText = shown;
+                } else {
+                    targetEl.innerHTML = '';
+                    targetEl.dataset.plainText = '';
+                }
+                targetEl.dataset.speakText = fullText;
                 return;
             }
 
