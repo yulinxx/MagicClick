@@ -10,6 +10,8 @@ const WORD_AUDIO_DIR = fileURLToPath(new URL('./assets/audio/en-words', import.m
 const DIST_WORD_AUDIO_DIR = fileURLToPath(new URL('./dist/assets/audio/en-words', import.meta.url));
 const SENTENCE_AUDIO_DIR = fileURLToPath(new URL('./assets/audio/en-sentences', import.meta.url));
 const DIST_SENTENCE_AUDIO_DIR = fileURLToPath(new URL('./dist/assets/audio/en-sentences', import.meta.url));
+const PINYIN_AUDIO_DIR = fileURLToPath(new URL('./assets/audio/zh-pinyin', import.meta.url));
+const DIST_PINYIN_AUDIO_DIR = fileURLToPath(new URL('./dist/assets/audio/zh-pinyin', import.meta.url));
 
 /**
  * data/ 是运行时按需加载的内容目录；twemoji 路径由 visuals.js 在运行时拼接，
@@ -26,6 +28,7 @@ function copyRuntimeAssetsPlugin(): Plugin {
             cpSync(TWEMOJI_DIR, DIST_TWEMOJI_DIR, { recursive: true, filter: withoutDsStore });
             cpSync(WORD_AUDIO_DIR, DIST_WORD_AUDIO_DIR, { recursive: true, filter: withoutDsStore });
             cpSync(SENTENCE_AUDIO_DIR, DIST_SENTENCE_AUDIO_DIR, { recursive: true, filter: withoutDsStore });
+            cpSync(PINYIN_AUDIO_DIR, DIST_PINYIN_AUDIO_DIR, { recursive: true, filter: withoutDsStore });
         }
     };
 }
