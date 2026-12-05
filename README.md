@@ -151,6 +151,12 @@ MagicClick/
 
 `modes.resolveMode(topic)` 按 `type` / `playMode` 自动选择内核，主题数据不需要手写模式映射。
 
+### 学汉字：答对后报组词
+
+「学汉字」的单个字答对后，会从该字预留的 **2–5 个组词**里随机选一个朗读，帮助孩子理解这个字能用在哪些词里（例如「时」→ 时间 / 时候 / 时代…）。组词读音与该字在题库中的拼音严格对应，多音字不会串音：如「乐[lè]」只会报 快乐 / 乐趣 / 乐园，不会报「音乐[yuè]」。
+
+组词数据在生成阶段由 `scripts/generate-char-words.cjs` 产出（`node scripts/generate-char-words.cjs`），写入 `data/zh/chars_L*.json` 每个条目的 `words` 字段；运行时的报词逻辑在 `js/game.js` 的答对分支（`announceCharWord`）。动态 / 静态点选玩法都生效。
+
 ### 静态玩法
 
 语言菜单可切换「动态 / 静态」：
