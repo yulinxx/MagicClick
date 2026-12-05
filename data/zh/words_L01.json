@@ -21,13 +21,13 @@
     {
       "text": "爷爷",
       "pinyin": "yé ye",
-      "meaning": "grandpa",
+      "meaning": "grandfather",
       "emoji": "👴"
     },
     {
       "text": "奶奶",
       "pinyin": "nǎi nai",
-      "meaning": "grandma",
+      "meaning": "grandmother",
       "emoji": "👵"
     },
     {
@@ -58,7 +58,7 @@
       "text": "叔叔",
       "pinyin": "shū shu",
       "meaning": "uncle",
-      "emoji": "🧔"
+      "emoji": "👨"
     },
     {
       "text": "阿姨",
@@ -73,58 +73,58 @@
       "emoji": "👶"
     },
     {
-      "text": "乖乖",
-      "pinyin": "guāi guāi",
-      "meaning": "good girl/boy",
-      "emoji": "💝"
+      "text": "朋友",
+      "pinyin": "péng you",
+      "meaning": "friend",
+      "emoji": "🤝"
     },
     {
-      "text": "小小",
-      "pinyin": "xiǎo xiǎo",
-      "meaning": "tiny",
-      "emoji": "🐜"
+      "text": "同学",
+      "pinyin": "tóng xué",
+      "meaning": "classmate",
+      "emoji": "🧑‍🎓"
     },
     {
-      "text": "大大",
-      "pinyin": "dà dà",
-      "meaning": "big",
-      "emoji": "🐘"
+      "text": "老师",
+      "pinyin": "lǎo shī",
+      "meaning": "teacher",
+      "emoji": "👩‍🏫"
     },
     {
-      "text": "快快",
-      "pinyin": "kuài kuài",
-      "meaning": "quickly",
-      "emoji": "⚡"
+      "text": "学生",
+      "pinyin": "xué sheng",
+      "meaning": "student",
+      "emoji": "🧑‍🎓"
     },
     {
-      "text": "慢慢",
-      "pinyin": "màn màn",
-      "meaning": "slowly",
-      "emoji": "🐢"
+      "text": "医生",
+      "pinyin": "yī shēng",
+      "meaning": "doctor",
+      "emoji": "👨‍⚕️"
     },
     {
-      "text": "笑笑",
-      "pinyin": "xiào xiào",
-      "meaning": "little laugh",
-      "emoji": "😄"
+      "text": "护士",
+      "pinyin": "hù shi",
+      "meaning": "nurse",
+      "emoji": "👩‍⚕️"
     },
     {
-      "text": "看看",
-      "pinyin": "kàn kàn",
-      "meaning": "look look",
-      "emoji": "👀"
+      "text": "警察",
+      "pinyin": "jǐng chá",
+      "meaning": "police officer",
+      "emoji": "👮"
     },
     {
-      "text": "听听",
-      "pinyin": "tīng tīng",
-      "meaning": "listen listen",
-      "emoji": "👂"
+      "text": "司机",
+      "pinyin": "sī jī",
+      "meaning": "driver",
+      "emoji": "🚗"
     },
     {
-      "text": "说说",
-      "pinyin": "shuō shuō",
-      "meaning": "speak speak",
-      "emoji": "💬"
+      "text": "厨师",
+      "pinyin": "chú shī",
+      "meaning": "cook",
+      "emoji": "👨‍🍳"
     },
     {
       "text": "太阳",
@@ -134,38 +134,38 @@
     },
     {
       "text": "月亮",
-      "pinyin": "yuè liàng",
+      "pinyin": "yuè liang",
       "meaning": "moon",
       "emoji": "🌙"
     },
     {
       "text": "星星",
-      "pinyin": "xīng xīng",
+      "pinyin": "xīng xing",
       "meaning": "star",
       "emoji": "⭐"
     },
     {
-      "text": "云朵",
-      "pinyin": "yún duǒ",
-      "meaning": "cloud",
+      "text": "白云",
+      "pinyin": "bái yún",
+      "meaning": "white cloud",
       "emoji": "☁️"
     },
     {
       "text": "雨水",
       "pinyin": "yǔ shuǐ",
-      "meaning": "rain",
+      "meaning": "rainwater",
       "emoji": "🌧️"
     },
     {
       "text": "雪花",
       "pinyin": "xuě huā",
-      "meaning": "snow",
+      "meaning": "snowflake",
       "emoji": "❄️"
     },
     {
-      "text": "风儿",
-      "pinyin": "fēng ér",
-      "meaning": "wind",
+      "text": "春风",
+      "pinyin": "chūn fēng",
+      "meaning": "spring breeze",
       "emoji": "🌬️"
     },
     {
@@ -175,15 +175,21 @@
       "emoji": "🌸"
     },
     {
-      "text": "草儿",
-      "pinyin": "cǎo ér",
-      "meaning": "grass",
-      "emoji": "🌿"
+      "text": "草地",
+      "pinyin": "cǎo dì",
+      "meaning": "grassland",
+      "emoji": "🌱"
+    },
+    {
+      "text": "树叶",
+      "pinyin": "shù yè",
+      "meaning": "tree leaf",
+      "emoji": "🍃"
     },
     {
       "text": "河水",
       "pinyin": "hé shuǐ",
-      "meaning": "river",
+      "meaning": "river water",
       "emoji": "🏞️"
     },
     {
@@ -193,94 +199,598 @@
       "emoji": "🌊"
     },
     {
-      "text": "好好",
-      "pinyin": "hǎo hǎo",
-      "meaning": "well",
-      "emoji": "👍"
+      "text": "高山",
+      "pinyin": "gāo shān",
+      "meaning": "high mountain",
+      "emoji": "⛰️"
     },
     {
-      "text": "美美",
-      "pinyin": "měi měi",
-      "meaning": "beautiful",
-      "emoji": "😍"
-    },
-    {
-      "text": "甜甜",
-      "pinyin": "tián tián",
-      "meaning": "sweet",
-      "emoji": "🍬"
-    },
-    {
-      "text": "香香",
-      "pinyin": "xiāng xiāng",
-      "meaning": "fragrant",
-      "emoji": "🌸"
-    },
-    {
-      "text": "暖暖",
-      "pinyin": "nuǎn nuǎn",
-      "meaning": "warm",
-      "emoji": "🌞"
-    },
-    {
-      "text": "冷冷",
-      "pinyin": "lěng lěng",
-      "meaning": "cold",
-      "emoji": "❄️"
-    },
-    {
-      "text": "热热",
-      "pinyin": "rè rè",
-      "meaning": "hot",
-      "emoji": "🔥"
-    },
-    {
-      "text": "静静",
-      "pinyin": "jìng jìng",
-      "meaning": "quiet",
-      "emoji": "🤫"
-    },
-    {
-      "text": "亮亮",
-      "pinyin": "liàng liàng",
-      "meaning": "bright",
-      "emoji": "💡"
-    },
-    {
-      "text": "干干",
-      "pinyin": "gān gān",
-      "meaning": "dry",
-      "emoji": "🌵"
-    },
-    {
-      "text": "湿湿",
-      "pinyin": "shī shī",
-      "meaning": "wet",
-      "emoji": "💧"
-    },
-    {
-      "text": "软软",
-      "pinyin": "ruǎn ruǎn",
-      "meaning": "soft",
-      "emoji": "🧸"
-    },
-    {
-      "text": "硬硬",
-      "pinyin": "yìng yìng",
-      "meaning": "hard",
+      "text": "石头",
+      "pinyin": "shí tou",
+      "meaning": "stone",
       "emoji": "🪨"
     },
     {
-      "text": "轻轻",
-      "pinyin": "qīng qīng",
-      "meaning": "light",
-      "emoji": "🪶"
+      "text": "泥土",
+      "pinyin": "ní tǔ",
+      "meaning": "soil",
+      "emoji": "🟫"
     },
     {
-      "text": "重重",
-      "pinyin": "chóng chóng",
-      "meaning": "heavy",
-      "emoji": "🏋️"
+      "text": "森林",
+      "pinyin": "sēn lín",
+      "meaning": "forest",
+      "emoji": "🌲"
+    },
+    {
+      "text": "天空",
+      "pinyin": "tiān kōng",
+      "meaning": "sky",
+      "emoji": "🌤️"
+    },
+    {
+      "text": "彩虹",
+      "pinyin": "cǎi hóng",
+      "meaning": "rainbow",
+      "emoji": "🌈"
+    },
+    {
+      "text": "晴天",
+      "pinyin": "qíng tiān",
+      "meaning": "sunny day",
+      "emoji": "☀️"
+    },
+    {
+      "text": "雨天",
+      "pinyin": "yǔ tiān",
+      "meaning": "rainy day",
+      "emoji": "🌧️"
+    },
+    {
+      "text": "小狗",
+      "pinyin": "xiǎo gǒu",
+      "meaning": "puppy",
+      "emoji": "🐶"
+    },
+    {
+      "text": "小猫",
+      "pinyin": "xiǎo māo",
+      "meaning": "kitten",
+      "emoji": "🐱"
+    },
+    {
+      "text": "小鸟",
+      "pinyin": "xiǎo niǎo",
+      "meaning": "bird",
+      "emoji": "🐦"
+    },
+    {
+      "text": "小鱼",
+      "pinyin": "xiǎo yú",
+      "meaning": "small fish",
+      "emoji": "🐟"
+    },
+    {
+      "text": "兔子",
+      "pinyin": "tù zi",
+      "meaning": "rabbit",
+      "emoji": "🐰"
+    },
+    {
+      "text": "熊猫",
+      "pinyin": "xióng māo",
+      "meaning": "panda",
+      "emoji": "🐼"
+    },
+    {
+      "text": "老虎",
+      "pinyin": "lǎo hǔ",
+      "meaning": "tiger",
+      "emoji": "🐯"
+    },
+    {
+      "text": "狮子",
+      "pinyin": "shī zi",
+      "meaning": "lion",
+      "emoji": "🦁"
+    },
+    {
+      "text": "大象",
+      "pinyin": "dà xiàng",
+      "meaning": "elephant",
+      "emoji": "🐘"
+    },
+    {
+      "text": "猴子",
+      "pinyin": "hóu zi",
+      "meaning": "monkey",
+      "emoji": "🐵"
+    },
+    {
+      "text": "斑马",
+      "pinyin": "bān mǎ",
+      "meaning": "zebra",
+      "emoji": "🦓"
+    },
+    {
+      "text": "奶牛",
+      "pinyin": "nǎi niú",
+      "meaning": "cow",
+      "emoji": "🐮"
+    },
+    {
+      "text": "小猪",
+      "pinyin": "xiǎo zhū",
+      "meaning": "piglet",
+      "emoji": "🐷"
+    },
+    {
+      "text": "绵羊",
+      "pinyin": "mián yáng",
+      "meaning": "sheep",
+      "emoji": "🐑"
+    },
+    {
+      "text": "小鸡",
+      "pinyin": "xiǎo jī",
+      "meaning": "chick",
+      "emoji": "🐤"
+    },
+    {
+      "text": "鸭子",
+      "pinyin": "yā zi",
+      "meaning": "duck",
+      "emoji": "🦆"
+    },
+    {
+      "text": "青蛙",
+      "pinyin": "qīng wā",
+      "meaning": "frog",
+      "emoji": "🐸"
+    },
+    {
+      "text": "蝴蝶",
+      "pinyin": "hú dié",
+      "meaning": "butterfly",
+      "emoji": "🦋"
+    },
+    {
+      "text": "蜜蜂",
+      "pinyin": "mì fēng",
+      "meaning": "bee",
+      "emoji": "🐝"
+    },
+    {
+      "text": "蚂蚁",
+      "pinyin": "mǎ yǐ",
+      "meaning": "ant",
+      "emoji": "🐜"
+    },
+    {
+      "text": "汽车",
+      "pinyin": "qì chē",
+      "meaning": "car",
+      "emoji": "🚗"
+    },
+    {
+      "text": "火车",
+      "pinyin": "huǒ chē",
+      "meaning": "train",
+      "emoji": "🚂"
+    },
+    {
+      "text": "飞机",
+      "pinyin": "fēi jī",
+      "meaning": "airplane",
+      "emoji": "✈️"
+    },
+    {
+      "text": "轮船",
+      "pinyin": "lún chuán",
+      "meaning": "ship",
+      "emoji": "🚢"
+    },
+    {
+      "text": "自行车",
+      "pinyin": "zì xíng chē",
+      "meaning": "bicycle",
+      "emoji": "🚲"
+    },
+    {
+      "text": "公交车",
+      "pinyin": "gōng jiāo chē",
+      "meaning": "bus",
+      "emoji": "🚌"
+    },
+    {
+      "text": "出租车",
+      "pinyin": "chū zū chē",
+      "meaning": "taxi",
+      "emoji": "🚕"
+    },
+    {
+      "text": "地铁",
+      "pinyin": "dì tiě",
+      "meaning": "subway",
+      "emoji": "🚇"
+    },
+    {
+      "text": "火箭",
+      "pinyin": "huǒ jiàn",
+      "meaning": "rocket",
+      "emoji": "🚀"
+    },
+    {
+      "text": "书包",
+      "pinyin": "shū bāo",
+      "meaning": "backpack",
+      "emoji": "🎒"
+    },
+    {
+      "text": "铅笔",
+      "pinyin": "qiān bǐ",
+      "meaning": "pencil",
+      "emoji": "✏️"
+    },
+    {
+      "text": "橡皮",
+      "pinyin": "xiàng pí",
+      "meaning": "eraser",
+      "emoji": "🧽"
+    },
+    {
+      "text": "尺子",
+      "pinyin": "chǐ zi",
+      "meaning": "ruler",
+      "emoji": "📏"
+    },
+    {
+      "text": "书本",
+      "pinyin": "shū běn",
+      "meaning": "book",
+      "emoji": "📚"
+    },
+    {
+      "text": "桌子",
+      "pinyin": "zhuō zi",
+      "meaning": "table",
+      "emoji": "🪑"
+    },
+    {
+      "text": "椅子",
+      "pinyin": "yǐ zi",
+      "meaning": "chair",
+      "emoji": "🪑"
+    },
+    {
+      "text": "窗户",
+      "pinyin": "chuāng hu",
+      "meaning": "window",
+      "emoji": "🪟"
+    },
+    {
+      "text": "房子",
+      "pinyin": "fáng zi",
+      "meaning": "house",
+      "emoji": "🏠"
+    },
+    {
+      "text": "沙发",
+      "pinyin": "shā fā",
+      "meaning": "sofa",
+      "emoji": "🛋️"
+    },
+    {
+      "text": "电灯",
+      "pinyin": "diàn dēng",
+      "meaning": "lamp",
+      "emoji": "💡"
+    },
+    {
+      "text": "雨伞",
+      "pinyin": "yǔ sǎn",
+      "meaning": "umbrella",
+      "emoji": "☂️"
+    },
+    {
+      "text": "帽子",
+      "pinyin": "mào zi",
+      "meaning": "hat",
+      "emoji": "🎩"
+    },
+    {
+      "text": "衣服",
+      "pinyin": "yī fu",
+      "meaning": "clothes",
+      "emoji": "👕"
+    },
+    {
+      "text": "裤子",
+      "pinyin": "kù zi",
+      "meaning": "pants",
+      "emoji": "👖"
+    },
+    {
+      "text": "鞋子",
+      "pinyin": "xié zi",
+      "meaning": "shoes",
+      "emoji": "👟"
+    },
+    {
+      "text": "苹果",
+      "pinyin": "píng guǒ",
+      "meaning": "apple",
+      "emoji": "🍎"
+    },
+    {
+      "text": "香蕉",
+      "pinyin": "xiāng jiāo",
+      "meaning": "banana",
+      "emoji": "🍌"
+    },
+    {
+      "text": "橙子",
+      "pinyin": "chéng zi",
+      "meaning": "orange",
+      "emoji": "🍊"
+    },
+    {
+      "text": "葡萄",
+      "pinyin": "pú táo",
+      "meaning": "grape",
+      "emoji": "🍇"
+    },
+    {
+      "text": "西瓜",
+      "pinyin": "xī guā",
+      "meaning": "watermelon",
+      "emoji": "🍉"
+    },
+    {
+      "text": "草莓",
+      "pinyin": "cǎo méi",
+      "meaning": "strawberry",
+      "emoji": "🍓"
+    },
+    {
+      "text": "桃子",
+      "pinyin": "táo zi",
+      "meaning": "peach",
+      "emoji": "🍑"
+    },
+    {
+      "text": "梨子",
+      "pinyin": "lí zi",
+      "meaning": "pear",
+      "emoji": "🍐"
+    },
+    {
+      "text": "菠萝",
+      "pinyin": "bō luó",
+      "meaning": "pineapple",
+      "emoji": "🍍"
+    },
+    {
+      "text": "樱桃",
+      "pinyin": "yīng táo",
+      "meaning": "cherry",
+      "emoji": "🍒"
+    },
+    {
+      "text": "白菜",
+      "pinyin": "bái cài",
+      "meaning": "Chinese cabbage",
+      "emoji": "🥬"
+    },
+    {
+      "text": "萝卜",
+      "pinyin": "luó bo",
+      "meaning": "radish",
+      "emoji": "🥕"
+    },
+    {
+      "text": "西红柿",
+      "pinyin": "xī hóng shì",
+      "meaning": "tomato",
+      "emoji": "🍅"
+    },
+    {
+      "text": "黄瓜",
+      "pinyin": "huáng guā",
+      "meaning": "cucumber",
+      "emoji": "🥒"
+    },
+    {
+      "text": "土豆",
+      "pinyin": "tǔ dòu",
+      "meaning": "potato",
+      "emoji": "🥔"
+    },
+    {
+      "text": "南瓜",
+      "pinyin": "nán guā",
+      "meaning": "pumpkin",
+      "emoji": "🎃"
+    },
+    {
+      "text": "米饭",
+      "pinyin": "mǐ fàn",
+      "meaning": "cooked rice",
+      "emoji": "🍚"
+    },
+    {
+      "text": "面条",
+      "pinyin": "miàn tiáo",
+      "meaning": "noodles",
+      "emoji": "🍜"
+    },
+    {
+      "text": "包子",
+      "pinyin": "bāo zi",
+      "meaning": "steamed bun",
+      "emoji": "🥟"
+    },
+    {
+      "text": "饺子",
+      "pinyin": "jiǎo zi",
+      "meaning": "dumpling",
+      "emoji": "🥟"
+    },
+    {
+      "text": "鸡蛋",
+      "pinyin": "jī dàn",
+      "meaning": "egg",
+      "emoji": "🥚"
+    },
+    {
+      "text": "牛奶",
+      "pinyin": "niú nǎi",
+      "meaning": "milk",
+      "emoji": "🥛"
+    },
+    {
+      "text": "面包",
+      "pinyin": "miàn bāo",
+      "meaning": "bread",
+      "emoji": "🍞"
+    },
+    {
+      "text": "蛋糕",
+      "pinyin": "dàn gāo",
+      "meaning": "cake",
+      "emoji": "🍰"
+    },
+    {
+      "text": "饼干",
+      "pinyin": "bǐng gān",
+      "meaning": "cookie",
+      "emoji": "🍪"
+    },
+    {
+      "text": "糖果",
+      "pinyin": "táng guǒ",
+      "meaning": "candy",
+      "emoji": "🍬"
+    },
+    {
+      "text": "果汁",
+      "pinyin": "guǒ zhī",
+      "meaning": "fruit juice",
+      "emoji": "🧃"
+    },
+    {
+      "text": "豆浆",
+      "pinyin": "dòu jiāng",
+      "meaning": "soy milk",
+      "emoji": "🥛"
+    },
+    {
+      "text": "开水",
+      "pinyin": "kāi shuǐ",
+      "meaning": "boiled water",
+      "emoji": "💧"
+    },
+    {
+      "text": "早餐",
+      "pinyin": "zǎo cān",
+      "meaning": "breakfast",
+      "emoji": "🥞"
+    },
+    {
+      "text": "午餐",
+      "pinyin": "wǔ cān",
+      "meaning": "lunch",
+      "emoji": "🍱"
+    },
+    {
+      "text": "晚餐",
+      "pinyin": "wǎn cān",
+      "meaning": "dinner",
+      "emoji": "🍲"
+    },
+    {
+      "text": "早上",
+      "pinyin": "zǎo shang",
+      "meaning": "morning",
+      "emoji": "🌅"
+    },
+    {
+      "text": "中午",
+      "pinyin": "zhōng wǔ",
+      "meaning": "noon",
+      "emoji": "☀️"
+    },
+    {
+      "text": "下午",
+      "pinyin": "xià wǔ",
+      "meaning": "afternoon",
+      "emoji": "🌤️"
+    },
+    {
+      "text": "晚上",
+      "pinyin": "wǎn shang",
+      "meaning": "evening",
+      "emoji": "🌆"
+    },
+    {
+      "text": "今天",
+      "pinyin": "jīn tiān",
+      "meaning": "today",
+      "emoji": "📅"
+    },
+    {
+      "text": "明天",
+      "pinyin": "míng tiān",
+      "meaning": "tomorrow",
+      "emoji": "📅"
+    },
+    {
+      "text": "昨天",
+      "pinyin": "zuó tiān",
+      "meaning": "yesterday",
+      "emoji": "📅"
+    },
+    {
+      "text": "春天",
+      "pinyin": "chūn tiān",
+      "meaning": "spring",
+      "emoji": "🌱"
+    },
+    {
+      "text": "夏天",
+      "pinyin": "xià tiān",
+      "meaning": "summer",
+      "emoji": "🌞"
+    },
+    {
+      "text": "秋天",
+      "pinyin": "qiū tiān",
+      "meaning": "autumn",
+      "emoji": "🍂"
+    },
+    {
+      "text": "冬天",
+      "pinyin": "dōng tiān",
+      "meaning": "winter",
+      "emoji": "⛄"
+    },
+    {
+      "text": "生日",
+      "pinyin": "shēng rì",
+      "meaning": "birthday",
+      "emoji": "🎂"
+    },
+    {
+      "text": "新年",
+      "pinyin": "xīn nián",
+      "meaning": "New Year",
+      "emoji": "🧧"
+    },
+    {
+      "text": "节日",
+      "pinyin": "jié rì",
+      "meaning": "festival",
+      "emoji": "🎉"
     },
     {
       "text": "快乐",
@@ -292,13 +802,13 @@
       "text": "高兴",
       "pinyin": "gāo xìng",
       "meaning": "glad",
-      "emoji": "🎉"
+      "emoji": "😊"
     },
     {
       "text": "开心",
       "pinyin": "kāi xīn",
       "meaning": "joyful",
-      "emoji": "😆"
+      "emoji": "😁"
     },
     {
       "text": "难过",
@@ -322,571 +832,337 @@
       "text": "害怕",
       "pinyin": "hài pà",
       "meaning": "afraid",
-      "emoji": "😱"
+      "emoji": "😨"
     },
     {
       "text": "喜欢",
       "pinyin": "xǐ huan",
       "meaning": "like",
-      "emoji": "😍"
+      "emoji": "❤️"
     },
     {
-      "text": "早上",
-      "pinyin": "zǎo shàng",
-      "meaning": "morning",
-      "emoji": "🌅"
+      "text": "勇敢",
+      "pinyin": "yǒng gǎn",
+      "meaning": "brave",
+      "emoji": "🦁"
     },
     {
-      "text": "中午",
-      "pinyin": "zhōng wǔ",
-      "meaning": "noon",
-      "emoji": "☀️"
+      "text": "礼貌",
+      "pinyin": "lǐ mào",
+      "meaning": "polite",
+      "emoji": "🙇"
     },
     {
-      "text": "下午",
-      "pinyin": "xià wǔ",
-      "meaning": "afternoon",
-      "emoji": "🌤️"
-    },
-    {
-      "text": "晚上",
-      "pinyin": "wǎn shàng",
-      "meaning": "evening",
-      "emoji": "🌆"
-    },
-    {
-      "text": "夜里",
-      "pinyin": "yè lǐ",
-      "meaning": "night",
-      "emoji": "🌙"
-    },
-    {
-      "text": "现在",
-      "pinyin": "xiàn zài",
-      "meaning": "now",
-      "emoji": "⏰"
-    },
-    {
-      "text": "今天",
-      "pinyin": "jīn tiān",
-      "meaning": "today",
-      "emoji": "📅"
-    },
-    {
-      "text": "昨天",
-      "pinyin": "zuó tiān",
-      "meaning": "yesterday",
-      "emoji": "📆"
-    },
-    {
-      "text": "明天",
-      "pinyin": "míng tiān",
-      "meaning": "tomorrow",
-      "emoji": "📆"
-    },
-    {
-      "text": "今年",
-      "pinyin": "jīn nián",
-      "meaning": "this year",
-      "emoji": "📆"
-    },
-    {
-      "text": "去年",
-      "pinyin": "qù nián",
-      "meaning": "last year",
-      "emoji": "📆"
-    },
-    {
-      "text": "明年",
-      "pinyin": "míng nián",
-      "meaning": "next year",
-      "emoji": "📆"
-    },
-    {
-      "text": "星期",
-      "pinyin": "xīng qī",
-      "meaning": "week",
-      "emoji": "📅"
-    },
-    {
-      "text": "一起",
-      "pinyin": "yì qǐ",
-      "meaning": "together",
+      "text": "友好",
+      "pinyin": "yǒu hǎo",
+      "meaning": "friendly",
       "emoji": "🤝"
+    },
+    {
+      "text": "认真",
+      "pinyin": "rèn zhēn",
+      "meaning": "careful and serious",
+      "emoji": "📖"
+    },
+    {
+      "text": "走路",
+      "pinyin": "zǒu lù",
+      "meaning": "walk",
+      "emoji": "🚶"
+    },
+    {
+      "text": "跑步",
+      "pinyin": "pǎo bù",
+      "meaning": "run",
+      "emoji": "🏃"
+    },
+    {
+      "text": "跳跃",
+      "pinyin": "tiào yuè",
+      "meaning": "jump",
+      "emoji": "🤸"
+    },
+    {
+      "text": "唱歌",
+      "pinyin": "chàng gē",
+      "meaning": "sing",
+      "emoji": "🎤"
+    },
+    {
+      "text": "跳舞",
+      "pinyin": "tiào wǔ",
+      "meaning": "dance",
+      "emoji": "💃"
+    },
+    {
+      "text": "画画",
+      "pinyin": "huà huà",
+      "meaning": "draw",
+      "emoji": "🎨"
+    },
+    {
+      "text": "读书",
+      "pinyin": "dú shū",
+      "meaning": "read books",
+      "emoji": "📖"
+    },
+    {
+      "text": "写字",
+      "pinyin": "xiě zì",
+      "meaning": "write characters",
+      "emoji": "✍️"
+    },
+    {
+      "text": "学习",
+      "pinyin": "xué xí",
+      "meaning": "study",
+      "emoji": "📚"
+    },
+    {
+      "text": "游戏",
+      "pinyin": "yóu xì",
+      "meaning": "game",
+      "emoji": "🎮"
+    },
+    {
+      "text": "玩具",
+      "pinyin": "wán jù",
+      "meaning": "toy",
+      "emoji": "🧸"
+    },
+    {
+      "text": "皮球",
+      "pinyin": "pí qiú",
+      "meaning": "ball",
+      "emoji": "⚽"
+    },
+    {
+      "text": "足球",
+      "pinyin": "zú qiú",
+      "meaning": "soccer",
+      "emoji": "⚽"
+    },
+    {
+      "text": "篮球",
+      "pinyin": "lán qiú",
+      "meaning": "basketball",
+      "emoji": "🏀"
+    },
+    {
+      "text": "积木",
+      "pinyin": "jī mù",
+      "meaning": "building blocks",
+      "emoji": "🧱"
+    },
+    {
+      "text": "秋千",
+      "pinyin": "qiū qiān",
+      "meaning": "swing",
+      "emoji": "🎠"
+    },
+    {
+      "text": "滑梯",
+      "pinyin": "huá tī",
+      "meaning": "slide",
+      "emoji": "🛝"
+    },
+    {
+      "text": "公园",
+      "pinyin": "gōng yuán",
+      "meaning": "park",
+      "emoji": "🌳"
+    },
+    {
+      "text": "学校",
+      "pinyin": "xué xiào",
+      "meaning": "school",
+      "emoji": "🏫"
+    },
+    {
+      "text": "医院",
+      "pinyin": "yī yuàn",
+      "meaning": "hospital",
+      "emoji": "🏥"
+    },
+    {
+      "text": "超市",
+      "pinyin": "chāo shì",
+      "meaning": "supermarket",
+      "emoji": "🏪"
+    },
+    {
+      "text": "商店",
+      "pinyin": "shāng diàn",
+      "meaning": "shop",
+      "emoji": "🏬"
+    },
+    {
+      "text": "饭店",
+      "pinyin": "fàn diàn",
+      "meaning": "restaurant",
+      "emoji": "🍽️"
+    },
+    {
+      "text": "图书馆",
+      "pinyin": "tú shū guǎn",
+      "meaning": "library",
+      "emoji": "📚"
+    },
+    {
+      "text": "动物园",
+      "pinyin": "dòng wù yuán",
+      "meaning": "zoo",
+      "emoji": "🦁"
+    },
+    {
+      "text": "头发",
+      "pinyin": "tóu fa",
+      "meaning": "hair",
+      "emoji": "💇"
+    },
+    {
+      "text": "眼睛",
+      "pinyin": "yǎn jing",
+      "meaning": "eyes",
+      "emoji": "👀"
+    },
+    {
+      "text": "耳朵",
+      "pinyin": "ěr duo",
+      "meaning": "ears",
+      "emoji": "👂"
+    },
+    {
+      "text": "鼻子",
+      "pinyin": "bí zi",
+      "meaning": "nose",
+      "emoji": "👃"
+    },
+    {
+      "text": "嘴巴",
+      "pinyin": "zuǐ ba",
+      "meaning": "mouth",
+      "emoji": "👄"
+    },
+    {
+      "text": "牙齿",
+      "pinyin": "yá chǐ",
+      "meaning": "teeth",
+      "emoji": "🦷"
+    },
+    {
+      "text": "手掌",
+      "pinyin": "shǒu zhǎng",
+      "meaning": "palm",
+      "emoji": "✋"
+    },
+    {
+      "text": "脚丫",
+      "pinyin": "jiǎo yā",
+      "meaning": "foot",
+      "emoji": "🦶"
+    },
+    {
+      "text": "身体",
+      "pinyin": "shēn tǐ",
+      "meaning": "body",
+      "emoji": "🧍"
+    },
+    {
+      "text": "自己",
+      "pinyin": "zì jǐ",
+      "meaning": "oneself",
+      "emoji": "🙋"
     },
     {
       "text": "大家",
       "pinyin": "dà jiā",
       "meaning": "everyone",
-      "emoji": "👥"
-    },
-    {
-      "text": "自己",
-      "pinyin": "zì jǐ",
-      "meaning": "self",
-      "emoji": "🪞"
+      "emoji": "👨‍👩‍👧‍👦"
     },
     {
       "text": "别人",
       "pinyin": "bié rén",
-      "meaning": "others",
-      "emoji": "👤"
+      "meaning": "other people",
+      "emoji": "🧑"
     },
     {
-      "text": "祖父",
-      "pinyin": "zǔ fù",
-      "meaning": "grandfather",
-      "emoji": "👴"
+      "text": "孩子",
+      "pinyin": "hái zi",
+      "meaning": "child",
+      "emoji": "🧒"
     },
     {
-      "text": "祖母",
-      "pinyin": "zǔ mǔ",
-      "meaning": "grandmother",
-      "emoji": "👵"
+      "text": "婴儿",
+      "pinyin": "yīng ér",
+      "meaning": "baby",
+      "emoji": "👶"
     },
     {
-      "text": "外公",
-      "pinyin": "wài gōng",
-      "meaning": "maternal grandpa",
-      "emoji": "👴"
+      "text": "儿童",
+      "pinyin": "ér tóng",
+      "meaning": "children",
+      "emoji": "🧑‍🧒"
     },
     {
-      "text": "外婆",
-      "pinyin": "wài pó",
-      "meaning": "maternal grandma",
-      "emoji": "👵"
+      "text": "红色",
+      "pinyin": "hóng sè",
+      "meaning": "red",
+      "emoji": "🔴"
     },
     {
-      "text": "伯伯",
-      "pinyin": "bó bo",
-      "meaning": "elder uncle",
-      "emoji": "🧔"
+      "text": "黄色",
+      "pinyin": "huáng sè",
+      "meaning": "yellow",
+      "emoji": "🟡"
     },
     {
-      "text": "姑姑",
-      "pinyin": "gū gu",
-      "meaning": "aunt",
-      "emoji": "👩"
+      "text": "蓝色",
+      "pinyin": "lán sè",
+      "meaning": "blue",
+      "emoji": "🔵"
     },
     {
-      "text": "舅舅",
-      "pinyin": "jiù jiu",
-      "meaning": "maternal uncle",
-      "emoji": "🧔"
+      "text": "绿色",
+      "pinyin": "lǜ sè",
+      "meaning": "green",
+      "emoji": "🟢"
     },
     {
-      "text": "姨妈",
-      "pinyin": "yí mā",
-      "meaning": "maternal aunt",
-      "emoji": "👩"
+      "text": "黑色",
+      "pinyin": "hēi sè",
+      "meaning": "black",
+      "emoji": "⚫"
     },
     {
-      "text": "表哥",
-      "pinyin": "biǎo gē",
-      "meaning": "cousin",
-      "emoji": "👦"
+      "text": "白色",
+      "pinyin": "bái sè",
+      "meaning": "white",
+      "emoji": "⚪"
     },
     {
-      "text": "侄子",
-      "pinyin": "zhí zi",
-      "meaning": "nephew",
-      "emoji": "👦"
-    },
-    {
-      "text": "孙子",
-      "pinyin": "sūn zi",
-      "meaning": "grandson",
-      "emoji": "👦"
-    },
-    {
-      "text": "丈夫",
-      "pinyin": "zhàng fu",
-      "meaning": "husband",
-      "emoji": "👨"
-    },
-    {
-      "text": "妻子",
-      "pinyin": "qī zǐ",
-      "meaning": "wife",
-      "emoji": "👩"
-    },
-    {
-      "text": "哥们",
-      "pinyin": "gē men",
-      "meaning": "buddy",
-      "emoji": "🤜"
-    },
-    {
-      "text": "姐妹",
-      "pinyin": "jiě mèi",
-      "meaning": "sisters",
-      "emoji": "👭"
-    },
-    {
-      "text": "兄弟",
-      "pinyin": "xiōng dì",
-      "meaning": "brothers",
-      "emoji": "👬"
-    },
-    {
-      "text": "老师",
-      "pinyin": "lǎo shī",
-      "meaning": "teacher",
-      "emoji": "👩‍🏫"
-    },
-    {
-      "text": "学生",
-      "pinyin": "xué shēng",
-      "meaning": "student",
-      "emoji": "🧑‍🎓"
-    },
-    {
-      "text": "校长",
-      "pinyin": "xiào zhǎng",
-      "meaning": "principal",
-      "emoji": "👨‍🏫"
-    },
-    {
-      "text": "教授",
-      "pinyin": "jiào shòu",
-      "meaning": "professor",
-      "emoji": "🧑‍🏫"
-    },
-    {
-      "text": "助教",
-      "pinyin": "zhù jiào",
-      "meaning": "TA",
-      "emoji": "🧑‍🎓"
-    },
-    {
-      "text": "医生",
-      "pinyin": "yī shēng",
-      "meaning": "doctor",
-      "emoji": "👨‍⚕️"
-    },
-    {
-      "text": "护士",
-      "pinyin": "hù shì",
-      "meaning": "nurse",
-      "emoji": "👩‍⚕️"
-    },
-    {
-      "text": "病人",
-      "pinyin": "bìng rén",
-      "meaning": "patient",
-      "emoji": "🤒"
-    },
-    {
-      "text": "警察",
-      "pinyin": "jǐng chá",
-      "meaning": "police",
-      "emoji": "👮"
-    },
-    {
-      "text": "司机",
-      "pinyin": "sī jī",
-      "meaning": "driver",
-      "emoji": "🚗"
-    },
-    {
-      "text": "工人",
-      "pinyin": "gōng rén",
-      "meaning": "worker",
-      "emoji": "👷"
-    },
-    {
-      "text": "农民",
-      "pinyin": "nóng mín",
-      "meaning": "farmer",
-      "emoji": "👨‍🌾"
-    },
-    {
-      "text": "渔民",
-      "pinyin": "yú mín",
-      "meaning": "fisherman",
-      "emoji": "🎣"
-    },
-    {
-      "text": "军人",
-      "pinyin": "jūn rén",
-      "meaning": "soldier",
-      "emoji": "🪖"
-    },
-    {
-      "text": "厨师",
-      "pinyin": "chú shī",
-      "meaning": "chef",
-      "emoji": "👨‍🍳"
-    },
-    {
-      "text": "服务员",
-      "pinyin": "fú wù yuán",
-      "meaning": "waiter",
-      "emoji": "🧑‍💼"
-    },
-    {
-      "text": "演员",
-      "pinyin": "yǎn yuán",
-      "meaning": "actor",
-      "emoji": "🎭"
-    },
-    {
-      "text": "歌手",
-      "pinyin": "gē shǒu",
-      "meaning": "singer",
-      "emoji": "🎤"
-    },
-    {
-      "text": "舞蹈家",
-      "pinyin": "wǔ dǎo jiā",
-      "meaning": "dancer",
-      "emoji": "💃"
-    },
-    {
-      "text": "画家",
-      "pinyin": "huà jiā",
-      "meaning": "painter",
+      "text": "颜色",
+      "pinyin": "yán sè",
+      "meaning": "color",
       "emoji": "🎨"
     },
     {
-      "text": "作家",
-      "pinyin": "zuò jiā",
-      "meaning": "writer",
-      "emoji": "✍️"
+      "text": "数字",
+      "pinyin": "shù zì",
+      "meaning": "number",
+      "emoji": "🔢"
     },
     {
-      "text": "诗人",
-      "pinyin": "shī rén",
-      "meaning": "poet",
-      "emoji": "📜"
+      "text": "汉字",
+      "pinyin": "hàn zì",
+      "meaning": "Chinese character",
+      "emoji": "🈶"
     },
     {
-      "text": "记者",
-      "pinyin": "jì zhě",
-      "meaning": "journalist",
-      "emoji": "📰"
-    },
-    {
-      "text": "摄影师",
-      "pinyin": "shè yǐng shī",
-      "meaning": "photographer",
-      "emoji": "📷"
-    },
-    {
-      "text": "律师",
-      "pinyin": "lǜ shī",
-      "meaning": "lawyer",
-      "emoji": "⚖️"
-    },
-    {
-      "text": "会计",
-      "pinyin": "kuài jì",
-      "meaning": "accountant",
-      "emoji": "💰"
-    },
-    {
-      "text": "经理",
-      "pinyin": "jīng lǐ",
-      "meaning": "manager",
-      "emoji": "👔"
-    },
-    {
-      "text": "老板",
-      "pinyin": "lǎo bǎn",
-      "meaning": "boss",
-      "emoji": "💼"
-    },
-    {
-      "text": "员工",
-      "pinyin": "yuán gōng",
-      "meaning": "employee",
-      "emoji": "👷"
-    },
-    {
-      "text": "客户",
-      "pinyin": "kè hù",
-      "meaning": "client",
-      "emoji": "🤝"
-    },
-    {
-      "text": "伙伴",
-      "pinyin": "huǒ bàn",
-      "meaning": "partner",
-      "emoji": "🤝"
-    },
-    {
-      "text": "邻居",
-      "pinyin": "lín jū",
-      "meaning": "neighbor",
-      "emoji": "🏠"
-    },
-    {
-      "text": "亲戚",
-      "pinyin": "qīn qi",
-      "meaning": "relative",
-      "emoji": "👨‍👩‍👧"
-    },
-    {
-      "text": "朋友",
-      "pinyin": "péng yǒu",
-      "meaning": "friend",
-      "emoji": "🤝"
-    },
-    {
-      "text": "同事",
-      "pinyin": "tóng shì",
-      "meaning": "colleague",
-      "emoji": "👥"
-    },
-    {
-      "text": "陌生人",
-      "pinyin": "mò shēng rén",
-      "meaning": "stranger",
-      "emoji": "👤"
-    },
-    {
-      "text": "志愿者",
-      "pinyin": "zhì yuàn zhě",
-      "meaning": "volunteer",
-      "emoji": "❤️"
-    },
-    {
-      "text": "科学家",
-      "pinyin": "kē xué jiā",
-      "meaning": "scientist",
-      "emoji": "🧪"
-    },
-    {
-      "text": "工程师",
-      "pinyin": "gōng chéng shī",
-      "meaning": "engineer",
-      "emoji": "⚙️"
-    },
-    {
-      "text": "设计师",
-      "pinyin": "shè jì shī",
-      "meaning": "designer",
-      "emoji": "💡"
-    },
-    {
-      "text": "程序员",
-      "pinyin": "chéng xù yuán",
-      "meaning": "programmer",
-      "emoji": "💻"
-    },
-    {
-      "text": "运动员",
-      "pinyin": "yùn dòng yuán",
-      "meaning": "athlete",
-      "emoji": "🏃"
-    },
-    {
-      "text": "教练",
-      "pinyin": "jiào liàn",
-      "meaning": "coach",
-      "emoji": "🏆"
-    },
-    {
-      "text": "裁判",
-      "pinyin": "cái pàn",
-      "meaning": "referee",
-      "emoji": "📣"
-    },
-    {
-      "text": "主席",
-      "pinyin": "zhǔ xí",
-      "meaning": "chairman",
-      "emoji": "🎖️"
-    },
-    {
-      "text": "市长",
-      "pinyin": "shì zhǎng",
-      "meaning": "mayor",
-      "emoji": "🏙️"
-    },
-    {
-      "text": "平民",
-      "pinyin": "píng mín",
-      "meaning": "commoner",
-      "emoji": "👥"
-    },
-    {
-      "text": "贵族",
-      "pinyin": "guì zú",
-      "meaning": "noble",
-      "emoji": "👑"
-    },
-    {
-      "text": "皇帝",
-      "pinyin": "huáng dì",
-      "meaning": "emperor",
-      "emoji": "👑"
-    },
-    {
-      "text": "皇后",
-      "pinyin": "huáng hòu",
-      "meaning": "empress",
-      "emoji": "👸"
-    },
-    {
-      "text": "王子",
-      "pinyin": "wáng zǐ",
-      "meaning": "prince",
-      "emoji": "🤴"
-    },
-    {
-      "text": "公主",
-      "pinyin": "gōng zhǔ",
-      "meaning": "princess",
-      "emoji": "👸"
-    },
-    {
-      "text": "英雄",
-      "pinyin": "yīng xióng",
-      "meaning": "hero",
-      "emoji": "🦸"
-    },
-    {
-      "text": "精灵",
-      "pinyin": "jīng líng",
-      "meaning": "elf",
-      "emoji": "🧚"
-    },
-    {
-      "text": "仙女",
-      "pinyin": "xiān nǚ",
-      "meaning": "fairy",
-      "emoji": "🧚‍♀️"
-    },
-    {
-      "text": "科幻",
-      "pinyin": "kē huàn",
-      "meaning": "sci-fi",
-      "emoji": "🚀"
-    },
-    {
-      "text": "历史",
-      "pinyin": "lì shǐ",
-      "meaning": "history",
-      "emoji": "📜"
-    },
-    {
-      "text": "哲学",
-      "pinyin": "zhé xué",
-      "meaning": "philosophy",
-      "emoji": "🤔"
-    },
-    {
-      "text": "文学",
-      "pinyin": "wén xué",
-      "meaning": "literature",
-      "emoji": "📚"
-    },
-    {
-      "text": "艺术",
-      "pinyin": "yì shù",
-      "meaning": "art",
-      "emoji": "🎨"
+      "text": "拼音",
+      "pinyin": "pīn yīn",
+      "meaning": "pinyin",
+      "emoji": "🔤"
     },
     {
       "text": "音乐",
@@ -895,22 +1171,16 @@
       "emoji": "🎵"
     },
     {
-      "text": "舞蹈",
-      "pinyin": "wǔ dǎo",
-      "meaning": "dance",
-      "emoji": "💃"
+      "text": "故事",
+      "pinyin": "gù shi",
+      "meaning": "story",
+      "emoji": "📖"
     },
     {
-      "text": "美术",
-      "pinyin": "měi shù",
-      "meaning": "fine arts",
-      "emoji": "🖼️"
-    },
-    {
-      "text": "戏剧",
-      "pinyin": "xì jù",
-      "meaning": "drama",
-      "emoji": "🎭"
+      "text": "儿歌",
+      "pinyin": "ér gē",
+      "meaning": "children's song",
+      "emoji": "🎶"
     },
     {
       "text": "电影",
@@ -925,286 +1195,16 @@
       "emoji": "📺"
     },
     {
-      "text": "广播",
-      "pinyin": "guǎng bō",
-      "meaning": "radio",
-      "emoji": "📻"
+      "text": "电脑",
+      "pinyin": "diàn nǎo",
+      "meaning": "computer",
+      "emoji": "💻"
     },
     {
-      "text": "报纸",
-      "pinyin": "bào zhǐ",
-      "meaning": "newspaper",
-      "emoji": "📰"
-    },
-    {
-      "text": "杂志",
-      "pinyin": "zá zhì",
-      "meaning": "magazine",
-      "emoji": "📖"
-    },
-    {
-      "text": "图书",
-      "pinyin": "tú shū",
-      "meaning": "book",
-      "emoji": "📚"
-    },
-    {
-      "text": "信件",
-      "pinyin": "xìn jiàn",
-      "meaning": "letter",
-      "emoji": "✉️"
-    },
-    {
-      "text": "包裹",
-      "pinyin": "bāo guǒ",
-      "meaning": "parcel",
-      "emoji": "📦"
-    },
-    {
-      "text": "快递",
-      "pinyin": "kuài dì",
-      "meaning": "express delivery",
-      "emoji": "📮"
-    },
-    {
-      "text": "邮局",
-      "pinyin": "yóu jú",
-      "meaning": "post office",
-      "emoji": "📮"
-    },
-    {
-      "text": "银行",
-      "pinyin": "yín háng",
-      "meaning": "bank",
-      "emoji": "🏦"
-    },
-    {
-      "text": "医院",
-      "pinyin": "yī yuàn",
-      "meaning": "hospital",
-      "emoji": "🏥"
-    },
-    {
-      "text": "药店",
-      "pinyin": "yào diàn",
-      "meaning": "pharmacy",
-      "emoji": "💊"
-    },
-    {
-      "text": "超市",
-      "pinyin": "chāo shì",
-      "meaning": "supermarket",
-      "emoji": "🛒"
-    },
-    {
-      "text": "商店",
-      "pinyin": "shāng diàn",
-      "meaning": "shop",
-      "emoji": "🏪"
-    },
-    {
-      "text": "饭店",
-      "pinyin": "fàn diàn",
-      "meaning": "restaurant",
-      "emoji": "🍽️"
-    },
-    {
-      "text": "酒店",
-      "pinyin": "jiǔ diàn",
-      "meaning": "hotel",
-      "emoji": "🏨"
-    },
-    {
-      "text": "宾馆",
-      "pinyin": "bīn guǎn",
-      "meaning": "hotel",
-      "emoji": "🏨"
-    },
-    {
-      "text": "旅社",
-      "pinyin": "lǚ shè",
-      "meaning": "inn",
-      "emoji": "🏠"
-    },
-    {
-      "text": "公园",
-      "pinyin": "gōng yuán",
-      "meaning": "park",
-      "emoji": "🌳"
-    },
-    {
-      "text": "动物园",
-      "pinyin": "dòng wù yuán",
-      "meaning": "zoo",
-      "emoji": "🐼"
-    },
-    {
-      "text": "植物园",
-      "pinyin": "zhí wù yuán",
-      "meaning": "botanical garden",
-      "emoji": "🌿"
-    },
-    {
-      "text": "博物馆",
-      "pinyin": "bó wù guǎn",
-      "meaning": "museum",
-      "emoji": "🏛️"
-    },
-    {
-      "text": "图书馆",
-      "pinyin": "tú shū guǎn",
-      "meaning": "library",
-      "emoji": "📚"
-    },
-    {
-      "text": "体育馆",
-      "pinyin": "tǐ yù guǎn",
-      "meaning": "gym",
-      "emoji": "🏟️"
-    },
-    {
-      "text": "商场",
-      "pinyin": "shāng chǎng",
-      "meaning": "mall",
-      "emoji": "🛍️"
-    },
-    {
-      "text": "广场",
-      "pinyin": "guǎng chǎng",
-      "meaning": "square",
-      "emoji": "🏙️"
-    },
-    {
-      "text": "街道",
-      "pinyin": "jiē dào",
-      "meaning": "street",
-      "emoji": "🛣️"
-    },
-    {
-      "text": "高速公路",
-      "pinyin": "gāo sù gōng lù",
-      "meaning": "highway",
-      "emoji": "🛣️"
-    },
-    {
-      "text": "铁路",
-      "pinyin": "tiě lù",
-      "meaning": "railway",
-      "emoji": "🛤️"
-    },
-    {
-      "text": "火车站",
-      "pinyin": "huǒ chē zhàn",
-      "meaning": "train station",
-      "emoji": "🚂"
-    },
-    {
-      "text": "飞机场",
-      "pinyin": "fēi jī chǎng",
-      "meaning": "airport",
-      "emoji": "✈️"
-    },
-    {
-      "text": "港口",
-      "pinyin": "gǎng kǒu",
-      "meaning": "port",
-      "emoji": "⚓"
-    },
-    {
-      "text": "车站",
-      "pinyin": "chē zhàn",
-      "meaning": "station",
-      "emoji": "🚏"
-    },
-    {
-      "text": "公交车",
-      "pinyin": "gōng jiāo chē",
-      "meaning": "bus",
-      "emoji": "🚌"
-    },
-    {
-      "text": "地铁",
-      "pinyin": "dì tiě",
-      "meaning": "subway",
-      "emoji": "🚇"
-    },
-    {
-      "text": "出租车",
-      "pinyin": "chū zū chē",
-      "meaning": "taxi",
-      "emoji": "🚕"
-    },
-    {
-      "text": "自行车",
-      "pinyin": "zì xíng chē",
-      "meaning": "bicycle",
-      "emoji": "🚲"
-    },
-    {
-      "text": "摩托车",
-      "pinyin": "mó tuō chē",
-      "meaning": "motorcycle",
-      "emoji": "🏍️"
-    },
-    {
-      "text": "卡车",
-      "pinyin": "kǎ chē",
-      "meaning": "truck",
-      "emoji": "🚚"
-    },
-    {
-      "text": "渡轮",
-      "pinyin": "dù lún",
-      "meaning": "ferry",
-      "emoji": "⛴️"
-    },
-    {
-      "text": "直升机",
-      "pinyin": "zhí shēng jī",
-      "meaning": "helicopter",
-      "emoji": "🚁"
-    },
-    {
-      "text": "火箭",
-      "pinyin": "huǒ jiàn",
-      "meaning": "rocket",
-      "emoji": "🚀"
-    },
-    {
-      "text": "卫星",
-      "pinyin": "wèi xīng",
-      "meaning": "satellite",
-      "emoji": "🛰️"
-    },
-    {
-      "text": "空间站",
-      "pinyin": "kōng jiān zhàn",
-      "meaning": "space station",
-      "emoji": "🛰️"
-    },
-    {
-      "text": "老虎",
-      "pinyin": "lǎo hǔ",
-      "meaning": "tiger",
-      "emoji": "🐯"
-    },
-    {
-      "text": "狮子",
-      "pinyin": "shī zi",
-      "meaning": "lion",
-      "emoji": "🦁"
-    },
-    {
-      "text": "熊",
-      "pinyin": "xióng",
-      "meaning": "bear",
-      "emoji": "🐻"
-    },
-    {
-      "text": "长颈鹿",
-      "pinyin": "cháng jǐng lù",
-      "meaning": "giraffe",
-      "emoji": "🦒"
+      "text": "牙刷",
+      "pinyin": "yá shuā",
+      "meaning": "toothbrush",
+      "emoji": "🪥"
     }
   ]
 }

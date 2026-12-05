@@ -163,6 +163,33 @@
         exports.displayTextFor = displayTextFor;
         // 静态点选 / 编排等既有调用点统一委托到同一个入口
         exports.findDisplayText = displayTextFor;
+
+        /** 是否为英语字母题：字母数据里的 Apple/Bear 等例词只用于卡片装饰，不参与朗读。 */
+        function isAlphabetItem(item) {
+            const topic = state.get('currentTopic') || {};
+            const raw = String((item && item.text) || '');
+            return topic.id === 'en-alphabet'
+                || topic.key === 'alphabet'
+                || (topic.type === 'single' && /^[A-Za-z]$/.test(raw));
+        }
+        exports.isAlphabetItem = isAlphabetItem;
+
+        /**
+         * 朗读文本：必须与屏幕上显示的形态一致。
+         * 学字母只返回字母本身，绝不返回 item.word（Apple / Bear 等例词）；
+         * 大小写都交给音频层映射为同一个字母名，避免小写 a 被读成冠词。
+         */
+        function speakTextFor(item, displayText) {
+            const lang = state.get('language');
+            const raw = String((item && item.text) || '');
+            const shown = String(displayText == null ? raw : displayText);
+            if (lang === 'en') {
+                if (isAlphabetItem(item) && /^[A-Za-z]$/.test(shown)) return shown;
+                return raw;
+            }
+            return (item && item.word) ? item.word : shown;
+        }
+        exports.speakTextFor = speakTextFor;
         /** 供配对/排序等内部构造题目时复用同一个题级形态决策 */
         exports.toTraditional = function (text, item) { return toTraditional(text, item); };
         /**

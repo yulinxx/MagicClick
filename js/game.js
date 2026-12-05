@@ -507,13 +507,18 @@
         }
 
         // ================================================================
-        //  拼句呈现方式切换（古诗 / 日常口语 / 成语 / 词语）
-        //  点击 / 拖拽 / 动态 —— 与档位控件同一区域，按主题互斥显示
+        //  游戏内呈现方式切换
+        //  拼句：点击 / 拖拽 / 动态；找一找：动态 / 静态。
+        //  主页不再重复放置全局开关，所有切换都在游戏内完成。
         // ================================================================
         const ORDER_STYLES = [
             { id: 'tap', name: '点击', label: '👆 点击' },
             { id: 'drag', name: '拖拽', label: '🧩 拖拽' },
             { id: 'dynamic', name: '动态', label: '🎬 动态' }
+        ];
+        const FIND_STYLES = [
+            { id: 'dynamic', name: '动态', label: '🎬 动态' },
+            { id: 'static', name: '静态', label: '🧊 静态' }
         ];
         let _orderSwitchEl = null;
 
@@ -556,19 +561,31 @@
         function syncOrderSwitch() {
             const wrap = ensureOrderSwitch();
             const topic = state.get('currentTopic');
-            // 战斗机模式固定使用动态玩法，隐藏呈现方式切换，避免选了静态却仍走动态
-            if (!isOrderTopic(topic) || state.get('fighterMode')) {
+            const isOrder = isOrderTopic(topic);
+            // 以实际模式为准：只有 find / static-find 支持动态↔静态点选；
+            // match、build、math 都有自己的规则，不能显示无效的 playStyle 开关。
+            let modeId = state.get('currentMode');
+            try {
+                if (topic && modes && typeof modes.resolveModeId === 'function') modeId = modes.resolveModeId(topic);
+            } catch (err) { console.warn('resolve mode for style switch failed', err); }
+            const isFind = modeId === 'find' || modeId === 'static-find';
+            const visible = !!topic && !state.get('fighterMode') && (isOrder || isFind);
+            if (!visible) {
                 wrap.style.display = 'none';
                 return;
             }
-            const current = currentOrderStyle();
+            const options = isOrder ? ORDER_STYLES : FIND_STYLES;
+            const current = isOrder ? currentOrderStyle() : (state.get('playStyle') === 'static' ? 'static' : 'dynamic');
+            wrap.setAttribute('aria-label', isOrder ? '拼句呈现方式' : '泡泡呈现方式');
+            wrap.dataset.switchKind = isOrder ? 'order' : 'find';
             wrap.innerHTML = '';
-            ORDER_STYLES.forEach(opt => {
+            options.forEach(opt => {
                 const active = current === opt.id;
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.textContent = opt.label;
                 btn.dataset.orderStyle = opt.id;
+                btn.dataset.playStyle = opt.id;
                 btn.setAttribute('aria-pressed', active ? 'true' : 'false');
                 btn.style.cssText = [
                     'border:0',
@@ -583,9 +600,9 @@
                     active ? 'color:#fff' : 'color:#8C7A6D'
                 ].join(';');
                 btn.addEventListener('click', () => {
-                    if (currentOrderStyle() === opt.id) return;
+                    if (current === opt.id) return;
                     try {
-                        state.savePref('orderedStyle', opt.id);
+                        state.savePref(isOrder ? 'orderedStyle' : 'playStyle', opt.id);
                     } catch (err) {
                         console.error(err);
                         return;
@@ -703,14 +720,19 @@
             ui.showScreen('game-screen');
             ui.updateCoinDisplay();
             exports.pickNewTarget();
+            // 先让底部开关/级数按钮完成布局，再计算动态轨道和出生点；
+            // 否则首批泡泡会按“开关隐藏”时的安全区生成，随后被新出现的开关遮住。
+            syncLevelSwitch();
+            syncOrderSwitch();
             // 静态玩法不使用持续生成引擎：批次由 staticLayout 在 pickNewTarget 内重建
             const staticLayout = App.get('staticLayout');
             if (!(staticLayout && staticLayout.isActiveMode())) {
                 spawn.startContinuousSpawn();
+                requestAnimationFrame(() => {
+                    if (state.get('gameActive') && !state.get('paused')) spawn.reflowVisible?.();
+                });
             }
             events.emit('game:start');
-            syncLevelSwitch();
-            syncOrderSwitch();
         };
 
         /** 选新目标 — 核心入口 */
@@ -773,6 +795,8 @@
 
             // 根据 topic 自动 resolve 模式 + 初始化
             modes.initForTarget(target, topic);
+            // 换题时可能沿用上一句留下的同名飞行词，同样需要当前答案的回收保护。
+            spawn.promoteCurrentNeed?.();
 
             exports.updateTargetDisplay();
             utilsGame.updateBuildHints();
@@ -1221,6 +1245,16 @@
 
             if (!item || !targetEl) return;
 
+            // 字母朗读使用单独的慢速参数；例词 Apple/Bear 等永远不进入朗读文本。
+            const alphabetSpeech = state.get('language') === 'en' && modes
+                && typeof modes.isAlphabetItem === 'function' && modes.isAlphabetItem(item);
+            const topicId = state.get('currentTopic')?.id;
+            const wordSpeech = topicId === 'en-words' || topicId === 'en-common';
+            const sentenceSpeech = topicId === 'en-sentences';
+            targetEl.dataset.speakKind = alphabetSpeech
+                ? 'alphabet'
+                : (sentenceSpeech ? 'sentence' : (wordSpeech ? 'word' : ''));
+
             // 数学：题面常驻显示算式；分数用上下结构，Boss/拼图用不同题面
             if (mode === 'math') {
                 if (item.promptHTML) {
@@ -1232,6 +1266,7 @@
                 }
                 targetEl.classList.toggle('math-boss-prompt', !!item.boss);
                 targetEl.dataset.speakText = item.promptSpeak || targetEl.dataset.plainText || '';
+                fitTargetText(targetEl);
                 return;
             }
 
@@ -1242,6 +1277,7 @@
                 targetEl.dataset.plainText = prompt;
                 // 只朗读题面这个词；「反义词 / 同义词」提示只显示在文字标签上，不进入语音
                 targetEl.dataset.speakText = prompt;
+                fitTargetText(targetEl);
                 return;
             }
 
@@ -1255,10 +1291,13 @@
                     const order = App.get('staticModes')?.getOrderData?.();
                     const buildChars = state.get('phraseChars') || [];
                     let shown = fullText;
+                    const joinTokens = tokens => state.get('language') === 'en'
+                        ? tokens.join(' ')
+                        : tokens.join('');
                     if (mode === 'static-order' && order && order.isPoem && Array.isArray(order.expected)) {
-                        shown = order.expected.join('');
+                        shown = joinTokens(order.expected);
                     } else if (mode === 'build' && buildChars.length) {
-                        shown = buildChars.join('');
+                        shown = joinTokens(buildChars);
                     }
                     targetEl.textContent = shown;
                     targetEl.dataset.plainText = shown;
@@ -1281,10 +1320,51 @@
             targetEl.dataset.plainText = targetText;
             // 学拼音 / 学数字：item.text 只是视觉提示（字母、负数、小数、分数、百分数…），
             // 朗读统一用 item.word 的中文读法，避免 TTS 把 "1/2" 念成 "一斜杠二"。
-            // 英文显示随机大小写，但朗读要用原词（避免 TTS 把全大写逐字母念）。
-            const zhSpeakText = item.word ? item.word : targetText;
-            targetEl.dataset.speakText = (state.get('language') === 'en') ? item.text : zhSpeakText;
+            // 英文显示随机大小写时必须按「显示形态」朗读：屏幕是小写就念 lowercase，
+            // 不能再按 item.text（恒大写）念 capital，否则孩子会听到错误的大小写。
+            const speakText = (modes && typeof modes.speakTextFor === 'function')
+                ? modes.speakTextFor(item, targetText)
+                : ((state.get('language') === 'en') ? item.text : (item.word ? item.word : targetText));
+            targetEl.dataset.speakText = speakText;
+            fitTargetText(targetEl);
         };
+
+        /** 题面在字体加载、切换等级或旋转后仍要完整显示，长词不能靠省略号截掉。 */
+        function fitTargetText(targetEl) {
+            const el = targetEl || utils.$('target-text');
+            if (!el) return;
+            const visuals = App.get('visuals');
+            if (!visuals || typeof visuals.fitTextToWidth !== 'function') return;
+            const display = utils.$('target-display');
+            const box = display && display.querySelector('.target-box');
+            const replay = utils.$('replay-btn');
+            if (!display || !box || getComputedStyle(display).display === 'none') return;
+            el.style.setProperty('--target-text-fit', '1');
+            // 只处理纯文本单词/数字题；汉字 ruby 需要保留拼音排版，算式有自己的结构。
+            if (el.querySelector('ruby, .math-frac, .math-fraction')) return;
+            const mode = state.get('currentMode');
+            // 拼句题面允许长句按词/字换成两行，不能用单词的单行测宽把整句压得过小。
+            if (mode === 'build' || mode === 'static-order') return;
+            const sr = utils.$('stage').getBoundingClientRect();
+            const compactLandscape = window.innerHeight <= 520 && window.innerWidth > window.innerHeight;
+            const maxDisplayW = Math.min(sr.width - 20, compactLandscape ? 470 : sr.width * 0.68);
+            const replayW = replay && getComputedStyle(replay).display !== 'none'
+                ? replay.getBoundingClientRect().width + 8 : 0;
+            const cs = getComputedStyle(box);
+            const textBoxStyle = getComputedStyle(el);
+            const boxPad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0) + 8;
+            const cssTextMaxW = parseFloat(textBoxStyle.maxWidth);
+            const avail = Math.max(56, Math.min(
+                maxDisplayW - replayW - boxPad,
+                Number.isFinite(cssTextMaxW) && cssTextMaxW > 0 ? cssTextMaxW : Infinity
+            ));
+            visuals.fitTextToWidth(el, avail, {
+                floor: 0.55,
+                property: '--target-text-fit',
+                target: el
+            });
+        }
+        exports.fitTargetText = fitTargetText;
 
         /** 更新拼一拼槽位面板（委托 utilsGame，统一实现） */
         exports.updatePhraseHints = function () {
@@ -1349,7 +1429,8 @@
             // 静态玩法没有生成循环；恢复时不要启动动态流水线
             const staticLayout = App.get('staticLayout');
             if (!(staticLayout && staticLayout.isActiveMode())) {
-                spawn.startContinuousSpawn({ resupply: false });
+                const orientationRefilled = spawn.resumeAfterOrientationChange?.();
+                spawn.startContinuousSpawn({ resupply: !!orientationRefilled });
             }
             flushDeferredTasks();
             events.emit('game:resume');
@@ -1379,7 +1460,11 @@
                 if (text) audio.speakIdiom(text, lang);
                 return;
             }
-            if (text) audio.speakTwice(text, lang);
+            if (text) {
+                const kind = el && el.dataset.speakKind;
+                const speechOpts = kind ? { kind } : undefined;
+                audio.speakTwice(text, lang, speechOpts);
+            }
         };
 
         // ================================================================
@@ -1416,6 +1501,18 @@
         }
 
         exports.init = function () {
+            // 题面宽度随字体加载、窗口尺寸和家长字号变化；这里只重测当前题，不重建游戏。
+            let targetFitTimer = null;
+            window.addEventListener('resize', () => {
+                if (targetFitTimer) clearTimeout(targetFitTimer);
+                targetFitTimer = setTimeout(() => {
+                    if (state.get('gameActive') && !state.get('paused')) exports.fitTargetText();
+                }, 120);
+            });
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(() => exports.fitTargetText()).catch(() => {});
+            }
+
             // 键盘快捷键
             document.addEventListener('keydown', e => {
                 // 输入框/下拉框/按钮获得焦点时，让原生按键行为优先（避免 Space 误触按钮被劫持）

@@ -205,7 +205,9 @@ const PAGE_HELPERS = `window.__ftest = {
       count: els.length,
       ids: els.map(e => e.dataset.flyId),
       animations: els.map(e => getComputedStyle(e).animationName),
-      lefts: els.map(e => Math.round(e.getBoundingClientRect().left))
+      lefts: els.map(e => Math.round(e.getBoundingClientRect().left)),
+      tops: els.map(e => Math.round(e.getBoundingClientRect().top)),
+      flowUp: els.map(e => e.classList.contains('flow-up'))
     };
   },
   resolveIds() {
@@ -295,6 +297,251 @@ const PAGE_HELPERS = `window.__ftest = {
       staticLayer: !!document.querySelector('#static-layer'),
       orderSwitch: sw ? getComputedStyle(sw).display : 'missing'
     };
+  },
+  async enterRealWords() {
+    App.get('ui').showLanguageMenu('en');
+    const base = window.topicsByLanguage.en.find(t => t.id === 'en-words');
+    const data = await DataLoader.loadLevel('en', 'words', 1);
+    await App.get('game').enterTopic(Object.assign({}, base, { items: data.items }));
+    return data.items.length;
+  },
+  async enterEnglishSentences(style) {
+    const st = App.get('state');
+    st.savePref('orderedStyle', style);
+    st.savePref('showHintAlways', true);
+    App.get('ui').showLanguageMenu('en');
+    const base = window.topicsByLanguage.en.find(t => t.id === 'en-sentences');
+    const data = await DataLoader.loadLevel('en', 'sentences', 1);
+    const wanted = ['Where is the bathroom', 'She has three brothers'];
+    const items = wanted.map(text => data.items.find(it => it.text === text)).filter(Boolean);
+    if (items.length !== wanted.length) throw new Error('English sentence fixtures missing');
+    await App.get('game').enterTopic(Object.assign({}, base, { items }));
+    await new Promise(r => setTimeout(r, 350));
+    const mode = st.get('currentMode');
+    const expected = mode === 'build'
+      ? (st.get('phraseChars') || [])
+      : (App.get('staticModes').getOrderData()?.expected || []);
+    return expected.join(' ');
+  },
+  englishOrderLayout() {
+    const st = App.get('state');
+    const spawn = App.get('spawn');
+    const visible = el => {
+      const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+      return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden';
+    };
+    const box = el => {
+      const r = el.getBoundingClientRect();
+      // 拼句飞行卡的外层可能是 0×0，真实文字在绝对定位的 .flying-label 中。
+      const label = el.querySelector('.flying-label, .token-text, .static-bubble-text');
+      const lr = label ? label.getBoundingClientRect() : null;
+      const left = lr && lr.width ? Math.min(r.left, lr.left) : r.left;
+      const right = lr && lr.width ? Math.max(r.right, lr.right) : r.right;
+      const top = lr && lr.height ? Math.min(r.top, lr.top) : r.top;
+      const bottom = lr && lr.height ? Math.max(r.bottom, lr.bottom) : r.bottom;
+      const cs = getComputedStyle(el);
+      return {
+        el, text: el.dataset?.text || el.dataset?.itemText || el.textContent.trim(),
+        left, right, top, bottom, width: right - left, height: bottom - top,
+        visible: right > left && bottom > top && cs.display !== 'none' && cs.visibility !== 'hidden'
+      };
+    };
+    const mode = st.get('currentMode');
+    const isBuild = mode === 'build';
+    const expected = isBuild
+      ? (st.get('phraseChars') || [])
+      : (App.get('staticModes').getOrderData?.()?.expected || []);
+    const sr = document.getElementById('stage').getBoundingClientRect();
+    const tokens = [...document.querySelectorAll('.static-token:not(.in-slot), #flying-items .flying-item')]
+      .map(box).filter(r => r.visible);
+    const controls = ['order-style-switch', 'level-switch', 'mode-hint']
+      .map(id => document.getElementById(id)).filter(el => el && visible(el)).map(el => {
+        const r = el.getBoundingClientRect();
+        return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+      });
+    const vertical = innerHeight > innerWidth;
+    const inStage = r => r.right > sr.left + 2 && r.left < sr.right - 2
+      && r.bottom > sr.top + 2 && r.top < sr.bottom - 2;
+    const xInside = r => r.left >= sr.left - 1 && r.right <= sr.right + 1;
+    const overlapsControls = r => controls.some(c =>
+      r.bottom > c.top + 2 && r.top < c.bottom - 2 && r.right > c.left + 2 && r.left < c.right - 2);
+    const safeTop = sr.top + (spawn.topSafePx ? spawn.topSafePx() : 64) - 2;
+    // 横屏飞行卡会从右侧入场、左侧离场，半截在舞台外是正常动画；
+    // 竖屏的 X 固定，进入舞台后必须完整位于左右边界内。两种方向都不能压住底部控件。
+    const outside = tokens.filter(r => inStage(r) && (
+      (vertical && !xInside(r))
+      || overlapsControls(r)
+      // 顶部安全区包含题面/换一个的最大下沿；只在卡片确实侵入其下方可玩区时报告。
+      || (r.top < safeTop - 2 && r.bottom > safeTop + 2)
+      || (mode === 'static-order' && !xInside(r))
+      || (mode === 'static-order' && (r.top < sr.top - 1 || r.bottom > sr.bottom + 1))
+    )).map(r => ({ text: r.text, left: r.left, right: r.right, top: r.top, bottom: r.bottom }));
+    const target = document.getElementById('target-text');
+    const tr = target.getBoundingClientRect();
+    const panels = [...document.querySelectorAll('.tap-progress-panel, #static-order-panel, #phrase-slot-panel')]
+      .filter(el => visible(el)).map(el => el.getBoundingClientRect());
+    return {
+      mode,
+      active: !!st.get('gameActive'),
+      paused: !!st.get('paused'),
+      locked: !!App.get('game').isLocked?.(),
+      nextIdx: st.get('phraseNextIdx') || 0,
+      expected,
+      safeTop,
+      safeBottom: spawn.bottomSafePx(),
+      stageTop: sr.top,
+      controls,
+      targetRect: { left: tr.left, right: tr.right, top: tr.top, bottom: tr.bottom,
+        width: tr.width, height: tr.height, display: getComputedStyle(target.closest('.target-display') || target).display },
+      target: target.textContent.trim(),
+      targetFits: tr.width > 0 && tr.height > 0 && target.scrollWidth <= target.clientWidth + 2
+        && tr.left >= -1 && tr.right <= innerWidth + 1,
+      panels: panels.map(r => ({ left: r.left, right: r.right, top: r.top, bottom: r.bottom })),
+      panelCount: panels.length,
+      panelFits: panels.every(r => r.left >= -1 && r.right <= innerWidth + 1
+        && r.top >= -1 && r.bottom <= innerHeight + 1),
+      panelBottom: panels.length ? Math.max(...panels.map(r => r.bottom)) : 0,
+      outside,
+      covered: outside.filter(r => controls.some(c =>
+        r.bottom > c.top + 2 && r.top < c.bottom - 2 && r.right > c.left + 2 && r.left < c.right - 2)),
+      needVisible: tokens.some(r => r.el.dataset.isNeed === 'true'),
+      tokenCount: tokens.length
+    };
+  },
+  async playEnglishBuild() {
+    const st = App.get('state');
+    const steps = [];
+    for (let i = 0; i < 4; i++) {
+      const expected = (st.get('phraseChars') || [])[st.get('phraseNextIdx') || 0];
+      const deadline = Date.now() + 9000;
+      let el = null;
+      while (Date.now() < deadline) {
+        el = [...document.querySelectorAll('#flying-items .flying-item')].find(x =>
+          x.isConnected && !x.classList.contains('already-clicked')
+          && x.dataset.isNeed === 'true' && x.dataset.itemText === expected);
+        if (el) break;
+        await new Promise(r => setTimeout(r, 150));
+      }
+      if (!el) {
+        steps.push({ i, expected, missing: true,
+          present: [...document.querySelectorAll('#flying-items .flying-item')].map(x => ({
+            text: x.dataset.itemText, need: x.dataset.isNeed
+          })) });
+        break;
+      }
+      const r = el.querySelector('.flying-label').getBoundingClientRect();
+      steps.push({ i, expected, left: r.left, right: r.right, top: r.top, bottom: r.bottom });
+      el.click();
+      await new Promise(r => setTimeout(r, 300));
+    }
+    return {
+      steps,
+      next: st.get('phraseNextIdx'),
+      correctOnce: st.get('correctOnce'),
+      target: st.get('currentTarget')?.text
+    };
+  },
+  async fillFirstEnglishWord() {
+    const st = App.get('state');
+    const expected = App.get('staticModes').getOrderData().expected;
+    const word = expected[0];
+    const token = [...document.querySelectorAll('.static-token')].find(t => t.dataset.text === word && !t.classList.contains('in-slot'));
+    const slot = document.querySelectorAll('.static-slot')[0];
+    if (!token || !slot) return null;
+    const tapStyle = st.get('orderedStyle') === 'tap';
+    if (tapStyle) {
+      // 点按式只绑定 click；pointerdown/up 不会生成 click，不能用触摸手势代替。
+      token.click();
+    } else {
+      this.tap(token);
+      slot.click();
+    }
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    await new Promise(r => setTimeout(r, 80));
+    const label = token.querySelector('.token-text');
+    return {
+      word, tapStyle, inSlot: token.classList.contains('in-slot'),
+      slotWidth: slot.clientWidth, labelWidth: label?.scrollWidth || 0,
+      fit: label?.style.getPropertyValue('--slot-word-fit') || '',
+      overflow: !!label && label.scrollWidth > label.clientWidth + 2
+    };
+  },
+  async enterLongWords(style, fontValue = 10, emojiValue = 20) {
+    const st = App.get('state');
+    st.savePref('playStyle', style);
+    st.savePref('itemCount', 4);
+    st.savePref('fontScaleValue', fontValue);
+    st.savePref('emojiScaleValue', emojiValue);
+    st.loadPrefs();
+    App.get('ui').showLanguageMenu('en');
+    const base = window.topicsByLanguage.en.find(t => t.id === 'en-words');
+    const data = await DataLoader.loadLevel('en', 'words', 1);
+    const longs = ['grandmother', 'grandfather', 'sandwich', 'children']
+      .map(text => data.items.find(it => it.text === text)).filter(Boolean);
+    if (longs.length !== 4) throw new Error('long-word fixtures missing');
+    await App.get('game').enterTopic(Object.assign({}, base, { items: longs }));
+    return longs.map(it => it.text);
+  },
+  wordLayout() {
+    const sr = document.getElementById('stage').getBoundingClientRect();
+    const isStatic = !!document.querySelector('#static-layer .static-bubble');
+    const els = [...document.querySelectorAll(isStatic ? '#static-layer .static-bubble' : '#flying-items .flying-item')];
+    const controls = {};
+    ['target-display', 'order-style-switch', 'level-switch', 'mode-hint'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      if (cs.display !== 'none' && cs.visibility !== 'hidden' && r.height > 0) {
+        controls[id] = { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+      }
+    });
+    const boxes = els.map(el => {
+      const r = el.getBoundingClientRect();
+      const label = el.querySelector('.flying-label, .static-bubble-text');
+      const lr = label ? label.getBoundingClientRect() : r;
+      return {
+        text: el.dataset.itemText,
+        left: Math.min(r.left, lr.left), right: Math.max(r.right, lr.right),
+        top: Math.min(r.top, lr.top), bottom: Math.max(r.bottom, lr.bottom),
+        display: getComputedStyle(el).display,
+        fit: el.style.getPropertyValue('--find-label-fit') || el.style.getPropertyValue('--bubble-text-fit')
+      };
+    });
+    const inStage = b => b.display !== 'none' && b.right > sr.left + 2 && b.left < sr.right - 2
+      && b.bottom > sr.top + 2 && b.top < sr.bottom - 2;
+    const spawn = App.get('spawn');
+    const vertical = innerHeight > innerWidth;
+    const safeTop = isStatic
+      ? (controls['target-display']?.bottom || sr.top + 70) + 2
+      : sr.top + (spawn.topSafePx ? spawn.topSafePx() : 70) - 2;
+    const safeBottom = isStatic
+      ? (controls['order-style-switch']?.top || sr.bottom) - 2
+      : sr.top + sr.height - (spawn.bottomSafePx ? spawn.bottomSafePx() : 10) - 2;
+    const xInside = b => b.left >= sr.left - 1 && b.right <= sr.right + 1;
+    const yInside = b => b.top >= safeTop - 2 && b.bottom <= safeBottom + 8;
+    const overlapsControls = b => ['order-style-switch', 'level-switch', 'mode-hint'].some(id => {
+      const c = controls[id];
+      return c && b.left < c.right - 2 && b.right > c.left + 2
+        && b.top < c.bottom - 2 && b.bottom > c.top - 2;
+    });
+    // 横屏的 X 会随飞行自然出入屏幕，不能把入场时的右侧半截误判为越界；
+    // 竖屏的 X 是固定轨道，任何进入舞台的卡片都必须完整夹在左右边界内。
+    const bad = boxes.filter(inStage).filter(b =>
+      (vertical && !xInside(b))
+      || overlapsControls(b)
+      || (b.top < safeTop - 2 && b.bottom > safeTop + 12));
+    const visible = boxes.filter(inStage).filter(b => yInside(b) && (!vertical || xInside(b)));
+    const target = document.getElementById('target-text');
+    const tr = target.getBoundingClientRect();
+    const targetVisible = tr.width > 0 && tr.height > 0;
+    return {
+      mode: App.get('state').get('currentMode'), count: els.length, visible: visible.length,
+      bad, controls, target: target.textContent,
+      targetOverflow: targetVisible && target.scrollWidth > target.clientWidth + 2,
+      targetRect: { left: tr.left, right: tr.right, top: tr.top, bottom: tr.bottom },
+      grandmother: boxes.find(b => b.text === 'grandmother') || null
+    };
   }
 };`;
 
@@ -305,7 +552,7 @@ async function main() {
     const server = spawn(process.execPath, ['-e', `
         const http=require('http');const fs=require('fs');const path=require('path');const R=${JSON.stringify(SERVE_ROOT)};
         http.createServer((req,res)=>{let p=decodeURIComponent(req.url.split('?')[0]);if(p==='/')p='/index.html';const f=path.join(R,p);
-        fs.readFile(f,(e,d)=>{if(e){res.writeHead(404);res.end('nf');return;}const ext=path.extname(f);const ct=ext==='.html'?'text/html':ext==='.js'?'application/javascript':ext==='.json'?'application/json':ext==='.css'?'text/css':'application/octet-stream';res.writeHead(200,{'Content-Type':ct});res.end(d);});}).listen(${HTTP_PORT},'127.0.0.1');
+        fs.readFile(f,(e,d)=>{if(e){res.writeHead(404);res.end('nf');return;}const ext=path.extname(f);const ct=ext==='.html'?'text/html':ext==='.js'?'application/javascript':ext==='.json'?'application/json':ext==='.css'?'text/css':ext==='.svg'?'image/svg+xml':'application/octet-stream';res.writeHead(200,{'Content-Type':ct});res.end(d);});}).listen(${HTTP_PORT},'127.0.0.1');
     `], { stdio: 'ignore' });
     const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ft-static-'));
     const chrome = spawn(CHROME, [
@@ -375,6 +622,17 @@ async function main() {
             check(`静态点选覆盖${label}：static-find 且含目标`,
                 t.mode === 'static-find' && t.bubbleCount >= 4 && t.hasTarget === true,
                 { mode: t.mode, target: t.target, count: t.bubbleCount });
+            if (topicId === 'en-alphabet') {
+                const caseSpeech = await cdp.eval(`(() => {
+                    const m = App.get('modes');
+                    return {
+                        upper: m.speakTextFor({ text: 'A' }, 'A'),
+                        lower: m.speakTextFor({ text: 'A' }, 'a')
+                    };
+                })()`);
+                check('学字母：朗读使用屏幕显示的大小写',
+                    caseSpeech.upper === 'A' && caseSpeech.lower === 'a', caseSpeech);
+            }
         }
 
         // ---- 2. 静态点选（汉字）----
@@ -841,7 +1099,454 @@ async function main() {
             && buildHintInfo.immediateHidden,
             buildHintInfo);
 
-        // ---- 11. 控制台零错误 ----
+        // ---- 10.11 学数字：可爱动物图标 + 本地 SVG 必须随发布产物提供 ----
+        const numberIconInfo = await cdp.eval(`(async () => {
+            const g = App.get('game'), st = App.get('state'), ui = App.get('ui');
+            st.savePref('playStyle','static');
+            ui.showLanguageMenu('math');
+            const card = [...document.querySelectorAll('.topic-card')].find(c =>
+                (c.querySelector('.topic-name')?.textContent || '').startsWith('学数字'));
+            const entryIcon = card?.querySelector('.topic-icon')?.textContent || '';
+            card.click();
+            await new Promise(r => setTimeout(r, 700));
+            const bubbles = [...document.querySelectorAll('#static-layer .static-bubble')].map(el => {
+                const img = el.querySelector('.carrier-img');
+                return {
+                    text: el.dataset.itemText,
+                    glyph: el.querySelector('.carrier-emoji')?.textContent || '',
+                    src: img?.getAttribute('src') || '',
+                    loaded: !!img && img.complete && img.naturalWidth > 0
+                };
+            });
+            g.exitGame();
+            const animals = ['🐰','🐱','🐶','🐼','🐨','🦊','🐯','🦁','🐷','🐸'];
+            const visuals = App.get('visuals');
+            const assets = await Promise.all(animals.map(emoji => new Promise(resolve => {
+                const file = visuals.getCarrierAsset(emoji);
+                const img = new Image();
+                img.onload = () => resolve({ emoji, file, ok: img.naturalWidth > 0 });
+                img.onerror = () => resolve({ emoji, file, ok: false });
+                img.src = 'assets/twemoji/' + file;
+            })));
+            return {
+                entryIcon, mode: st.get('currentMode'), count: bubbles.length, bubbles, assets,
+                hasNumberKeycap: [entryIcon, ...bubbles.map(b => b.glyph)].some(x => /[0-9]️⃣|🔢/.test(x)),
+                bubbleImagesLoaded: bubbles.every(b => !b.src || b.loaded),
+                allAnimalAssetsLoaded: assets.every(a => a.ok)
+            };
+        })()`);
+        check('学数字：入口和题卡使用动物图标，本地素材全部加载成功',
+            numberIconInfo.entryIcon === '🐼'
+            && numberIconInfo.mode === 'static-find' && numberIconInfo.count >= 4
+            && !numberIconInfo.hasNumberKeycap && numberIconInfo.bubbleImagesLoaded
+            && numberIconInfo.allAnimalAssetsLoaded,
+            numberIconInfo);
+
+        // ---- 11. 字母只朗读字母；游戏内动态/静态切换可用 ----
+        const alphabetInfo = await cdp.eval(`(async () => {
+            const g = App.get('game'), st = App.get('state');
+            st.savePref('playStyle', 'dynamic');
+            await __ftest.enter('en', 'en-alphabet');
+            await new Promise(r => setTimeout(r, 450));
+            const target = st.get('currentTarget');
+            const targetEl = document.getElementById('target-text');
+            const before = App.get('audio').getSpeechLog().slice(-1)[0];
+            document.getElementById('replay-btn').click();
+            await new Promise(r => setTimeout(r, 80));
+            const replay = App.get('audio').getSpeechLog().slice(-1)[0];
+            const switchEl = document.getElementById('order-style-switch');
+            const dynamicPressed = switchEl.querySelector('[data-play-style="dynamic"]')?.getAttribute('aria-pressed');
+            switchEl.querySelector('[data-play-style="static"]').click();
+            await new Promise(r => setTimeout(r, 500));
+            const staticPressed = switchEl.querySelector('[data-play-style="static"]')?.getAttribute('aria-pressed');
+            return {
+                word: target && target.word,
+                display: targetEl?.dataset.speakText,
+                kind: targetEl?.dataset.speakKind,
+                before, replay,
+                switchKind: switchEl.dataset.switchKind,
+                dynamicPressed, staticPressed,
+                mode: st.get('currentMode'),
+                staticBubbles: document.querySelectorAll('#static-layer .static-bubble').length,
+                preference: st.get('playStyle'),
+                homeStyleBar: !!document.getElementById('play-style-bar')
+            };
+        })()`);
+        const onlyLetterSpeech = entry => entry && /^[A-Z]$/.test(entry.text) && entry.kind === 'alphabet'
+            && entry.text !== alphabetInfo.word;
+        check('学字母：自动出题与重听只读字母，不读 Apple 等例词',
+            onlyLetterSpeech(alphabetInfo.before) && onlyLetterSpeech(alphabetInfo.replay)
+            && /^[A-Za-z]$/.test(alphabetInfo.display) && alphabetInfo.kind === 'alphabet',
+            alphabetInfo);
+        check('游戏内切换：字母题可切到静态点选，主页无重复开关',
+            alphabetInfo.switchKind === 'find' && alphabetInfo.dynamicPressed === 'true'
+            && alphabetInfo.staticPressed === 'true' && alphabetInfo.mode === 'static-find'
+            && alphabetInfo.staticBubbles >= 4 && alphabetInfo.preference === 'static'
+            && alphabetInfo.homeStyleBar === false,
+            alphabetInfo);
+
+        // ---- 12. 动态泡泡方向：竖屏上升，横屏水平 ----
+        await cdp.eval(`App.get('state').savePref('playStyle','dynamic')`);
+        await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+        await cdp.eval(`__ftest.enter('en','en-alphabet')`);
+        await cdp.waitFor('__ftest.flying().count > 0', 6000, 'vertical bubbles');
+        await sleep(350);
+        const verticalTracked = await cdp.eval(`(() => {
+            const el = document.querySelector('#flying-items .flying-item');
+            if (!el) return null;
+            window.__verticalFlyer = el;
+            const r = el.getBoundingClientRect();
+            return { id: el.dataset.flyId, top: r.top, left: r.left, flowUp: el.classList.contains('flow-up') };
+        })()`);
+        await sleep(650);
+        const verticalMoved = await cdp.eval(`(() => {
+            const el = window.__verticalFlyer;
+            if (!el || !el.isConnected) return false;
+            return el.getBoundingClientRect().top < (${verticalTracked?.top || 0}) - 3;
+        })()`);
+        const vertical1 = await cdp.eval('__ftest.flying()');
+        const vertical2 = await cdp.eval('__ftest.flying()');
+        const verticalCss = await cdp.eval(`(() => {
+            const el = document.querySelector('#flying-items .flying-item');
+            if (!el) return null;
+            const before = getComputedStyle(el).animationName;
+            el.classList.add('creature-swim');
+            const after = getComputedStyle(el).animationName;
+            el.classList.remove('creature-swim');
+            return { before, after };
+        })()`);
+        check('390×844 竖屏：泡泡向上移动，皮肤动画不改成横向游动',
+            verticalMoved && !!verticalTracked?.flowUp && vertical1.flowUp.length > 0 && vertical1.flowUp.every(Boolean)
+            && verticalCss.before === 'flyUp' && verticalCss.after === 'flyUp',
+            { verticalMoved, vertical1, vertical2, verticalCss });
+
+        await cdp.send('Emulation.setDeviceMetricsOverride', { width: 844, height: 390, deviceScaleFactor: 2, mobile: true });
+        await cdp.waitFor(`[...document.querySelectorAll('#flying-items .flying-item')].some(el => !el.classList.contains('flow-up'))`, 4000, 'horizontal flyers after rotation');
+        await sleep(350);
+        const horizontal1 = await cdp.eval('__ftest.flying()');
+        await sleep(850);
+        const horizontal2 = await cdp.eval('__ftest.flying()');
+        const horizontalMoved = horizontal1.ids.some((id, i) => {
+            const j = horizontal2.ids.indexOf(id);
+            return j >= 0 && horizontal2.lefts[j] < horizontal1.lefts[i] - 3;
+        });
+        check('844×390 横屏：泡泡改为水平向左移动',
+            horizontalMoved && horizontal1.flowUp.every(v => v === false)
+            && horizontal2.animations.every(name => /Left|Bird/.test(name)),
+            { horizontalMoved, horizontal1, horizontal2 });
+
+        // 暂停期间旋转：恢复时不能继续沿用旧坐标轴上的节点。
+        const rotated = await cdp.eval(`(async () => {
+            const g = App.get('game');
+            g.pauseForSettings();
+            return { paused: App.get('state').get('paused'), oldCount: document.querySelectorAll('#flying-items .flying-item').length };
+        })()`);
+        await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+        await sleep(350);
+        const rotatedBeforeResume = await cdp.eval(`[...document.querySelectorAll('#flying-items .flying-item')].map(el => el.classList.contains('flow-up'))`);
+        await cdp.eval(`App.get('game').resumeFromSettings()`);
+        await cdp.waitFor(`document.querySelectorAll('#flying-items .flying-item.flow-up').length > 0`, 5000, 'vertical refill after rotation');
+        const rotatedAfter = await cdp.eval(`(() => {
+            const els = [...document.querySelectorAll('#flying-items .flying-item')];
+            return { count: els.length, allVertical: els.every(el => el.classList.contains('flow-up')),
+                paused: App.get('state').get('paused') };
+        })()`);
+        check('暂停后横竖屏切换：恢复时清除旧方向并按新方向补铺',
+            rotated.paused && rotatedBeforeResume.every(v => v === false)
+            && rotatedAfter.count > 0 && rotatedAfter.allVertical && !rotatedAfter.paused,
+            { rotated, rotatedBeforeResume, rotatedAfter });
+        await cdp.send('Emulation.clearDeviceMetricsOverride');
+
+        // ---- 12.5 学单词：本地录音 + 动态/静态长词在多尺寸下不越界 ----
+        await cdp.eval(`App.get('audio').forceStop()`);
+        const audioInfo = await cdp.eval(`(async () => {
+            const audio = App.get('audio'), g = App.get('game'), st = App.get('state');
+            st.savePref('playStyle', 'static');
+            await __ftest.enterRealWords();
+            await new Promise(r => setTimeout(r, 500));
+            const el = document.getElementById('target-text');
+            const text = el.dataset.speakText;
+            document.getElementById('replay-btn').click();
+            await new Promise(r => setTimeout(r, 250));
+            const logs = audio.getSpeechLog();
+            const replay = logs.slice().reverse().find(x => x.text === text && x.kind === 'word');
+            const response = await fetch('assets/audio/en-words/manifest.json');
+            const manifest = await response.json();
+            g.exitGame();
+            return { text, kind: el.dataset.speakKind, replay, hasFile: !!manifest.words[text], status: response.status };
+        })()`);
+        check('学单词：重听使用本地英文录音且发布资源可访问',
+            audioInfo.kind === 'word' && audioInfo.hasFile && audioInfo.status === 200
+            && audioInfo.replay?.text === audioInfo.text
+            && audioInfo.replay?.source === 'local-audio' && audioInfo.replay?.file,
+            audioInfo);
+
+        const commonAudio = await cdp.eval(`(async () => {
+            const g = App.get('game'), st = App.get('state'), audio = App.get('audio');
+            await __ftest.enter('en', 'en-common');
+            await new Promise(r => setTimeout(r, 400));
+            const el = document.getElementById('target-text');
+            const text = el.dataset.speakText;
+            document.getElementById('replay-btn').click();
+            await new Promise(r => setTimeout(r, 220));
+            const log = audio.getSpeechLog().slice().reverse().find(x => x.text === text && x.kind === 'word');
+            const manifest = await (await fetch('assets/audio/en-words/manifest.json')).json();
+            const file = manifest.words[String(text).toLowerCase()];
+            const status = file ? (await fetch('assets/audio/en-words/' + file)).status : 0;
+            g.exitGame();
+            return { text, kind: el.dataset.speakKind, log, file, status };
+        })()`);
+        check('英文数字/星期/月份：同样使用本地单词发音',
+            commonAudio.kind === 'word' && commonAudio.file && commonAudio.status === 200
+            && commonAudio.log?.source === 'local-audio', commonAudio);
+
+        const sentenceAudio = await cdp.eval(`(async () => {
+            const g = App.get('game'), audio = App.get('audio');
+            await __ftest.enterEnglishSentences('tap');
+            const expected = App.get('staticModes').getOrderData().expected.join(' ');
+            document.querySelector('.static-replay-btn').click();
+            await new Promise(r => setTimeout(r, 220));
+            const log = audio.getSpeechLog().slice().reverse().find(x => x.text === expected && x.kind === 'sentence');
+            const manifest = await (await fetch('assets/audio/en-sentences/manifest.json')).json();
+            const file = manifest.sentences[expected.toLowerCase()];
+            const status = file ? (await fetch('assets/audio/en-sentences/' + file)).status : 0;
+            g.exitGame();
+            return { expected, log, file, status };
+        })()`);
+        check('英文日常口语：重听使用本地整句发音',
+            sentenceAudio.file && sentenceAudio.status === 200
+            && sentenceAudio.log?.source === 'local-audio', sentenceAudio);
+
+        const wordLayouts = [];
+        for (const style of ['dynamic', 'static']) {
+            for (const [width, height] of [[320, 568], [390, 844], [667, 375], [844, 390]]) {
+                await cdp.send('Emulation.setDeviceMetricsOverride', {
+                    width, height, deviceScaleFactor: 2, mobile: width < 600
+                });
+                await cdp.eval(`__ftest.enterLongWords(${JSON.stringify(style)})`);
+                if (style === 'dynamic') {
+                    await cdp.waitFor(`[...document.querySelectorAll('#flying-items .flying-item')].some(el => el.dataset.itemText === 'grandmother')`, 5000, 'grandmother spawned');
+                    await sleep(700);
+                } else {
+                    await sleep(850);
+                }
+                await cdp.eval(`document.getElementById('target-display').classList.remove('hint-hidden')`);
+                await sleep(80);
+                const layout = await cdp.eval('__ftest.wordLayout()');
+                wordLayouts.push({ style, width, height, ...layout });
+                check(`单词布局 ${style} ${width}×${height}：长词完整、无越界/底部遮挡`,
+                    layout.count >= (style === 'static' ? 4 : 1) && layout.visible > 0 && layout.bad.length === 0
+                    && !layout.targetOverflow
+                    && layout.targetRect.left >= -1 && layout.targetRect.right <= width + 1
+                    && layout.grandmother && layout.grandmother.fit
+                    && (style !== 'dynamic' || width > height
+                        || (layout.grandmother.left >= -1 && layout.grandmother.right <= width + 1))
+                    && (style === 'dynamic' || (layout.grandmother.left >= -1 && layout.grandmother.right <= width + 1)),
+                    { count: layout.count, visible: layout.visible, bad: layout.bad,
+                        target: layout.target, targetOverflow: layout.targetOverflow,
+                        grandmother: layout.grandmother && {
+                            left: layout.grandmother.left, right: layout.grandmother.right,
+                            top: layout.grandmother.top, bottom: layout.grandmother.bottom,
+                            fit: layout.grandmother.fit
+                        } });
+                await cdp.eval(`App.get('game').exitGame()`);
+                await sleep(180);
+            }
+        }
+
+        // 大字号 + 大载体：静态布局应继续降档/缩尺寸，而不是把长词推出屏幕。
+        await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+        await cdp.eval(`__ftest.enterLongWords('static', 14, 30)`);
+        await sleep(900);
+        const largeFontLayout = await cdp.eval('__ftest.wordLayout()');
+        check('大字号设置：静态英文长词仍完整可见且不压底部开关',
+            largeFontLayout.visible >= 4 && largeFontLayout.bad.length === 0 && !largeFontLayout.targetOverflow,
+            { visible: largeFontLayout.visible, bad: largeFontLayout.bad, targetOverflow: largeFontLayout.targetOverflow });
+        await cdp.eval(`App.get('game').exitGame()`);
+
+        // 学单词也必须保留游戏内动态/静态切换，而不是只对字母生效。
+        const wordSwitch = await cdp.eval(`(async () => {
+            const st = App.get('state'), g = App.get('game');
+            st.savePref('playStyle', 'dynamic');
+            await __ftest.enter('en', 'en-words');
+            await new Promise(r => setTimeout(r, 350));
+            const sw = document.getElementById('order-style-switch');
+            const before = { display: getComputedStyle(sw).display, kind: sw.dataset.switchKind,
+                pressed: sw.querySelector('[data-play-style="dynamic"]')?.getAttribute('aria-pressed') };
+            sw.querySelector('[data-play-style="static"]').click();
+            await new Promise(r => setTimeout(r, 700));
+            const after = { mode: st.get('currentMode'), preference: st.get('playStyle'),
+                pressed: sw.querySelector('[data-play-style="static"]')?.getAttribute('aria-pressed'),
+                count: document.querySelectorAll('#static-layer .static-bubble').length,
+                level: st.get('currentLevelId') };
+            g.exitGame();
+            return { before, after };
+        })()`);
+        check('学单词：游戏内动态/静态切换可用并重开本关',
+            wordSwitch.before.display !== 'none' && wordSwitch.before.kind === 'find'
+            && wordSwitch.before.pressed === 'true'
+            && wordSwitch.after.mode === 'static-find' && wordSwitch.after.preference === 'static'
+            && wordSwitch.after.pressed === 'true' && wordSwitch.after.count >= 4
+            && /-lv1$/.test(wordSwitch.after.level || ''),
+            wordSwitch);
+
+        // 其他 find 主题（汉字）同样检查；拼句/配对/数学不显示无效的动态静态开关。
+        const otherTopics = await cdp.eval(`(async () => {
+            const g = App.get('game'), st = App.get('state');
+            st.savePref('playStyle', 'static');
+            const out = {};
+            await __ftest.enter('zh', 'zh-chars');
+            await new Promise(r => setTimeout(r, 500));
+            out.chars = __ftest.fighterInfo();
+            out.charsLayout = __ftest.wordLayout();
+            g.exitGame();
+            await new Promise(r => setTimeout(r, 200));
+            st.savePref('orderedStyle', 'tap');
+            await __ftest.enter('zh', 'zh-words');
+            await new Promise(r => setTimeout(r, 450));
+            out.order = __ftest.fighterInfo();
+            out.orderButtons = [...document.querySelectorAll('#order-style-switch button')].map(b => b.dataset.orderStyle);
+            g.exitGame();
+            await new Promise(r => setTimeout(r, 200));
+            await __ftest.enter('zh', 'zh-antonyms');
+            await new Promise(r => setTimeout(r, 450));
+            out.match = __ftest.fighterInfo();
+            g.exitGame();
+            await new Promise(r => setTimeout(r, 200));
+            App.get('ui').showLanguageMenu('math');
+            const mathCard = [...document.querySelectorAll('.topic-card')].find(c =>
+                (c.querySelector('.topic-name')?.textContent || '').startsWith('数学闯关'));
+            mathCard?.click();
+            await new Promise(r => setTimeout(r, 650));
+            out.math = __ftest.fighterInfo();
+            g.exitGame();
+            return out;
+        })()`);
+        check('其他主题：汉字布局正常，拼句保留三种操作，配对/数学无无效开关',
+            otherTopics.chars.mode === 'static-find' && otherTopics.charsLayout.bad.length === 0
+            && otherTopics.order.mode === 'static-order' && otherTopics.order.orderSwitch !== 'none'
+            && JSON.stringify(otherTopics.orderButtons.sort()) === JSON.stringify(['tap', 'drag', 'dynamic'].sort())
+            && otherTopics.match.mode === 'match' && otherTopics.match.orderSwitch === 'none'
+            && otherTopics.math.mode === 'math' && otherTopics.math.orderSwitch === 'none',
+            otherTopics);
+
+        // ---- 12.5b 数学/配对：没有无效开关，答案卡同样不能钻进底部控件 ----
+        const otherLayouts = [];
+        for (const [width, height] of [[320, 568], [667, 375]]) {
+            await cdp.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 2, mobile: width < 600 });
+            const auditOther = async kind => {
+                await cdp.eval(`App.get('game').exitGame()`);
+                await sleep(180);
+                if (kind === 'match') {
+                    await cdp.eval(`__ftest.enter('zh', 'zh-antonyms')`);
+                } else {
+                    await cdp.eval(`(() => {
+                        App.get('ui').showLanguageMenu('math');
+                        [...document.querySelectorAll('.topic-card')].find(c =>
+                            (c.querySelector('.topic-name')?.textContent || '').startsWith('数学闯关'))?.click();
+                    })()`);
+                }
+                await cdp.waitFor(`document.querySelectorAll('#flying-items .flying-item').length > 0`, 8000, `${kind} choices`);
+                await sleep(650);
+                const info = await cdp.eval(`({ ...__ftest.fighterInfo(), ...__ftest.englishOrderLayout(), math: __ftest.mathInfo() })`);
+                otherLayouts.push({ kind, width, height, ...info });
+                check(`${kind === 'math' ? '数学' : '配对'} ${width}×${height}：无无效开关，题面/答案卡不压底部控件`,
+                    info.active && info.mode === kind && info.orderSwitch === 'none'
+                    && info.targetFits && info.panelFits && info.outside.length === 0
+                    && info.tokenCount > 0,
+                    { mode: info.mode, orderSwitch: info.orderSwitch, target: info.target,
+                        targetFits: info.targetFits, panelFits: info.panelFits,
+                        outside: info.outside, tokenCount: info.tokenCount,
+                        choices: info.math?.choiceCount, question: info.math?.question?.text });
+            };
+            await auditOther('match');
+            await auditOther('math');
+        }
+
+        // ---- 12.6 英文数字/月份与口语：完整题面、候选词、槽位和底部开关 ----
+        const englishLayouts = [];
+        for (const [width, height] of [[320, 568], [390, 844], [667, 375], [844, 390]]) {
+            await cdp.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 2, mobile: width < 600 });
+            for (const style of ['tap', 'drag', 'dynamic']) {
+                await cdp.eval(`__ftest.enterEnglishSentences(${JSON.stringify(style)})`);
+                const samples = [];
+                let layout;
+                if (style === 'dynamic') {
+                    await cdp.send('Page.bringToFront');
+                    // 首批会延迟补发并逐个错开出生；等待当前所需词真正出现，而不是只取一个空帧。
+                    const deadline = Date.now() + 8000;
+                    do {
+                        layout = await cdp.eval('__ftest.englishOrderLayout()');
+                        samples.push(layout);
+                        if (layout.needVisible) break;
+                        if (Date.now() < deadline) await sleep(300);
+                    } while (Date.now() < deadline && !layout.needVisible);
+                    // 字体就绪、题面换行和开局校正会多次 reflow。等待动画继续推进后再测一次，
+                    // 防止把含 translateY 的屏幕坐标重复写回 top，造成卡片突然跳过题面。
+                    await cdp.eval(`App.get('spawn').reflowVisible?.()`);
+                    await sleep(650);
+                    layout = await cdp.eval('__ftest.englishOrderLayout()');
+                    samples.push(layout);
+                } else {
+                    await sleep(650);
+                    layout = await cdp.eval('__ftest.englishOrderLayout()');
+                    samples.push(layout);
+                }
+                const outside = samples.flatMap(s => s.outside);
+                const sawTokens = samples.some(s => s.tokenCount > 0);
+                const sawNeed = samples.some(s => s.needVisible);
+                let filled = null;
+                if (style !== 'dynamic' && width === 320) filled = await cdp.eval('__ftest.fillFirstEnglishWord()');
+                englishLayouts.push({ width, height, style, ...layout, filled });
+                check(`英文口语 ${style} ${width}×${height}：题面/面板完整，候选词不越界、不压开关`,
+                    layout.active && !layout.paused
+                    && layout.expected.length === 4
+                    && layout.target === layout.expected.join(' ') && layout.targetFits && layout.panelFits
+                    && outside.length === 0
+                    && (style === 'dynamic' ? (sawTokens && sawNeed) : layout.tokenCount >= 4)
+                    && (!filled || (filled.inSlot && !filled.overflow)),
+                    { target: layout.target, expected: layout.expected, targetFits: layout.targetFits,
+                        panelFits: layout.panelFits, outside, tokenCount: layout.tokenCount,
+                        sampleCounts: samples.map(s => s.tokenCount), sawNeed,
+                        mode: layout.mode, active: layout.active, paused: layout.paused,
+                        locked: layout.locked, nextIdx: layout.nextIdx, hidden: await cdp.eval('document.hidden'),
+                        visibility: await cdp.eval('document.visibilityState'), filled });
+                await cdp.eval(`App.get('game').exitGame()`);
+                await sleep(220);
+            }
+
+            await cdp.eval(`(async () => {
+                App.get('state').savePref('playStyle', 'static');
+                await __ftest.enter('en', 'en-common');
+                await new Promise(r => setTimeout(r, 600));
+                document.getElementById('target-display').classList.remove('hint-hidden');
+            })()`);
+            const common = await cdp.eval('__ftest.wordLayout()');
+            check(`英文月份/星期 ${width}×${height}：长词完整且无底部遮挡`,
+                common.bad.length === 0 && !common.targetOverflow
+                && common.targetRect.left >= -1 && common.targetRect.right <= width + 1,
+                { target: common.target, bad: common.bad, targetOverflow: common.targetOverflow });
+            await cdp.eval(`App.get('game').exitGame()`);
+            await sleep(200);
+        }
+        await cdp.eval(`App.get('state').savePref('showHintAlways', false); App.get('state').savePref('orderedStyle', 'tap');`);
+
+        for (const [width, height] of [[320, 568], [667, 375]]) {
+            await cdp.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 2, mobile: width < 600 });
+            await cdp.eval(`__ftest.enterEnglishSentences('dynamic')`);
+            await cdp.send('Page.bringToFront');
+            const play = await cdp.eval(`__ftest.playEnglishBuild()`);
+            check(`英文动态拼句 ${width}×${height}：按顺序点完四词并完成整句`,
+                play.steps.length === 4 && play.steps.every(s => !s.missing)
+                && play.next === 4 && play.correctOnce === 1,
+                play);
+            await cdp.eval(`App.get('game').exitGame()`);
+            await sleep(200);
+        }
+
+        await cdp.send('Emulation.clearDeviceMetricsOverride');
+
+        // ---- 13. 控制台零错误 ----
         check('控制台零错误', cdp.errors.length === 0, cdp.errors);
     } finally {
         try { chrome.kill('SIGKILL'); } catch (e) {}

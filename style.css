@@ -524,47 +524,6 @@ body {
     animation: titleBob 4.2s ease-in-out infinite;
 }
 
-/* ---- 动态 / 静态 玩法切换：糖果分段控件 ---- */
-.play-style-bar {
-    display: flex;
-    gap: 4px;
-    align-items: center;
-    justify-content: center;
-    margin: 0 0 16px;
-    padding: 5px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.7);
-    border: 2px solid rgba(255, 255, 255, 0.95);
-    box-shadow: 0 8px 20px rgba(140, 110, 85, 0.12);
-    z-index: 2;
-}
-
-.play-style-btn {
-    font: inherit;
-    font-size: 0.9rem;
-    font-weight: 800;
-    padding: 6px 18px;
-    border-radius: 999px;
-    border: 0;
-    background: transparent;
-    color: var(--ink-soft);
-    cursor: pointer;
-    transition: all 0.18s ease;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    line-height: 1.1;
-}
-
-.play-style-btn.active {
-    background: linear-gradient(135deg, #58D6C6, #3FB4D8);
-    color: #fff;
-    box-shadow: 0 4px 0 rgba(47, 170, 150, 0.35), 0 8px 16px rgba(63, 180, 216, 0.3);
-    transform: translateY(-1px);
-}
-
-.play-style-btn:active { transform: scale(0.96); }
-
 /* ---- 主题卡片网格 ---- */
 .topic-grid {
     display: grid;
@@ -1363,6 +1322,49 @@ input:checked + .switch-slider:before {
     min-height: 44px;
 }
 
+/* 无载体大字卡的高度兜底：矮横屏/大字号时由 JS 按剩余游戏区设置。 */
+.flying-item:not(.find-card) .flying-label {
+    scale: var(--phrase-height-fit, 1);
+    transform-origin: center center;
+}
+
+/* 英文按词拼句：没有拼音行，使用紧凑的横向词卡。
+   原中文 40–64px 大字 + -30px 底部偏移会让长词占据半个屏幕并压到底部开关。 */
+.flying-label.phrase-single-char.phrase-word-en {
+    --phrase-token-font: clamp(1.35rem, 3.6vw, 2.15rem);
+    --phrase-token-bottom: -18px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 12px;
+    line-height: 1.08;
+    white-space: nowrap;
+}
+.phrase-word-en .hanzi-cell {
+    display: block;
+    line-height: 1.08;
+}
+.phrase-word-en .hanzi-char {
+    display: block;
+    line-height: 1.08;
+}
+@media (max-width: 600px) {
+    .flying-label.phrase-single-char.phrase-word-en {
+        --phrase-token-font: clamp(1.25rem, 5.4vw, 1.85rem);
+        --phrase-token-bottom: -14px;
+        padding: 4px 10px;
+    }
+}
+@media (max-height: 520px) {
+    .flying-label.phrase-single-char.phrase-word-en {
+        --phrase-token-font: clamp(1.15rem, 4.6vh, 1.7rem);
+        --phrase-token-bottom: -12px;
+        min-height: 40px;
+        padding: 3px 9px;
+    }
+}
+
 @keyframes flyLeft {
     from { transform: translateX(0); }
     to { transform: translateX(calc(-100vw - 200px)); }
@@ -1433,7 +1435,7 @@ input:checked + .switch-slider:before {
 
 .target-text {
     display: inline-block;     /* 🆕 inline-block 允许横排 */
-    font-size: calc(clamp(2.5rem, 10vw, 5rem) * var(--font-scale));   /* 🆕 左上角提示放大 */
+    font-size: calc(clamp(2.5rem, 10vw, 5rem) * var(--font-scale) * var(--target-text-fit, 1));   /* 🆕 左上角提示放大 */
     font-weight: 800;
     color: white;
     text-shadow: 0 3px 0 rgba(210, 110, 110, 0.35), 0 6px 14px rgba(180, 80, 80, 0.25);
@@ -1835,7 +1837,8 @@ input:checked + .switch-slider:before {
 }
 @keyframes flyUp {
     from { transform: translateY(0); }
-    to   { transform: translateY(calc(-100dvh - 220px)); }
+    /* JS 按题面下沿和卡片高度计算终点，避免穿进顶部题面后消失。 */
+    to   { transform: translateY(var(--fly-rise, calc(-100dvh - 220px))); }
 }
 
 /* ====== 烟花皮肤：文字由小到大 + 烟花绽放粒子 ======
@@ -1918,6 +1921,16 @@ input:checked + .switch-slider:before {
     30%  { transform: translateX(calc(-30vw - 60px)) translateY(-25px); }
     60%  { transform: translateX(calc(-60vw - 120px)) translateY(20px); }
     100% { transform: translateX(calc(-100vw - 200px)) translateY(0); }
+}
+
+/* 竖屏方向规则优先于皮肤的跳/走/游/飞动画：所有泡泡统一垂直上升。
+   组合选择器提高优先级，且必须放在生物动画之后，避免被同优先级规则覆盖。 */
+.flying-item.flow-up,
+.flying-item.flow-up.creature-hop,
+.flying-item.flow-up.creature-walk,
+.flying-item.flow-up.creature-swim,
+.flying-item.flow-up.creature-fly {
+    animation-name: flyUp;
 }
 
 /* ====== 语言菜单里的设置浮动按钮 ====== */
@@ -2067,6 +2080,17 @@ input:checked + .switch-slider:before {
     max-width: 70vw;
 }
 
+/* 英文按词拼句：允许长句换行，计数器和重听按钮另起一行，避免横向溢出。 */
+#phrase-slot-panel.phrase-panel-en {
+    flex-wrap: wrap;
+    max-width: min(70vw, 560px);
+}
+#phrase-slot-panel.phrase-panel-en .phrase-slot {
+    min-width: 0;
+    padding-inline: 8px;
+    white-space: nowrap;
+}
+
 .phrase-slot {
     min-width: clamp(1.9rem, 5.5vw, 2.8rem);
     min-height: clamp(2.2rem, 6vw, 3.2rem);
@@ -2162,7 +2186,7 @@ input:checked + .switch-slider:before {
         display: none;                /* 手机省空间，不显示"听一听，找到" */
     }
     .target-text {
-        font-size: calc(clamp(1.3rem, 5vw, 1.9rem) * var(--font-scale));
+        font-size: calc(clamp(1.3rem, 5vw, 1.9rem) * var(--font-scale) * var(--target-text-fit, 1));
         margin-bottom: 2px;
         max-width: 100%;
         line-height: 1.1;
@@ -2188,6 +2212,9 @@ input:checked + .switch-slider:before {
         left: 8px;
         padding: 4px 8px;
         gap: 3px;
+        max-width: calc(100vw - 128px);
+    }
+    #phrase-slot-panel.phrase-panel-en {
         max-width: calc(100vw - 128px);
     }
     /* 手机上“换一个”缩小并让到槽位面板右侧 */
@@ -2269,7 +2296,7 @@ input:checked + .switch-slider:before {
     transition: transform 0.12s ease, box-shadow 0.12s ease;
     -webkit-tap-highlight-color: transparent;
     /* 文字实际字号：档位 × 单行适配系数，载体与它同比例 */
-    --bubble-text-px: calc(var(--bubble-size, 64px) * 0.38 * var(--bubble-text-scale, 1) * var(--bubble-text-fit, 1));
+    --bubble-text-px: calc(var(--bubble-size, 64px) * 0.38 * var(--font-scale, 1) * var(--bubble-text-scale, 1) * var(--bubble-text-fit, 1));
 }
 .static-bubble:hover {
     transform: translate(-50%, -50%) scale(1.06);
@@ -2343,7 +2370,7 @@ input:checked + .switch-slider:before {
     white-space: nowrap;
 }
 #game-screen.static-find-mode .target-text {
-    font-size: calc(clamp(1.8rem, 5vw, 2.6rem) * var(--font-scale));
+    font-size: calc(clamp(1.8rem, 5vw, 2.6rem) * var(--font-scale) * var(--target-text-fit, 1));
     margin-bottom: 2px;
 }
 #game-screen.static-find-mode .replay-btn {
@@ -2364,9 +2391,36 @@ input:checked + .switch-slider:before {
     top: 150px;
     max-width: calc(100% - 40px);
 }
+/* 槽位面板已有完整句子；常显题面只保留文字和一个紧凑重听按钮，
+   不再显示大号说明标签，避免与槽位面板重复占用垂直空间。 */
+#game-screen.phrase-mode.order-hint-visible .target-label {
+    display: none;
+}
+#game-screen.phrase-mode.order-hint-visible .target-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: min(100%, 720px);
+    padding: 6px 12px;
+    text-align: left;
+}
+#game-screen.phrase-mode.order-hint-visible .target-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+}
+#game-screen.phrase-mode.order-hint-visible .target-display .replay-btn {
+    flex: none;
+    padding: 5px 11px;
+    font-size: 0.9rem;
+}
 #game-screen.static-order-mode.order-hint-visible .target-text,
 #game-screen.phrase-mode.order-hint-visible .target-text {
     font-size: clamp(1.05rem, 2.6vw, 1.55rem);
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+    max-width: 100%;
 }
 #game-screen.static-order-mode.order-hint-visible .target-label,
 #game-screen.phrase-mode.order-hint-visible .target-label {
@@ -2380,6 +2434,14 @@ input:checked + .switch-slider:before {
     #game-screen.phrase-mode.order-hint-visible .target-display {
         top: 148px;
         max-width: calc(100% - 24px);
+    }
+    #game-screen.phrase-mode.order-hint-visible .target-box {
+        gap: 7px;
+        padding: 4px 9px;
+    }
+    #game-screen.phrase-mode.order-hint-visible .target-display .replay-btn {
+        padding: 4px 8px;
+        font-size: 0.82rem;
     }
     #game-screen.static-order-mode.order-hint-visible .target-label,
     #game-screen.phrase-mode.order-hint-visible .target-label { display: none; }
@@ -2395,6 +2457,13 @@ input:checked + .switch-slider:before {
         max-width: calc(100% - 120px);
     }
     #game-screen.phrase-mode.order-hint-visible .target-display { top: 116px; }
+    #game-screen.phrase-mode.order-hint-visible .target-box {
+        padding: 3px 9px;
+    }
+    #game-screen.phrase-mode.order-hint-visible .target-display .replay-btn {
+        padding: 3px 8px;
+        font-size: 0.78rem;
+    }
     #game-screen.static-order-mode.order-hint-visible .target-label,
     #game-screen.phrase-mode.order-hint-visible .target-label { display: none; }
     #game-screen.static-order-mode.order-hint-visible .target-text,
@@ -2591,12 +2660,26 @@ input:checked + .switch-slider:before {
     transform: none;
     min-width: 0;
     min-height: 0;
+    max-width: 100%;
     padding: 0;
     border: none;
     background: transparent;
     box-shadow: none;
     cursor: pointer;
     z-index: auto;
+}
+.order-panel-en .static-slot .static-token.in-slot {
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+}
+.order-panel-en .static-slot .static-token.in-slot .token-text {
+    display: block;
+    max-width: 100%;
+    white-space: nowrap;
+    font-size: calc(1rem * var(--slot-word-fit, 1));
+    overflow: hidden;
+    text-overflow: clip;
 }
 
 /* ---- 静态点击拼句：固定泡泡区（flex 摆放，点对后原位留占位，其余泡泡不动） ---- */
@@ -2627,6 +2710,51 @@ input:checked + .switch-slider:before {
     min-width: 48px !important;
     min-height: 48px;
     padding: 3px 6px;
+}
+
+/* 横屏/矮窗口：找一找题面压缩为一行，避免 80px 大字 + 说明 + 按钮
+   占掉半个屏幕。只收紧尺寸，不隐藏题目和重听入口。 */
+@media (max-height: 520px) and (orientation: landscape) {
+    #game-screen:not(.phrase-mode):not(.static-order-mode) .target-display {
+        top: 56px;
+        left: 10px;
+        max-width: min(58vw, 470px);
+    }
+    #game-screen:not(.phrase-mode):not(.static-order-mode) .target-box {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 10px;
+        border-width: 2px;
+        border-radius: 16px;
+        animation: none;
+        max-width: 100%;
+    }
+    #game-screen:not(.phrase-mode):not(.static-order-mode) .target-label {
+        display: none;
+    }
+    #game-screen:not(.phrase-mode):not(.static-order-mode) .target-text,
+    #game-screen.static-find-mode .target-text {
+        font-size: calc(clamp(1.15rem, 3.4vh, 1.8rem) * var(--font-scale) * var(--target-text-fit, 1));
+        line-height: 1.05;
+        margin: 0;
+        max-width: 40vw;
+        max-height: 2.2em;
+    }
+    #game-screen:not(.phrase-mode):not(.static-order-mode) .replay-btn {
+        font-size: 0.78rem;
+        padding: 4px 9px;
+        border-width: 2px;
+        border-radius: 10px;
+        margin: 0;
+        flex: none;
+    }
+    #game-screen:not(.phrase-mode):not(.static-order-mode) .target-display.hint-hidden .target-box {
+        padding: 4px 10px;
+    }
+    #game-screen:not(.phrase-mode):not(.static-order-mode) .target-display.hint-hidden .replay-btn {
+        font-size: 0.78rem;
+    }
 }
 
 /* 矮屏（手机横屏 / 小窗口）：面板不再让计数与按钮独占一整行，
@@ -2794,9 +2922,6 @@ input:checked + .switch-slider:before {
 .poem-done-tick { color: #43A047; }
 
 @media (max-width: 600px) {
-    .play-style-bar { gap: 3px; margin-bottom: 12px; padding: 4px; }
-    .play-style-btn { font-size: 0.85rem; padding: 7px 16px; }
-
     .static-order-panel {
         top: 160px;            /* JS 仍会实测校正 */
         left: 6px;
@@ -3087,8 +3212,6 @@ body { min-height: 100dvh; }
     /* 语言菜单矮屏（手机横屏等）：压缩顶部留白，把空间还给主题卡片。
        原本标题上边距 60px，导致 390 高时卡片可视区偏小。 */
     .menu-title { margin-top: 18px; margin-bottom: 8px; font-size: clamp(1.3rem, 4.5vw, 2rem); }
-    .play-style-bar { margin-bottom: 8px; padding: 3px; }
-    .play-style-btn { padding: 6px 16px; font-size: 0.85rem; }
     .topic-grid { max-height: 80vh; padding-top: 4px; gap: 10px; }
 }
 

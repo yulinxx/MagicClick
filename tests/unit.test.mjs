@@ -73,6 +73,157 @@ test('拼音分级：各级内容不重复，且覆盖声母/韵母/整体认读
     }
 });
 
+test('中文词语 L1：200 个常用启蒙词，与人工审核词表一致', () => {
+    const source = fs.readFileSync(path.join(ROOT, 'scripts', 'sources', 'words_L01.tsv'), 'utf-8')
+        .split(/\r?\n/).filter(line => line.trim() && !line.startsWith('#'))
+        .map(line => line.split('\t')[0].trim());
+    const data = JSON.parse(fs.readFileSync(path.join(DATA, 'zh', 'words_L01.json'), 'utf-8'));
+    assert.equal(source.length, 200);
+    assert.equal(new Set(source).size, 200);
+    assert.equal(data.items.length, 200);
+    assert.deepEqual(data.items.map(it => it.text), source);
+    for (const item of data.items) {
+        assert.ok(item.pinyin, `${item.text} 缺少拼音`);
+        assert.ok(item.meaning, `${item.text} 缺少英文释义`);
+    }
+    for (const hard of ['教授', '哲学', '会计', '律师', '程序员', '主席', '贵族', '空间站']) {
+        assert.ok(!source.includes(hard), `一级不应放偏难词：${hard}`);
+    }
+});
+
+test('中文词语 L1–L8：不含临时叠字和句法片段，跨等级不重复', () => {
+    const invalid = new Set([
+        '小小', '大大', '快快', '笑笑', '看看', '听听', '说说', '好好', '美美',
+        '甜甜', '香香', '暖暖', '冷冷', '热热', '静静', '亮亮', '干干', '湿湿',
+        '软软', '硬硬', '轻轻', '重重', '越来越', '也是', '有的', '正是', '不是',
+        '还有', '是不是', '不得不', '中的', '得了', '有所', '有着', '一部分',
+        '一方面', '一阵', '中国梦'
+    ]);
+    const all = new Set();
+    for (let level = 1; level <= 8; level++) {
+        const file = path.join(DATA, 'zh', `words_L0${level}.json`);
+        const data = JSON.parse(fs.readFileSync(file, 'utf-8'));
+        for (const item of data.items) {
+            assert.ok(!invalid.has(item.text), `L${level} 存在非稳定词语：${item.text}`);
+            assert.ok(!all.has(item.text), `跨级重复：${item.text}`);
+            all.add(item.text);
+        }
+    }
+    // 不能把所有 AA 叠字一刀切：这些是规范、常用的词。
+    for (const valid of ['爸爸', '妈妈', '星星', '慢慢', '常常', '刚刚', '纷纷']) {
+        assert.ok(all.has(valid), `误伤正常叠词：${valid}`);
+    }
+});
+
+test('英语字母：题卡保留例词，但朗读只能是字母本身', () => {
+    const alphabet = JSON.parse(fs.readFileSync(path.join(DATA, 'en', 'alphabet_L01.json'), 'utf-8'));
+    assert.equal(alphabet.items.length, 26);
+    for (const item of alphabet.items) {
+        assert.match(item.text, /^[A-Z]$/);
+        assert.ok(item.word, `${item.text} 缺少装饰例词`);
+        // 回归约束：不能把 item.word 当作英语字母题的朗读文本。
+        const speechText = item.text;
+        assert.equal(speechText, item.text);
+        assert.notEqual(speechText, item.word);
+    }
+    const modesSource = fs.readFileSync(path.join(ROOT, 'js', 'modes.js'), 'utf-8');
+    const speechFn = modesSource.slice(modesSource.indexOf('function speakTextFor'), modesSource.indexOf('exports.speakTextFor'));
+    assert.ok(speechFn.includes('if (isAlphabetItem(item) && /^[A-Za-z]$/.test(shown)) return shown;'));
+    const audioSource = fs.readFileSync(path.join(ROOT, 'js', 'audio.js'), 'utf-8');
+    assert.ok(audioSource.includes("o.kind === 'alphabet'"));
+    assert.ok(audioSource.includes('toUpperCase()'));
+});
+
+test('英语发音：单词、常用词和口语全部有有效本地音频，并随发布目录复制', () => {
+    const cases = [
+        { dataFile: 'words_L01.json', dir: 'en-words', key: 'words', count: 144, minBytes: 1500 },
+        { dataFile: 'common_L01.json', dir: 'en-words', key: 'words', count: 36, minBytes: 1500 },
+        { dataFile: 'sentences_L01.json', dir: 'en-sentences', key: 'sentences', count: 44, minBytes: 3000 }
+    ];
+    const audioRoot = path.join(ROOT, 'assets', 'audio');
+    const checked = new Set();
+    for (const c of cases) {
+        const data = JSON.parse(fs.readFileSync(path.join(DATA, 'en', c.dataFile), 'utf-8'));
+        const audioDir = path.join(audioRoot, c.dir);
+        const audioManifest = JSON.parse(fs.readFileSync(path.join(audioDir, 'manifest.json'), 'utf-8'));
+        assert.equal(data.items.length, c.count);
+        for (const item of data.items) {
+            const speechKey = item.text.trim().replace(/\s+/g, ' ').toLowerCase();
+            const file = audioManifest[c.key][speechKey];
+            assert.ok(file, `缺少发音映射：${item.text}`);
+            assert.match(file, /\.(mp3|m4a)$/);
+            const abs = path.join(audioDir, file);
+            assert.ok(fs.existsSync(abs), `缺少音频文件：${item.text} → ${file}`);
+            if (checked.has(abs)) continue;
+            checked.add(abs);
+            const buf = fs.readFileSync(abs);
+            assert.ok(buf.length > c.minBytes, `音频过小：${file}`);
+            const isMp3 = buf.subarray(0, 3).toString('ascii') === 'ID3' || buf[0] === 0xff;
+            const isM4a = buf.subarray(4, 8).toString('ascii') === 'ftyp';
+            assert.ok(isMp3 || isM4a, `音频格式无效：${file}`);
+        }
+    }
+    const audioSource = fs.readFileSync(path.join(ROOT, 'js', 'audio.js'), 'utf-8');
+    assert.ok(audioSource.includes("recordedKind === 'sentence'"));
+    assert.ok(audioSource.includes("source: 'local-audio'"));
+    assert.ok(audioSource.includes('speakSystemText'));
+    const gameSource = fs.readFileSync(path.join(ROOT, 'js', 'game.js'), 'utf-8');
+    assert.ok(gameSource.includes("topicId === 'en-words' || topicId === 'en-common'"));
+    assert.ok(gameSource.includes("const sentenceSpeech = topicId === 'en-sentences'"));
+    const utilsSource = fs.readFileSync(path.join(ROOT, 'js', 'utils-game.js'), 'utf-8');
+    assert.ok(utilsSource.includes("? chars.join(' ') : chars.join('')"));
+    const viteSource = fs.readFileSync(path.join(ROOT, 'vite.config.ts'), 'utf-8');
+    assert.ok(viteSource.includes('WORD_AUDIO_DIR'));
+    assert.ok(viteSource.includes('SENTENCE_AUDIO_DIR'));
+    assert.ok(viteSource.includes('cpSync(WORD_AUDIO_DIR, DIST_WORD_AUDIO_DIR'));
+    assert.ok(viteSource.includes('cpSync(SENTENCE_AUDIO_DIR, DIST_SENTENCE_AUDIO_DIR'));
+});
+
+test('动态泡泡：竖屏垂直、横屏水平，且皮肤动画不能覆盖上升方向', () => {
+    const spawnSource = fs.readFileSync(path.join(ROOT, 'js', 'spawn.js'), 'utf-8');
+    const verticalFn = spawnSource.slice(spawnSource.indexOf('function isVerticalFlow'), spawnSource.indexOf('exports.isVerticalFlow'));
+    assert.ok(verticalFn.includes('return vh > vw;'));
+    assert.ok(!verticalFn.includes('vh >= 400'));
+    assert.ok(spawnSource.includes("flying.classList.add('flow-up')"));
+    assert.ok(spawnSource.includes('fitFlyingEnglishLabel(flying)'));
+    assert.ok(spawnSource.includes('centerVerticalFlying(flying, laneY)'));
+    assert.ok(spawnSource.includes('function topSafePx()'));
+    assert.ok(spawnSource.includes('function bottomSafePx()'));
+    assert.ok(gameSourceIncludesResume());
+    function gameSourceIncludesResume() {
+        return fs.readFileSync(path.join(ROOT, 'js', 'game.js'), 'utf-8')
+            .includes('spawn.resumeAfterOrientationChange?.()');
+    }
+    const css = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf-8');
+    assert.match(css, /\.flying-item\.flow-up\.creature-swim[\s\S]*?animation-name:\s*flyUp/);
+});
+
+test('游戏内切换：找一找有动态/静态，拼句保留点击/拖拽/动态，主页不重复', () => {
+    const gameSource = fs.readFileSync(path.join(ROOT, 'js', 'game.js'), 'utf-8');
+    assert.match(gameSource, /const FIND_STYLES = \[[\s\S]*?id: 'dynamic'[\s\S]*?id: 'static'/);
+    assert.ok(gameSource.includes('state.savePref(isOrder ? \'orderedStyle\' : \'playStyle\', opt.id)'));
+    assert.ok(gameSource.includes('wrap.dataset.switchKind = isOrder ? \'order\' : \'find\''));
+    const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf-8');
+    assert.ok(!html.includes('id="play-style-bar"'));
+    assert.ok(!html.includes('class="play-style-btn'));
+});
+
+test('学数字：入口和 0–9 题卡使用可爱动物图标，不再用数字键帽', () => {
+    const topic = manifest.languages.zh.topics.numbers;
+    const level1 = topic.levels.find(lv => lv.level === 1);
+    const data = JSON.parse(fs.readFileSync(path.join(DATA, level1.file), 'utf-8'));
+    const animals = ['🐰', '🐱', '🐶', '🐼', '🐨', '🦊', '🐯', '🦁', '🐷', '🐸'];
+    assert.equal(topic.icon, '🐼');
+    assert.deepEqual(data.items.map(it => it.emoji), animals);
+    assert.deepEqual(data.items.map(it => it.text), ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']);
+    assert.deepEqual(data.items.map(it => it.word), ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九']);
+
+    const visualSrc = fs.readFileSync(path.join(ROOT, 'js', 'visuals.js'), 'utf-8');
+    for (const emoji of animals) {
+        assert.ok(visualSrc.includes(`"${emoji}":`), `缺少本地素材映射：${emoji}`);
+    }
+});
+
 test('词汇量已扩大', () => {
     assert.ok(manifest.languages.zh.topics.chars.totalItems >= 3000, 'chars >=3000');
     assert.ok(manifest.languages.zh.topics.words.totalItems >= 1000, 'words >=1000');

@@ -224,7 +224,7 @@
                     key: 'numbers',
                     lang: 'zh',
                     name: '学数字',
-                    icon: '🔢',
+                    icon: '🐼',
                     emoji: '🎲',
                     type: 'find',
                     playType: 'find',

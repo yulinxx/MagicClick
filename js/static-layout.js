@@ -363,14 +363,15 @@
                 // 必须在 --bubble-size / max-width 就位后再测，否则可用宽度不是最终值。
                 const visuals = App.get('visuals');
                 const fit = visuals && visuals.fitTextToWidth
-                    ? visuals.fitTextToWidth(label, 0, { floor: 0.5, property: '--bubble-text-fit', target: el })
+                    ? visuals.fitTextToWidth(label, Math.max(44, cellW * 0.94 - 28), { floor: 0.42, property: '--bubble-text-fit', target: el })
                     : 1;
                 el.dataset.textFit = fit.toFixed(3);
                 return;
             }
 
             // 中文 / 拼音路径沿用原有估算：汉字是方块字，ruby 两行排版不参与单行收缩
-            const fontPx = size * 0.38 * scale;
+            const fontScale = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--font-scale')) || 1;
+            const fontPx = size * 0.38 * scale * fontScale;
             const avail = Math.max(44, cellW * 0.9 - 24);
             const langFactor = state.get('language') === 'en' ? 0.6 : 0.95;
             const fit = textFit(text, fontPx, avail, langFactor);
@@ -529,8 +530,16 @@
             finalEls.forEach((el, i) => {
                 const col = i % finalGrid.cols;
                 const row = Math.floor(i / finalGrid.cols);
-                el.style.left = (areaLeft + finalGrid.cellW * (col + 0.5)) + 'px';
-                el.style.top = (areaTop + finalGrid.cellH * (row + 0.5)) + 'px';
+                let cx = areaLeft + finalGrid.cellW * (col + 0.5);
+                let cy = areaTop + finalGrid.cellH * (row + 0.5);
+                // transform: translate(-50%,-50%) 的中心定位不会自动按真实卡片尺寸夹边；
+                // 长词/拼音/大字号时按实测宽高修正，确保整张卡片在舞台安全区内。
+                const w = Math.max(el.offsetWidth, el.scrollWidth || 0);
+                const h = el.offsetHeight || 0;
+                cx = Math.max(w / 2 + 4, Math.min(vw - w / 2 - 4, cx));
+                cy = Math.max(areaTop + h / 2, Math.min(areaBottom - h / 2, cy));
+                el.style.left = cx + 'px';
+                el.style.top = cy + 'px';
             });
 
             ctx.tier = chosen;
@@ -603,10 +612,12 @@
             if (!target || !data || !data.expected || data.expected.length === 0) return;
 
             const expectedTexts = data.expected.map(t => String(t));
+            const english = state.get('language') === 'en';
 
             // ---- token 层（先建 token，才能按真实文字宽度决定槽位大小）----
             const panel = document.createElement('div');
             panel.className = 'static-order-panel' + (isShortViewport() ? ' short-screen' : '');
+            if (english) panel.classList.add('order-panel-en');
             panel.id = 'static-order-panel';
 
             const slotsWrap = document.createElement('div');
@@ -793,10 +804,12 @@
             }
             const gap = 6;
             const perSlot = n > 0 && avail > 0 ? (avail - gap * (n - 1)) / n : Infinity;
-            // 低于该宽度就不再硬压（英文长单词需要更宽），允许自然换行，
-            // 但仍通过下面的 compact 样式尽量节省高度。
-            const forceSingleRow = perSlot >= 30;
-            const compact = perSlot <= 52;
+            const english = state.get('language') === 'en';
+            // 英文按词成句：尽量让整句槽位保持一行，长词通过字号收缩适应；
+            // 中文长句仍沿用原有“过窄则允许换行”的规则。
+            const forceSingleRow = english ? perSlot >= 34 : perSlot >= 30;
+            const compact = english || perSlot <= 52;
+            panel.classList.toggle('order-panel-en', english);
             if (panel) {
                 panel.classList.toggle('slots-compact', compact);
                 panel.classList.toggle('short-screen', short);
@@ -808,11 +821,15 @@
                 const twinW = twin ? Math.round(twin.offsetWidth) + 12 : baseW;
                 const wantW = Math.max(baseW, twinW);
                 if (forceSingleRow && isFinite(perSlot)) {
-                    const basis = Math.max(26, Math.min(wantW, Math.floor(perSlot)));
+                    // 英文槽位按整行均分，避免 bathroom 等长词独占一行；
+                    // 中文仍按“内容需要”和可用宽度取较小值。
+                    const basis = english
+                        ? Math.max(30, Math.floor(perSlot))
+                        : Math.max(26, Math.min(wantW, Math.floor(perSlot)));
                     slot.style.minWidth = basis + 'px';
                     // 长句按可用宽度压缩；短句保持内容宽度，避免一两个字被拉成整条宽。
-                    slot.style.flex = `0 1 ${basis}px`;
-                    slot.style.maxWidth = '100%';
+                    slot.style.flex = english ? `1 1 ${basis}px` : `0 1 ${basis}px`;
+                    slot.style.maxWidth = english ? `${basis + 1}px` : '100%';
                 } else {
                     slot.style.minWidth = wantW + 'px';
                     slot.style.flex = '';
@@ -873,12 +890,14 @@
             if (!target || !data || !data.expected || !data.expected.length) return;
 
             const expectedTexts = data.expected.map(t => String(t));
+            const english = state.get('language') === 'en';
             const stageRect = utils.$('stage').getBoundingClientRect();
             const narrow = stageRect.width <= 600;
 
             // ---- 进度面板：复用拖拽模式的槽位外观，但槽位不可点击（进度只能前进） ----
             const panel = document.createElement('div');
             panel.className = 'static-order-panel tap-progress-panel';
+            if (english) panel.classList.add('order-panel-en');
             panel.id = 'static-tap-panel';
 
             const slotsWrap = document.createElement('div');
@@ -1012,6 +1031,17 @@
                 token.style.top = '';
                 slot.appendChild(token);
                 slot.classList.add('filled', 'correct');
+                if (state.get('language') === 'en') {
+                    const label = token.querySelector('.token-text');
+                    if (label && App.get('visuals')?.fitTextToWidth) {
+                        requestAnimationFrame(() => {
+                            if (!token.isConnected) return;
+                            App.get('visuals').fitTextToWidth(label, Math.max(24, slot.clientWidth - 10), {
+                                floor: 0.55, property: '--slot-word-fit', target: label
+                            });
+                        });
+                    }
+                }
                 const order = slot.querySelector('.slot-order');
                 if (order) order.style.display = 'none';
 
@@ -1032,9 +1062,19 @@
         function applyTokenMetrics(el, size, maxTextW, tier, short) {
             const text = el.dataset.text || '';
             const scale = tier || bubbleTextScale();
-            const fontPx = size * 0.36 * scale;
+            const fontScale = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--font-scale')) || 1;
+            const fontPx = size * 0.36 * scale * fontScale;
             const avail = Math.max(44, maxTextW - 26);
-            const fit = textFit(text, fontPx, avail, 0.6);
+            const estimatedFit = textFit(text, fontPx, avail, 0.6);
+            let fit = estimatedFit;
+            const label = el.querySelector('.token-text') || el;
+            if (state.get('language') === 'en' && App.get('visuals')?.fitTextToWidth) {
+                label.style.whiteSpace = 'nowrap';
+                el.style.setProperty('--token-text-fit', '1');
+                fit = App.get('visuals').fitTextToWidth(label, avail, {
+                    floor: 0.42, property: '--token-text-fit', target: el
+                });
+            }
             const baseMin = short ? 46 : 52;
 
             el.style.setProperty('--token-size', Math.round(size) + 'px');
@@ -1048,14 +1088,33 @@
         function updateSlotSizes(ctx) {
             const short = isShortViewport();
             const narrow = window.innerWidth <= 600;
+            const english = state.get('language') === 'en';
             const baseW = short ? 48 : (narrow ? 56 : 72);
             const baseH = short ? 46 : (narrow ? 66 : 80);
+            const wrap = ctx.slots[0] && ctx.slots[0].parentElement;
+            const avail = wrap ? wrap.clientWidth : 0;
+            const gap = 6;
+            const perSlot = ctx.slots.length && avail > 0
+                ? (avail - gap * (ctx.slots.length - 1)) / ctx.slots.length
+                : Infinity;
+            const singleRow = english && perSlot >= 34;
+            ctx.panel?.classList.toggle('slots-compact', english || perSlot <= 52);
             ctx.slots.forEach((slot, i) => {
                 const text = ctx.expectedTexts[i];
                 const twin = ctx.tokenEls.find(t => t.dataset.text === text);
                 if (!twin) return;
-                slot.style.minWidth = Math.max(baseW, Math.round(twin.offsetWidth) + 14) + 'px';
-                slot.style.minHeight = Math.max(baseH, Math.round(twin.offsetHeight) + 10) + 'px';
+                if (singleRow) {
+                    const basis = Math.max(30, Math.floor(perSlot));
+                    slot.style.minWidth = basis + 'px';
+                    slot.style.maxWidth = (basis + 1) + 'px';
+                    slot.style.flex = `1 1 ${basis}px`;
+                    slot.style.minHeight = (short ? 46 : 48) + 'px';
+                } else {
+                    slot.style.minWidth = Math.max(baseW, Math.round(twin.offsetWidth) + 14) + 'px';
+                    slot.style.minHeight = Math.max(baseH, Math.round(twin.offsetHeight) + 10) + 'px';
+                    slot.style.maxWidth = '100%';
+                    slot.style.flex = '';
+                }
             });
         }
 
@@ -1444,6 +1503,20 @@
             token.style.pointerEvents = '';
             token._slotEl = slot;
 
+            if (state.get('language') === 'en') {
+                const label = token.querySelector('.token-text');
+                if (label && App.get('visuals')?.fitTextToWidth) {
+                    label.style.setProperty('--slot-word-fit', '1');
+                    requestAnimationFrame(() => {
+                        if (!token.isConnected || token._slotEl !== slot) return;
+                        const avail = Math.max(24, slot.clientWidth - 10);
+                        App.get('visuals').fitTextToWidth(label, avail, {
+                            floor: 0.55, property: '--slot-word-fit', target: label
+                        });
+                    });
+                }
+            }
+
             ctx.slotToken.set(slot, token);
             slot.classList.add('filled');
             const order = slot.querySelector('.slot-order');
@@ -1587,7 +1660,8 @@
                 // 整首一次朗读：句间已是「。」，TTS 自然停顿，不逐句打断
                 audio.speakIdiom(ctx.data.targetText, lang);
             } else {
-                audio.speakTwice(ctx.data.targetText, lang);
+                const sentenceOpts = state.get('language') === 'en' ? { kind: 'sentence' } : undefined;
+                audio.speakTwice(ctx.data.targetText, lang, sentenceOpts);
             }
             state.set('phraseNextIdx', ctx.expectedTexts.length);
 

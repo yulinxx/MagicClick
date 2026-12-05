@@ -1,7 +1,7 @@
 {
   "schema": "manifest-v1",
   "version": 2,
-  "generatedAt": "2026-12-02",
+  "generatedAt": "2026-12-04",
   "description": "趣味学习乐园 主题 × 等级 数据索引。每个主题分 10 级，逐级递进。单文件控制在 200-400 条，便于按需加载。",
   "languages": {
     "zh": {
@@ -132,14 +132,14 @@
           "icon": "📖",
           "emoji": "🛳️",
           "playType": "word",
-          "totalItems": 1459,
+          "totalItems": 1536,
           "totalLevels": 8,
           "levels": [
             {
               "level": 1,
               "file": "zh/words_L01.json",
               "count": 200,
-              "anchor": "叠词 + 亲属称谓 + 日常问候"
+              "anchor": "家人、自然、动物、食物、生活用品与基础动作"
             },
             {
               "level": 2,
@@ -180,7 +180,7 @@
             {
               "level": 8,
               "file": "zh/words_L08.json",
-              "count": 59,
+              "count": 136,
               "anchor": "L8"
             }
           ],
@@ -335,7 +335,7 @@
         },
         "numbers": {
           "label": "学数字",
-          "icon": "🔢",
+          "icon": "🐼",
           "emoji": "🎲",
           "playType": "single",
           "totalItems": 1499,

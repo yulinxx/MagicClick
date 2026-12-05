@@ -326,20 +326,20 @@ const chinesePinyin = {
 const chineseNumbers = {
     id: 'zh-numbers',
     name: '学数字',
-    icon: '🔢',
+    icon: '🐼',
     type: 'single',
     emoji: '🎲',
     items: [
-        { text: '0', word: '零', pinyin: 'líng', meaning: 'zero', emoji: '0️⃣' },
-        { text: '1', word: '一', pinyin: 'yī', meaning: 'one', emoji: '1️⃣' },
-        { text: '2', word: '二', pinyin: 'èr', meaning: 'two', emoji: '2️⃣' },
-        { text: '3', word: '三', pinyin: 'sān', meaning: 'three', emoji: '3️⃣' },
-        { text: '4', word: '四', pinyin: 'sì', meaning: 'four', emoji: '4️⃣' },
-        { text: '5', word: '五', pinyin: 'wǔ', meaning: 'five', emoji: '5️⃣' },
-        { text: '6', word: '六', pinyin: 'liù', meaning: 'six', emoji: '6️⃣' },
-        { text: '7', word: '七', pinyin: 'qī', meaning: 'seven', emoji: '7️⃣' },
-        { text: '8', word: '八', pinyin: 'bā', meaning: 'eight', emoji: '8️⃣' },
-        { text: '9', word: '九', pinyin: 'jiǔ', meaning: 'nine', emoji: '9️⃣' }
+        { text: '0', word: '零', pinyin: 'líng', meaning: 'zero', emoji: '🐰' },
+        { text: '1', word: '一', pinyin: 'yī', meaning: 'one', emoji: '🐱' },
+        { text: '2', word: '二', pinyin: 'èr', meaning: 'two', emoji: '🐶' },
+        { text: '3', word: '三', pinyin: 'sān', meaning: 'three', emoji: '🐼' },
+        { text: '4', word: '四', pinyin: 'sì', meaning: 'four', emoji: '🐨' },
+        { text: '5', word: '五', pinyin: 'wǔ', meaning: 'five', emoji: '🦊' },
+        { text: '6', word: '六', pinyin: 'liù', meaning: 'six', emoji: '🐯' },
+        { text: '7', word: '七', pinyin: 'qī', meaning: 'seven', emoji: '🦁' },
+        { text: '8', word: '八', pinyin: 'bā', meaning: 'eight', emoji: '🐷' },
+        { text: '9', word: '九', pinyin: 'jiǔ', meaning: 'nine', emoji: '🐸' }
     ]
 };
 

@@ -26,12 +26,76 @@
          * 是否纵向飞行（手机竖屏）：泡泡从屏幕底部升起、自下而上穿过。
          * 判定依据实际视口比例而非 UA——手机横屏、平板竖屏都按真实宽高决定，
          * 桌面窄窗（宽度大但高度更大）同样会得到纵向，视觉上依旧合理。
-         * 400px 下限避免极端矮窗（如 320×200）把可用高度压到没有轨道。
          */
         function isVerticalFlow() {
             const vw = window.innerWidth;
             const vh = window.innerHeight;
-            return vh > vw && vh >= 400;
+            // 严格按屏幕方向：竖屏自下而上，横屏自右向左；不设高度门槛。
+            return vh > vw;
+        }
+        exports.isVerticalFlow = isVerticalFlow;
+
+        function isRendered(el) {
+            if (!el || !el.isConnected) return false;
+            const cs = getComputedStyle(el);
+            return cs.display !== 'none' && cs.visibility !== 'hidden' && el.getClientRects().length > 0;
+        }
+
+        function stageRect() {
+            const stage = utils.$('stage');
+            return stage ? stage.getBoundingClientRect() : { top: 0, left: 0, width: window.innerWidth, height: window.innerHeight };
+        }
+
+        /** 底部浮钮/提示的真实占用：动态轨道不能只按屏幕高度估算。 */
+        function bottomSafePx() {
+            const sr = stageRect();
+            let top = sr.top + sr.height - 8;
+            [
+                document.querySelector('.mode-hint'),
+                utils.$('order-style-switch'),
+                utils.$('level-switch'),
+                utils.$('skin-badge')
+            ].forEach(el => {
+                if (!isRendered(el)) return;
+                const r = el.getBoundingClientRect();
+                if (r.height > 0) top = Math.min(top, r.top);
+            });
+            return Math.max(0, sr.top + sr.height - top + 8);
+        }
+        exports.bottomSafePx = bottomSafePx;
+
+        /** 顶部 header、题面、换一个和拼句槽位的真实下沿。 */
+        function topSafePx() {
+            const sr = stageRect();
+            let bottom = sr.top + 54;
+            [
+                utils.$('game-header'),
+                utils.$('target-display'),
+                utils.$('skip-target-btn'),
+                utils.$('phrase-slot-panel')
+            ].forEach(el => {
+                if (!isRendered(el)) return;
+                const r = el.getBoundingClientRect();
+                if (r.height > 0) bottom = Math.max(bottom, r.bottom);
+            });
+            return Math.max(0, bottom - sr.top + 10);
+        }
+        exports.topSafePx = topSafePx;
+
+        /** 生物动画最多再上下偏移约 30px，轨道与 UI 之间额外留量。 */
+        const TRACK_MOTION_PAD = 22;
+
+        function trackRange(vertical, visualH) {
+            const sr = stageRect();
+            const span = vertical ? sr.width : sr.height;
+            const minY = vertical ? 8 : Math.max(4, (topSafePx() + TRACK_MOTION_PAD) / Math.max(1, sr.height) * 100);
+            const bottomSafe = vertical ? 10 : bottomSafePx() + TRACK_MOTION_PAD;
+            const maxByHeight = (sr.height - visualH - bottomSafe) / Math.max(1, sr.height) * 100;
+            // 极矮视口也不能把上限算到上限以下；后续按真实卡片尺寸再夹取。
+            const maxY = vertical
+                ? 92
+                : Math.max(minY, Math.min(94, maxByHeight));
+            return { minY, maxY, span };
         }
 
         /** 相邻两个泡泡的出生间隔（毫秒）。大字卡模式留更宽间隔，横向拉开更明显 */
@@ -117,14 +181,103 @@
         };
 
         let _scaleTimer = null;
+        let _lastVerticalFlow = isVerticalFlow();
+        let _needsOrientationRefill = false;
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(() => {
+                if (state.get('gameActive') && !state.get('paused')) exports.reflowVisible();
+            }).catch(() => {});
+        }
         window.addEventListener('resize', function () {
             if (_scaleTimer) clearTimeout(_scaleTimer);
             _scaleTimer = setTimeout(function () {
                 _scaleTimer = null;
                 exports.applyDynamicBubbleScale();
                 App.get('utilsGame')?.positionBuildHint?.();
+                handleOrientationChange();
             }, 150);
         });
+
+        /** 旋转屏幕时移除旧坐标轴上的泡泡，再按新方向重新生成，避免横竖运动混在一起。 */
+        function clearFlyingForOrientation() {
+            const els = state.all().flyingElements || [];
+            els.forEach(el => {
+                if (!el || el.classList.contains('static-bubble')) return;
+                if (el._needRecycleTimer) clearTimeout(el._needRecycleTimer);
+                if (el.parentNode) el.parentNode.removeChild(el);
+            });
+            state.all().flyingElements = els.filter(el => el && el.classList.contains('static-bubble'));
+        }
+
+        function handleOrientationChange() {
+            const vertical = isVerticalFlow();
+            const changed = vertical !== _lastVerticalFlow;
+            if (changed) _lastVerticalFlow = vertical;
+            if (!state.get('gameActive')) return;
+            // 静态网格由 static-layout 自己重排，不使用飞行轨道。
+            if (App.get('staticLayout')?.isActiveMode?.()) return;
+            if (state.get('paused')) {
+                // 暂停时先保留画面；继续游戏时清掉旧方向并补铺。
+                if (changed) _needsOrientationRefill = true;
+                return;
+            }
+            if (changed) {
+                clearFlyingForOrientation();
+                _lastSpawnY = [];
+                if (tickSpawn) exports.startContinuousSpawn({ resupply: true });
+            } else {
+                // 同方向尺寸变化（窗口拖动/浏览器栏收起）：保留泡泡，但重新夹回安全区。
+                (state.all().flyingElements || []).forEach(el => {
+                    if (el && el.isConnected) clampFlyingWithinViewport(el, vertical);
+                });
+            }
+        }
+
+        /** 开局/字体就绪后重新校正现有卡片：只修固定轴，不改变飞行动画进度。 */
+        exports.reflowVisible = function () {
+            // 静态网格由 static-layout 负责；不能用飞行卡夹取逻辑移动它。
+            if (App.get('staticLayout')?.isActiveMode?.()) return;
+            const vertical = isVerticalFlow();
+            (state.all().flyingElements || []).forEach(el => {
+                if (!el || !el.isConnected) return;
+                fitFlyingLabelHeight(el);
+                if (vertical) clampFlyingWithinViewport(el, true);
+                else clampFlyingWithinViewport(el, false);
+            });
+        };
+
+        let _safeAreaObserver = null;
+        let _safeAreaRaf = 0;
+        /** 题面换行/槽位面板/底部开关尺寸变化后，重新计算真实可用区。 */
+        function bindSafeAreaObserver() {
+            if (_safeAreaObserver || typeof ResizeObserver === 'undefined') return;
+            _safeAreaObserver = new ResizeObserver(() => {
+                if (_safeAreaRaf) cancelAnimationFrame(_safeAreaRaf);
+                _safeAreaRaf = requestAnimationFrame(() => {
+                    _safeAreaRaf = 0;
+                    if (!state.get('gameActive') || state.get('paused')) return;
+                    exports.reflowVisible();
+                });
+            });
+            [
+                utils.$('target-display'),
+                utils.$('skip-target-btn'),
+                utils.$('phrase-slot-panel'),
+                utils.$('order-style-switch'),
+                utils.$('level-switch'),
+                utils.$('mode-hint')
+            ].forEach(el => { if (el) _safeAreaObserver.observe(el); });
+        }
+
+        /** 暂停期间发生过旋转：恢复前清掉旧坐标轴上的节点并重新补铺。 */
+        exports.resumeAfterOrientationChange = function () {
+            if (!_needsOrientationRefill) return false;
+            _needsOrientationRefill = false;
+            _lastVerticalFlow = isVerticalFlow();
+            clearFlyingForOrientation();
+            _lastSpawnY = [];
+            return true;
+        };
 
         /** 计算当前生成节奏 — 每次调度都重新读取，数量/速度调整后下一拍即生效 */
         function computeTiming() {
@@ -152,6 +305,7 @@
             exports.stopContinuousSpawn();
             exports.applyDynamicBubbleScale();
             bindProximityClick();   // 点击容错（幂等，只绑一次）
+            bindSafeAreaObserver(); // 题面/槽位换行后重新避让
             startProximityLoop();
             const resupply = !options || options.resupply !== false;
             // 暂停恢复(resupply=false)时保留车道历史，避免新泡泡叠在已有泡泡上
@@ -175,14 +329,9 @@
                     return isFinite(raw) && raw > 0 ? raw : 1;
                 })();
                 const visualH = (narrow ? 80 : 100) + (bubbleTextScale - 1) * 55;
-                const topSafePx = narrow ? 180 : 145;
-                // 纵向：左右各留 10% 与半个泡泡宽度，避免泡泡贴着屏幕边缘（手势区）出现
-                const MIN_Y = vertical
-                    ? Math.max(6, 10)
-                    : Math.max(4, topSafePx / vh * 100);
-                const MAX_Y = vertical
-                    ? Math.min(94, 90)
-                    : Math.max(MIN_Y + 2, Math.min(94, (vh - visualH - 10) / vh * 100));
+                const track = trackRange(vertical, visualH);
+                const MIN_Y = track.minY;
+                const MAX_Y = Math.max(MIN_Y, track.maxY);
                 const gapPct = vertical
                     ? Math.max(14, (visualH + 16) / vw * 100)
                     : Math.max(8, (visualH + 10) / vh * 100);
@@ -277,10 +426,6 @@
                 const noEmojiMode = state.get('currentMode') === 'build'
                     || state.get('currentMode') === 'match'
                     || state.get('currentMode') === 'math';
-                // 顶部安全区：找一找 / 配一配 要避开目标提示框；拼一拼目标框已隐藏，只避开槽位面板
-                const topSafePx = state.get('currentMode') === 'build'
-                    ? (narrow ? 180 : 145)
-                    : (narrow ? 168 : 195);
                 // 视觉高度估算（v2.8：泡泡文字统一倍率 ×2，按倍率增加轨道间距防压字）
                 const bubbleTextScale = (() => {
                     const raw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bubble-text-scale'));
@@ -290,16 +435,13 @@
                     ? (narrow ? 80 : 100)
                     : (narrow ? 90 : 110);
                 const visualH = baseVisualH + (bubbleTextScale - 1) * (noEmojiMode ? 55 : 50);
+                const track = trackRange(vertical, visualH);
                 // 纵向：轨道跨度取宽度，间距按泡泡宽度换算；横屏仍按视口高度
                 const gapPct = vertical
                     ? Math.max(14, (visualH + 16) / vw * 100)
                     : Math.max(8, (visualH + 10) / vh * 100);
-                const MIN_Y = vertical
-                    ? 8
-                    : Math.max(4, topSafePx / vh * 100);
-                const MAX_Y = vertical
-                    ? 92
-                    : Math.max(MIN_Y + 2, Math.min(94, (vh - visualH - 10) / vh * 100));
+                const MIN_Y = track.minY;
+                const MAX_Y = Math.max(MIN_Y, track.maxY);
                 // 轨道避让：优先找与最近 8 个生成点都拉开 gapPct 的位置；
                 // 若 20 次都没找到（泡泡多、可用轨道少），取"最小间距最大"的候选，
                 // 避免随机落点扎堆造成同车道重叠（速度差只影响前后距离，不会自动错开 Y）。
@@ -597,6 +739,160 @@
             }, delay);
         }
 
+        function flyingBounds(el) {
+            const sr = stageRect();
+            const vr = el.getBoundingClientRect();
+            const labelEl = el.querySelector('.flying-label');
+            const lr = labelEl ? labelEl.getBoundingClientRect() : null;
+            const left = lr && lr.width ? Math.min(vr.left, lr.left) : vr.left;
+            const right = lr && lr.width ? Math.max(vr.right, lr.right) : vr.right;
+            const top = lr && lr.height ? Math.min(vr.top, lr.top) : vr.top;
+            const bottom = lr && lr.height ? Math.max(vr.bottom, lr.bottom) : vr.bottom;
+            return { sr, vr, lr, left, right, top, bottom };
+        }
+
+        function offsetParentTop(el) {
+            return el.offsetParent ? el.offsetParent.getBoundingClientRect().top : 0;
+        }
+
+        function offsetParentLeft(el) {
+            return el.offsetParent ? el.offsetParent.getBoundingClientRect().left : 0;
+        }
+
+        /**
+         * 按真实可见内容夹取位置。vertical 只处理水平方向（底部出生在屏外是动画的一部分）；
+         * 横屏只处理已经进入视口的泡泡的纵向位置，不干扰从右侧入场/向左离场。
+         */
+        function clampFlyingWithinViewport(el, vertical) {
+            if (!el || !el.isConnected || el.classList.contains('already-clicked')) return;
+            const b = flyingBounds(el);
+            if (!isFinite(b.left) || !isFinite(b.right) || b.right <= b.left) return;
+            const pad = 6;
+
+            if (vertical) {
+                let dx = 0;
+                if (b.left < b.sr.left + pad) dx = b.sr.left + pad - b.left;
+                else if (b.right > b.sr.right - pad) dx = b.sr.right - pad - b.right;
+                if (dx) {
+                    // offsetLeft 是未应用 transform 的布局坐标；b.vr.left 含飞行动画位移。
+                    el.style.left = (el.offsetLeft + dx) + 'px';
+                }
+                updateVerticalFlightRange(el);
+                return;
+            }
+
+            // 还在右侧屏外等待入场，或已经从左侧离场：不要把它强行拉回屏幕。
+            if (b.left >= b.sr.right - 2 || b.right <= b.sr.left + 2) return;
+            // 走路旋转、跳跃/游动还会产生约 40px 的额外 Y 位移；只按静止
+            // 包围盒摆放会在动画中途侵入题面或底部开关，这里预留运动幅度。
+            const topLimit = b.sr.top + topSafePx() + 34;
+            const bottomLimit = b.sr.top + b.sr.height - bottomSafePx() - 10;
+            // 卡片真实高度可能超过顶部到底部控件之间的剩余空间（尤其英文长词/大字号）。
+            // 此时不能继续向下推，否则会整个压到开关和提示条下面；优先保证卡片顶部
+            // 不侵入题面，底部允许进入暂时不够用的区域，但下一轮字号收缩会继续降低高度。
+            const minTop = topLimit;
+            const maxTop = Math.max(minTop, bottomLimit - (b.bottom - b.top));
+            let nextTop = Math.max(minTop, Math.min(maxTop, b.top));
+            if (Math.abs(nextTop - b.top) > 0.5) {
+                // 只修正布局 top，不能把当前 translateY 再写进 top；否则下一次
+                // 动画帧会在旧位移之上继续叠加，卡片会突然向上跳并穿过题面。
+                el.style.top = (el.offsetTop + nextTop - b.top) + 'px';
+            }
+        }
+        exports.clampFlyingWithinViewport = clampFlyingWithinViewport;
+
+        /** 矮屏 / 大字号下按可用垂直空间收缩无载体文字卡，避免卡片比游戏区还高。 */
+        function fitFlyingLabelHeight(flying) {
+            if (!flying || flying.classList.contains('find-card')) return;
+            const label = flying.querySelector('.flying-label');
+            if (!label) return;
+            const sr = stageRect();
+            const available = Math.max(56, sr.height - topSafePx() - bottomSafePx() - 52);
+            // 先清除上一轮高度倍率，再量自然高度；宽度测高后的 CSS 不受影响。
+            label.style.setProperty('--phrase-height-fit', '1');
+            const natural = label.getBoundingClientRect().height;
+            if (natural > available && natural > 0) {
+                const fit = Math.max(0.42, Math.min(1, available / natural));
+                label.style.setProperty('--phrase-height-fit', fit.toFixed(3));
+            }
+        }
+
+        function fitFlyingEnglishLabel(flying) {
+            if (state.get('language') !== 'en') return;
+            const labelEl = flying.querySelector('.flying-label');
+            const visuals = App.get('visuals');
+            if (!labelEl || !visuals || !visuals.fitTextToWidth) return;
+            const sr = stageRect();
+            // 给载体、卡片内边距和左右安全区留足空间；按最终舞台宽度而不是 window 估算。
+            // 纯文字的英文口语/数字/词句没有载体，可使用更宽的单行区域。
+            const withCarrier = flying.classList.contains('find-card');
+            labelEl.style.whiteSpace = 'nowrap';
+            // 英文按词拼句没有拼音，先切换到专用小字号再测宽，避免沿用中文大字尺寸。
+            if (!withCarrier && state.get('currentMode') === 'build') {
+                labelEl.classList.add('phrase-word-en');
+            }
+            const available = Math.max(72, sr.width - (withCarrier ? 112 : 52));
+            visuals.fitTextToWidth(labelEl, available, {
+                floor: withCarrier ? 0.42 : 0.45,
+                property: withCarrier ? '--find-label-fit' : '--phrase-text-fit',
+                target: flying
+            });
+        }
+
+        /** 竖屏从底部控件上方出生，避免穿过开关/提示条时长时间被遮住。 */
+        function placeVerticalStart(flying) {
+            if (!isVerticalFlow()) return;
+            const b = flyingBounds(flying);
+            const height = b.bottom - b.top;
+            if (!(height > 0)) return;
+            const sr = b.sr;
+            const bottomControlTop = sr.top + sr.height - bottomSafePx() + 8;
+            // 拼句外层是 0×0，标签通过 bottom 绝对定位到外层下方；不能直接把
+            // 外层 top 再减去整个卡片高度，否则会把卡片错误地放到顶部题面附近。
+            const labelBottomOffset = b.bottom - b.vr.top;
+            const desiredTop = bottomControlTop - 12 - labelBottomOffset;
+            const topLimitViewport = sr.top + topSafePx() + 8;
+            const minOuterTop = topLimitViewport - offsetParentTop(flying) + (b.vr.top - b.top);
+            const startTop = Math.max(minOuterTop, desiredTop);
+            flying.style.top = startTop + 'px';
+            updateVerticalFlightRange(flying);
+            // 记录原始出生位置，旋转/重排时便于诊断；不改变动画 transform。
+            flying.dataset.flowStartTop = String(Math.round(startTop));
+        }
+
+        /** 只在顶部题面与底部控件之间上升，避免穿过题面后被遮住或在屏幕外不可点。 */
+        function updateVerticalFlightRange(flying) {
+            if (!isVerticalFlow() || !flying || !flying.isConnected) return;
+            const b = flyingBounds(flying);
+            if (!(b.bottom > b.top)) return;
+            const parsedTop = parseFloat(flying.style.top);
+            const baseOuterTop = isFinite(parsedTop)
+                ? offsetParentTop(flying) + parsedTop
+                : b.vr.top;
+            const baseLabelTop = baseOuterTop + (b.top - b.vr.top);
+            const topLimit = b.sr.top + topSafePx() + 8;
+            const rise = Math.max(24, baseLabelTop - topLimit);
+            flying.style.setProperty('--fly-rise', (-rise).toFixed(1) + 'px');
+        }
+
+        function centerVerticalFlying(flying, laneY) {
+            if (!isVerticalFlow()) return;
+            const b = flyingBounds(flying);
+            const width = b.right - b.left;
+            if (width > 0) {
+                const desired = b.sr.left + b.sr.width * laneY / 100;
+                const minCenter = b.sr.left + width / 2 + 6;
+                const maxCenter = b.sr.right - width / 2 - 6;
+                const center = Math.max(minCenter, Math.min(maxCenter, desired));
+                const currentCenter = (b.left + b.right) / 2;
+                const currentLeft = b.vr.left - offsetParentLeft(flying);
+                // 用整体包围盒中心计算位移：普通词卡与“零尺寸容器 + 绝对标签”
+                // 的拼字卡都能保持各自的 CSS 居中关系。
+                flying.style.left = (currentLeft + center - currentCenter) + 'px';
+            }
+            clampFlyingWithinViewport(flying, true);
+        }
+
         /** 生成单个飞行物 */
         exports.spawnFlyingOne = function (item, duration, skin, laneY, visualH, options) {
             const displayText = modes.getDisplayText(item);
@@ -643,7 +939,10 @@
                 flying.innerHTML = '';
                 const label = document.createElement('div');
                 label.className = 'flying-label phrase-single-char';
-                label.style.cssText = 'position:absolute;bottom:-30px;left:50%;transform:translateX(-50%);font-size:calc(clamp(2.5rem,7vw,4rem) * var(--font-scale) * var(--bubble-text-scale,1));font-weight:800;color:#4B3B33;background:rgba(255,255,255,0.96);padding:4px 14px;border-radius:14px;border:3px solid #FFE6A6;box-shadow:0 5px 14px rgba(140,110,85,0.18);height:auto;min-height:1.6em;line-height:1.15;';
+                label.style.cssText = 'position:absolute;bottom:var(--phrase-token-bottom,-30px);left:50%;transform:translateX(-50%);font-size:calc(var(--phrase-token-font,clamp(2.5rem,7vw,4rem)) * var(--font-scale) * var(--bubble-text-scale,1) * var(--phrase-text-fit,1));font-weight:800;color:#4B3B33;background:rgba(255,255,255,0.96);padding:4px 14px;border-radius:14px;border:3px solid #FFE6A6;box-shadow:0 5px 14px rgba(140,110,85,0.18);height:auto;min-height:1.6em;line-height:1.15;';
+                if (state.get('language') === 'en' && state.get('currentMode') === 'build') {
+                    label.classList.add('phrase-word-en');
+                }
                 const render = App.get('render');
                 if (item._isMathFraction && render.mathFractionHTML) {
                     label.classList.add('math-frac-label');
@@ -691,66 +990,26 @@
             utils.$('flying-items').appendChild(flying);
             state.all().flyingElements.push(flying);
 
-            // 纵向模式：把 left 从「列左边缘」修正为「列中心」，避免不同宽度的气泡
-            // 一边贴着轨道线、一边偏出屏幕。宽度需在入 DOM 后实测，此处动画已开始但
-            // 只在水平方向微调，肉眼不可见。
-            if (vertical) {
-                const halfW = (flying.getBoundingClientRect().width || 0) / 2;
-                if (halfW > 0) {
-                    flying.style.left = `calc(${laneY}% - ${halfW}px)`;
-                }
-            }
+            // 必须先完成英文单行测宽，再按最终宽度居中；否则长词收缩后仍沿用旧中心，
+            // 会出现一侧伸出屏幕。随后按 emoji + 标签的真实包围盒做安全区夹取。
+            fitFlyingEnglishLabel(flying);
+            fitFlyingLabelHeight(flying);
+            centerVerticalFlying(flying, laneY);
+            if (vertical) placeVerticalStart(flying);
+            else clampFlyingWithinViewport(flying, false);
+            // 英文/自定义字体可能在首帧后改变真实字宽；下一帧按最终排版再校正一次。
+            requestAnimationFrame(() => {
+                if (!flying.isConnected || flying.classList.contains('already-clicked')) return;
+                fitFlyingEnglishLabel(flying);
+                fitFlyingLabelHeight(flying);
+                if (vertical) clampFlyingWithinViewport(flying, true);
+                else clampFlyingWithinViewport(flying, false);
+            });
 
-            // 英文单词卡片：强制单行，按视口可用宽度实测收缩（写入 --find-label-fit，下限 0.5）。
-            // 预留 96px = 载体（约 1.4×字号）+ 间距 + 两侧安全边距，保证整张卡片不超出屏幕。
-            // 载体字号由同一变量派生，因此图形与文字同步缩小，不会出现图大字小的错位。
-            if (flying.classList.contains('find-card') && state.get('language') === 'en') {
-                const labelEl = flying.querySelector('.flying-label');
-                const visuals = App.get('visuals');
-                if (labelEl && visuals && visuals.fitTextToWidth) {
-                    visuals.fitTextToWidth(labelEl, window.innerWidth - 96, {
-                        floor: 0.5,
-                        property: '--find-label-fit',
-                        target: flying
-                    });
-                }
-            }
-
-            // 兜底夹紧：按真实渲染尺寸修正，确保 emoji + 下方拼音标签整体可见
-            // （标签在 flying 下方 75px，字号放大后容易超出屏幕底部/压住顶部提示）
-            // 注意：拆字/反义词模式的 flying 容器本身 0 尺寸，必须用 label 的实际范围
-            (function clampVisible() {
-                // 纵向模式：起点在屏幕下方之外是刻意的（泡泡正从底部升起），
-                // 此时不能按「顶部安全线」平移，否则会把它直接拽进屏内、失去上升过程。
-                // 只需保证水平方向不越界（left 由列比例决定，正常情况下已在内）。
-                if (vertical) return;
-                const vr = flying.getBoundingClientRect();
-                const labelEl = flying.querySelector('.flying-label');
-                const lr = labelEl ? labelEl.getBoundingClientRect() : null;
-                const vTop = lr ? Math.min(vr.top, lr.top) : vr.top;
-                const vBottom = lr ? Math.max(vr.bottom, lr.bottom) : vr.bottom;
-                if (!isFinite(vTop) || !isFinite(vBottom) || vBottom <= vTop) return;
-                const vh = window.innerHeight;
-                const buildMode = state.get('currentMode') === 'build';
-                const topSafe = window.innerWidth <= 600
-                    ? (buildMode ? 185 : 160)
-                    : (buildMode ? 150 : 185);
-                // 按溢出量相对平移：标签可能向上伸出容器（bottom:-30px + 大字号），
-                // 直接把容器 top 设为安全线并不够
-                const overTop = Math.max(0, topSafe - vTop);
-                const overBottom = Math.max(0, vBottom - (vh - 8));
-                let shift = 0;
-                if (overTop > 0 && overBottom > 0) shift = overTop;   // 整体装不下时优先保证顶部可见
-                else if (overTop > 0) shift = overTop;
-                else if (overBottom > 0) shift = -overBottom;
-                if (shift !== 0) {
-                    const parentTop = flying.offsetParent ? flying.offsetParent.getBoundingClientRect().top : 0;
-                    const curTopPx = vr.top - parentTop;
-                    flying.style.top = (curTopPx + shift) + 'px';
-                }
-            })();
-
-            flying.addEventListener('animationend', () => {
+            flying.addEventListener('animationend', (event) => {
+                // 子元素的 bloom/emoji/pulse 动画也会冒泡到这里；只有容器自身
+                // 飞完轨道才能回收，否则卡片会在出生后不到 1 秒被误删。
+                if (event && event.target !== flying) return;
                 const chars = state.get('phraseChars') || [];
                 const nextIdx = state.get('phraseNextIdx') || 0;
                 const stillNeeded = item && item._isNeed
@@ -789,6 +1048,38 @@
             if (item && item._isNeed) {
                 scheduleNeedRecycle(flying, displayText, bornProgress, durSec);
             }
+        };
+
+        /**
+         * 拼句进度推进后，后续 token 可能已经作为干扰词在屏上飞。
+         * 将它提升为“当前所需词”：更新元数据并接上常驻回收，避免旧干扰词
+         * 自然飞走后，补批又因同名文本短暂在屏而延迟，孩子长时间等不到词。
+         */
+        exports.promoteCurrentNeed = function () {
+            if (state.get('currentMode') !== 'build') return;
+            const chars = state.get('phraseChars') || [];
+            const nextIdx = state.get('phraseNextIdx') || 0;
+            const needed = chars[nextIdx];
+            if (!needed) return;
+            const normalize = text => String(text == null ? '' : text).trim().toLowerCase();
+            const wanted = normalize(needed);
+            (state.all().flyingElements || []).forEach(el => {
+                if (!el || !el.isConnected || el.classList.contains('already-clicked')) return;
+                if (normalize(el.dataset.itemText) !== wanted) return;
+                const item = el._itemData || {};
+                if (item._isNeed) return;
+                item._isNeed = true;
+                item._isBuildChar = true;
+                el._itemData = item;
+                el.dataset.isNeed = 'true';
+                const animations = el.getAnimations ? el.getAnimations() : [];
+                const timing = animations[0]?.effect?.getTiming?.();
+                const duration = Number(timing?.duration) > 0 ? Number(timing.duration) / 1000 : 10;
+                const currentMs = Number(animations[0]?.currentTime) || 0;
+                const progress = Math.max(0, Math.min(0.6, currentMs / (duration * 1000)));
+                if (el._needRecycleTimer) clearTimeout(el._needRecycleTimer);
+                scheduleNeedRecycle(el, el.dataset.itemText, progress, duration);
+            });
         };
 
         /** 清空舞台 */

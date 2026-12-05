@@ -32,28 +32,14 @@
             return LEVEL_LABELS[idx];
         }
 
-        /** 同步「动态 / 静态」玩法切换按钮的选中态 */
-        function syncPlayStyleButtons() {
-            const current = state.get('playStyle') || 'dynamic';
-            document.querySelectorAll('.play-style-btn').forEach(btn => {
-                const active = btn.getAttribute('data-play-style') === current;
-                btn.classList.toggle('active', active);
-                btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-            });
-        }
-
         exports.showLanguageMenu = function (lang) {
             state.set('language', lang);
             const title = utils.$('language-title');
             const topicGrid = utils.$('topic-grid');
             const tradSwitch = utils.$('trad-switch');
-            const playStyleBar = utils.$('play-style-bar');
             const oldRank = utils.$('math-rank');
             if (oldRank && oldRank.parentNode) oldRank.parentNode.removeChild(oldRank);
             topicGrid.innerHTML = '';
-            syncPlayStyleButtons();
-
-            if (playStyleBar) playStyleBar.style.display = (lang === 'math') ? 'none' : '';
 
             if (lang === 'en') {
                 title.textContent = '🇬🇧 Choose a Topic';
@@ -209,22 +195,6 @@
                 });
             }
 
-            // 玩法呈现切换：动态流水线 / 静态点选 + 拖拽排序
-            document.querySelectorAll('.play-style-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const value = btn.getAttribute('data-play-style');
-                    if (!value || value === state.get('playStyle')) return;
-                    try {
-                        state.savePref('playStyle', value);
-                    } catch (err) {
-                        console.error(err);
-                        return;
-                    }
-                    syncPlayStyleButtons();
-                });
-            });
-            syncPlayStyleButtons();
-
             // 静态拼句操作方式已移到游戏内右下角的「呈现方式」控件
 
             // 设置面板关闭按钮 → 按来源恢复（游戏中被设置暂停的，关闭后继续）
@@ -274,6 +244,59 @@
 
         /** 标记本次设置面板是否由「游戏中打开」触发暂停，关闭时据此恢复 */
         let _settingsPausedGame = false;
+        let _voiceUnsub = null;
+        let _pauseVoiceUnsub = null;
+
+        /**
+         * 用真实系统音色填充下拉框：自动（推荐） + 该语言下浏览器实际暴露的 voice。
+         * 只有 1 个音色时也如实显示，不再用「老师/妈妈/爷爷」等实际上同音色的假选项。
+         */
+        function populateVoiceSelect(selectEl, langPrefix, current, onChange) {
+            if (!selectEl) return;
+            const audio = App.get('audio');
+            const options = (audio && typeof audio.getVoiceOptions === 'function')
+                ? (audio.getVoiceOptions(langPrefix) || []) : [];
+
+            selectEl.innerHTML = '';
+            const auto = document.createElement('option');
+            auto.value = '';
+            auto.textContent = options.length
+                ? `自动（推荐：${options[0].name}）`
+                : '自动（系统默认）';
+            selectEl.appendChild(auto);
+
+            if (options.length === 0) {
+                const loading = document.createElement('option');
+                loading.value = '__loading__';
+                loading.textContent = '系统音色加载中…';
+                loading.disabled = true;
+                selectEl.appendChild(loading);
+            } else {
+                const seen = new Set();
+                options.forEach(v => {
+                    if (!v || !v.name || seen.has(v.name)) return;
+                    seen.add(v.name);
+                    const opt = document.createElement('option');
+                    opt.value = v.name;
+                    opt.textContent = v.name;
+                    selectEl.appendChild(opt);
+                });
+            }
+
+            // 已保存但列表里暂时没有（音色未加载 / 已卸载）：保留当前值，避免被重置
+            if (current && !options.some(v => v && v.name === current)) {
+                const opt = document.createElement('option');
+                opt.value = current;
+                opt.textContent = `${current}（当前）`;
+                selectEl.appendChild(opt);
+            }
+
+            selectEl.value = current || '';
+            selectEl.onchange = () => {
+                const value = selectEl.value === '__loading__' ? '' : selectEl.value;
+                try { onChange(value); } catch (err) { console.error(err); }
+            };
+        }
 
         /** 打开设置面板（菜单里的那个 settings-panel）— 进入即暂停 */
         exports.openSettingsPanel = function () {
@@ -307,19 +330,23 @@
             bindSlider(utils.$('font-slider'), 'fontScaleValue', 'font-value', true);
             bindSlider(utils.$('emoji-slider'), 'emojiScaleValue', 'emoji-value', true);
 
-            const vsel = utils.$('voice-select');
-            if (vsel) {
-                vsel.innerHTML = '';
-                Object.values(config.VOICE_PROFILES).forEach(p => {
-                    const opt = document.createElement('option');
-                    opt.value = p.id;
-                    opt.textContent = p.label;
-                    if (p.id === state.get('voiceProfile')) opt.selected = true;
-                    vsel.appendChild(opt);
+            // 真实系统音色：中文 / 英文分开选择；空值 = 自动（推荐）
+            const audio = App.get('audio');
+            const populateVoices = () => {
+                populateVoiceSelect(utils.$('voice-select'), 'zh', state.get('voiceZhName'), value => {
+                    try { state.savePref('voiceZhName', value); } catch (err) { console.error(err); return; }
+                    if (audio) audio.previewVoice('zh-CN', value);
                 });
-                vsel.onchange = e => {
-                    try { state.savePref('voiceProfile', e.target.value); } catch (err) { console.error(err); }
-                };
+                populateVoiceSelect(utils.$('voice-en-select'), 'en', state.get('voiceEnName'), value => {
+                    try { state.savePref('voiceEnName', value); } catch (err) { console.error(err); return; }
+                    if (audio) audio.previewVoice('en-US', value);
+                });
+            };
+            if (audio) {
+                if (_voiceUnsub) { _voiceUnsub(); _voiceUnsub = null; }
+                audio.loadVoices();
+                populateVoices();
+                _voiceUnsub = audio.onVoicesChanged(populateVoices) || null;
             }
 
             // 同步题面常显开关
@@ -340,6 +367,7 @@
 
         /** 关闭设置面板 — 若是设置触发的暂停，关闭后恢复；否则只隐藏 */
         exports.closeSettingsPanel = function () {
+            if (_voiceUnsub) { _voiceUnsub(); _voiceUnsub = null; }
             utils.$('settings-panel')?.classList.add('hidden');
             if (_settingsPausedGame) {
                 const game = App.get('game');
@@ -368,19 +396,23 @@
                 if (label) label.textContent = state.getSettingLabel(key, state.get(key));
             });
 
-            const pvsel = utils.$('pause-voice-select');
-            if (pvsel) {
-                pvsel.innerHTML = '';
-                Object.values(config.VOICE_PROFILES).forEach(p => {
-                    const opt = document.createElement('option');
-                    opt.value = p.id;
-                    opt.textContent = p.label;
-                    if (p.id === state.get('voiceProfile')) opt.selected = true;
-                    pvsel.appendChild(opt);
+            // 暂停面板同样使用真实系统音色（中文 / 英文分开）
+            const audio = App.get('audio');
+            const populatePauseVoices = () => {
+                populateVoiceSelect(utils.$('pause-voice-select'), 'zh', state.get('voiceZhName'), value => {
+                    try { state.savePref('voiceZhName', value); } catch (err) { console.error(err); return; }
+                    if (audio) audio.previewVoice('zh-CN', value);
                 });
-                pvsel.onchange = e => {
-                    try { state.savePref('voiceProfile', e.target.value); } catch (err) { console.error(err); }
-                };
+                populateVoiceSelect(utils.$('pause-voice-en-select'), 'en', state.get('voiceEnName'), value => {
+                    try { state.savePref('voiceEnName', value); } catch (err) { console.error(err); return; }
+                    if (audio) audio.previewVoice('en-US', value);
+                });
+            };
+            if (audio) {
+                if (_pauseVoiceUnsub) { _pauseVoiceUnsub(); _pauseVoiceUnsub = null; }
+                audio.loadVoices();
+                populatePauseVoices();
+                _pauseVoiceUnsub = audio.onVoicesChanged(populatePauseVoices) || null;
             }
         };
 

@@ -7,6 +7,486 @@
   "playType": "word",
   "items": [
     {
+      "text": "贡献",
+      "pinyin": "gòng xiàn",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "突出",
+      "pinyin": "tū chū",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "欧洲",
+      "pinyin": "ōu zhōu",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "掌握",
+      "pinyin": "zhǎng wò",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "错误",
+      "pinyin": "cuò wù",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "对象",
+      "pinyin": "duì xiàng",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "确定",
+      "pinyin": "què dìng",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "实施",
+      "pinyin": "shí shī",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "此外",
+      "pinyin": "cǐ wài",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "委员会",
+      "pinyin": "wěi yuán huì",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "满意",
+      "pinyin": "mǎn yì",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "在于",
+      "pinyin": "zài yú",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "合理",
+      "pinyin": "hé lǐ",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "普通",
+      "pinyin": "pǔ tōng",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "竞争",
+      "pinyin": "jìng zhēng",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "当地",
+      "pinyin": "dāng dì",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "宗教",
+      "pinyin": "zōng jiào",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "联合",
+      "pinyin": "lián hé",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "业务",
+      "pinyin": "yè wù",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "物质",
+      "pinyin": "wù zhì",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "表明",
+      "pinyin": "biǎo míng",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "训练",
+      "pinyin": "xùn liàn",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "一致",
+      "pinyin": "yí zhì",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "组成",
+      "pinyin": "zǔ chéng",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "专业",
+      "pinyin": "zhuān yè",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "网络",
+      "pinyin": "wǎng luò",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "权利",
+      "pinyin": "quán lì",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "前进",
+      "pinyin": "qián jìn",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "成果",
+      "pinyin": "chéng guǒ",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "显得",
+      "pinyin": "xiǎn de",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "自身",
+      "pinyin": "zì shēn",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "指挥",
+      "pinyin": "zhǐ huī",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "演出",
+      "pinyin": "yǎn chū",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "交流",
+      "pinyin": "jiāo liú",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "天津",
+      "pinyin": "tiān jīn",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "设备",
+      "pinyin": "shè bèi",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "学者",
+      "pinyin": "xué zhě",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "卫生",
+      "pinyin": "wèi shēng",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "缺乏",
+      "pinyin": "quē fá",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "真实",
+      "pinyin": "zhēn shí",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "体现",
+      "pinyin": "tǐ xiàn",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "文字",
+      "pinyin": "wén zì",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "严格",
+      "pinyin": "yán gé",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "依然",
+      "pinyin": "yī rán",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "称为",
+      "pinyin": "chēng wéi",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "资料",
+      "pinyin": "zī liào",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "速度",
+      "pinyin": "sù dù",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "工资",
+      "pinyin": "gōng zī",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "至少",
+      "pinyin": "zhì shǎo",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "纷纷",
+      "pinyin": "fēn fēn",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "产业",
+      "pinyin": "chǎn yè",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "开放",
+      "pinyin": "kāi fàng",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "集体",
+      "pinyin": "jí tǐ",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "体系",
+      "pinyin": "tǐ xì",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "召开",
+      "pinyin": "zhào kāi",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "监督",
+      "pinyin": "jiān dū",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "出发",
+      "pinyin": "chū fā",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "实际上",
+      "pinyin": "shí jì shang",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "小说",
+      "pinyin": "xiǎo shuō",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "优秀",
+      "pinyin": "yōu xiù",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "必然",
+      "pinyin": "bì rán",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "主动",
+      "pinyin": "zhǔ dòng",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "附近",
+      "pinyin": "fù jìn",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "动物",
+      "pinyin": "dòng wù",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "解放",
+      "pinyin": "jiě fàng",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "看见",
+      "pinyin": "kàn jiàn",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "通知",
+      "pinyin": "tōng zhī",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "广告",
+      "pinyin": "guǎng gào",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "体制",
+      "pinyin": "tǐ zhì",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "当前",
+      "pinyin": "dāng qián",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "从事",
+      "pinyin": "cóng shì",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "至今",
+      "pinyin": "zhì jīn",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "加入",
+      "pinyin": "jiā rù",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "当年",
+      "pinyin": "dāng nián",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "财政",
+      "pinyin": "cái zhèng",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "广泛",
+      "pinyin": "guǎng fàn",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "及时",
+      "pinyin": "jí shí",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "良好",
+      "pinyin": "liáng hǎo",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "各国",
+      "pinyin": "gè guó",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
+      "text": "普遍",
+      "pinyin": "pǔ biàn",
+      "meaning": "",
+      "emoji": ""
+    },
+    {
       "text": "损失",
       "pinyin": "sǔn shī",
       "meaning": "",
@@ -391,12 +871,6 @@
       "emoji": ""
     },
     {
-      "text": "故事",
-      "pinyin": "gù shì",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
       "text": "维护",
       "pinyin": "wéi hù",
       "meaning": "",
@@ -571,12 +1045,6 @@
       "emoji": ""
     },
     {
-      "text": "得了",
-      "pinyin": "dé le",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
       "text": "贯彻",
       "pinyin": "guàn chè",
       "meaning": "",
@@ -735,474 +1203,6 @@
     {
       "text": "完善",
       "pinyin": "wán shàn",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "行业",
-      "pinyin": "háng yè",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "改善",
-      "pinyin": "gǎi shàn",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "某些",
-      "pinyin": "mǒu xiē",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "情绪",
-      "pinyin": "qíng xù",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "党员",
-      "pinyin": "dǎng yuán",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "尊重",
-      "pinyin": "zūn zhòng",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "感受",
-      "pinyin": "gǎn shòu",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "为主",
-      "pinyin": "wéi zhǔ",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "亲自",
-      "pinyin": "qīn zì",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "只好",
-      "pinyin": "zhǐ hǎo",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "自觉",
-      "pinyin": "zì jué",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "构成",
-      "pinyin": "gòu chéng",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "规划",
-      "pinyin": "guī huà",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "处于",
-      "pinyin": "chǔ yú",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "战斗",
-      "pinyin": "zhàn dòu",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "敌人",
-      "pinyin": "dí rén",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "眼前",
-      "pinyin": "yǎn qián",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "典型",
-      "pinyin": "diǎn xíng",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "逐步",
-      "pinyin": "zhú bù",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "把握",
-      "pinyin": "bǎ wò",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "一部分",
-      "pinyin": "yí bù fen",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "探索",
-      "pinyin": "tàn suǒ",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "一旦",
-      "pinyin": "yí dàn",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "生存",
-      "pinyin": "shēng cún",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "房子",
-      "pinyin": "fáng zi",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "访问",
-      "pinyin": "fǎng wèn",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "展开",
-      "pinyin": "zhǎn kāi",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "之外",
-      "pinyin": "zhī wài",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "加以",
-      "pinyin": "jiā yǐ",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "关注",
-      "pinyin": "guān zhù",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "读书",
-      "pinyin": "dú shū",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "方针",
-      "pinyin": "fāng zhēn",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "早已",
-      "pinyin": "zǎo yǐ",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "有着",
-      "pinyin": "yǒu zhe",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "一半",
-      "pinyin": "yí bàn",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "西部",
-      "pinyin": "xī bù",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "规范",
-      "pinyin": "guī fàn",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "绿色",
-      "pinyin": "lǜ sè",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "一面",
-      "pinyin": "yí miàn",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "相对",
-      "pinyin": "xiāng duì",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "舞台",
-      "pinyin": "wǔ tái",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "理由",
-      "pinyin": "lǐ yóu",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "案件",
-      "pinyin": "àn jiàn",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "冲突",
-      "pinyin": "chōng tū",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "主义",
-      "pinyin": "zhǔ yì",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "命运",
-      "pinyin": "mìng yùn",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "集团",
-      "pinyin": "jí tuán",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "有力",
-      "pinyin": "yǒu lì",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "里面",
-      "pinyin": "lǐ miàn",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "压力",
-      "pinyin": "yā lì",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "生态",
-      "pinyin": "shēng tài",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "中学",
-      "pinyin": "zhōng xué",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "广东",
-      "pinyin": "guǎng dōng",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "仿佛",
-      "pinyin": "fǎng fú",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "听说",
-      "pinyin": "tīng shuō",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "采访",
-      "pinyin": "cǎi fǎng",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "依法",
-      "pinyin": "yī fǎ",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "年龄",
-      "pinyin": "nián líng",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "相关",
-      "pinyin": "xiāng guān",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "国外",
-      "pinyin": "guó wài",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "小学",
-      "pinyin": "xiǎo xué",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "谈话",
-      "pinyin": "tán huà",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "停止",
-      "pinyin": "tíng zhǐ",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "绝对",
-      "pinyin": "jué duì",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "加工",
-      "pinyin": "jiā gōng",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "协调",
-      "pinyin": "xié tiáo",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "转变",
-      "pinyin": "zhuǎn biàn",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "评价",
-      "pinyin": "píng jià",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "电脑",
-      "pinyin": "diàn nǎo",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "目光",
-      "pinyin": "mù guāng",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "小组",
-      "pinyin": "xiǎo zǔ",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "治疗",
-      "pinyin": "zhì liáo",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "大约",
-      "pinyin": "dà yuē",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "持续",
-      "pinyin": "chí xù",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "显然",
-      "pinyin": "xiǎn rán",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "心情",
-      "pinyin": "xīn qíng",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "面临",
-      "pinyin": "miàn lín",
-      "meaning": "",
-      "emoji": ""
-    },
-    {
-      "text": "总结",
-      "pinyin": "zǒng jié",
       "meaning": "",
       "emoji": ""
     }
