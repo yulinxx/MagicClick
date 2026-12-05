@@ -1,0 +1,190 @@
+{
+  "schema": "v1",
+  "language": "en",
+  "topic": "words",
+  "level": 4,
+  "label": "学单词 · L4",
+  "playType": "word",
+  "items": [
+    {
+      "text": "open",
+      "zh": "开",
+      "emoji": "🔓"
+    },
+    {
+      "text": "close",
+      "zh": "关",
+      "emoji": "🔒"
+    },
+    {
+      "text": "big",
+      "zh": "大",
+      "emoji": "🐘"
+    },
+    {
+      "text": "small",
+      "zh": "小",
+      "emoji": "🐜"
+    },
+    {
+      "text": "happy",
+      "zh": "开心",
+      "emoji": "😄"
+    },
+    {
+      "text": "sad",
+      "zh": "难过",
+      "emoji": "😢"
+    },
+    {
+      "text": "fast",
+      "zh": "快",
+      "emoji": "⚡"
+    },
+    {
+      "text": "slow",
+      "zh": "慢",
+      "emoji": "🐢"
+    },
+    {
+      "text": "hot",
+      "zh": "热",
+      "emoji": "🔥"
+    },
+    {
+      "text": "cold",
+      "zh": "冷",
+      "emoji": "❄️"
+    },
+    {
+      "text": "good",
+      "zh": "好",
+      "emoji": "👍"
+    },
+    {
+      "text": "bad",
+      "zh": "坏",
+      "emoji": "👎"
+    },
+    {
+      "text": "new",
+      "zh": "新",
+      "emoji": "✨"
+    },
+    {
+      "text": "old",
+      "zh": "旧",
+      "emoji": "🏚️"
+    },
+    {
+      "text": "long",
+      "zh": "长",
+      "emoji": "📏"
+    },
+    {
+      "text": "short",
+      "zh": "短",
+      "emoji": "📏"
+    },
+    {
+      "text": "high",
+      "zh": "高",
+      "emoji": "⬆️"
+    },
+    {
+      "text": "low",
+      "zh": "低",
+      "emoji": "⬇️"
+    },
+    {
+      "text": "early",
+      "zh": "早",
+      "emoji": "🌅"
+    },
+    {
+      "text": "late",
+      "zh": "晚",
+      "emoji": "🌆"
+    },
+    {
+      "text": "right",
+      "zh": "右",
+      "emoji": "👉"
+    },
+    {
+      "text": "left",
+      "zh": "左",
+      "emoji": "👈"
+    },
+    {
+      "text": "mother",
+      "zh": "妈妈",
+      "emoji": "👩"
+    },
+    {
+      "text": "father",
+      "zh": "爸爸",
+      "emoji": "👨"
+    },
+    {
+      "text": "grandmother",
+      "zh": "奶奶",
+      "emoji": "👵"
+    },
+    {
+      "text": "grandfather",
+      "zh": "爷爷",
+      "emoji": "👴"
+    },
+    {
+      "text": "son",
+      "zh": "儿子",
+      "emoji": "👦"
+    },
+    {
+      "text": "daughter",
+      "zh": "女儿",
+      "emoji": "👧"
+    },
+    {
+      "text": "man",
+      "zh": "男人",
+      "emoji": "👨"
+    },
+    {
+      "text": "woman",
+      "zh": "女人",
+      "emoji": "👩"
+    },
+    {
+      "text": "boy",
+      "zh": "男孩",
+      "emoji": "👦"
+    },
+    {
+      "text": "girl",
+      "zh": "女孩",
+      "emoji": "👧"
+    },
+    {
+      "text": "people",
+      "zh": "人们",
+      "emoji": "👥"
+    },
+    {
+      "text": "child",
+      "zh": "孩子",
+      "emoji": "🧒"
+    },
+    {
+      "text": "children",
+      "zh": "孩子们",
+      "emoji": "👨‍👩‍👧"
+    },
+    {
+      "text": "family",
+      "zh": "家庭",
+      "emoji": "👨‍👩‍👧"
+    }
+  ]
+}
