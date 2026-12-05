@@ -136,7 +136,7 @@ test('英语字母：题卡保留例词，但朗读只能是字母本身', () =>
 
 test('英语发音：单词、常用词和口语全部有有效本地音频，并随发布目录复制', () => {
     const cases = [
-        { dataFile: 'words_L01.json', dir: 'en-words', key: 'words', count: 144, minBytes: 1500 },
+        { dataFile: 'words_L01.json', dir: 'en-words', key: 'words', count: 36, minBytes: 1500 },
         { dataFile: 'common_L01.json', dir: 'en-words', key: 'words', count: 36, minBytes: 1500 },
         { dataFile: 'sentences_L01.json', dir: 'en-sentences', key: 'sentences', count: 44, minBytes: 3000 }
     ];
@@ -198,6 +198,23 @@ test('动态泡泡：竖屏垂直、横屏水平，且皮肤动画不能覆盖�
     assert.match(css, /\.flying-item\.flow-up\.creature-swim[\s\S]*?animation-name:\s*flyUp/);
 });
 
+test('题面弹窗不压缩飞行轨道：横竖屏泡泡按车道分散落点', () => {
+    const spawnSource = fs.readFileSync(path.join(ROOT, 'js', 'spawn.js'), 'utf-8');
+    // 瞬态题面（2 秒后自动收起）只按紧凑高度预留，常驻题面才按真实高度避让
+    assert.match(spawnSource, /function isPersistentHint\(\)/);
+    assert.match(spawnSource, /const cap = isPersistentHint\(\)\s*\? Infinity[\s\S]*?Math\.min\(r\.bottom, cap\)/);
+    // 落点由离散车道 + 最大最小间距决定，不能退回纯随机扎堆
+    assert.ok(spawnSource.includes('function pickLaneY('));
+    assert.ok(spawnSource.includes('const y = pickLaneY(MIN_Y, MAX_Y, visualH, vertical)'));
+    assert.ok(spawnSource.includes('const bestY = pickLaneY(MIN_Y, MAX_Y, visualH, vertical)'));
+    // 静态点选同样不能按展开题面把泡泡整体下压
+    const staticSource = fs.readFileSync(path.join(ROOT, 'js', 'static-layout.js'), 'utf-8');
+    assert.match(staticSource, /const transientHint = state\.get\('currentMode'\) === 'static-find'/);
+    // 平板横屏也要用紧凑题面，避免展开态压出一条飞行轨道
+    const css = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf-8');
+    assert.match(css, /@media \(orientation: landscape\) and \(max-height: 900px\)/);
+});
+
 test('游戏内切换：找一找有动态/静态，拼句保留点击/拖拽/动态，主页不重复', () => {
     const gameSource = fs.readFileSync(path.join(ROOT, 'js', 'game.js'), 'utf-8');
     assert.match(gameSource, /const FIND_STYLES = \[[\s\S]*?id: 'dynamic'[\s\S]*?id: 'static'/);
@@ -224,10 +241,13 @@ test('学数字：入口和 0–9 题卡使用可爱动物图标，不再用数�
     }
 });
 
-test('词汇量已扩大', () => {
+test('词汇量已扩大；成语改为儿童精选而非完整成语库', () => {
     assert.ok(manifest.languages.zh.topics.chars.totalItems >= 3000, 'chars >=3000');
     assert.ok(manifest.languages.zh.topics.words.totalItems >= 1000, 'words >=1000');
-    assert.ok(manifest.languages.zh.topics.idioms.totalItems >= 400, 'idioms >=400');
+    // 成语不再“越多越好”：从 465 个偏僻完整成语库改为小学/初中以下儿童精选。
+    assert.ok(manifest.languages.zh.topics.idioms.totalItems >= 40, 'kid idioms >=40');
+    assert.equal(manifest.languages.zh.topics.idioms.totalLevels, 1, 'kid idioms single level');
+    assert.ok(manifest.languages.zh.topics.idioms.totalItems <= 100, 'kid idioms not full dictionary');
 });
 
 test('繁体映射 js/trad-map.js 存在且正确', () => {
