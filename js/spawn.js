@@ -64,13 +64,24 @@
         }
         exports.bottomSafePx = bottomSafePx;
 
-        /** 顶部 header、题面、换一个和拼句槽位的真实下沿。 */
+        /** 题面是否常驻（数学 / 题面常显 / 拼句）；这类模式不能忽略题面高度 */
+        function isPersistentHint() {
+            const mode = state.get('currentMode');
+            return !!(state.get('showHintAlways') || mode === 'math'
+                || mode === 'build' || mode === 'static-order');
+        }
+
+        /**
+         * 顶部 header、题面、换一个和拼句槽位的真实下沿。
+         * 左上角的「听一听，找到」只是 2 秒后自动收起的瞬态提示：展开态在平板横屏
+         * 可达近 300px，若按展开高度算安全区，会把整条飞行轨道压成同一行（泡泡互相遮挡），
+         * 竖屏则会截短所有泡泡的上升距离。因此动态轨道只按收起态的紧凑卡片预留。
+         */
         function topSafePx() {
             const sr = stageRect();
             let bottom = sr.top + 54;
             [
-                utils.$('game-header'),
-                utils.$('target-display'),
+                document.querySelector('.game-header'),
                 utils.$('skip-target-btn'),
                 utils.$('phrase-slot-panel')
             ].forEach(el => {
@@ -78,6 +89,17 @@
                 const r = el.getBoundingClientRect();
                 if (r.height > 0) bottom = Math.max(bottom, r.bottom);
             });
+            const hint = utils.$('target-display');
+            if (isRendered(hint)) {
+                const r = hint.getBoundingClientRect();
+                if (r.height > 0) {
+                    // 常驻题面按真实尺寸避让；瞬态题面只预留收起后的紧凑卡片高度。
+                    const cap = isPersistentHint()
+                        ? Infinity
+                        : sr.top + 54 + (window.innerHeight <= 520 ? 52 : 108);
+                    bottom = Math.max(bottom, Math.min(r.bottom, cap));
+                }
+            }
             return Math.max(0, bottom - sr.top + 10);
         }
         exports.topSafePx = topSafePx;
@@ -96,6 +118,54 @@
                 ? 92
                 : Math.max(minY, Math.min(94, maxByHeight));
             return { minY, maxY, span };
+        }
+
+        // 最近生成的卡片实测高度：估算值往往偏大，会把可用轨道算得比实际更窄。
+        let _measuredVisualH = 0;
+        function laneVisualH(estimate) {
+            return _measuredVisualH > 0 ? Math.min(estimate, Math.max(48, _measuredVisualH)) : estimate;
+        }
+
+        /**
+         * 在轨道内挑选落点：按卡片实测高度划分离散车道，再在最近 8 个出生点中
+         * 选间距最大的车道，并强制避开刚刚用过的那条。纯随机重试在窄轨道里
+         * 会出现连续同点（横屏时一整排泡泡互相遮挡），这里用确定性分车道兜底。
+         */
+        function pickLaneY(minY, maxY, visualH, vertical) {
+            const sr = stageRect();
+            const spanPx = Math.max(1, vertical ? sr.width : sr.height);
+            const lanePx = Math.max(48, visualH * 0.86);
+            const range = Math.max(0, maxY - minY);
+            const lanes = Math.max(1, Math.min(12, Math.floor(range / 100 * spanPx / lanePx)));
+            const refs = _lastSpawnY;
+            const laneY = i => minY + range * ((i + 0.5) / lanes);
+            const gapOf = y => refs.length
+                ? Math.min.apply(null, refs.map(ly => Math.abs(ly - y)))
+                : Infinity;
+
+            let best = minY + Math.random() * range;
+            let bestGap = -Infinity;
+            for (let tries = 0; tries < 32; tries++) {
+                const y = lanes > 1 ? laneY(Math.floor(Math.random() * lanes)) : minY + Math.random() * range;
+                const gap = gapOf(y);
+                if (gap > bestGap) { bestGap = gap; best = y; }
+                if (gap >= lanePx / spanPx * 100) break;
+            }
+            // 相邻两次出生不落在同一车道：速度差很小，同车道会长时间叠在一起。
+            if (lanes > 1 && refs.length && range > 0) {
+                const lastLane = Math.max(0, Math.min(lanes - 1,
+                    Math.round((refs[refs.length - 1] - minY) / range * lanes - 0.5)));
+                let altBest = null;
+                let altGap = -Infinity;
+                for (let i = 0; i < lanes; i++) {
+                    if (i === lastLane) continue;
+                    const y = laneY(i);
+                    const gap = gapOf(y);
+                    if (gap > altGap) { altGap = gap; altBest = y; }
+                }
+                if (altBest !== null) best = altBest;
+            }
+            return best;
         }
 
         /** 相邻两个泡泡的出生间隔（毫秒）。大字卡模式留更宽间隔，横向拉开更明显 */
@@ -224,6 +294,7 @@
             if (changed) {
                 clearFlyingForOrientation();
                 _lastSpawnY = [];
+                _measuredVisualH = 0;
                 if (tickSpawn) exports.startContinuousSpawn({ resupply: true });
             } else {
                 // 同方向尺寸变化（窗口拖动/浏览器栏收起）：保留泡泡，但重新夹回安全区。
@@ -276,6 +347,7 @@
             _lastVerticalFlow = isVerticalFlow();
             clearFlyingForOrientation();
             _lastSpawnY = [];
+            _measuredVisualH = 0;
             return true;
         };
 
@@ -309,7 +381,7 @@
             startProximityLoop();
             const resupply = !options || options.resupply !== false;
             // 暂停恢复(resupply=false)时保留车道历史，避免新泡泡叠在已有泡泡上
-            if (resupply) _lastSpawnY = [];
+            if (resupply) { _lastSpawnY = []; _measuredVisualH = 0; }
 
             const currentSkin = () => (config.SKINS || []).find(s => s.id === state.get('currentSkin')) || config.SKINS[0];
 
@@ -317,37 +389,21 @@
             const spawnBatchItems = (batch) => {
                 const { duration } = computeTiming();
                 const skin = currentSkin();
-                const vh = window.innerHeight;
                 const vw = window.innerWidth;
                 const narrow = vw <= 600;
                 // 纵向模式：轨道沿水平方向排布，可用跨度是宽度而非高度，
                 // 因此安全边距与轨道间距要按 X 计算，复用同一套避让逻辑。
                 const vertical = isVerticalFlow();
-                const trackSpan = (vertical ? vw : vh);
                 const bubbleTextScale = (() => {
                     const raw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bubble-text-scale'));
                     return isFinite(raw) && raw > 0 ? raw : 1;
                 })();
-                const visualH = (narrow ? 80 : 100) + (bubbleTextScale - 1) * 55;
+                const visualH = laneVisualH((narrow ? 80 : 100) + (bubbleTextScale - 1) * 55);
                 const track = trackRange(vertical, visualH);
                 const MIN_Y = track.minY;
                 const MAX_Y = Math.max(MIN_Y, track.maxY);
-                const gapPct = vertical
-                    ? Math.max(14, (visualH + 16) / vw * 100)
-                    : Math.max(8, (visualH + 10) / vh * 100);
                 const emitters = batch.map(item => () => {
-                    let y = MIN_Y + Math.random() * (MAX_Y - MIN_Y);
-                    let bestY = y;
-                    let bestGap = -Infinity;
-                    for (let tries = 0; tries < 20; tries++) {
-                        const refs = _lastSpawnY;
-                        const minGap = refs.length
-                            ? Math.min.apply(null, refs.map(ly => Math.abs(ly - y)))
-                            : Infinity;
-                        if (minGap >= gapPct) { bestY = y; break; }
-                        if (minGap > bestGap) { bestGap = minGap; bestY = y; }
-                        y = MIN_Y + Math.random() * (MAX_Y - MIN_Y);
-                    }
+                    const bestY = pickLaneY(MIN_Y, MAX_Y, visualH, vertical);
                     _lastSpawnY.push(bestY);
                     if (_lastSpawnY.length > 8) _lastSpawnY.shift();
                     // 出生进度随机（0~12%）：同批泡泡的进入位置不同，
@@ -419,14 +475,14 @@
 
                 // ===== 轨道位置（避免重叠 + 保证整个飞行物可见）=====
                 // 横屏：Y 是垂直轨道；竖屏纵向：同一变量改为水平列位置，逻辑对称复用。
-                const vh = window.innerHeight;
                 const vw = window.innerWidth;
                 const vertical = isVerticalFlow();
                 const narrow = vw <= 600;
                 const noEmojiMode = state.get('currentMode') === 'build'
                     || state.get('currentMode') === 'match'
                     || state.get('currentMode') === 'math';
-                // 视觉高度估算（v2.8：泡泡文字统一倍率 ×2，按倍率增加轨道间距防压字）
+                // 视觉高度估算（v2.8：泡泡文字统一倍率 ×2，按倍率增加轨道间距防压字）；
+                // 有实测卡片高度时以实测为准，避免估算过大把轨道算窄。
                 const bubbleTextScale = (() => {
                     const raw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bubble-text-scale'));
                     return isFinite(raw) && raw > 0 ? raw : 1;
@@ -434,29 +490,11 @@
                 const baseVisualH = noEmojiMode
                     ? (narrow ? 80 : 100)
                     : (narrow ? 90 : 110);
-                const visualH = baseVisualH + (bubbleTextScale - 1) * (noEmojiMode ? 55 : 50);
+                const visualH = laneVisualH(baseVisualH + (bubbleTextScale - 1) * (noEmojiMode ? 55 : 50));
                 const track = trackRange(vertical, visualH);
-                // 纵向：轨道跨度取宽度，间距按泡泡宽度换算；横屏仍按视口高度
-                const gapPct = vertical
-                    ? Math.max(14, (visualH + 16) / vw * 100)
-                    : Math.max(8, (visualH + 10) / vh * 100);
                 const MIN_Y = track.minY;
                 const MAX_Y = Math.max(MIN_Y, track.maxY);
-                // 轨道避让：优先找与最近 8 个生成点都拉开 gapPct 的位置；
-                // 若 20 次都没找到（泡泡多、可用轨道少），取"最小间距最大"的候选，
-                // 避免随机落点扎堆造成同车道重叠（速度差只影响前后距离，不会自动错开 Y）。
-                let y = MIN_Y + Math.random() * (MAX_Y - MIN_Y);
-                let bestY = y;
-                let bestGap = -Infinity;
-                for (let tries = 0; tries < 20; tries++) {
-                    const minGap = _lastSpawnY.length
-                        ? Math.min.apply(null, _lastSpawnY.map(ly => Math.abs(ly - y)))
-                        : Infinity;
-                    if (minGap >= gapPct) { bestY = y; break; }
-                    if (minGap > bestGap) { bestGap = minGap; bestY = y; }
-                    y = MIN_Y + Math.random() * (MAX_Y - MIN_Y);
-                }
-                y = bestY;
+                const y = pickLaneY(MIN_Y, MAX_Y, visualH, vertical);
                 _lastSpawnY.push(y);
                 if (_lastSpawnY.length > 8) _lastSpawnY.shift();
 
@@ -541,19 +579,32 @@
             return r;
         }
 
-        /** 计算某个飞行物的目标速率：0 距离=minRate，半径外=1，中间用 smoothstep 过渡 */
+        /** 计算某个飞行物的目标速率：
+         *  光标真正在泡泡几何矩形内部时才减速（minRate），
+         *  半径外保持正常速度 = 1。这样只有鼠标"触到"的那一个泡泡减速，
+         *  周边泡泡不受影响，避免一移动鼠标整片泡泡都挤在一起。 */
         function targetProximityRate(el) {
             if (!_pointer.active) return 1;
             const r = visibleRect(el);
             if (!r || (!r.width && !r.height)) return 1;
+            // 光标在矩形内部 = 直接命中这一个泡泡
+            const insideX = _pointer.x >= r.left && _pointer.x <= r.right;
+            const insideY = _pointer.y >= r.top && _pointer.y <= r.bottom;
+            if (insideX && insideY) return PROX_MIN_RATE;
+            // 矩形外：距离泡泡越近，减速幅度越小（靠近"触到"前有一个柔和过渡）
+            // 但只在非常近的范围内起作用，让鼠标接近时泡泡稍微放慢一点，
+            // 便于精准点中，远处完全不影响
+            const radius = _pointer.touch ? PROX_TOUCH_RADIUS : PROX_RADIUS;
+            // 改为"点到矩形边框的最短距离"判断（而非到中心），对矩形/圆形都合理
             const dx = Math.max(r.left - _pointer.x, 0, _pointer.x - r.right);
             const dy = Math.max(r.top - _pointer.y, 0, _pointer.y - r.bottom);
             const dist = Math.hypot(dx, dy);
-            const radius = _pointer.touch ? PROX_TOUCH_RADIUS : PROX_RADIUS;
-            if (dist >= radius) return 1;
-            const t = dist / radius;
-            const eased = t * t * (3 - 2 * t);   // 距离越近减速越明显，边缘处变化柔和
-            return PROX_MIN_RATE + (1 - PROX_MIN_RATE) * eased;
+            // 只在泡泡周围很小一圈缓冲区内减速（radius 的 15%，即约 18px）
+            const hitBuffer = Math.max(18, radius * 0.15);
+            if (dist >= hitBuffer) return 1;
+            // 极近距离（0 → hitBuffer）做一个快速过渡
+            const t = dist / hitBuffer;
+            return PROX_MIN_RATE + (1 - PROX_MIN_RATE) * (1 - t);
         }
 
         /** 组合基准速率（速度档）与临近减速因子，写入 Web Animations 的 playbackRate */
@@ -992,11 +1043,22 @@
 
             // 必须先完成英文单行测宽，再按最终宽度居中；否则长词收缩后仍沿用旧中心，
             // 会出现一侧伸出屏幕。随后按 emoji + 标签的真实包围盒做安全区夹取。
+            const rememberHeight = () => {
+                const b = flyingBounds(flying);
+                const h = b.bottom - b.top;
+                if (h > 0) {
+                    flying.dataset.measuredH = h.toFixed(1);
+                    // 少量平滑：避免某张超长英文卡把后续车道数一下子压到 1
+                    _measuredVisualH = _measuredVisualH > 0
+                        ? (_measuredVisualH * 0.65 + h * 0.35) : h;
+                }
+            };
             fitFlyingEnglishLabel(flying);
             fitFlyingLabelHeight(flying);
             centerVerticalFlying(flying, laneY);
             if (vertical) placeVerticalStart(flying);
             else clampFlyingWithinViewport(flying, false);
+            rememberHeight();
             // 英文/自定义字体可能在首帧后改变真实字宽；下一帧按最终排版再校正一次。
             requestAnimationFrame(() => {
                 if (!flying.isConnected || flying.classList.contains('already-clicked')) return;
@@ -1004,6 +1066,7 @@
                 fitFlyingLabelHeight(flying);
                 if (vertical) clampFlyingWithinViewport(flying, true);
                 else clampFlyingWithinViewport(flying, false);
+                rememberHeight();
             });
 
             flying.addEventListener('animationend', (event) => {
