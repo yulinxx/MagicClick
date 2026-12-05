@@ -97,6 +97,8 @@ class CDP {
 
 const PAGE_HELPERS = `window.__ftest = {
   async enter(lang, topicId, subset) {
+    // 本套件验证静态/经典内核：关闭随机拓展玩法以隔离随机性（玩法本身另有单测覆盖）
+    App.get('state').savePref('playVariant', 'off');
     App.get('ui').showLanguageMenu(lang);
     let topic = window.topicsByLanguage[lang].find(t => t.id === topicId);
     if (subset) topic = Object.assign({}, topic, { items: topic.items.slice(0, subset) });
@@ -468,6 +470,7 @@ const PAGE_HELPERS = `window.__ftest = {
   },
   async enterLongWords(style, fontValue = 10, emojiValue = 20) {
     const st = App.get('state');
+    st.savePref('playVariant', 'off');   // 布局测试需要经典 find 的稳定出题
     st.savePref('playStyle', style);
     st.savePref('itemCount', 4);
     st.savePref('fontScaleValue', fontValue);
@@ -475,9 +478,12 @@ const PAGE_HELPERS = `window.__ftest = {
     st.loadPrefs();
     App.get('ui').showLanguageMenu('en');
     const base = window.topicsByLanguage.en.find(t => t.id === 'en-words');
-    const data = await DataLoader.loadLevel('en', 'words', 1);
+    // 学单词分级后长词在 L3/L4，不再都在 L1
+    const data3 = await DataLoader.loadLevel('en', 'words', 3);
+    const data4 = await DataLoader.loadLevel('en', 'words', 4);
+    const pool = [...(data3.items || []), ...(data4.items || [])];
     const longs = ['grandmother', 'grandfather', 'sandwich', 'children']
-      .map(text => data.items.find(it => it.text === text)).filter(Boolean);
+      .map(text => pool.find(it => it.text === text)).filter(Boolean);
     if (longs.length !== 4) throw new Error('long-word fixtures missing');
     await App.get('game').enterTopic(Object.assign({}, base, { items: longs }));
     return longs.map(it => it.text);
@@ -1172,8 +1178,11 @@ async function main() {
                 homeStyleBar: !!document.getElementById('play-style-bar')
             };
         })()`);
-        const onlyLetterSpeech = entry => entry && /^[A-Z]$/.test(entry.text) && entry.kind === 'alphabet'
-            && entry.text !== alphabetInfo.word;
+        // 朗读文本须与显示形态一致（显示小写 t 就读 t，不再强制大写）；a/i 仍规范为大写名
+        const shownLetter = alphabetInfo.display;
+        const expectedSpeech = /^[ai]$/i.test(shownLetter) ? shownLetter.toUpperCase() : shownLetter;
+        const onlyLetterSpeech = entry => entry && entry.text === expectedSpeech && entry.kind === 'alphabet'
+            && entry.text.toLowerCase() !== String(alphabetInfo.word || '').toLowerCase();
         check('学字母：自动出题与重听只读字母，不读 Apple 等例词',
             onlyLetterSpeech(alphabetInfo.before) && onlyLetterSpeech(alphabetInfo.replay)
             && /^[A-Za-z]$/.test(alphabetInfo.display) && alphabetInfo.kind === 'alphabet',
@@ -1546,7 +1555,92 @@ async function main() {
 
         await cdp.send('Emulation.clearDeviceMetricsOverride');
 
-        // ---- 13. 控制台零错误 ----
+        // ---- 13. 新功能：皮肤 / 玩法 / 学单词中文释义 ----
+        const featureInfo = await cdp.eval(`(() => {
+          const cfg = App.get('config');
+          const modes = App.get('modes');
+          const st = App.get('state');
+          return {
+            skins: cfg.SKINS.map(s => s.id),
+            variants: modes.PLAY_VARIANTS.map(v => v.id),
+            hasRefresh: typeof App.get('game').refreshAuxLabels === 'function'
+          };
+        })()`);
+        const newSkins = ['magic', 'pixel', 'underwater', 'jungle'];
+        const newVariants = ['memory', 'odd', 'rush'];
+        check('新增 4 款皮肤已注册', newSkins.every(id => featureInfo.skins.includes(id)), featureInfo.skins);
+        check('新增 3 种玩法已注册', newVariants.every(id => featureInfo.variants.includes(id)), featureInfo.variants);
+        check('辅助标签即时刷新接口存在', featureInfo.hasRefresh, featureInfo.hasRefresh);
+
+        // 学单词泡泡：默认显示中文，关闭后消失
+        const wordAux = await cdp.eval(`(async () => {
+          const st = App.get('state');
+          st.savePref('playVariant', 'off');
+          st.savePref('playStyle', 'dynamic');
+          st.savePref('showWordZh', true);
+          await __ftest.enter('en', 'en-words');
+          await new Promise(r => setTimeout(r, 900));
+          const on = [...document.querySelectorAll('#flying-items .flying-item')]
+            .map(el => ({ zh: !!el.querySelector('.word-zh'), text: el.dataset.itemText }));
+          st.savePref('showWordZh', false);
+          App.get('game').refreshAuxLabels();
+          const off = [...document.querySelectorAll('#flying-items .flying-item')]
+            .map(el => ({ zh: !!el.querySelector('.word-zh'), text: el.dataset.itemText }));
+          return { on, off };
+        })()`);
+        check('学单词泡泡默认显示中文释义', wordAux.on.length > 0 && wordAux.on.every(x => x.zh), wordAux.on);
+        check('关闭设置后中文释义消失且英文保留',
+            wordAux.off.length > 0 && wordAux.off.every(x => !x.zh && !!x.text), wordAux.off);
+        await cdp.eval(`App.get('state').savePref('showWordZh', true); App.get('game').exitGame()`);
+
+        // 字母朗读：显示形态与朗读文本大小写一致（小写不再被强制念成大写）
+        const letterSpeak = await cdp.eval(`(async () => {
+          const st = App.get('state');
+          st.savePref('playVariant', 'off');
+          App.get('ui').showLanguageMenu('en');
+          await App.get('game').enterTopic(window.topicsByLanguage.en.find(t => t.id === 'en-alphabet'));
+          await new Promise(r => setTimeout(r, 450));
+          const out = [];
+          for (let i = 0; i < 4; i++) {
+            const el = document.getElementById('target-text');
+            const shown = el ? (el.dataset.plainText || el.textContent) : '';
+            const before = App.get('audio').getSpeechLog().length;
+            App.get('game').replayTarget();
+            await new Promise(r => setTimeout(r, 90));
+            out.push({ shown, spoken: App.get('audio').getSpeechLog().slice(before).map(x => x.text)[0] });
+            App.get('game').skipCurrentTarget();
+            await new Promise(r => setTimeout(r, 320));
+          }
+          return out;
+        })()`);
+        check('字母朗读与显示大小写一致（小写不再念成大写）',
+            letterSpeak.length > 0 && letterSpeak.every(x =>
+                x.spoken === (/^[ai]$/i.test(x.shown) ? x.shown.toUpperCase() : x.shown)), letterSpeak);
+        await cdp.eval(`App.get('game').exitGame()`);
+
+        // 限时冲刺进度条：不与返回/暂停按钮及题面重叠
+        const rushBar = await cdp.eval(`(async () => {
+          App.get('state').savePref('playVariant', 'rush');
+          App.get('ui').showLanguageMenu('en');
+          await App.get('game').enterTopic(window.topicsByLanguage.en.find(t => t.id === 'en-words'));
+          await new Promise(r => setTimeout(r, 550));
+          const bar = document.getElementById('rush-timer');
+          if (!bar) return { bar: false };
+          const r = bar.getBoundingClientRect();
+          const overlap = (b) => { if (!b) return false; return r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top; };
+          return {
+            bar: true,
+            mode: App.get('state').get('currentMode'),
+            overlapBack: overlap(document.getElementById('btn-exit-game')?.getBoundingClientRect()),
+            overlapPause: overlap(document.getElementById('btn-toggle-pause')?.getBoundingClientRect()),
+            overlapTarget: overlap(document.getElementById('target-display')?.getBoundingClientRect())
+          };
+        })()`);
+        check('限时冲刺进度条不与按钮/题面重叠',
+            rushBar.bar && rushBar.mode === 'rush' && !rushBar.overlapBack && !rushBar.overlapPause && !rushBar.overlapTarget, rushBar);
+        await cdp.eval(`App.get('state').savePref('playVariant', 'random'); App.get('game').exitGame()`);
+
+        // ---- 15. 控制台零错误 ----
         check('控制台零错误', cdp.errors.length === 0, cdp.errors);
     } finally {
         try { chrome.kill('SIGKILL'); } catch (e) {}
