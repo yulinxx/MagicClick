@@ -4,21 +4,28 @@ import { fileURLToPath } from 'node:url';
 
 const DATA_DIR = fileURLToPath(new URL('./data', import.meta.url));
 const DIST_DATA_DIR = fileURLToPath(new URL('./dist/data', import.meta.url));
+const TWEMOJI_DIR = fileURLToPath(new URL('./assets/twemoji', import.meta.url));
+const DIST_TWEMOJI_DIR = fileURLToPath(new URL('./dist/assets/twemoji', import.meta.url));
+const WORD_AUDIO_DIR = fileURLToPath(new URL('./assets/audio/en-words', import.meta.url));
+const DIST_WORD_AUDIO_DIR = fileURLToPath(new URL('./dist/assets/audio/en-words', import.meta.url));
+const SENTENCE_AUDIO_DIR = fileURLToPath(new URL('./assets/audio/en-sentences', import.meta.url));
+const DIST_SENTENCE_AUDIO_DIR = fileURLToPath(new URL('./dist/assets/audio/en-sentences', import.meta.url));
 
 /**
- * data/ 是运行时按需加载的内容目录。
- * public/data 在本地可能是符号链接，但不应依赖仓库外的链接；
- * 构建后统一把 data/ 复制进 dist/data，保证全新克隆也能直接构建运行。
+ * data/ 是运行时按需加载的内容目录；twemoji 路径由 visuals.js 在运行时拼接，
+ * 不会被 Vite 当作模块依赖打包。两者都要复制到 dist，避免发布版题库或图标 404。
+ * public/data 在本地可能是符号链接，但不应依赖仓库外的链接。
  */
-function copyDataPlugin(): Plugin {
+function copyRuntimeAssetsPlugin(): Plugin {
+    const withoutDsStore = (src: string) => !src.endsWith('.DS_Store');
     return {
-        name: 'magicclick-copy-data',
+        name: 'magicclick-copy-runtime-assets',
         apply: 'build',
         closeBundle() {
-            cpSync(DATA_DIR, DIST_DATA_DIR, {
-                recursive: true,
-                filter: (src) => !src.endsWith('.DS_Store')
-            });
+            cpSync(DATA_DIR, DIST_DATA_DIR, { recursive: true, filter: withoutDsStore });
+            cpSync(TWEMOJI_DIR, DIST_TWEMOJI_DIR, { recursive: true, filter: withoutDsStore });
+            cpSync(WORD_AUDIO_DIR, DIST_WORD_AUDIO_DIR, { recursive: true, filter: withoutDsStore });
+            cpSync(SENTENCE_AUDIO_DIR, DIST_SENTENCE_AUDIO_DIR, { recursive: true, filter: withoutDsStore });
         }
     };
 }
@@ -29,7 +36,7 @@ export default defineConfig({
     publicDir: 'public',
     appType: 'spa',
     server: { port: 5173, host: '127.0.0.1' },
-    plugins: [copyDataPlugin()],
+    plugins: [copyRuntimeAssetsPlugin()],
     build: {
         outDir: 'dist',
         emptyOutDir: true,

@@ -13,6 +13,15 @@
         const _missingVoiceWarned = {};
         const _speechLog = [];
 
+        // voice 列表就绪/变化时通知设置面板刷新下拉框
+        const _voiceListeners = new Set();
+        let _lastVoiceCount = -1;
+
+        function notifyVoicesChanged() {
+            const list = getVoiceList();
+            _voiceListeners.forEach(fn => { try { fn(list); } catch (e) {} });
+        }
+
         /** 加载系统 voice 列表（Chrome 需要等 onvoiceschanged） */
         function loadVoices() {
             if (_voiceLoaded) return;
@@ -22,8 +31,11 @@
             const fill = () => {
                 const v = synth.getVoices();
                 if (v && v.length > 0) {
+                    const changed = !_voiceLoaded || v.length !== _lastVoiceCount;
                     _voiceCache = v;
                     _voiceLoaded = true;
+                    _lastVoiceCount = v.length;
+                    if (changed) notifyVoicesChanged();
                 }
             };
             fill();
@@ -32,6 +44,15 @@
             }
             setTimeout(fill, 300);
             setTimeout(fill, 800);
+        }
+
+        /** 监听系统音色就绪（用于设置面板动态填充；返回取消订阅函数） */
+        function onVoicesChanged(fn) {
+            if (typeof fn !== 'function') return () => {};
+            _voiceListeners.add(fn);
+            loadVoices();
+            if (_voiceLoaded) { try { fn(getVoiceList()); } catch (e) {} }
+            return () => _voiceListeners.delete(fn);
         }
 
         /** 当前可用 voice 列表（可能为空，表示浏览器尚未就绪） */
@@ -48,18 +69,25 @@
         }
 
         /** 记录每次实际朗读的文本与音色，便于在控制台核对发音 */
-        function logSpeech(text, lang, voice) {
+        function logSpeech(text, lang, voice, extra) {
             _speechLog.push({
                 text: text,
                 lang: lang,
                 voice: voice ? voice.name : null,
-                voiceLang: voice ? voice.lang : null
+                voiceLang: voice ? voice.lang : null,
+                ...(extra || {})
             });
             if (_speechLog.length > 50) _speechLog.shift();
         }
 
         // 朗读代次：每次 forceStop 递增，所有在途的延迟朗读据此失效
         let _speechGeneration = 0;
+        let _wordAudio = null;
+        let _wordAudioSeq = 0;
+        let _wordManifest = null;
+        let _wordManifestPromise = null;
+        let _sentenceManifest = null;
+        let _sentenceManifestPromise = null;
         const _speechTimers = new Set();
 
         function clearSpeechTimers() {
@@ -81,107 +109,360 @@
 
         function forceStopSpeaking() {
             _speechGeneration++;
+            _wordAudioSeq++;
             clearSpeechTimers();
+            if (_wordAudio) {
+                try { _wordAudio.pause(); _wordAudio.currentTime = 0; } catch (e) {}
+                _wordAudio = null;
+            }
             try { window.speechSynthesis?.cancel(); } catch (e) {}
         }
 
-        /** 根据语言 + 性别关键词匹配合适的系统 voice */
-        function pickVoice(lang, gender) {
-            const voices = getVoiceList();
-            if (voices.length === 0) return null;
+        // 系统自带的玩具/特效音色，不列入可选音色
+        const NOVELTY_VOICE = /bad news|bahh|bells|boing|bubbles|cellos|jester|organ|superstar|trinoids|whisper|wobble|zarvox|albert|fred|ralph|kathy|junior|good news/i;
 
-            const langPrefix = lang.startsWith('zh') ? 'zh' : (lang.startsWith('en') ? 'en' : null);
-            if (!langPrefix) return voices[0];
-
-            const langVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith(langPrefix));
-            if (langVoices.length === 0) {
-                // 中文缺失必须明确降级：退回英文音色会把拼音字母读成英文字母（如 b → "bee"）
-                if (langPrefix === 'zh') { warnMissingVoice(lang); return null; }
-                return voices[0];
-            }
-
-            const femaleKeywords = /tingting|sinji|meijia|hong|yunxi|fiona|samantha|victoria|karen|zira|hui-ting|mei-jia|yaoyao|tracy|moira|fiona/i;
-            const maleKeywords   = /yunjian|hui|david|mark|daniel|fred|alex|tom|diego|aaron|arthur|brandon|peter/i;
-
-            const target = gender === 'female' ? femaleKeywords : maleKeywords;
-            const found = langVoices.find(v => target.test(v.name));
-            return found || langVoices.find(v => !target.test(v.name)) || langVoices[0];
+        function langPrefixOf(lang) {
+            const l = String(lang || '').toLowerCase();
+            return l.startsWith('zh') ? 'zh' : (l.startsWith('en') ? 'en' : null);
         }
 
-        /** 读两遍（慢 + 稍慢） */
-        function speakTwice(text, lang) {
-            if (!window.speechSynthesis || !text) return;
+        function voiceLangScore(voice, prefix) {
+            const l = String((voice && voice.lang) || '').toLowerCase();
+            if (!prefix || !l.startsWith(prefix)) return 0;
+            if (prefix === 'zh') return l === 'zh-cn' ? 100 : 60;
+            if (prefix === 'en') {
+                if (l === 'en-us') return 100;
+                if (['en-gb', 'en-au', 'en-ie', 'en-nz', 'en-za', 'en-ca'].includes(l)) return 80;
+                return 60;
+            }
+            return 50;
+        }
 
+        function voiceQualityScore(voice, prefix) {
+            const n = String((voice && voice.name) || '');
+            let s = 0;
+            // 在线 Google 音色依赖网络，且不同设备上的音质差异很大；自动选择时
+            // 让位于本机稳定、清晰的音色。用户手动指定的音色仍始终优先。
+            if (/google/i.test(n)) s += 8;
+            if (/enhanced|premium|neural|natural/i.test(n)) s += 30;
+            if (/siri/i.test(n)) s += 25;
+            if (voice && voice.localService === true) s += 42;
+            if (voice && voice.default) s += 5;
+            if (NOVELTY_VOICE.test(n)) s -= 80;
+            // 中文音色名里的中文说明可能表示多语言支持；英文音色不能靠这个加分，
+            // 否则同一批系统音色会因本地化名称而不是朗读清晰度被选中。
+            if (prefix === 'zh' && /[\u4e00-\u9fa5]/.test(n)) s += 5;
+            // 英语启蒙优先选择清晰、稳定的经典系统音色，避免自动选到含混的角色音。
+            if (prefix === 'en' && /samantha|serena|karen|moira|tessa|allison|ava|susan|zira/i.test(n)) s += 30;
+            // 离线时进一步惩罚在线音色，避免整题没有声音。
+            if (voice && voice.localService === false && typeof navigator !== 'undefined' && navigator.onLine === false) s -= 100;
+            return s;
+        }
+
+        function voiceScore(voice, prefix) {
+            return voiceLangScore(voice, prefix) * 10 + voiceQualityScore(voice, prefix);
+        }
+
+        /** 某语言下真实可用的系统音色（去重、按推荐度排序） */
+        function getVoiceOptionsFor(prefix) {
+            const all = getVoiceList();
+            const seen = new Set();
+            const out = [];
+            all.forEach(v => {
+                if (!v || !v.lang) return;
+                if (!voiceLangScore(v, prefix)) return;
+                if (NOVELTY_VOICE.test(v.name || '')) return; // 不把玩具/特效音色给孩子选
+                const key = `${v.name}|${v.lang}`;
+                if (seen.has(key)) return;
+                seen.add(key);
+                out.push(v);
+            });
+            out.sort((a, b) => voiceScore(b, prefix) - voiceScore(a, prefix));
+            return out;
+        }
+
+        /** 当前语言下用户显式选择的音色名（空 = 自动） */
+        function selectedVoiceName(lang) {
+            const key = langPrefixOf(lang) === 'zh' ? 'voiceZhName' : 'voiceEnName';
+            const st = App.get('state');
+            try { return (st && st.get(key)) || ''; } catch (e) { return ''; }
+        }
+
+        /** 选音色：显式选择优先；否则按「语言匹配 + 音质/可用性」自动挑最佳 */
+        function pickVoice(lang, explicitName) {
+            const prefix = langPrefixOf(lang);
+            if (!prefix) return getVoiceList()[0] || null;
+            const options = getVoiceOptionsFor(prefix);
+            if (options.length === 0) {
+                // 中文缺失必须明确降级：退回英文音色会把拼音字母读成英文字母（如 b → "bee"）
+                if (prefix === 'zh') { warnMissingVoice(lang); return null; }
+                return getVoiceList()[0] || null;
+            }
+            if (explicitName) {
+                const hit = options.find(v => v.name === explicitName);
+                if (hit) return hit;
+            }
+            return options[0];
+        }
+
+        function profileForVoice() {
+            const st = App.get('state');
+            const id = st && st.get('voiceProfile');
+            return config.VOICE_PROFILES[id] || config.VOICE_PROFILES.teacher_female;
+        }
+
+        const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+
+        function mkUtterance(text, lang, voice, rate, pitch) {
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = (voice && voice.lang) || lang;
+            u.rate = clamp(Number(rate) || 1, 0.5, 1.6);
+            u.pitch = clamp(Number(pitch) || 1, 0.8, 1.25); // 极端音高会明显失真
+            u.volume = 1.0;
+            if (voice) u.voice = voice;
+            return u;
+        }
+
+        /**
+         * 统一朗读入口。
+         * - twice=true：自然语速读一遍，停顿后再稍慢重复（替代旧版 1.25x + 0.6x 的机械感）
+         * - voiceName：显式指定音色（试听用）；不传则用当前语言保存的音色
+         */
+        // 英文字母在 TTS 里可能被当成普通单词（尤其小写 a / I），
+        // 统一交给系统逐字母朗读，不添加 Apple 等例词。
+        function normalizeSpeechText(text, lang, kind) {
+            const raw = String(text == null ? '' : text);
+            if (kind !== 'alphabet' || langPrefixOf(lang) !== 'en') return raw;
+            if (!/^[A-Za-z]$/.test(raw.trim())) return raw;
+            return raw.trim().toUpperCase();
+        }
+
+        const WORD_AUDIO_BASE = 'assets/audio/en-words/';
+        const SENTENCE_AUDIO_BASE = 'assets/audio/en-sentences/';
+
+        function loadAudioManifest(kind) {
+            const sentence = kind === 'sentence';
+            if (sentence ? _sentenceManifestPromise : _wordManifestPromise) {
+                return sentence ? _sentenceManifestPromise : _wordManifestPromise;
+            }
+            const base = sentence ? SENTENCE_AUDIO_BASE : WORD_AUDIO_BASE;
+            const promise = fetch(base + 'manifest.json', { cache: 'force-cache' })
+                .then(r => {
+                    if (!r.ok) throw new Error(kind + ' manifest HTTP ' + r.status);
+                    return r.json();
+                })
+                .then(data => {
+                    const entries = (data && (sentence ? data.sentences : data.words)) || {};
+                    if (sentence) _sentenceManifest = entries;
+                    else _wordManifest = entries;
+                    return entries;
+                })
+                .catch(err => {
+                    if (sentence) _sentenceManifest = {};
+                    else _wordManifest = {};
+                    console.warn('[audio] ' + kind + ' 录音清单加载失败，改用系统语音', err);
+                    return sentence ? _sentenceManifest : _wordManifest;
+                });
+            if (sentence) _sentenceManifestPromise = promise;
+            else _wordManifestPromise = promise;
+            return promise;
+        }
+
+        /** 单词/口语录音按文本映射；未覆盖的内容继续走 TTS。 */
+        function localAudioFile(text, lang, kind) {
+            if (langPrefixOf(lang) !== 'en') return '';
+            const sentence = kind === 'sentence';
+            if ((!sentence && kind !== 'word') || (sentence && !_sentenceManifest)) return '';
+            const key = String(text == null ? '' : text).trim().replace(/\s+/g, ' ').toLowerCase();
+            if (!key || (!sentence && !/^[a-z]+$/.test(key))) return '';
+            const entries = sentence ? _sentenceManifest : _wordManifest;
+            const base = sentence ? SENTENCE_AUDIO_BASE : WORD_AUDIO_BASE;
+            const file = entries && entries[key];
+            return typeof file === 'string' && /\.(mp3|m4a)$/i.test(file)
+                ? base + file
+                : '';
+        }
+
+        function speakSystemText(text, lang, o, speechText) {
+            if (!window.speechSynthesis || !text) return false;
             const voices = getVoiceList();
-            const profile = config.VOICE_PROFILES[App.get('state').get('voiceProfile')]
-                          || config.VOICE_PROFILES.teacher_female;
-            const voice = pickVoice(lang, profile.gender);
-            // 列表已就绪但没有中文音色：明确降级为不出声（pickVoice 已告警），不拿英文音色硬读
-            if (!voice && voices.length > 0 && String(lang || '').toLowerCase().startsWith('zh')) return;
-            logSpeech(text, lang, voice);
+            const profile = profileForVoice();
+            const isAlphabet = o.kind === 'alphabet';
+            const voice = pickVoice(lang, o.voiceName != null ? o.voiceName : selectedVoiceName(lang));
+            // 列表已就绪但没有中文音色：明确降级为不出声，不拿英文音色硬读
+            if (!voice && voices.length > 0 && langPrefixOf(lang) === 'zh') return false;
+            logSpeech(speechText, lang, voice, { kind: o.kind || 'text', source: 'system-tts' });
 
             forceStopSpeaking();
+            const gen = _speechGeneration;
+            // 字母名短、易混：比普通词语更慢、更清晰，第二遍再略慢。
+            // 普通英文词也限制过快语速，避免儿童听到连读含糊的一整串。
+            const requestedRate = o.rate != null ? Number(o.rate) : (isAlphabet ? 0.72 : profile.rate);
+            const rate = langPrefixOf(lang) === 'en' && !isAlphabet
+                ? clamp(Math.min(requestedRate, 0.86), 0.6, 1)
+                : requestedRate;
+            const pitch = o.pitch != null ? o.pitch : (isAlphabet ? 1 : profile.pitch);
+            const gap = o.gap == null ? (isAlphabet ? 480 : 380) : o.gap;
+            const secondRateMul = isAlphabet ? 0.9 : 0.86;
 
-            const mkUtterance = (rateMul, pitchMul) => {
-                const u = new SpeechSynthesisUtterance(text);
-                u.lang = lang;
-                u.rate = Math.max(0.1, Math.min(2.0, rateMul * profile.rate));
-                u.pitch = Math.max(0, Math.min(2, pitchMul * profile.pitch));
-                u.volume = 1.0;
-                if (voice) u.voice = voice;
-                return u;
+            const prefix = langPrefixOf(lang);
+            const fallbackVoice = (prefix && voice)
+                ? (getVoiceOptionsFor(prefix).find(v => v.name !== voice.name && v.localService) || null)
+                : null;
+
+            const speakOne = (rateMul, when, cb) => {
+                const run = (v, retried) => {
+                    if (gen !== _speechGeneration) return;
+                    const u = mkUtterance(speechText, lang, v, rate * rateMul, pitch);
+                    let done = false;
+                    const finish = () => {
+                        if (done) return;
+                        done = true;
+                        if (gen !== _speechGeneration) return;
+                        if (cb) cb();
+                    };
+                    u.onend = finish;
+                    u.onerror = () => {
+                        if (done) return;
+                        // 在线音色（如 Google）失败时，自动退回本机音色，避免整题没声音
+                        if (!retried && fallbackVoice) { run(fallbackVoice, true); return; }
+                        done = true;
+                        if (gen !== _speechGeneration) return;
+                        if (cb) cb();
+                    };
+                    try { window.speechSynthesis.speak(u); } catch (e) { finish(); }
+                };
+                scheduleSpeech(() => run(voice, false), when, gen);
             };
 
-            const gen = _speechGeneration;
-            const u1 = mkUtterance(1.25, 1.00);
-            const u2 = mkUtterance(0.60, 1.00);
-
-            u1.onend = () => scheduleSpeech(() => {
-                try { window.speechSynthesis.speak(u2); } catch (e) {}
-            }, 250, gen);
-            u1.onerror = () => {};
-            u2.onerror = () => {};
-
-            scheduleSpeech(() => { try { window.speechSynthesis.speak(u1); } catch (e) {} }, 80, gen);
+            if (o.twice === false) {
+                speakOne(1, 80);
+            } else {
+                // 自然语速读一遍 → 停顿 → 0.8 倍速再读一遍（不再用 0.6 倍速的机械音）
+                speakOne(1, 80, () => speakOne(secondRateMul, gap));
+            }
+            return true;
         }
 
-    /** v2.6：通用单句 TTS（可用于整条成语等有意义文本） */
-    function speak(text, lang) {
-        if (!window.speechSynthesis || !text) return;
+        function speakRecordedFile(text, lang, o, speechText, file, gen, kind) {
+            const seq = ++_wordAudioSeq;
+            const gap = o.gap == null ? (kind === 'sentence' ? 420 : 300) : o.gap;
+            const rate = clamp(Number(o.rate) || 0.94, 0.75, 1.15);
+            let copies = o.twice === false ? 1 : 2;
+            let fallbackStarted = false;
 
-        const voices = getVoiceList();
-        const profile = config.VOICE_PROFILES[App.get('state').get('voiceProfile')]
-                      || config.VOICE_PROFILES.teacher_female;
-        const voice = pickVoice(lang, profile.gender);
-        // 列表已就绪但没有中文音色：明确降级为不出声（pickVoice 已告警）
-        if (!voice && voices.length > 0 && String(lang || '').toLowerCase().startsWith('zh')) return;
-        logSpeech(text, lang, voice);
+            const fallback = () => {
+                if (fallbackStarted || seq !== _wordAudioSeq || gen !== _speechGeneration) return;
+                fallbackStarted = true;
+                clearSpeechTimers();
+                if (_wordAudio) {
+                    try { _wordAudio.pause(); } catch (e) {}
+                    _wordAudio = null;
+                }
+                speakSystemText(text, lang, { ...o, kind, rate: kind === 'sentence' ? 0.82 : 0.84 }, speechText);
+            };
 
-        forceStopSpeaking();
+            const playOne = () => {
+                if (seq !== _wordAudioSeq || gen !== _speechGeneration) return;
+                if (App.get('state').get('paused')) return;
+                const audio = new Audio(file);
+                _wordAudio = audio;
+                audio.preload = 'auto';
+                audio.playbackRate = rate;
+                let settled = false;
+                let started = false;
+                let watchdog = null;
+                const finish = () => {
+                    if (settled) return;
+                    settled = true;
+                    if (watchdog) clearTimeout(watchdog);
+                    if (_wordAudio === audio) _wordAudio = null;
+                    if (seq !== _wordAudioSeq || gen !== _speechGeneration) return;
+                    copies--;
+                    if (copies > 0) {
+                        const id = setTimeout(playOne, gap);
+                        _speechTimers.add(id);
+                    }
+                };
+                audio.onplaying = () => { started = true; };
+                audio.onended = finish;
+                audio.onerror = fallback;
+                logSpeech(speechText, lang, null, {
+                    kind: kind || 'word', source: 'local-audio',
+                    file: file.slice((kind === 'sentence' ? SENTENCE_AUDIO_BASE : WORD_AUDIO_BASE).length), seq
+                });
+                const playPromise = audio.play();
+                if (playPromise && typeof playPromise.catch === 'function') {
+                    playPromise.catch(fallback);
+                }
+                // 某些 WebView 会让 play() 一直 pending 且不报错；不能因此永远不出声。
+                watchdog = setTimeout(() => {
+                    _speechTimers.delete(watchdog);
+                    if (!settled && !started && seq === _wordAudioSeq && gen === _speechGeneration) fallback();
+                }, 2500);
+                _speechTimers.add(watchdog);
+            };
 
-        const gen = _speechGeneration;
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = lang;
-        u.rate = Math.max(0.1, Math.min(2.0, profile.rate));
-        u.pitch = Math.max(0, Math.min(2, profile.pitch));
-        u.volume = 1.0;
-        if (voice) u.voice = voice;
-        u.onend = () => {};
-        u.onerror = () => {};
+            playOne();
+            return true;
+        }
 
-        scheduleSpeech(() => { try { window.speechSynthesis.speak(u); } catch (e) {} }, 80, gen);
-    }
+        function speakText(text, lang, opts) {
+            if (!text) return false;
+            const o = opts || {};
+            const speechText = normalizeSpeechText(text, lang, o.kind);
+
+            // 先让上一轮声音/定时器全部失效；录音清单返回后还要再次核对代次。
+            forceStopSpeaking();
+            const gen = _speechGeneration;
+
+            const recordedKind = o.kind === 'sentence' ? 'sentence' : (o.kind === 'word' ? 'word' : '');
+            if (recordedKind && langPrefixOf(lang) === 'en') {
+                const startManifest = () => {
+                    if (gen !== _speechGeneration) return false;
+                    const file = localAudioFile(speechText, lang, recordedKind);
+                    if (file) return speakRecordedFile(text, lang, o, speechText, file, gen, recordedKind);
+                    return speakSystemText(text, lang, o, speechText);
+                };
+                const manifestReady = recordedKind === 'sentence' ? _sentenceManifest : _wordManifest;
+                if (manifestReady) return startManifest();
+                loadAudioManifest(recordedKind).then(() => startManifest()).catch(() => {
+                    if (gen === _speechGeneration) speakSystemText(text, lang, o, speechText);
+                });
+                // 清单加载期间先返回 true；失败会自动回退 TTS，不会卡住出题流程。
+                return true;
+            }
+            return speakSystemText(text, lang, o, speechText);
+        }
+
+        function speakTwice(text, lang, opts) {
+            return speakText(text, lang, { ...(opts || {}), twice: true });
+        }
+        function speak(text, lang, opts) {
+            return speakText(text, lang, { ...(opts || {}), twice: false });
+        }
+
+        /** 试听某个真实音色（不改变当前设置） */
+        function previewVoice(lang, explicitName) {
+            const sample = langPrefixOf(lang) === 'en'
+                ? 'Hello! Let us learn together.'
+                : '小朋友，你好！我们一起来学习吧。';
+            return speakText(sample, lang, { voiceName: explicitName || '', twice: false });
+        }
 
     /** v2.6：成语纯语音 — 整条成语播放一次（方案 B：浏览器 TTS，开发期兜底） */
     function speakIdiom(text, lang) {
-        speak(text, lang);
+        const isEnglishSentence = langPrefixOf(lang) === 'en'
+            && String(text || '').trim().split(/\s+/).length >= 2;
+        speak(text, lang, isEnglishSentence ? { kind: 'sentence' } : undefined);
     }
 
     /** v2.6：成语重听 */
     function replayIdiom() {
         const st = App.get('state');
-        const text = (st.get('currentTarget') && st.get('currentTarget').text)
-                   || (st.get('phraseChars') || []).join('');
+        const current = st.get('currentTarget');
+        const text = (current && current.text)
+                   || (st.get('phraseChars') || []).join(st.get('language') === 'en' ? ' ' : '');
         if (!text) return;
         speakIdiom(text, st.get('language') === 'en' ? 'en-US' : 'zh-CN');
     }
@@ -294,6 +575,11 @@
 
         // 对外暴露
         exports.loadVoices = loadVoices;
+        exports.onVoicesChanged = onVoicesChanged;
+        exports.getVoiceList = getVoiceList;
+        exports.getVoiceOptions = getVoiceOptionsFor;
+        exports.selectedVoiceName = selectedVoiceName;
+        exports.previewVoice = previewVoice;
         exports.forceStop = forceStopSpeaking;
         exports.speakTwice = speakTwice;
         exports.speak = speak;

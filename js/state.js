@@ -18,6 +18,9 @@
             fontScaleValue: { type: 'number', default: 10, storage: 'funnytype_font' },
             emojiScaleValue: { type: 'number', default: 20, storage: 'funnytype_emoji' },
             voiceProfile: { type: 'string', default: 'teacher_female', storage: 'funnytype_voice' },
+            // 真实系统音色（空 = 自动选择该语言最佳音色）
+            voiceZhName: { type: 'string', default: '', storage: 'funnytype_voice_zh' },
+            voiceEnName: { type: 'string', default: '', storage: 'funnytype_voice_en' },
             tradMode: { type: 'boolean', default: false, storage: 'funnytype_trad' },
             // 题面常显：级数>2 时默认隐藏提示词，开启后始终显示（听障/看读儿童友好）
             showHintAlways: { type: 'boolean', default: false, storage: 'funnytype_show_hint' },

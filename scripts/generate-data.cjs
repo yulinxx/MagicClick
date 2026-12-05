@@ -23,7 +23,7 @@ const TOPIC_META = {
     'zh-phrases':  { lang: 'zh', key: 'phrases',  label: '词句组合', icon: '💝', emoji: '🎁', playType: 'phrase' },
     'zh-poems':    { lang: 'zh', key: 'poems',    label: '学古诗',   icon: '📜', emoji: '📜', playType: 'phrase', playMode: 'static-order' },
     'zh-pinyin':   { lang: 'zh', key: 'pinyin',   label: '学拼音',   icon: '🔡', emoji: '🚂', playType: 'single' },
-    'zh-numbers':  { lang: 'zh', key: 'numbers',  label: '学数字',   icon: '🔢', emoji: '🎲', playType: 'single' },
+    'zh-numbers':  { lang: 'zh', key: 'numbers',  label: '学数字',   icon: '🐼', emoji: '🎲', playType: 'single' },
     'en-alphabet': { lang: 'en', key: 'alphabet', label: '学字母',   icon: '🔤', emoji: '✈️', playType: 'single' },
     'en-words':    { lang: 'en', key: 'words',    label: '学单词',   icon: '📝', emoji: '🚀', playType: 'word' },
     'en-common':   { lang: 'en', key: 'common',   label: '数字·星期·月份', icon: '🔢', emoji: '📅', playType: 'word' },
@@ -284,18 +284,11 @@ const WORDS_POOL = [
     ['奶 奶','nǎi nai','grandma','👵'], ['哥 哥','gē ge','older brother','👦'], ['姐 姐','jiě jie','older sister','👧'],
     ['弟 弟','dì dì','younger brother','🧒'], ['妹 妹','mèi mei','younger sister','👶'], ['叔 叔','shū shu','uncle','🧔'],
     ['阿 姨','ā yí','aunt','👩'], ['宝 宝','bǎo bǎo','baby','👶'], ['乖 乖','guāi guāi','good girl/boy','💝'],
-    ['小 小','xiǎo xiǎo','tiny','🐜'], ['大 大','dà dà','big','🐘'], ['快 快','kuài kuài','quickly','⚡'],
-    ['慢 慢','màn màn','slowly','🐢'], ['笑 笑','xiào xiào','little laugh','😄'], ['看 看','kàn kàn','look look','👀'],
-    ['听 听','tīng tīng','listen listen','👂'], ['说 说','shuō shuō','speak speak','💬'], ['太 阳','tài yáng','sun','☀️'],
+    ['慢 慢','màn màn','slowly','🐢'], ['太 阳','tài yáng','sun','☀️'],
     ['月 亮','yuè liang','moon','🌙'], ['星 星','xīng xing','star','⭐'], ['云 朵','yún duǒ','cloud','☁️'],
     ['雨 水','yǔ shuǐ','rain','🌧️'], ['雪 花','xuě huā','snow','❄️'], ['风 儿','fēng ér','wind','🌬️'],
     ['花 朵','huā duǒ','flower','🌸'], ['草 儿','cǎo ér','grass','🌿'], ['河 水','hé shuǐ','river','🏞️'],
-    ['大 海','dà hǎi','sea','🌊'], ['好 好','hǎo hǎo','well','👍'], ['美 美','měi měi','beautiful','😍'],
-    ['甜 甜','tián tián','sweet','🍬'], ['香 香','xiāng xiāng','fragrant','🌸'], ['暖 暖','nuǎn nuǎn','warm','🌞'],
-    ['冷 冷','lěng lěng','cold','❄️'], ['热 热','rè rè','hot','🔥'], ['静 静','jìng jìng','quiet','🤫'],
-    ['亮 亮','liàng liàng','bright','💡'], ['干 干','gān gān','dry','🌵'], ['湿 湿','shī shī','wet','💧'],
-    ['软 软','ruǎn ruǎn','soft','🧸'], ['硬 硬','yìng yìng','hard','🪨'], ['轻 轻','qīng qīng','light','🪶'],
-    ['重 重','zhòng zhòng','heavy','🏋️'], ['快 乐','kuài lè','happy','😄'], ['高 兴','gāo xìng','glad','🎉'],
+    ['大 海','dà hǎi','sea','🌊'], ['快 乐','kuài lè','happy','😄'], ['高 兴','gāo xìng','glad','🎉'],
     ['开 心','kāi xīn','joyful','😆'], ['难 过','nán guò','sad','😢'], ['伤 心','shāng xīn','heartbroken','💔'],
     ['生 气','shēng qì','angry','😠'], ['害 怕','hài pà','afraid','😱'], ['喜 欢','xǐ huān','like','😍'],
     ['早 上','zǎo shang','morning','🌅'], ['中 午','zhōng wǔ','noon','☀️'], ['下 午','xià wǔ','afternoon','🌤️'],
@@ -390,12 +383,44 @@ const WORDS_EXT = [
     ['拉 面','lā miàn','ramen','🍜'], ['寿 喜 烧','shòu xǐ shāo','sukiyaki','🍲']
 ];
 
+// 不是稳定的词典词条：临时重叠、“的/是/有/着”等句法组合或数量短语。
+// 注意：慢慢、常常、刚刚、纷纷、星星、爸爸等已经词汇化的重叠词不在此列。
+const EXCLUDED_WORD_ENTRIES = new Set([
+    '小小', '大大', '快快', '笑笑', '看看', '听听', '说说', '好好', '美美',
+    '甜甜', '香香', '暖暖', '冷冷', '热热', '静静', '亮亮', '干干', '湿湿',
+    '软软', '硬硬', '轻轻', '重重',
+    '越来越', '也是', '有的', '正是', '不是', '还有', '是不是', '不得不',
+    '中的', '得了', '有所', '有着', '一部分', '一方面', '一阵', '中国梦'
+]);
+
+function loadWordsL1() {
+    const file = path.join(SRC, 'words_L01.tsv');
+    return fs.readFileSync(file, 'utf-8').split(/\r?\n/)
+        .filter(line => line.trim() && !line.startsWith('#'))
+        .map(line => line.split('\t'))
+        .filter(cols => cols[0] && cols[0].trim())
+        .map(([text, pinyinText, meaning, emoji]) => {
+            const word = text.trim();
+            return {
+                text: word,
+                // 保留人工校正的轻声；缺失时再由 pinyin-pro 生成。
+                pinyin: (pinyinText || '').trim() || py(word),
+                meaning: (meaning || '').trim(),
+                emoji: (emoji || '').trim()
+            };
+        });
+}
+
 function genWords() {
     cleanLevels('zh', 'words');
     const norm = (t) => String(t).replace(/\s+/g, '');
-    const curatedPool = WORDS_POOL.concat(WORDS_EXT)
-        .map(([t, _py, m, e]) => ({ text: norm(t), pinyin: py(norm(t)), meaning: m || '', emoji: e || '' }));
-    const curated = dedupeBy(curatedPool.filter(x => x.text), x => x.text);
+    const level1 = loadWordsL1();
+    const curatedPool = level1.concat(WORDS_POOL.concat(WORDS_EXT)
+        .map(([t, _py, m, e]) => ({ text: norm(t), pinyin: py(norm(t)), meaning: m || '', emoji: e || '' })));
+    const curated = dedupeBy(
+        curatedPool.filter(x => x.text && !EXCLUDED_WORD_ENTRIES.has(x.text)),
+        x => x.text
+    );
 
     // 现代汉语常用词表（第2版）扩展：2~4 字、全部常用字、按频序优先
     const sourced = [];
@@ -407,6 +432,7 @@ function genWords() {
                 .filter(cols => cols[0])
                 .map(cols => ({ word: norm(cols[0]), freq: parseInt(cols[cols.length - 1], 10) || 99999 }))
                 .filter(r => r.word.length >= 2 && r.word.length <= 4)
+                .filter(r => !EXCLUDED_WORD_ENTRIES.has(r.word))
                 .filter(r => !/[a-zA-Z0-9，。！？、；：""''（）()【】]/.test(r.word))
                 .filter(r => [...r.word].every(ch => hasPinyin(ch)))
                 .sort((a, b) => a.freq - b.freq);
@@ -559,16 +585,16 @@ const PHRASES_POOL = [
 // ===== 中文数字（阿拉伯数字 0–9）=====
 // word 为中文读法，供语音朗读使用；text 才是屏幕上的阿拉伯数字。
 const ZH_NUMBERS_POOL = [
-    ['0', 'líng', '零', 'zero',  '0️⃣'],
-    ['1', 'yī',   '一', 'one',   '1️⃣'],
-    ['2', 'èr',   '二', 'two',   '2️⃣'],
-    ['3', 'sān',  '三', 'three', '3️⃣'],
-    ['4', 'sì',   '四', 'four',  '4️⃣'],
-    ['5', 'wǔ',   '五', 'five',  '5️⃣'],
-    ['6', 'liù',  '六', 'six',   '6️⃣'],
-    ['7', 'qī',   '七', 'seven', '7️⃣'],
-    ['8', 'bā',   '八', 'eight', '8️⃣'],
-    ['9', 'jiǔ',  '九', 'nine',  '9️⃣']
+    ['0', 'líng', '零', 'zero',  '🐰'],
+    ['1', 'yī',   '一', 'one',   '🐱'],
+    ['2', 'èr',   '二', 'two',   '🐶'],
+    ['3', 'sān',  '三', 'three', '🐼'],
+    ['4', 'sì',   '四', 'four',  '🐨'],
+    ['5', 'wǔ',   '五', 'five',  '🦊'],
+    ['6', 'liù',  '六', 'six',   '🐯'],
+    ['7', 'qī',   '七', 'seven', '🦁'],
+    ['8', 'bā',   '八', 'eight', '🐷'],
+    ['9', 'jiǔ',  '九', 'nine',  '🐸']
 ];
 
 // ===== 英语单词 =====

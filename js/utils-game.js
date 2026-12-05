@@ -65,6 +65,8 @@
             if (panelRect.height > 0) {
                 td.style.top = Math.max(56, Math.round(panelRect.bottom - stageRect.top + 8)) + 'px';
             }
+            // 题面可能因英文长句换行而变高；位置确定后立刻把已在场的卡片移出新增的遮挡区。
+            App.get('spawn')?.reflowVisible?.();
         };
 
         /** 更新顶部目标进度（⭐ 已完成 / 本局目标数） */
@@ -102,6 +104,7 @@
             const pinyins = state.get('phrasePinyins') || [];
             const next = state.get('phraseNextIdx') || 0;
 
+            panel.classList.toggle('phrase-panel-en', state.get('language') === 'en');
             panel.innerHTML = chars.map((c, i) => {
                 const cls = i < next ? 'done' : (i === next ? 'current' : 'pending');
                 return `<div class="phrase-slot ${cls}"><span class="slot-char">${c}</span><span class="slot-pinyin">${pinyins[i] || ''}</span></div>`;
@@ -112,17 +115,21 @@
             counter.textContent = `⭐ ${next}/${chars.length}`;
             panel.appendChild(counter);
 
-            const replay = document.createElement('button');
-            replay.type = 'button';
-            replay.className = 'build-replay-btn';
-            replay.textContent = '🔊';
-            replay.title = '再听一次';
-            replay.addEventListener('click', (e) => {
-                e.stopPropagation();
-                const game = App.get('game');
-                if (game && typeof game.replayTarget === 'function') game.replayTarget();
-            });
-            panel.appendChild(replay);
+            // 常显题面已经带大朗读按钮时，槽位面板不再重复放一个大按钮；
+            // 矮屏上这两个按钮会把词卡区域挤没。隐藏题面时仍保留独立重听入口。
+            if (!state.get('showHintAlways')) {
+                const replay = document.createElement('button');
+                replay.type = 'button';
+                replay.className = 'build-replay-btn';
+                replay.textContent = '🔊';
+                replay.title = '再听一次';
+                replay.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const game = App.get('game');
+                    if (game && typeof game.replayTarget === 'function') game.replayTarget();
+                });
+                panel.appendChild(replay);
+            }
 
             if (next >= chars.length) effects.celebratePhraseCompletion();
             requestAnimationFrame(() => exports.positionBuildHint());
@@ -156,6 +163,8 @@
                 state.set('phrasePinyins', (advancedLine.pinyins || []).slice());
             }
             state.set('phraseNextIdx', advancedLine ? 0 : next);
+            // 下一个词可能已作为干扰词在屏上；立即更新它的“当前答案”身份和回收保护。
+            App.get('spawn')?.promoteCurrentNeed?.();
             if (game && typeof game.updatePhraseHints === 'function') game.updatePhraseHints();
             if (advancedLine && state.get('showHintAlways') && typeof game?.updateTargetDisplay === 'function') {
                 game.updateTargetDisplay();
@@ -169,7 +178,8 @@
                 // 整句完成 → 计一次目标
                 exports.awardCorrect(state.get('streak'));
                 audio.playSound('success');
-                audio.speakTwice(chars.join(''), lang());
+                const spoken = state.get('language') === 'en' ? chars.join(' ') : chars.join('');
+                audio.speakTwice(spoken, lang(), state.get('language') === 'en' ? { kind: 'sentence' } : undefined);
                 // 锁定，等待下一题，防止完成瞬间重复点击
                 const g = App.get('game');
                 if (g && typeof g.lockCurrentTarget === 'function') g.lockCurrentTarget();

@@ -90,18 +90,7 @@
             </div>
         </div>
         <h2 id="language-title" class="menu-title">选择学习内容</h2>
-        <!-- 玩法呈现：动态流水线 / 静态点选 + 拖拽排序 -->
-        <div id="play-style-bar" class="play-style-bar" role="group" aria-label="玩法模式">
-            <button type="button" class="play-style-btn" data-play-style="dynamic">
-                <span class="btn-main">🎬 动态</span>
-                <span class="btn-pinyin">Dòngtài</span>
-            </button>
-            <button type="button" class="play-style-btn" data-play-style="static">
-                <span class="btn-main">🧊 静态</span>
-                <span class="btn-pinyin">Jìngtài</span>
-            </button>
-        </div>
-        <!-- 静态拼句（成语/诗词/日常口语）的呈现方式已移入游戏内右下角，由玩家切换 -->
+        <!-- 动态/静态玩法切换统一放在游戏内，避免主页与游戏中重复 -->
         <div id="topic-grid" class="topic-grid"></div>
 
         <button class="settings-float-btn" id="btn-settings-from-menu">
@@ -160,8 +149,8 @@
             </div>
             <div class="setting-row">
                 <label>
-                    <span class="label-main">🔊 声音角色:</span>
-                    <span class="label-pinyin">Shēngyīn Juésè</span>
+                    <span class="label-main">🔊 中文声音:</span>
+                    <span class="label-pinyin">Zhōngwén Shēngyīn</span>
                 </label>
                 <select id="voice-select" class="voice-select"></select>
                 <button type="button" id="voice-test-btn" class="voice-test-btn">
@@ -169,6 +158,16 @@
                     <span class="btn-pinyin">Shìtīng</span>
                 </button>
             </div>
+            <div class="setting-row">
+                <label>
+                    <span class="label-main">🔊 英文声音:</span>
+                    <span class="label-pinyin">Yīngwén Shēngyīn</span>
+                </label>
+                <select id="voice-en-select" class="voice-select"></select>
+            </div>
+            <p class="asset-credit" style="margin:2px 0 10px;font-size:12px;line-height:1.5;color:#8a8a8a;text-align:center">
+                英语单词、数字星期月份和日常口语优先播放本地发音；字母、中文及其它内容使用设备 / 浏览器语音。选项少时，可在系统设置中安装更多语音包后刷新。
+            </p>
             <div class="setting-row setting-row-toggle" title="开启后，高等级题目也会一直显示文字，方便看读学习或听障儿童">
                 <label for="hint-toggle">
                     <span class="label-main">📖 题面常显:</span>
@@ -249,8 +248,12 @@
                 <input type="range" id="pause-emoji-slider" min="8" max="30" value="20" style="width:100%;">
             </div>
             <div class="setting-row" style="width:100%;">
-                <label>🔊 声音角色:</label>
+                <label>🔊 中文声音:</label>
                 <select id="pause-voice-select" class="voice-select" style="width:100%;"></select>
+            </div>
+            <div class="setting-row" style="width:100%;">
+                <label>🔊 英文声音:</label>
+                <select id="pause-voice-en-select" class="voice-select" style="width:100%;"></select>
             </div>
             <button class="big-btn" id="btn-resume-game">▶️ 继续游戏</button>
             <button class="big-btn" id="btn-start-in-pause">🔄 重开本关</button>
