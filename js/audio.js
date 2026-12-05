@@ -88,6 +88,8 @@
         let _wordManifestPromise = null;
         let _sentenceManifest = null;
         let _sentenceManifestPromise = null;
+        let _pinyinManifest = null;
+        let _pinyinManifestPromise = null;
         const _speechTimers = new Set();
 
         function clearSpeechTimers() {
@@ -228,59 +230,79 @@
          * - twice=true：自然语速读一遍，停顿后再稍慢重复（替代旧版 1.25x + 0.6x 的机械感）
          * - voiceName：显式指定音色（试听用）；不传则用当前语言保存的音色
          */
-        // 英文字母在 TTS 里可能被当成普通单词（尤其小写 a / I），
-        // 统一交给系统逐字母朗读，不添加 Apple 等例词。
+        // 英文字母朗读：一律转为小写送给 TTS，彻底避免 macOS/iOS 等系统 TTS
+        // 对单独大写字母加 "Capital X" / "大写 X" 前缀。TTS 对小写字母只会念
+        // 标准字母名（如 b→/biː/、k→/keɪ/），不会加任何描述性前缀。
         function normalizeSpeechText(text, lang, kind) {
             const raw = String(text == null ? '' : text);
             if (kind !== 'alphabet' || langPrefixOf(lang) !== 'en') return raw;
-            if (!/^[A-Za-z]$/.test(raw.trim())) return raw;
-            return raw.trim().toUpperCase();
+            const one = raw.trim();
+            if (!/^[A-Za-z]$/.test(one)) return raw;
+            return one.toUpperCase();
         }
 
         const WORD_AUDIO_BASE = 'assets/audio/en-words/';
         const SENTENCE_AUDIO_BASE = 'assets/audio/en-sentences/';
+        const PINYIN_AUDIO_BASE = 'assets/audio/zh-pinyin/';
 
         function loadAudioManifest(kind) {
             const sentence = kind === 'sentence';
-            if (sentence ? _sentenceManifestPromise : _wordManifestPromise) {
-                return sentence ? _sentenceManifestPromise : _wordManifestPromise;
-            }
-            const base = sentence ? SENTENCE_AUDIO_BASE : WORD_AUDIO_BASE;
+            const pinyin = kind === 'pinyin';
+            let pending = sentence ? _sentenceManifestPromise : (pinyin ? _pinyinManifestPromise : _wordManifestPromise);
+            if (pending) return pending;
+            const base = sentence ? SENTENCE_AUDIO_BASE : (pinyin ? PINYIN_AUDIO_BASE : WORD_AUDIO_BASE);
             const promise = fetch(base + 'manifest.json', { cache: 'force-cache' })
                 .then(r => {
                     if (!r.ok) throw new Error(kind + ' manifest HTTP ' + r.status);
                     return r.json();
                 })
                 .then(data => {
-                    const entries = (data && (sentence ? data.sentences : data.words)) || {};
+                    const entries = (data && (sentence ? data.sentences : (pinyin ? data.pinyin : data.words))) || {};
                     if (sentence) _sentenceManifest = entries;
+                    else if (pinyin) _pinyinManifest = entries;
                     else _wordManifest = entries;
                     return entries;
                 })
                 .catch(err => {
                     if (sentence) _sentenceManifest = {};
+                    else if (pinyin) _pinyinManifest = {};
                     else _wordManifest = {};
                     console.warn('[audio] ' + kind + ' 录音清单加载失败，改用系统语音', err);
-                    return sentence ? _sentenceManifest : _wordManifest;
+                    return sentence ? _sentenceManifest : (pinyin ? _pinyinManifest : _wordManifest);
                 });
             if (sentence) _sentenceManifestPromise = promise;
+            else if (pinyin) _pinyinManifestPromise = promise;
             else _wordManifestPromise = promise;
             return promise;
         }
 
-        /** 单词/口语录音按文本映射；未覆盖的内容继续走 TTS。 */
+        /** 英文单词/口语/中文拼音录音按文本映射；未覆盖的内容继续走 TTS。 */
         function localAudioFile(text, lang, kind) {
-            if (langPrefixOf(lang) !== 'en') return '';
+            const pinyin = kind === 'pinyin';
             const sentence = kind === 'sentence';
-            if ((!sentence && kind !== 'word') || (sentence && !_sentenceManifest)) return '';
-            const key = String(text == null ? '' : text).trim().replace(/\s+/g, ' ').toLowerCase();
-            if (!key || (!sentence && !/^[a-z]+$/.test(key))) return '';
-            const entries = sentence ? _sentenceManifest : _wordManifest;
-            const base = sentence ? SENTENCE_AUDIO_BASE : WORD_AUDIO_BASE;
-            const file = entries && entries[key];
-            return typeof file === 'string' && /\.(mp3|m4a)$/i.test(file)
-                ? base + file
-                : '';
+            const englishWord = !pinyin && !sentence && kind === 'word';
+            if (langPrefixOf(lang) === 'en') {
+                if (!sentence && !englishWord) return '';
+                if (sentence && !_sentenceManifest) return '';
+                if (englishWord && !_wordManifest) return '';
+                const key = String(text == null ? '' : text).trim().replace(/\s+/g, ' ').toLowerCase();
+                if (!key) return '';
+                if (!sentence && !/^[a-z]+$/.test(key)) return '';
+                const entries = sentence ? _sentenceManifest : _wordManifest;
+                const base = sentence ? SENTENCE_AUDIO_BASE : WORD_AUDIO_BASE;
+                const file = entries && entries[key];
+                return typeof file === 'string' && /\.(mp3|m4a)$/i.test(file)
+                    ? base + file : '';
+            }
+            if (langPrefixOf(lang) === 'zh' && pinyin) {
+                if (!_pinyinManifest) return '';
+                const key = String(text == null ? '' : text).trim().toLowerCase();
+                if (!key) return '';
+                const file = _pinyinManifest[key];
+                return typeof file === 'string' && /\.(mp3|m4a)$/i.test(file)
+                    ? PINYIN_AUDIO_BASE + file : '';
+            }
+            return '';
         }
 
         function speakSystemText(text, lang, o, speechText) {
@@ -416,18 +438,27 @@
             forceStopSpeaking();
             const gen = _speechGeneration;
 
-            const recordedKind = o.kind === 'sentence' ? 'sentence' : (o.kind === 'word' ? 'word' : '');
-            if (recordedKind && langPrefixOf(lang) === 'en') {
+            // 本地音频优先级：英文 sentence / word，中文拼音 alphabet
+            const isZh = langPrefixOf(lang) === 'zh';
+            const recordedKind = o.kind === 'sentence' ? 'sentence'
+                : o.kind === 'word' ? 'word'
+                : (isZh && o.kind === 'alphabet' ? 'pinyin' : '');
+
+            if (recordedKind) {
+                const fallbackText = o.audioFallback || text;
+                const fallbackSpeech = normalizeSpeechText(fallbackText, lang, o.kind);
                 const startManifest = () => {
                     if (gen !== _speechGeneration) return false;
                     const file = localAudioFile(speechText, lang, recordedKind);
                     if (file) return speakRecordedFile(text, lang, o, speechText, file, gen, recordedKind);
-                    return speakSystemText(text, lang, o, speechText);
+                    return speakSystemText(fallbackText, lang, o, fallbackSpeech);
                 };
-                const manifestReady = recordedKind === 'sentence' ? _sentenceManifest : _wordManifest;
+                const manifestReady = recordedKind === 'sentence' ? _sentenceManifest
+                    : recordedKind === 'word' ? _wordManifest
+                    : _pinyinManifest;
                 if (manifestReady) return startManifest();
                 loadAudioManifest(recordedKind).then(() => startManifest()).catch(() => {
-                    if (gen === _speechGeneration) speakSystemText(text, lang, o, speechText);
+                    if (gen === _speechGeneration) speakSystemText(fallbackText, lang, o, fallbackSpeech);
                 });
                 // 清单加载期间先返回 true；失败会自动回退 TTS，不会卡住出题流程。
                 return true;
