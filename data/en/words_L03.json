@@ -1,0 +1,190 @@
+{
+  "schema": "v1",
+  "language": "en",
+  "topic": "words",
+  "level": 3,
+  "label": "学单词 · L3",
+  "playType": "word",
+  "items": [
+    {
+      "text": "teacher",
+      "zh": "老师",
+      "emoji": "👩‍🏫"
+    },
+    {
+      "text": "doctor",
+      "zh": "医生",
+      "emoji": "👨‍⚕️"
+    },
+    {
+      "text": "police",
+      "zh": "警察",
+      "emoji": "👮"
+    },
+    {
+      "text": "driver",
+      "zh": "司机",
+      "emoji": "🚗"
+    },
+    {
+      "text": "farmer",
+      "zh": "农民",
+      "emoji": "👨‍🌾"
+    },
+    {
+      "text": "artist",
+      "zh": "艺术家",
+      "emoji": "🎨"
+    },
+    {
+      "text": "singer",
+      "zh": "歌手",
+      "emoji": "🎤"
+    },
+    {
+      "text": "player",
+      "zh": "玩家",
+      "emoji": "🎮"
+    },
+    {
+      "text": "pizza",
+      "zh": "披萨",
+      "emoji": "🍕"
+    },
+    {
+      "text": "burger",
+      "zh": "汉堡",
+      "emoji": "🍔"
+    },
+    {
+      "text": "sandwich",
+      "zh": "三明治",
+      "emoji": "🥪"
+    },
+    {
+      "text": "soup",
+      "zh": "汤",
+      "emoji": "🍲"
+    },
+    {
+      "text": "noodle",
+      "zh": "面条",
+      "emoji": "🍜"
+    },
+    {
+      "text": "cheese",
+      "zh": "奶酪",
+      "emoji": "🧀"
+    },
+    {
+      "text": "coffee",
+      "zh": "咖啡",
+      "emoji": "☕"
+    },
+    {
+      "text": "tea",
+      "zh": "茶",
+      "emoji": "🍵"
+    },
+    {
+      "text": "water",
+      "zh": "水",
+      "emoji": "💧"
+    },
+    {
+      "text": "juice",
+      "zh": "果汁",
+      "emoji": "🧃"
+    },
+    {
+      "text": "icecream",
+      "zh": "冰淇淋",
+      "emoji": "🍦"
+    },
+    {
+      "text": "candy",
+      "zh": "糖果",
+      "emoji": "🍬"
+    },
+    {
+      "text": "cake",
+      "zh": "蛋糕",
+      "emoji": "🍰"
+    },
+    {
+      "text": "cookie",
+      "zh": "饼干",
+      "emoji": "🍪"
+    },
+    {
+      "text": "run",
+      "zh": "跑",
+      "emoji": "🏃"
+    },
+    {
+      "text": "jump",
+      "zh": "跳",
+      "emoji": "🤸"
+    },
+    {
+      "text": "swim",
+      "zh": "游泳",
+      "emoji": "🏊"
+    },
+    {
+      "text": "fly",
+      "zh": "飞",
+      "emoji": "✈️"
+    },
+    {
+      "text": "sing",
+      "zh": "唱歌",
+      "emoji": "🎤"
+    },
+    {
+      "text": "dance",
+      "zh": "跳舞",
+      "emoji": "💃"
+    },
+    {
+      "text": "draw",
+      "zh": "画",
+      "emoji": "🎨"
+    },
+    {
+      "text": "write",
+      "zh": "写",
+      "emoji": "✍️"
+    },
+    {
+      "text": "read",
+      "zh": "读",
+      "emoji": "📖"
+    },
+    {
+      "text": "count",
+      "zh": "数",
+      "emoji": "🔢"
+    },
+    {
+      "text": "help",
+      "zh": "帮助",
+      "emoji": "🤝"
+    },
+    {
+      "text": "play",
+      "zh": "玩",
+      "emoji": "🎮"
+    },
+    {
+      "text": "walk",
+      "zh": "走",
+      "emoji": "🚶"
+    },
+    {
+      "text": "climb",
+      "zh": "爬",
+      "emoji": "🧗"
+    }
+  ]
+}

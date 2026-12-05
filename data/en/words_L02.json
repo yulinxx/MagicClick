@@ -1,0 +1,190 @@
+{
+  "schema": "v1",
+  "language": "en",
+  "topic": "words",
+  "level": 2,
+  "label": "学单词 · L2",
+  "playType": "word",
+  "items": [
+    {
+      "text": "baby",
+      "zh": "宝宝",
+      "emoji": "👶"
+    },
+    {
+      "text": "grandpa",
+      "zh": "爷爷",
+      "emoji": "👴"
+    },
+    {
+      "text": "grandma",
+      "zh": "奶奶",
+      "emoji": "👵"
+    },
+    {
+      "text": "rice",
+      "zh": "米饭",
+      "emoji": "🍚"
+    },
+    {
+      "text": "bread",
+      "zh": "面包",
+      "emoji": "🍞"
+    },
+    {
+      "text": "milk",
+      "zh": "牛奶",
+      "emoji": "🥛"
+    },
+    {
+      "text": "egg",
+      "zh": "鸡蛋",
+      "emoji": "🥚"
+    },
+    {
+      "text": "one",
+      "zh": "一",
+      "emoji": "1️⃣"
+    },
+    {
+      "text": "two",
+      "zh": "二",
+      "emoji": "2️⃣"
+    },
+    {
+      "text": "three",
+      "zh": "三",
+      "emoji": "3️⃣"
+    },
+    {
+      "text": "horse",
+      "zh": "马",
+      "emoji": "🐴"
+    },
+    {
+      "text": "sheep",
+      "zh": "羊",
+      "emoji": "🐑"
+    },
+    {
+      "text": "rabbit",
+      "zh": "兔子",
+      "emoji": "🐰"
+    },
+    {
+      "text": "mouse",
+      "zh": "老鼠",
+      "emoji": "🐭"
+    },
+    {
+      "text": "lion",
+      "zh": "狮子",
+      "emoji": "🦁"
+    },
+    {
+      "text": "tiger",
+      "zh": "老虎",
+      "emoji": "🐯"
+    },
+    {
+      "text": "bear",
+      "zh": "熊",
+      "emoji": "🐻"
+    },
+    {
+      "text": "monkey",
+      "zh": "猴子",
+      "emoji": "🐵"
+    },
+    {
+      "text": "snake",
+      "zh": "蛇",
+      "emoji": "🐍"
+    },
+    {
+      "text": "turtle",
+      "zh": "乌龟",
+      "emoji": "🐢"
+    },
+    {
+      "text": "eagle",
+      "zh": "鹰",
+      "emoji": "🦅"
+    },
+    {
+      "text": "whale",
+      "zh": "鲸鱼",
+      "emoji": "🐋"
+    },
+    {
+      "text": "zebra",
+      "zh": "斑马",
+      "emoji": "🦓"
+    },
+    {
+      "text": "giraffe",
+      "zh": "长颈鹿",
+      "emoji": "🦒"
+    },
+    {
+      "text": "panda",
+      "zh": "熊猫",
+      "emoji": "🐼"
+    },
+    {
+      "text": "koala",
+      "zh": "考拉",
+      "emoji": "🐨"
+    },
+    {
+      "text": "fox",
+      "zh": "狐狸",
+      "emoji": "🦊"
+    },
+    {
+      "text": "wolf",
+      "zh": "狼",
+      "emoji": "🐺"
+    },
+    {
+      "text": "deer",
+      "zh": "鹿",
+      "emoji": "🦌"
+    },
+    {
+      "text": "owl",
+      "zh": "猫头鹰",
+      "emoji": "🦉"
+    },
+    {
+      "text": "crow",
+      "zh": "乌鸦",
+      "emoji": "🐦‍⬛"
+    },
+    {
+      "text": "sister",
+      "zh": "妹妹",
+      "emoji": "👧"
+    },
+    {
+      "text": "brother",
+      "zh": "弟弟",
+      "emoji": "👦"
+    },
+    {
+      "text": "uncle",
+      "zh": "叔叔",
+      "emoji": "👨‍👦"
+    },
+    {
+      "text": "aunt",
+      "zh": "阿姨",
+      "emoji": "👩‍👧"
+    },
+    {
+      "text": "friend",
+      "zh": "朋友",
+      "emoji": "🤝"
+    }
+  ]
+}

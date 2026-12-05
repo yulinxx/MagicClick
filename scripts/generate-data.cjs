@@ -679,24 +679,13 @@ const EN_SENTENCES_POOL = [
 
 function genIdioms() {
     cleanLevels('zh', 'idioms');
-    const curated = IDIOMS_POOL.map(([t, _py, m, e]) => ({ text: t, pinyin: py(t), meaning: m || '', emoji: e || '' }));
-    // 新华成语库扩展：4 字、全部常用字、有释义，去重
-    const src = loadJsonSource('xinhua_idiom.json');
-    const sourced = [];
-    if (Array.isArray(src)) {
-        for (const w of src) {
-            const text = String(w.word || '').trim();
-            if (text.length !== 4) continue;
-            if (/[a-zA-Z0-9\s，。！？、；：""''（）()【】]/.test(text)) continue;
-            if (![...text].every(ch => hasPinyin(ch))) continue;
-            const explanation = String(w.explanation || '').replace(/\s+/g, ' ').trim();
-            if (!explanation) continue;                       // 没释义的成语不收
-            const meaning = explanation.split(/[。！？\n]/)[0].slice(0, 24);
-            sourced.push({ text, pinyin: py(text), meaning, emoji: '' });
-            if (sourced.length >= 400) break;                 // 不无限扩张，保证质量
-        }
-    }
-    const unique = dedupeBy(curated.concat(sourced), x => x.text);
+    // 儿童成语启蒙白名单：常见、好懂、四字；不再从完整成语库追加偏僻词。
+    const kidIdioms = require('./kid-idioms.cjs').map(([text, meaning, emoji]) => ({
+        text, pinyin: py(text), meaning: meaning || '', emoji: emoji || ''
+    }));
+    // 全部常用字可拼音，避免生僻字。
+    const safe = kidIdioms.filter(x => [...x.text].every(ch => hasPinyin(ch)));
+    const unique = dedupeBy(safe, x => x.text);
     const PER = 100;
     const levels = chunk(unique, PER);
     levels.forEach((items, idx) => {
@@ -706,7 +695,7 @@ function genIdioms() {
             label: `学成语 · L${lv}`, playType: 'word',
             items, targetCount: null
         });
-        writeJSON(`zh/idioms_L${String(lv).padStart(2,'0')}.json`, out);
+        writeJSON(`zh/idioms_L${String(lv).padStart(2, '0')}.json`, out);
         console.log(`  idioms L${lv}: ${out.items.length} 条`);
     });
     return { totalItems: unique.length, totalLevels: levels.length };
@@ -818,7 +807,7 @@ function genNumbers() {
 function genEnWords() {
     cleanLevels('en', 'words');
     const unique = dedupeBy(EN_WORDS_POOL.map(([t, zh, e]) => ({ text: t, zh: zh || '', emoji: e || '' })), x => x.text);
-    const PER = 150;
+    const PER = 36;
     const levels = chunk(unique, PER);
     levels.forEach((items, idx) => {
         const lv = idx + 1;
