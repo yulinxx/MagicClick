@@ -57,7 +57,7 @@ if (typeof (App as any).skins === 'undefined') (App as any).skins = [];
 const g: any = globalThis as any;
 g.App = App; if (typeof window !== 'undefined') (window as any).App = App; g.App = App;
 
-const MIN_TARGET_TOTAL = 15;
+const MIN_TARGET_TOTAL = 20;
 
 function scaledTargetTotal(base: number, level: number, vocabSize: number, minTotal: number = MIN_TARGET_TOTAL): number {
     const min = Number(minTotal) || MIN_TARGET_TOTAL;

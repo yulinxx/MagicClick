@@ -68,11 +68,20 @@
         /** 顶部实际占用：header、静态点选题面、「换一个」按钮，取最低下沿 */
         function measureTopEdge(stageRect) {
             let bottom = 0;
+            const transientHint = state.get('currentMode') === 'static-find'
+                && !state.get('showHintAlways');
+            const hintCap = transientHint
+                ? 54 + (window.innerHeight <= 520 ? 52 : 108)
+                : Infinity;
             ['game-header', 'target-display', 'skip-target-btn'].forEach(id => {
-                const el = utils.$(id);
+                const el = utils.$(id) || (id === 'game-header' ? document.querySelector('.game-header') : null);
                 if (!isVisible(el)) return;
                 const r = el.getBoundingClientRect();
-                if (r.height > 0) bottom = Math.max(bottom, r.bottom - stageRect.top);
+                if (r.height > 0) {
+                    const edge = id === 'target-display' ? Math.min(r.bottom - stageRect.top, hintCap)
+                        : r.bottom - stageRect.top;
+                    bottom = Math.max(bottom, edge);
+                }
             });
             return bottom + 12;
         }
@@ -304,15 +313,18 @@
 
             const label = document.createElement('span');
             label.className = 'static-bubble-text';
-            // 汉字统一“上字下拼音”，其余直接显示文本
-            if (state.get('language') === 'zh' && item.pinyin) {
+            // v3.0：统一走 bubbleLabelHTML（英文单词带中文释义 / 中文拼音受设置控制）
+            if (render.bubbleLabelHTML) {
+                label.innerHTML = render.bubbleLabelHTML(item, displayText);
+            } else if (state.get('language') === 'zh' && item.pinyin) {
                 label.innerHTML = render.renderHanziWithPinyin(displayText, item.pinyin);
             } else {
                 label.textContent = displayText;
-                // 英文单词：强制单行 + 测量收缩（applyFindMetrics 里写 --bubble-text-fit）
-                if (state.get('language') === 'en') label.classList.add('static-bubble-text--en');
             }
+            // 英文单词：强制单行 + 测量收缩（applyFindMetrics 里写 --bubble-text-fit）
+            if (state.get('language') === 'en') label.classList.add('static-bubble-text--en');
             el.appendChild(label);
+            el._itemData = item;   // 供游戏内即时刷新辅助标签（中文释义/拼音）使用
 
             el.addEventListener('click', (e) => {
                 e.stopPropagation();

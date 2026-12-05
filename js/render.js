@@ -39,12 +39,29 @@
                 const rightRuby = item.rightPinyin ? exports.makeRuby(item.right, item.rightPinyin) : esc(item.right);
                 return `<span class="pair-label">${leftRuby} ↔ ${rightRuby}</span>`;
             }
-            // 普通 item
-            const pinyin = item.pinyin;
-            if (pinyin) {
-                return exports.makeRuby(displayText || item.text, pinyin);
+            return exports.bubbleLabelHTML(item, displayText);
+        };
+
+        /**
+         * 泡泡/题面标签统一渲染（v3.0）：
+         *  - 中文词条：受 showPinyin 控制是否显示拼音注音；
+         *  - 英文词条：受 showWordZh 控制是否在下方显示中文释义。
+         * 判定完全依赖 dataset.itemText，辅助信息只是视觉层，不影响对错。
+         */
+        exports.bubbleLabelHTML = function (item, displayText) {
+            item = item || {};
+            const state = App.get('state');
+            const text = esc(displayText || item.text || '');
+            const isZh = state && state.get('language') === 'zh';
+            // 中文拼音：可关闭
+            if (isZh && item.pinyin && (!state || state.get('showPinyin') !== false)) {
+                return exports.makeRuby(displayText || item.text, item.pinyin);
             }
-            return `<span>${esc(displayText || item.text)}</span>`;
+            // 英文单词中文释义：默认显示，可关闭
+            const zh = (!isZh && item.zh && state && state.get('showWordZh') !== false)
+                ? `<span class="word-zh">${esc(item.zh)}</span>` : '';
+            if (zh) return `<span class="word-label">${text}${zh}</span>`;
+            return `<span>${text}</span>`;
         };
 
         // 兼容旧全局

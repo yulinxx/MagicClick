@@ -30,6 +30,11 @@
             staticOrderStyle: { type: 'string', default: 'drag', storage: 'funnytype_static_order_style', enum: ['drag', 'tap'] },
             // 有序拼合类主题（古诗/日常口语/成语/词语）的呈现方式：tap=点击 drag=拖拽 dynamic=动态飘入
             orderedStyle: { type: 'string', default: 'tap', storage: 'funnytype_ordered_style', enum: ['tap', 'drag', 'dynamic'] },
+            // 随机玩法：random=每局从记忆/找不同/限时里随机；也可锁定某个玩法；off=关闭拓展玩法
+            playVariant: { type: 'string', default: 'random', storage: 'funnytype_play_variant', enum: ['random', 'off', 'find', 'memory', 'odd', 'rush'] },
+            // 辅助信息：学单词泡泡显示中文释义；中文词条显示拼音。均可关闭。
+            showWordZh: { type: 'boolean', default: true, storage: 'funnytype_show_word_zh' },
+            showPinyin: { type: 'boolean', default: true, storage: 'funnytype_show_pinyin' },
 
             // ===== 运行时状态（每次 startGame 重置）=====
             language: { type: 'string', default: null },
@@ -47,7 +52,7 @@
             flyingElements: { type: 'array', default: [] },
             globalFlyingCounter: { type: 'number', default: 0 },
             currentSkin: { type: 'string', default: null },
-            currentMode: { type: 'string', default: 'find', enum: ['find', 'build', 'match', 'static-find', 'static-order', 'math', 'basic', 'phrase', 'pair', 'fighter'] },
+            currentMode: { type: 'string', default: 'find', enum: ['find', 'build', 'match', 'static-find', 'static-order', 'math', 'basic', 'phrase', 'pair', 'fighter', 'memory', 'odd', 'rush'] },
             fighterMode: { type: 'boolean', default: false },
             phraseChars: { type: 'array', default: [] },
             phrasePinyins: { type: 'array', default: [] },
@@ -166,8 +171,9 @@
             // 要保持的键集合 - 持久化配置 + 游戏上下文
             const keepKeys = new Set([
                 'coins', 'itemCount', 'speedLevel', 'fontScaleValue',
-                'emojiScaleValue', 'voiceProfile', 'tradMode', 'showHintAlways', 'playStyle',
-                'staticOrderStyle', 'orderedStyle',
+                'emojiScaleValue', 'voiceProfile', 'voiceZhName', 'voiceEnName',
+                'tradMode', 'showHintAlways', 'playStyle',
+                'staticOrderStyle', 'orderedStyle', 'playVariant', 'showWordZh', 'showPinyin',
                 'language', 'currentTopic', 'currentSkin', 'fighterMode',
                 // v2.0/P1：关卡进度 / 易错词应跨局保留
                 'levelStars', 'levelBest', 'levelCleared', 'easyWords',

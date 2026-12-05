@@ -195,6 +195,28 @@
                 });
             }
 
+            // 辅助显示开关：学单词中文释义 / 中文拼音
+            const bindAuxToggle = (id, key) => {
+                const el = document.getElementById(id);
+                if (el) el.addEventListener('change', e => {
+                    try { state.savePref(key, e.target.checked); } catch (err) { console.error(err); }
+                    // 已开局时立即刷新场上泡泡的标签，无需重开
+                    if (state.get('gameActive')) {
+                        App.get('game')?.refreshAuxLabels?.();
+                    }
+                });
+            };
+            bindAuxToggle('word-zh-toggle', 'showWordZh');
+            bindAuxToggle('pinyin-toggle', 'showPinyin');
+
+            // 玩法选择（随机 / 锁定某玩法 / 仅经典）
+            const variantSelect = document.getElementById('variant-select');
+            if (variantSelect) {
+                variantSelect.addEventListener('change', e => {
+                    try { state.savePref('playVariant', e.target.value); } catch (err) { console.error(err); }
+                });
+            }
+
             // 静态拼句操作方式已移到游戏内右下角的「呈现方式」控件
 
             // 设置面板关闭按钮 → 按来源恢复（游戏中被设置暂停的，关闭后继续）
@@ -352,6 +374,16 @@
             // 同步题面常显开关
             const hintToggle = utils.$('hint-toggle');
             if (hintToggle) hintToggle.checked = !!state.get('showHintAlways');
+
+            // 同步玩法选择
+            const variantSelect = utils.$('variant-select');
+            if (variantSelect) variantSelect.value = state.get('playVariant') || 'random';
+
+            // 同步辅助显示开关
+            const wordZhToggle = utils.$('word-zh-toggle');
+            if (wordZhToggle) wordZhToggle.checked = state.get('showWordZh') !== false;
+            const pinyinToggle = utils.$('pinyin-toggle');
+            if (pinyinToggle) pinyinToggle.checked = state.get('showPinyin') !== false;
 
             // 只有已经选好主题（currentTopic 有 items）时「开始游戏」才有意义；
             // 从欢迎页打开设置时隐藏它，避免无 topic 时误点跳回英文菜单。

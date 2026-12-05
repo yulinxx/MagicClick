@@ -131,7 +131,7 @@
         ];
 
         /** 游戏目标数量 — 可配置；所有关卡最低不少于 MIN_TARGET_TOTAL 题 */
-        exports.MIN_TARGET_TOTAL = 15;
+        exports.MIN_TARGET_TOTAL = 20;
         exports.TARGET_TOTAL = exports.MIN_TARGET_TOTAL;
         exports.PASS_RATE = 0.9;
 

@@ -1757,6 +1757,62 @@ input:checked + .switch-slider:before {
 .skin-fireworks .cloud { opacity: 0.7; }
 .skin-fireworks .target-text { text-shadow: 0 3px 0 #FFD86B, 0 6px 18px rgba(255, 130, 220, 0.6); }
 
+/* 魔法学院 — 星夜魔法阵，飞行物滑翔 + 星光拖尾 */
+#game-screen.skin-magic {
+    background: linear-gradient(180deg, #2B1B5E 0%, #5B3FA6 45%, #9B6FD6 78%, #F0C8F5 100%);
+    --deco1:'🔮'; --deco2:'✨'; --deco3:'🌟';
+    --accent:#8E5BE0; --accent2:#FFD36E; --ink:#F6EBFF;
+}
+.skin-magic .sky-gradient { background: linear-gradient(180deg, #2B1B5E, #6A4CB0 60%, transparent); }
+.skin-magic .target-text { text-shadow: 0 3px 0 #FFD36E, 0 6px 18px rgba(255, 211, 110, 0.55); }
+.skin-magic .flying-item.magic-glide .flying-emoji { filter: drop-shadow(0 0 10px rgba(255, 226, 140, 0.9)); }
+.skin-magic .flying-item.magic-glide .flying-label { background: rgba(48, 26, 92, 0.92); color: #FFF3D6; border-color: #FFD36E; }
+
+/* 像素游戏 — 8bit 复古街机，方块网格 + 阶梯式跳动 */
+#game-screen.skin-pixel {
+    background-color: #2B1B4D;
+    background-image:
+        linear-gradient(rgba(255, 92, 168, 0.18) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(120, 220, 255, 0.18) 1px, transparent 1px),
+        linear-gradient(180deg, #3A1E6E 0%, #5B2C8C 50%, #8E3F9E 100%);
+    background-size: 40px 40px, 40px 40px, 100% 100%;
+    --deco1:'👾'; --deco2:'🕹️'; --deco3:'💎';
+    --accent:#FF5CA8; --accent2:#78DCFF; --ink:#FFF0FA;
+}
+.skin-pixel .sky-gradient { background: linear-gradient(180deg, rgba(58,30,110,.85), transparent); }
+.skin-pixel .flying-item .flying-label,
+.skin-pixel .target-box {
+    border-radius: 6px !important;
+    image-rendering: pixelated;
+    box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.35) !important;
+}
+.skin-pixel .flying-item .flying-label { background: #FFF0FA !important; border-color: #FF5CA8 !important; color: #6A1B4A; }
+.skin-pixel .target-text { font-family: 'Courier New', monospace; text-shadow: 3px 3px 0 #5B2C8C; }
+.skin-pixel .mode-hint { border-radius: 6px !important; }
+
+/* 深海探险 — 幽蓝海水 + 光束，水草气泡，鱼群游动 */
+#game-screen.skin-underwater {
+    background: linear-gradient(180deg, #0E6BA8 0%, #0B4E8C 40%, #06356B 72%, #042347 100%);
+    --deco1:'🫧'; --deco2:'🐚'; --deco3:'🌿';
+    --accent:#22B8C4; --accent2:#8BE9D0; --ink:#E8FBFF;
+}
+.skin-underwater .sky-gradient {
+    background: linear-gradient(160deg, rgba(180,245,255,0.38) 0%, rgba(180,245,255,0) 45%);
+}
+.skin-underwater .flying-item .flying-label { background: rgba(232, 251, 255, 0.95); border-color: #22B8C4; }
+.skin-underwater .target-text { text-shadow: 0 3px 0 #06356B, 0 6px 16px rgba(34, 184, 196, 0.6); }
+.skin-underwater .cloud { opacity: 0.45; }
+
+/* 丛林探险 — 雨雾绿林 + 藤蔓光斑，动物蹦跳 */
+#game-screen.skin-jungle {
+    background: linear-gradient(180deg, #1E6B4F 0%, #2E8B57 38%, #6FB34C 72%, #C7E86A 100%);
+    --deco1:'🌿'; --deco2:'🦜'; --deco3:'🌺';
+    --accent:#3E9B5B; --accent2:#F2D24B; --ink:#F6FFE8;
+}
+.skin-jungle .sky-gradient { background: linear-gradient(180deg, rgba(30,107,79,.9), transparent); }
+.skin-jungle .flying-item .flying-label { background: rgba(255, 255, 240, 0.95); border-color: #3E9B5B; }
+.skin-jungle .target-text { text-shadow: 0 3px 0 #1E6B4F, 0 6px 16px rgba(30, 107, 79, 0.5); }
+
 /* ---- B：主题色贯穿 UI ----
    题面框：用 --accent 渐变 + 对应色阴影（覆盖基础款） */
 .skin-sky .target-box,
@@ -1766,7 +1822,11 @@ input:checked + .switch-slider:before {
 .skin-candy .target-box,
 .skin-desert .target-box,
 .skin-snow .target-box,
-.skin-fireworks .target-box {
+.skin-fireworks .target-box,
+.skin-magic .target-box,
+.skin-pixel .target-box,
+.skin-underwater .target-box,
+.skin-jungle .target-box {
     background: linear-gradient(135deg, var(--accent), var(--accent2));
     box-shadow: 0 8px 0 rgba(255,255,255,.6), 0 16px 28px rgba(0, 0, 0, 0.16);
 }
@@ -1779,7 +1839,11 @@ input:checked + .switch-slider:before {
 .skin-candy .flying-item.find-card .flying-label,
 .skin-desert .flying-item.find-card .flying-label,
 .skin-snow .flying-item.find-card .flying-label,
-.skin-fireworks .flying-item.find-card .flying-label {
+.skin-fireworks .flying-item.find-card .flying-label,
+.skin-magic .flying-item.find-card .flying-label,
+.skin-pixel .flying-item.find-card .flying-label,
+.skin-underwater .flying-item.find-card .flying-label,
+.skin-jungle .flying-item.find-card .flying-label {
     border-color: var(--accent);
     background: rgba(255, 255, 255, 0.96);
     box-shadow: 0 5px 14px rgba(0, 0, 0, 0.16);
@@ -1793,7 +1857,11 @@ input:checked + .switch-slider:before {
 .skin-candy .mode-hint,
 .skin-desert .mode-hint,
 .skin-snow .mode-hint,
-.skin-fireworks .mode-hint {
+.skin-fireworks .mode-hint,
+.skin-magic .mode-hint,
+.skin-pixel .mode-hint,
+.skin-underwater .mode-hint,
+.skin-jungle .mode-hint {
     color: var(--ink);
     background: rgba(255, 255, 255, 0.9);
     border: 2px solid var(--accent2);
@@ -1808,6 +1876,10 @@ input:checked + .switch-slider:before {
 .skin-desert .score-display,
 .skin-snow .score-display,
 .skin-fireworks .score-display,
+.skin-magic .score-display,
+.skin-pixel .score-display,
+.skin-underwater .score-display,
+.skin-jungle .score-display,
 .skin-sky .settings-btn,
 .skin-ocean .settings-btn,
 .skin-forest .settings-btn,
@@ -1815,7 +1887,11 @@ input:checked + .switch-slider:before {
 .skin-candy .settings-btn,
 .skin-desert .settings-btn,
 .skin-snow .settings-btn,
-.skin-fireworks .settings-btn {
+.skin-fireworks .settings-btn,
+.skin-magic .settings-btn,
+.skin-pixel .settings-btn,
+.skin-underwater .settings-btn,
+.skin-jungle .settings-btn {
     border-color: var(--accent);
 }
 .skin-sky .score-display,
@@ -1825,7 +1901,11 @@ input:checked + .switch-slider:before {
 .skin-candy .score-display,
 .skin-desert .score-display,
 .skin-snow .score-display,
-.skin-fireworks .score-display { color: var(--ink); }
+.skin-fireworks .score-display,
+.skin-magic .score-display,
+.skin-pixel .score-display,
+.skin-underwater .score-display,
+.skin-jungle .score-display { color: var(--ink); }
 
 /* ====== 竖屏纵向飞行 ======
    手机竖屏下所有皮肤泡泡从屏幕底部升起：left 由 JS 分散到各列，top 从 100% 起。
@@ -1923,13 +2003,81 @@ input:checked + .switch-slider:before {
     100% { transform: translateX(calc(-100vw - 200px)) translateY(0); }
 }
 
+/* ====== 记忆翻翻（v2.9）======
+   飞行物文字先显示约 1.1s，随后淡出并在原位显示问号；
+   判定始终用 dataset 的真实文本，视觉遮挡不影响对错。 */
+.flying-item.memory-card .flying-label {
+    position: relative;
+    animation: memoryReveal 1.1s ease-out forwards;
+}
+.flying-item.memory-card .flying-label::after {
+    content: '❓';
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--find-label-size, 1.8rem);
+    color: #8C5BE0;
+    opacity: 0;
+    animation: memoryMaskIn 0.35s ease 1.05s forwards;
+    pointer-events: none;
+}
+@keyframes memoryReveal {
+    0%, 70%   { opacity: 1; }
+    100%      { opacity: 0; }
+}
+@keyframes memoryMaskIn {
+    from { opacity: 0; transform: scale(0.6); }
+    to   { opacity: 1; transform: scale(1); }
+}
+/* 记忆题面：短暂显示后隐藏，靠飞行物上的闪现记忆作答 */
+.game-screen-memory #target-display.hint-hidden .target-box { opacity: 0; }
+
+/* ====== 限时冲刺倒计时条（v2.9）
+   贴在 game-header 底边的一条细线，不占据舞台空间、不与按钮/题面重叠。 */
+#rush-timer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 5px;
+    z-index: 1;
+    pointer-events: none;
+    line-height: 0;
+}
+#rush-timer .rush-track {
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.55);
+    overflow: hidden;
+}
+#rush-timer .rush-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #FFD43B, #FF922B);
+}
+#rush-timer.rush-urgent .rush-fill { background: linear-gradient(90deg, #FF6B6B, #F03E3E); animation: rushBlink 0.6s ease-in-out infinite alternate; }
+@keyframes rushBlink { from { opacity: 1; } to { opacity: 0.55; } }
+
+/* 魔法滑翔 — 平缓正弦起伏 + 轻微旋转，配合星光拖尾 */
+.flying-item.magic-glide { animation: glideLeft linear forwards; }
+@keyframes glideLeft {
+    0%   { transform: translateX(0) translateY(0) rotate(-3deg); }
+    25%  { transform: translateX(calc(-25vw - 50px)) translateY(-18px) rotate(2deg); }
+    50%  { transform: translateX(calc(-50vw - 100px)) translateY(12px) rotate(-2deg); }
+    75%  { transform: translateX(calc(-75vw - 150px)) translateY(-14px) rotate(3deg); }
+    100% { transform: translateX(calc(-100vw - 200px)) translateY(0) rotate(0); }
+}
+
 /* 竖屏方向规则优先于皮肤的跳/走/游/飞动画：所有泡泡统一垂直上升。
    组合选择器提高优先级，且必须放在生物动画之后，避免被同优先级规则覆盖。 */
 .flying-item.flow-up,
 .flying-item.flow-up.creature-hop,
 .flying-item.flow-up.creature-walk,
 .flying-item.flow-up.creature-swim,
-.flying-item.flow-up.creature-fly {
+.flying-item.flow-up.creature-fly,
+.flying-item.flow-up.magic-glide {
     animation-name: flyUp;
 }
 
@@ -2343,6 +2491,27 @@ input:checked + .switch-slider:before {
 }
 .static-bubble-text .hanzi-cell { line-height: 1.05; }
 .static-bubble-text .hanzi-pinyin { color: #1976D2; }
+
+/* ====== 学单词：泡泡内中文释义（v3.0，可在设置关闭）======
+   英文在上、中文在下；中文只是视觉辅助，判定仍用 dataset.itemText 的英文。 */
+.word-label {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    line-height: 1.05;
+}
+.word-zh {
+    display: block;
+    font-size: 0.42em;
+    font-weight: 700;
+    color: #6A7C8C;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    line-height: 1.15;
+}
+/* 动态 find-card 里的中文释义：复用同一字号基准，保证跟英文宽度协调 */
+.flying-item.find-card .flying-label .word-zh { font-size: calc(var(--find-label-size, 1.8rem) * 0.42); }
 .static-bubble.wrong {
     border-color: #E53935;
     background: #FFEBEE;
@@ -2713,8 +2882,10 @@ input:checked + .switch-slider:before {
 }
 
 /* 横屏/矮窗口：找一找题面压缩为一行，避免 80px 大字 + 说明 + 按钮
-   占掉半个屏幕。只收紧尺寸，不隐藏题目和重听入口。 */
-@media (max-height: 520px) and (orientation: landscape) {
+   占掉半个屏幕。平板横屏（如 1024×768）同样适用：展开态题面近 300px 高时
+   会把泡泡飞行轨道压成一条线，导致所有泡泡落在同一高度互相遮挡。
+   只收紧尺寸，不隐藏题目和重听入口。 */
+@media (orientation: landscape) and (max-height: 900px) {
     #game-screen:not(.phrase-mode):not(.static-order-mode) .target-display {
         top: 56px;
         left: 10px;
