@@ -24,6 +24,8 @@
         let _selectedLevelId = null;   // 菜单选中的关卡档位（拼音/汉字等有多个档位时使用）
         let _wrongClicks = 0;          // 本局点错次数 — 只统计主动点错，漏点不计入星级
         let _recentTargetTexts = [];   // 最近出过的目标文本（题目级去重窗口，按文本而非对象）
+        let _rushTimer = null;         // 限时冲刺：当前题倒计时
+        let _rushSession = 0;          // 限时冲刺：会话令牌，换题/换局后旧计时失效
 
         // ===== 会话令牌：换局/退出递增，所有延迟任务据此失效 =====
         let _session = 0;
@@ -82,13 +84,80 @@
         }
         exports.currentLevelNumber = currentLevelNumber;
 
+        /** 三级以后不显示左上角提示；随机级按高级处理。 */
+        function isHintBlockedByLevel() {
+            return currentLevelNumber() >= 3;
+        }
+        /** 题面常显开关在三级以后不再强制显示。 */
+        function shouldShowHintAlways() {
+            return !!state.get('showHintAlways') && !isHintBlockedByLevel();
+        }
         /** 级数超过 2 级：不显示提示词（或更快隐藏），避免边对照边选。
-         *  开启「题面常显」后无视级数，始终显示（听障 / 看读学习儿童友好）。 */
+         *  开启「题面常显」后无视级数，始终显示（听障 / 看读学习儿童友好）；
+         *  但本需求：三级以后不显示左上角提示。 */
         function hintDurationMs() {
-            if (state.get('showHintAlways')) return Infinity;   // 常显，自动隐藏逻辑据此跳过
-            const lv = currentLevelNumber();
-            if (lv > 2) return 0;        // 不显示
+            if (shouldShowHintAlways()) return Infinity;   // 常显，自动隐藏逻辑据此跳过
+            if (isHintBlockedByLevel()) return 0;          // 三级以后不显示
             return 2000;
+        }
+
+        // ===== 限时冲刺：每题倒计时（v2.9）=====
+        /** 清理当前倒计时（换题/换局/退出时调用） */
+        function clearRushTimer() {
+            _rushSession++;
+            if (_rushTimer) { clearTimeout(_rushTimer); _rushTimer = null; }
+            const bar = utils.$('rush-timer');
+            if (bar) bar.remove();
+        }
+
+        /** 为当前题启动倒计时；非 rush 玩法直接返回 */
+        function startRushTimer() {
+            if (state.get('currentMode') !== 'rush' || !state.get('gameActive')) return;
+            clearRushTimer();
+            const sec = (modes.RUSH_SECONDS || 6);
+            const mySession = _rushSession;
+
+            let bar = utils.$('rush-timer');
+            if (!bar) {
+                bar = document.createElement('div');
+                bar.id = 'rush-timer';
+                bar.setAttribute('aria-hidden', 'true');
+                const track = document.createElement('div');
+                track.className = 'rush-track';
+                const fill = document.createElement('div');
+                fill.className = 'rush-fill';
+                track.appendChild(fill);
+                bar.appendChild(track);
+                // 贴在 game-header 底部，避免与返回/暂停按钮及题面重叠
+                (document.querySelector('.game-header') || utils.$('stage')).appendChild(bar);
+            }
+            // 重启进度动画：先归零再强制回流，再从满走到空
+            const fill = bar.querySelector('.rush-fill');
+            if (fill) {
+                fill.style.transition = 'none';
+                fill.style.width = '100%';
+                void fill.offsetWidth;
+                fill.style.transition = `width ${sec}s linear`;
+                fill.style.width = '0%';
+            }
+            bar.classList.remove('rush-urgent');
+            const urgentTimer = setTimeout(() => {
+                if (_rushSession === mySession && bar) bar.classList.add('rush-urgent');
+            }, Math.max(0, (sec - 2) * 1000));
+
+            _rushTimer = setTimeout(() => {
+                clearTimeout(urgentTimer);
+                if (_rushSession !== mySession) return;
+                if (!state.get('gameActive') || state.get('paused')) return;
+                if (state.get('currentMode') !== 'rush') return;
+                // 超时：算一次失误，但沿用"跳过"流程不计入答对数，避免卡关
+                _wrongClicks += 1;
+                utilsGame.awardWrong();
+                state.set('streak', 0);
+                showLevelToast('⏰ 时间到！换一题');
+                clearRushTimer();
+                exports.skipCurrentTarget();
+            }, sec * 1000);
         }
 
         /** 显示左上角提示词，自动隐藏；级数>2 直接保持隐藏；下次播报时再出来 */
@@ -98,11 +167,23 @@
             const mode = state.get('currentMode');
             // 数学题面必须常驻：算式不是“听写提示”，隐藏后无法作答。
             // 拼句模式只有开启「题面常显」才显示顶部答案，默认仍由槽位面板/语音出题。
-            if (mode === 'math' || ((mode === 'static-order' || mode === 'build') && state.get('showHintAlways'))) {
+            if (mode === 'math') {
                 td.classList.remove('hint-hidden');
+                return;
+            }
+            if (isHintBlockedByLevel()) {
+                td.classList.add('hint-hidden');
                 if (mode === 'static-order') requestAnimationFrame(() => App.get('staticLayout')?.relayout?.());
                 if (mode === 'build') requestAnimationFrame(() => App.get('utilsGame')?.positionBuildHint?.());
                 return;
+            }
+            if (mode === 'static-order' || mode === 'build') {
+                if (shouldShowHintAlways()) {
+                    td.classList.remove('hint-hidden');
+                    if (mode === 'static-order') requestAnimationFrame(() => App.get('staticLayout')?.relayout?.());
+                    if (mode === 'build') requestAnimationFrame(() => App.get('utilsGame')?.positionBuildHint?.());
+                    return;
+                }
             }
             const dur = hintDurationMs();
             if (dur <= 0) { td.classList.add('hint-hidden'); return; }
@@ -303,16 +384,20 @@
                 const src = (Array.isArray(topic.mathLevels) && topic.mathLevels.length)
                     ? topic.mathLevels
                     : (Array.isArray(topic.levels) ? topic.levels : []);
-                const out = src.map(lv => ({
-                    label: `第${lv.level}级`,
-                    level: {
-                        levelId: `${id}-lv${lv.level}`,
-                        categoryId: id,
-                        difficulty: lv.level,
-                        manifestLevel: lv.level,
-                        levelName: lv.name || lv.anchor || ''
-                    }
-                }));
+                const out = src.map(lv => {
+                    // 优先用 anchor（如"乘法口诀 1–9"），其次 name，最后才回退"第N级"
+                    const niceName = lv.anchor || lv.name || `第${lv.level}级`;
+                    return {
+                        label: niceName,
+                        level: {
+                            levelId: `${id}-lv${lv.level}`,
+                            categoryId: id,
+                            difficulty: lv.level,
+                            manifestLevel: lv.level,
+                            levelName: lv.name || lv.anchor || ''
+                        }
+                    };
+                });
                 if (out.length > 1) {
                     out.push({
                         label: '🎲 随机',
@@ -326,20 +411,26 @@
             let levels = (config.LEVELS || [])
                 .filter(l => l.categoryId === id)
                 .sort((a, b) => (Number(a.difficulty) || 1) - (Number(b.difficulty) || 1));
-            // 兜底：从 manifest 取真实级数
+            // 兜底：从 manifest 取真实级数 + 每级 anchor 中文名
+            let metaLevels = null;
             if (!levels.length && window.DataLoader) {
                 try {
                     const meta = window.DataLoader.getTopicMeta(topic.lang || langFromId(id), topic.key || keyFromId(id, topic.lang));
                     const total = (meta && meta.totalLevels) || 1;
+                    metaLevels = meta && Array.isArray(meta.levels) ? meta.levels : null;
                     levels = Array.from({ length: total }, (_, i) => ({
                         levelId: `${id}-lv${i + 1}`, categoryId: id, difficulty: i + 1, manifestLevel: i + 1,
-                        targetTotal: config.TARGET_TOTAL, passRate: config.PASS_RATE, speedLevel: 3, skinId: 'default', soundPackId: 'classic', mode: 'find'
+                        targetTotal: config.TARGET_TOTAL, passRate: config.PASS_RATE, speedLevel: 3, skinId: 'default', soundPackId: 'classic', mode: 'find',
+                        levelName: metaLevels && metaLevels[i] ? (metaLevels[i].anchor || metaLevels[i].name || '') : ''
                     }));
                 } catch (e) {}
             }
             const out = levels.map((level, i) => {
                 const n = Number(level.difficulty) || i + 1;
-                return { label: level.levelName || `第${n}级`, level };
+                // 优先用 levelName（可能来自 manifest anchor，如"声母与单韵母"），否则回退到传统档位名
+                const fallbackLabel = (labels[i] && labels[i - 1] == null) ? labels[i] : `第${n}级`;
+                const label = level.levelName || fallbackLabel;
+                return { label, level };
             });
             // 仅当真实级数 > 1 时追加随机；单级（如学字母26字母）不分级、无随机
             if (out.length > 1) out.push({ label: '🎲 随机', random: true, level: { random: true, levelId: `${id}-lv0-random`, categoryId: id } });
@@ -629,6 +720,7 @@
 
         /** 开始一局（皮肤在内部随机，战斗机玩法不再由外部强制） */
         exports.startGame = function () {
+            clearRushTimer();
             spawn.stopContinuousSpawn();
             // 上一局的飞行物（含暂停时被冻结的节点）必须一并清掉，否则重开/换档会留下
             // 不可回收但仍绑定点击的旧泡泡，可能参与新一局的判定。
@@ -716,6 +808,13 @@
             const skins = config.SKINS || [];
             applySkin(skins.length ? utils.randPick(skins) : null);
 
+            // v2.9：每局刷新拓展玩法（记忆/找不同/限时随机），并在开局提示当前玩法
+            modes.beginVariantSession?.();
+            const variantMeta = modes.getVariantMeta?.(modes.currentVariantId?.());
+            if (variantMeta && variantMeta.id !== 'find') {
+                showLevelToast(`🎲 本局玩法：${variantMeta.name} · ${variantMeta.hint}`);
+            }
+
             ui.updateGameDisplay();
             ui.showScreen('game-screen');
             ui.updateCoinDisplay();
@@ -797,6 +896,8 @@
             modes.initForTarget(target, topic);
             // 换题时可能沿用上一句留下的同名飞行词，同样需要当前答案的回收保护。
             spawn.promoteCurrentNeed?.();
+            // 限时冲刺：为本题重启倒计时（其它玩法内部会直接跳过）
+            startRushTimer();
 
             exports.updateTargetDisplay();
             utilsGame.updateBuildHints();
@@ -833,6 +934,7 @@
         /** 跳过当前目标（不计分、不扣分） */
         exports.skipCurrentTarget = function () {
             if (!state.get('gameActive') || state.get('paused') || _locked) return;
+            clearRushTimer();
             state.set('skipCount', (state.get('skipCount') || 0) + 1);
             showLevelToast('🔄 已换一题（不影响准确率）');
             state.set('targetSpawnMiss', 0);
@@ -862,6 +964,7 @@
             audio.forceStop();
             App.get('math')?.teardown?.();
             if (_hintTimer) { clearTimeout(_hintTimer); _hintTimer = null; }
+            clearRushTimer();
             // 提示词由 pickNewTarget → showHintTemporarily 控制；级数>2 保持隐藏
             utils.$('target-display')?.classList.add('hint-hidden');
             spawn.clearFlyingItems();
@@ -918,6 +1021,7 @@
         exports.endGame = function () {
             state.set('gameActive', false);
             state.set('fighterMode', false);
+            clearRushTimer();
             newSession();
             spawn.stopContinuousSpawn();
             audio.forceStop();
@@ -1124,6 +1228,41 @@
             }
         };
 
+        /**
+         * 学汉字：答对后随机报一个由该字组成的词，帮助孩子理解这个字能用在哪些词里。
+         * - 组词数据在生成阶段已按该字拼音严格匹配（多音字如 乐[lè] 只会配 快乐/欢乐，
+         *   不会串到 音乐[yuè]），因此这里直接朗读词文本即可保证读音对应。
+         * - 报词在 success 音效之后播放，并把换题推迟到报词读完，避免被下一题出题朗读打断。
+         * @returns {number|null} 需要推迟的换题毫秒数；未触发报词返回 null
+         */
+        function announceCharWord(item) {
+            if (state.get('language') !== 'zh') return null;
+            const topic = state.get('currentTopic') || {};
+            if (topic.id !== 'zh-chars' && topic.key !== 'chars') return null;
+            // 只针对「单个汉字」题（拼音/数字等同为 single 但没有 words 字段）
+            const words = item && item.words;
+            if (!Array.isArray(words) || words.length === 0) return null;
+            if (Array.from(String((item && item.text) || '')).length !== 1) return null;
+
+            const picked = words[Math.floor(Math.random() * words.length)];
+            const wordText = picked && (picked.text || picked.word);
+            if (!wordText) return null;
+
+            // success 音效约 0.4s，留出后开始报词
+            const speakDelay = 650;
+            // 朗读时长估算：每字约 330ms + 尾部缓冲；换题在此之后，下一题出题朗读再 +250ms，不会重叠
+            const charCount = Array.from(wordText).length;
+            const speakMs = 450 + charCount * 330;
+            const nextDelay = speakDelay + speakMs + 120;
+
+            exports.runWhenActive(() => {
+                if (!state.get('gameActive') || state.get('paused')) return;
+                audio.speak(wordText, 'zh-CN');
+            }, speakDelay);
+
+            return nextDelay;
+        }
+
         /** 飞行物点击入口 — 分发到 modes 判断 */
         exports.handleFlyingClick = function (element, item, displayText) {
             if (state.get('paused') || !state.get('gameActive')) return;
@@ -1149,7 +1288,10 @@
                     // 静态点选仍按整批清屏（静态玩法不在本次动态流水改造范围）
                     const staticLayout = App.get('staticLayout');
                     if (staticLayout && staticLayout.isActiveMode()) staticLayout.clear();
-                    exports.runWhenActive(exports.pickNewTarget, 850);
+                    // 学汉字答对后随机报一个组词；读完再换题，避免被下一题朗读打断。
+                    // 未触发（非单字 / 非汉字主题）时沿用默认 850ms。
+                    const wordDelay = announceCharWord(item);
+                    exports.runWhenActive(exports.pickNewTarget, wordDelay || 850);
                     break;
                 }
                 case 'wrong':
@@ -1220,6 +1362,9 @@
                                         : (item && item.review ? '📚 错题复习 · 算一算：' : '🧮 算一算，点出答案：')))))
                         : ({
                             find: '🔍 听一听，找到：',
+                            memory: '🧠 记住它，找到：',
+                            odd: '👀 找出不一样的：',
+                            rush: '⚡ 限时！找到：',
                             build: '🧩 听一听，拼一拼：',
                             'static-find': '🫧 静态点选 · 找到：',
                             'static-order': tapStyle ? '👆 点一点，拼一拼：' : '🧩 拖一拖，排一排：'
@@ -1237,6 +1382,9 @@
                                         : (item && item.review ? '📚 错题星球 · 复习一次，掌握更牢' : '🧮 答案流星雨 · 点出正确的得数')))))
                         : ({
                             find: '🔍 找一找 · 点出听到的',
+                            memory: '🧠 记忆翻翻 · 文字会消失，记住后点出',
+                            odd: '👀 火眼金睛 · 找出和其他不同的那个',
+                            rush: '⚡ 限时冲刺 · 快！在时间内点出目标',
                             build: '🧩 拼一拼 · 按顺序点出',
                             'static-find': '🫧 静态点选 · 点出听到的',
                             'static-order': tapStyle ? '👆 依次点泡泡 · 按顺序拼句' : '🧩 拖拽排序 · 按顺序拖进方框'
@@ -1249,9 +1397,11 @@
             const alphabetSpeech = state.get('language') === 'en' && modes
                 && typeof modes.isAlphabetItem === 'function' && modes.isAlphabetItem(item);
             const topicId = state.get('currentTopic')?.id;
+            const pinyinSpeech = state.get('language') === 'zh'
+                && (topicId === 'zh-pinyin' || topicId === 'zh-numbers');
             const wordSpeech = topicId === 'en-words' || topicId === 'en-common';
             const sentenceSpeech = topicId === 'en-sentences';
-            targetEl.dataset.speakKind = alphabetSpeech
+            targetEl.dataset.speakKind = (alphabetSpeech || pinyinSpeech)
                 ? 'alphabet'
                 : (sentenceSpeech ? 'sentence' : (wordSpeech ? 'word' : ''));
 
@@ -1285,8 +1435,8 @@
             // 开启「题面常显」后必须给出可见题面，否则听障 / 看读儿童完全无法作答。
             if (mode === 'build' || mode === 'static-order') {
                 const fullText = modes.displayTextFor(item);
-                utils.$('game-screen')?.classList.toggle('order-hint-visible', !!state.get('showHintAlways'));
-                if (state.get('showHintAlways')) {
+                utils.$('game-screen')?.classList.toggle('order-hint-visible', shouldShowHintAlways());
+                if (shouldShowHintAlways()) {
                     // 古诗按当前句提示（整首直接摆出会让逐句排序失去意义）
                     const order = App.get('staticModes')?.getOrderData?.();
                     const buildChars = state.get('phraseChars') || [];
@@ -1318,13 +1468,25 @@
                 targetEl.textContent = targetText;
             }
             targetEl.dataset.plainText = targetText;
-            // 学拼音 / 学数字：item.text 只是视觉提示（字母、负数、小数、分数、百分数…），
-            // 朗读统一用 item.word 的中文读法，避免 TTS 把 "1/2" 念成 "一斜杠二"。
+            // 显示形态统一由 modes.displayTextFor 决定：字母随机、单词全小写、中文按繁体
+            // 学拼音：dataset.speakText 存拼音字母（匹配本地音频 manifest），
+            //         item.word（汉字例词）存作 audioFallback，音频失败时 TTS 用它兜底。
+            // 学数字 / 汉字 / 成语：dataset.speakText 存 item.word 的中文读法，
+            //         避免 TTS 把 "1/2" 念成 "一斜杠二"。
             // 英文显示随机大小写时必须按「显示形态」朗读：屏幕是小写就念 lowercase，
             // 不能再按 item.text（恒大写）念 capital，否则孩子会听到错误的大小写。
-            const speakText = (modes && typeof modes.speakTextFor === 'function')
-                ? modes.speakTextFor(item, targetText)
-                : ((state.get('language') === 'en') ? item.text : (item.word ? item.word : targetText));
+            let speakText;
+            if (topicId === 'zh-pinyin') {
+                // 拼音字母本身就是音频 key，同时保存汉字例词做 TTS 回退
+                speakText = item.text || targetText;
+                targetEl.dataset.audioFallback = item.word || '';
+            } else if (modes && typeof modes.speakTextFor === 'function') {
+                speakText = modes.speakTextFor(item, targetText);
+            } else {
+                speakText = (state.get('language') === 'en')
+                    ? item.text
+                    : (item.word ? item.word : targetText);
+            }
             targetEl.dataset.speakText = speakText;
             fitTargetText(targetEl);
         };
@@ -1366,6 +1528,27 @@
         }
         exports.fitTargetText = fitTargetText;
 
+        /** 设置里切换辅助显示后立即刷新场上泡泡标签，无需重开本局 */
+        exports.refreshAuxLabels = function () {
+            const render = App.get('render');
+            if (!render || !render.bubbleLabelHTML) return;
+            // 动态泡泡：find-card 的标签容器
+            (state.get('flyingElements') || []).forEach(el => {
+                if (!el || !el.isConnected || !el._itemData) return;
+                const label = el.querySelector('.flying-label');
+                if (!label || label.classList.contains('phrase-single-char')) return; // 拼句/配对由专用逻辑渲染
+                if (el.classList.contains('memory-card')) return; // 记忆卡片的问号遮罩不改写
+                label.innerHTML = render.bubbleLabelHTML(el._itemData, el.dataset.itemText);
+            });
+            // 静态点选泡泡
+            utils.qsa('#static-layer .static-bubble').forEach(el => {
+                const label = el.querySelector('.static-bubble-text');
+                const item = el._itemData;
+                if (!label || !item) return;
+                label.innerHTML = render.bubbleLabelHTML(item, el.dataset.itemText);
+            });
+        };
+
         /** 更新拼一拼槽位面板（委托 utilsGame，统一实现） */
         exports.updatePhraseHints = function () {
             utilsGame.updateBuildHints();
@@ -1398,6 +1581,7 @@
             if (!state.get('gameActive') || state.get('paused')) return false;
             const showOverlay = !options || options.showOverlay !== false;
             state.set('paused', true);
+            clearRushTimer();   // 限时冲刺：暂停即停表，恢复后本题重新计时
             const pauseScreen = utils.$('pause-screen');
             const gs = utils.$('game-screen');
             utils.qsa('.flying-item').forEach(el => { el.style.animationPlayState = 'paused'; });
@@ -1418,6 +1602,7 @@
         function resumeGame() {
             if (!state.get('gameActive') || !state.get('paused')) return false;
             state.set('paused', false);
+            startRushTimer();   // 限时冲刺：恢复后重启本题倒计时
             utils.qsa('.flying-item').forEach(el => {
                 // 正在播放命中反馈的元素保持定格，避免恢复后继续飘走
                 if (!el.classList.contains('hit-popping')) el.style.animationPlayState = 'running';
@@ -1455,6 +1640,11 @@
             const el = utils.$('target-text');
             const text = (el && (el.dataset.speakText || el.dataset.plainText || el.textContent)) || '';
             const lang = state.get('language') === 'en' ? 'en-US' : 'zh-CN';
+            // 数学：只读算式本身（九 减 三），不读“等于几/点出得数/拼一拼”等提示，且不复读
+            if (state.get('currentMode') === 'math') {
+                if (text) audio.speak(text, lang, { kind: 'math' });
+                return;
+            }
             // 拼一拼 / 静态排序：重听整条成语、诗句或句子（用与显示一致的形态）
             if (state.get('currentMode') === 'build' || state.get('currentMode') === 'static-order') {
                 if (text) audio.speakIdiom(text, lang);
@@ -1462,8 +1652,11 @@
             }
             if (text) {
                 const kind = el && el.dataset.speakKind;
-                const speechOpts = kind ? { kind } : undefined;
-                audio.speakTwice(text, lang, speechOpts);
+                const opts = kind ? { kind } : {};
+                if (el && el.dataset.audioFallback) {
+                    opts.audioFallback = el.dataset.audioFallback;
+                }
+                audio.speakTwice(text, lang, Object.keys(opts).length ? opts : undefined);
             }
         };
 

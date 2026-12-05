@@ -514,6 +514,140 @@
             }
         };
 
+        // =============== 拓展玩法（v2.9）===============
+        // 三个新玩法都建立在 find 的出题/判定语义上，只是"看什么 / 怎么看 / 多快"不同，
+        // 因此判定结果沿用 correct / wrong，计分、特效、语音全部复用 game 现有流程。
+        // 它们不参与 detect() 自动接管，只由 game 层的"随机玩法"显式选中。
+
+        /** 通用：当前主题里排除目标后的干扰词池（与 find 同屏去重一致） */
+        function decoyPool(target, topic) {
+            const t = state.get('currentTopic') || topic || {};
+            const items = (t.items || []).filter(i =>
+                i && target && i.text !== target.text && !onScreenNormalized().has(judgeText(displayTextFor(i)))
+            );
+            return items;
+        }
+
+        // ---- 记忆翻翻：文字闪现后遮住，凭记忆找目标 ----
+        MODES.memory = {
+            id: 'memory',
+            label: '记住它，翻牌找',
+            detect() { return false; },
+            init(target, topic) {
+                state.set('targetSpawnMiss', 0);
+            },
+            pickSpawn() {
+                const target = state.get('currentTarget');
+                const topic = state.get('currentTopic');
+                if (!target || !topic) return null;
+                const screen = onScreenNormalized();
+                if (!screen.has(judgeText(displayTextFor(target)))) {
+                    state.set('targetSpawnMiss', 0);
+                    return target;
+                }
+                const pool = decoyPool(target, topic).filter(i =>
+                    !screen.has(judgeText(displayTextFor(i)))
+                );
+                if (!pool.length) return null;
+                state.set('targetSpawnMiss', (state.get('targetSpawnMiss') || 0) + 1);
+                return utils.randPick(pool);
+            },
+            getDisplayText(item) { return displayTextFor(item); },
+            shouldSkipEmoji() { return false; },
+            applyItemMetadata(el) {
+                // CSS 让 .flying-label 闪现后淡出，用问号覆盖；dataset 保留真实文本供判定
+                el.classList.add('memory-card');
+            },
+            handleClick(el, item, displayText) {
+                const target = state.get('currentTarget');
+                if (!target) return null;
+                return judgeText(displayText).toLowerCase() === judgeText(displayTextFor(target)).toLowerCase()
+                    ? 'correct' : 'wrong';
+            },
+            handleMissed(el, item) {
+                const target = state.get('currentTarget');
+                if (target && item.text === target.text && !el.classList.contains('already-clicked')) {
+                    state.set('wrongAttempts', state.get('wrongAttempts') + 1);
+                    state.set('targetSpawnMiss', 1);
+                }
+            }
+        };
+
+        // ---- 找不同：所有干扰项都是同一个字，目标唯一 ----
+        MODES.odd = {
+            id: 'odd',
+            label: '找出不一样的那个',
+            detect() { return false; },
+            init(target, topic) {
+                const pool = decoyPool(target, topic);
+                // 选一个固定干扰字，整局只用这一个，最大化"找不同"的视觉对比
+                state.set('oddDecoy', pool.length ? pool[Math.floor(Math.random() * pool.length)] : null);
+                state.set('targetSpawnMiss', 0);
+            },
+            pickSpawn() {
+                const target = state.get('currentTarget');
+                const topic = state.get('currentTopic');
+                const decoy = state.get('oddDecoy');
+                if (!target || !topic) return null;
+                const screen = onScreenNormalized();
+                const targetShown = screen.has(judgeText(displayTextFor(target)));
+                if (!targetShown) {
+                    state.set('targetSpawnMiss', 0);
+                    return target;
+                }
+                // 干扰项少量补刷即可：只在该字不在屏上时补，避免刷屏
+                if (decoy && !screen.has(judgeText(displayTextFor(decoy)))) {
+                    state.set('targetSpawnMiss', (state.get('targetSpawnMiss') || 0) + 1);
+                    return decoy;
+                }
+                return null;
+            },
+            getDisplayText(item) { return displayTextFor(item); },
+            shouldSkipEmoji() { return false; },
+            handleClick(el, item, displayText) {
+                const target = state.get('currentTarget');
+                if (!target) return null;
+                return judgeText(displayText).toLowerCase() === judgeText(displayTextFor(target)).toLowerCase()
+                    ? 'correct' : 'wrong';
+            },
+            handleMissed(el, item) {
+                const target = state.get('currentTarget');
+                if (target && item.text === target.text && !el.classList.contains('already-clicked')) {
+                    state.set('wrongAttempts', state.get('wrongAttempts') + 1);
+                    state.set('targetSpawnMiss', 1);
+                }
+            }
+        };
+
+        // ---- 限时冲刺：规则同 find，倒计时由 game 层驱动 ----
+        MODES.rush = {
+            id: 'rush',
+            label: '限时冲刺',
+            detect() { return false; },
+            init(target, topic) { state.set('targetSpawnMiss', 0); },
+            pickSpawn() { return MODES.find.pickSpawn(); },
+            getDisplayText(item) { return displayTextFor(item); },
+            shouldSkipEmoji() { return false; },
+            applyItemMetadata() {},
+            handleClick(el, item, displayText) { return MODES.find.handleClick(el, item, displayText); },
+            handleMissed(el, item) { return MODES.find.handleMissed(el, item); }
+        };
+
+        /** 拓展玩法元信息（给 UI 提示 / 随机池使用） */
+        exports.PLAY_VARIANTS = [
+            { id: 'find', name: '找一找', hint: '听一听，点出目标' },
+            { id: 'memory', name: '记忆翻翻', hint: '文字会消失，记住后点出目标' },
+            { id: 'odd', name: '火眼金睛', hint: '找出和其他不一样的那个' },
+            { id: 'rush', name: '限时冲刺', hint: '每题 6 秒，快！点出目标' }
+        ];
+        exports.isPlayVariant = function (id) {
+            return exports.PLAY_VARIANTS.some(v => v.id === id);
+        };
+        exports.getVariantMeta = function (id) {
+            return exports.PLAY_VARIANTS.find(v => v.id === id) || null;
+        };
+        exports.RUSH_SECONDS = 6;
+
         // =============== 对外 API ===============
 
         function resolveMode(topic) {
@@ -529,8 +663,47 @@
             }
             if (MODES.match.detect(topic)) return MODES.match;
             if (MODES.build.detect(topic)) return MODES.build;
+
+            // 随机玩法：仅对"找一找"类主题生效。math/pair/有序拼句已在上面返回，
+            // 这里剩下的都是 find 型主题。
+            // 纯认读类主题（字母、单词、拼音、数字）禁用变体：
+            //   memory 会把刚出现的字遮住变 ❓——认读类需要始终看得见目标文本；
+            //   odd 所有干扰同一个字——学习阶段干扰多样性很重要；
+            //   rush 6 秒倒计时——认读不是竞速，要慢慢看清。
+            const variant = state.get('playVariant');
+            const topicId = String((topic && topic.id) || '');
+            const noVariantTopics = /^(en-alphabet|en-words|en-common|zh-pinyin|zh-numbers|math)$/;
+            if (!noVariantTopics.test(topicId) && variant && variant !== 'off' && variant !== 'find') {
+                const id = variant === 'random' ? pickRandomVariantId() : variant;
+                if (id && MODES[id]) return MODES[id];
+            }
             return MODES.find;
         }
+
+        /**
+         * 每局随机一个拓展玩法。用会话内缓存保证同一局所有题目玩法一致；
+         * 由 game.startGame 调用 beginVariantSession() 刷新缓存。
+         */
+        let _sessionVariantId = null;
+        function pickRandomVariantId() {
+            if (_sessionVariantId) return _sessionVariantId;
+            const pool = exports.PLAY_VARIANTS.filter(v => v.id !== 'find');
+            const picked = pool[Math.floor(Math.random() * pool.length)];
+            _sessionVariantId = picked ? picked.id : 'find';
+            return _sessionVariantId;
+        }
+        exports.beginVariantSession = function () {
+            const variant = state.get('playVariant');
+            _sessionVariantId = null;
+            if (variant === 'random') return pickRandomVariantId();
+            return (variant && variant !== 'off') ? variant : 'find';
+        };
+        exports.currentVariantId = function () {
+            const variant = state.get('playVariant');
+            if (!variant || variant === 'off') return 'find';
+            if (variant === 'random') return _sessionVariantId || 'find';
+            return variant;
+        };
 
         /** 静态玩法注册入口：modes-static.js 借此把 static-find / static-order 并入统一注册表 */
         exports.registerMode = function (mode) {
