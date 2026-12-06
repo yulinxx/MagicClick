@@ -1865,7 +1865,10 @@ input:checked + .switch-slider:before {
 .skin-pixel .mode-hint,
 .skin-underwater .mode-hint,
 .skin-jungle .mode-hint {
-    color: var(--ink);
+    /* 不能用 var(--ink)：magic / fireworks / underwater / jungle 等皮肤的 --ink 是
+       近白色（给深色底上的大字用），落到这条白底提示条上就是白字白底、几乎读不出。
+       提示条永远压在白色胶囊上，所以固定用深色暖灰。 */
+    color: #4B3B33;
     background: rgba(255, 255, 255, 0.9);
     border: 2px solid var(--accent2);
 }
@@ -3190,8 +3193,14 @@ body { min-height: 100dvh; }
         right: calc(env(safe-area-inset-right,0px) + 8px) !important;
         bottom: calc(env(safe-area-inset-bottom,0px) + 8px) !important;
     }
-    #order-style-switch { right: calc(env(safe-area-inset-right,0px) + 8px) !important; bottom: calc(env(safe-area-inset-bottom,0px) + 56px) !important; }
+    /* --order-switch-bottom 由 js/game.js 按「级数」按钮是否显示来定：56px / 10px */
+    #order-style-switch { right: calc(env(safe-area-inset-right,0px) + 8px) !important; bottom: calc(env(safe-area-inset-bottom,0px) + var(--order-switch-bottom, 56px)) !important; }
     #level-switch { right: calc(env(safe-area-inset-right,0px) + 8px) !important; bottom: calc(env(safe-area-inset-bottom,0px) + 8px) !important; }
+
+    /* 竖屏窄屏底部只留一行浮钮：长条模式提示（.mode-hint）会跟「点击/拖拽/动态」
+       浮钮挤在同一条底部带上、还会压到 iPhone 的 Home 条上，故直接不显示。
+       玩法说明已经由顶部题面、拼句槽位面板和浮钮高亮承担，信息不丢。 */
+    .mode-hint { display: none !important; }
 
     /* 糖葫芦级数选择在窄屏不超出 */
     #level-picker-overlay { max-width: min(92vw, 260px) !important; max-height: 70dvh !important; }

@@ -525,14 +525,17 @@
             closeLevelPicker();
             ensureLevelPopStyle();
             const host = anchor || (utils.$('game-screen') || document.body);
+            // 年级级数有 10 档 + 随机，默认尺寸会超出手机一屏、随机档要滚动才看得到；
+            // 档位多时整体收紧，保证 12 个珠子连同随机档一次看全。
+            const compact = options.length > 8;
 
             // 原位置弹出（贴着「级数」按钮），不再切到屏幕中间
             const pop = document.createElement('div');
             pop.id = 'level-picker-overlay';
             pop.style.cssText = [
                 'position:absolute','bottom:calc(100% + 8px)','right:0','z-index:400',
-                'background:#fff','border-radius:18px','padding:12px 14px 14px',
-                'max-height:70vh','overflow-y:auto','box-shadow:0 12px 32px rgba(0,0,0,.25)',
+                'background:#fff','border-radius:18px',compact ? 'padding:9px 10px 10px' : 'padding:12px 14px 14px',
+                'max-height:78vh','overflow-y:auto','box-shadow:0 12px 32px rgba(0,0,0,.25)',
                 'min-width:150px','max-width:min(92vw,260px)',
                 'animation:levelPop .22s cubic-bezier(.34,1.56,.64,1)'
             ].join(';');
@@ -544,7 +547,7 @@
 
             // 糖葫芦串：竖杆 + 圆珠
             const skewer = document.createElement('div');
-            skewer.style.cssText = 'position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 0;';
+            skewer.style.cssText = `position:relative;display:flex;flex-direction:column;align-items:center;gap:${compact ? 4 : 8}px;padding:4px 0;`;
             const stick = document.createElement('div');
             stick.style.cssText = 'position:absolute;top:0;bottom:0;left:50%;width:4px;transform:translateX(-50%);background:#D9B89C;border-radius:2px;';
             skewer.appendChild(stick);
@@ -564,23 +567,27 @@
                 const active = !!targetId && current === targetId;
                 berry.textContent = opt.label;
                 berry.style.cssText = [
-                    'position:relative','z-index:1','width:96px','height:44px','border-radius:999px','cursor:pointer',
-                    'border:3px solid #fff','font-weight:800','font-size:.92rem','white-space:nowrap',
+                    'position:relative','z-index:1','width:96px',compact ? 'height:30px' : 'height:44px','border-radius:999px','cursor:pointer',
+                    compact ? 'border:2px solid #fff' : 'border:3px solid #fff',
+                    'font-weight:800',compact ? 'font-size:.78rem' : 'font-size:.92rem','white-space:nowrap',
                     'box-shadow:0 3px 8px rgba(0,0,0,.15)',
                     active ? 'background:linear-gradient(135deg,#FF9AA6,#FFB07E);color:#fff;' : 'background:#FFF3CD;color:#8C7A6D;',
-                    opt.random ? 'margin-top:6px;' : ''
+                    opt.random ? (compact ? 'margin-top:3px;' : 'margin-top:6px;') : ''
                 ].join(';');
                 berry.addEventListener('click', (e) => { e.stopPropagation(); doSwitch(opt); });
                 skewer.appendChild(berry);
             });
             pop.appendChild(skewer);
 
-            const closeBtn = document.createElement('button');
-            closeBtn.type = 'button';
-            closeBtn.textContent = '关闭';
-            closeBtn.style.cssText = 'margin-top:10px;width:100%;padding:7px;border:0;border-radius:10px;background:#F0E6DC;color:#8C7A6D;font-weight:700;cursor:pointer;';
-            closeBtn.addEventListener('click', (e) => { e.stopPropagation(); closeLevelPicker(); });
-            pop.appendChild(closeBtn);
+            // 档位多时弹层已贴近底部控件，关闭按钮会被遮住；此时点弹层外关闭即可
+            if (!compact) {
+                const closeBtn = document.createElement('button');
+                closeBtn.type = 'button';
+                closeBtn.textContent = '关闭';
+                closeBtn.style.cssText = 'margin-top:10px;width:100%;padding:7px;border:0;border-radius:10px;background:#F0E6DC;color:#8C7A6D;font-weight:700;cursor:pointer;';
+                closeBtn.addEventListener('click', (e) => { e.stopPropagation(); closeLevelPicker(); });
+                pop.appendChild(closeBtn);
+            }
 
             host.appendChild(pop);
             // 点外部关闭
@@ -693,6 +700,13 @@
             const current = isOrder ? currentOrderStyle() : (state.get('playStyle') === 'static' ? 'static' : 'dynamic');
             wrap.setAttribute('aria-label', isOrder ? '拼句呈现方式' : '泡泡呈现方式');
             wrap.dataset.switchKind = isOrder ? 'order' : 'find';
+            // 竖屏窄屏下长条模式提示已隐藏（style.css），没有「级数」按钮时就该贴底，
+            // 否则这颗浮钮会孤零零悬在离底 56px 的位置。
+            const lvlEl = utils.$('level-switch');
+            const lvlShown = !!(lvlEl && lvlEl.isConnected
+                && getComputedStyle(lvlEl).display !== 'none'
+                && lvlEl.getBoundingClientRect().height > 0);
+            wrap.style.setProperty('--order-switch-bottom', lvlShown ? '56px' : '10px');
             wrap.innerHTML = '';
             options.forEach(opt => {
                 const active = current === opt.id;
