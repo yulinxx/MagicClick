@@ -804,6 +804,56 @@ function genNumbers() {
     };
 }
 
+function genEnAlphabet() {
+    // 先读现有 alphabet 保留 word/emoji，再 cleanLevels
+    const preserved = {};
+    const dir0 = path.join(DATA, 'en');
+    if (fs.existsSync(dir0)) {
+        for (const f of ['alphabet_L01.json', 'alphabet_L02.json', 'alphabet_L03.json']) {
+            const p = path.join(dir0, f);
+            if (!fs.existsSync(p)) continue;
+            try {
+                (JSON.parse(fs.readFileSync(p, 'utf-8')).items || []).forEach(it => {
+                    const k = String(it.text || '').toUpperCase();
+                    if (!k) return;
+                    preserved[k] = preserved[k] || {};
+                    if (it.word) preserved[k].word = it.word;
+                    if (it.emoji) preserved[k].emoji = it.emoji;
+                });
+            } catch {}
+        }
+    }
+    // data.js seed fallback
+    try {
+        const seedSrc = fs.readFileSync(path.join(ROOT, 'data.js'), 'utf-8');
+        const w = new Function('window', seedSrc + ';return window;')({});
+        const seed = ((w.topicsByLanguage || {}).en || []).find(t => t.id === 'en-alphabet');
+        (seed && seed.items || []).forEach(it => {
+            const k = String(it.text || '').toUpperCase();
+            if (!k) return; preserved[k] = preserved[k] || {};
+            if (it.word) preserved[k].word = it.word;
+            if (it.emoji) preserved[k].emoji = it.emoji;
+        });
+    } catch {}
+    cleanLevels('en', 'alphabet');
+    const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+    const items = letters.map(ch => ({
+        text: ch, word: (preserved[ch] && preserved[ch].word) || '', emoji: (preserved[ch] && preserved[ch].emoji) || ''
+    }));
+    const defs = [
+        { level: 1, label: '学字母 · 小写', caseMode: 'lowercase', anchor: '小写' },
+        { level: 2, label: '学字母 · 大写', caseMode: 'uppercase', anchor: '大写' },
+        { level: 3, label: '学字母 · 随机', caseMode: 'random', anchor: '随机' }
+    ];
+    defs.forEach(def => {
+        writeJSON(`en/alphabet_L${String(def.level).padStart(2, '0')}.json`, {
+            schema: 'v1', language: 'en', topic: 'alphabet', level: def.level,
+            label: def.label, playType: 'single', caseMode: def.caseMode, items
+        });
+    });
+    return { totalItems: letters.length * defs.length, totalLevels: defs.length };
+}
+
 function genEnWords() {
     cleanLevels('en', 'words');
     const unique = dedupeBy(EN_WORDS_POOL.map(([t, zh, e]) => ({ text: t, zh: zh || '', emoji: e || '' })), x => x.text);
@@ -876,7 +926,7 @@ console.log('[6/11] 词句组合 phrases'); genPhrases();
 console.log();
 console.log('[7/11] 学数字 zh numbers'); genNumbers();
 console.log();
-console.log('[8/11] 英语单词 en words'); genEnWords();
+console.log('[8/11] 英语单词 en words'); genEnWords(); console.log('[8/11] 学字母 en alphabet'); genEnAlphabet();
 console.log();
 console.log('[9/11] 英语常用词 en common'); genEnCommon();
 console.log();

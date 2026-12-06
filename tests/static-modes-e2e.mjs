@@ -636,8 +636,8 @@ async function main() {
                         lower: m.speakTextFor({ text: 'A' }, 'a')
                     };
                 })()`);
-                check('学字母：朗读使用屏幕显示的大小写',
-                    caseSpeech.upper === 'A' && caseSpeech.lower === 'a', caseSpeech);
+                check('学字母：朗读只给字母本身（统一小写，不出 capital）',
+                    caseSpeech.upper === 'a' && caseSpeech.lower === 'a', caseSpeech);
             }
         }
 
@@ -1156,6 +1156,9 @@ async function main() {
             await new Promise(r => setTimeout(r, 450));
             const target = st.get('currentTarget');
             const targetEl = document.getElementById('target-text');
+            // 题面/朗读文本要在同一个时刻取，避免切玩法换题后读到下一题
+            const display = targetEl?.dataset.speakText;
+            const kind = targetEl?.dataset.speakKind;
             const before = App.get('audio').getSpeechLog().slice(-1)[0];
             document.getElementById('replay-btn').click();
             await new Promise(r => setTimeout(r, 80));
@@ -1167,8 +1170,7 @@ async function main() {
             const staticPressed = switchEl.querySelector('[data-play-style="static"]')?.getAttribute('aria-pressed');
             return {
                 word: target && target.word,
-                display: targetEl?.dataset.speakText,
-                kind: targetEl?.dataset.speakKind,
+                display, kind,
                 before, replay,
                 switchKind: switchEl.dataset.switchKind,
                 dynamicPressed, staticPressed,
@@ -1178,14 +1180,14 @@ async function main() {
                 homeStyleBar: !!document.getElementById('play-style-bar')
             };
         })()`);
-        // 朗读文本须与显示形态一致（显示小写 t 就读 t，不再强制大写）；a/i 仍规范为大写名
-        const shownLetter = alphabetInfo.display;
-        const expectedSpeech = /^[ai]$/i.test(shownLetter) ? shownLetter.toUpperCase() : shownLetter;
-        const onlyLetterSpeech = entry => entry && entry.text === expectedSpeech && entry.kind === 'alphabet'
+        // 朗读文本统一为小写单字母：系统 TTS 对单独大写字母会念 "capital X"
+        const isLetterSpeech = entry => !!entry && /^[a-z]$/.test(String(entry.text))
+            && entry.kind === 'alphabet'
             && entry.text.toLowerCase() !== String(alphabetInfo.word || '').toLowerCase();
-        check('学字母：自动出题与重听只读字母，不读 Apple 等例词',
-            onlyLetterSpeech(alphabetInfo.before) && onlyLetterSpeech(alphabetInfo.replay)
-            && /^[A-Za-z]$/.test(alphabetInfo.display) && alphabetInfo.kind === 'alphabet',
+        check('学字母：自动出题与重听只读字母（小写字母名，无 capital），不读 Apple 等例词',
+            isLetterSpeech(alphabetInfo.before) && isLetterSpeech(alphabetInfo.replay)
+            && /^[A-Za-z]$/.test(alphabetInfo.display) && alphabetInfo.display === alphabetInfo.display.toLowerCase()
+            && alphabetInfo.kind === 'alphabet',
             alphabetInfo);
         check('游戏内切换：字母题可切到静态点选，主页无重复开关',
             alphabetInfo.switchKind === 'find' && alphabetInfo.dynamicPressed === 'true'
@@ -1604,25 +1606,58 @@ async function main() {
           for (let i = 0; i < 4; i++) {
             const el = document.getElementById('target-text');
             const shown = el ? (el.dataset.plainText || el.textContent) : '';
-            const before = App.get('audio').getSpeechLog().length;
             App.get('game').replayTarget();
             await new Promise(r => setTimeout(r, 90));
-            out.push({ shown, spoken: App.get('audio').getSpeechLog().slice(before).map(x => x.text)[0] });
+            // 朗读日志上限 50 条，用最后一条，不能按长度切片
+            const last = App.get('audio').getSpeechLog().slice(-1)[0] || {};
+            out.push({ shown, spoken: last.text, kind: last.kind });
             App.get('game').skipCurrentTarget();
             await new Promise(r => setTimeout(r, 320));
           }
           return out;
         })()`);
-        check('字母朗读与显示大小写一致（小写不再念成大写）',
+        check('字母朗读：屏幕上大写也只听小写字母名（不出 capital）',
             letterSpeak.length > 0 && letterSpeak.every(x =>
-                x.spoken === (/^[ai]$/i.test(x.shown) ? x.shown.toUpperCase() : x.shown)), letterSpeak);
+                x.spoken === String(x.shown).toLowerCase() && x.kind === 'alphabet'), letterSpeak);
         await cdp.eval(`App.get('game').exitGame()`);
 
+        // 学字母三级：小写 / 大写 / 随机；屏幕形态随之变化，朗读始终只给字母本身
+        const alphabetLevels = await cdp.eval(`(async () => {
+          const st = App.get('state'), cfg = App.get('config');
+          st.savePref('playStyle', 'dynamic');
+          st.savePref('playVariant', 'off');
+          const levels = (cfg.LEVELS || []).filter(l => l.categoryId === 'en-alphabet')
+              .sort((a, b) => a.difficulty - b.difficulty);
+          const out = { labels: levels.map(l => l.levelName || ('第' + l.difficulty + '级')), cases: [] };
+          const topic = window.topicsByLanguage.en.find(t => t.id === 'en-alphabet');
+          for (const lv of levels) {
+            await App.get('game').enterTopic(topic, lv);
+            await new Promise(r => setTimeout(r, 420));
+            const el = document.getElementById('target-text');
+            out.cases.push({
+              level: lv.levelId,
+              shown: el ? (el.dataset.plainText || '') : '',
+              speak: el ? (el.dataset.speakText || '') : ''
+            });
+            App.get('game').exitGame();
+          }
+          return out;
+        })()`);
+        const lvCase = alphabetLevels.cases || [];
+        check('学字母三级：小写 / 大写 / 随机，屏幕按级变化且朗读只给字母',
+            JSON.stringify(alphabetLevels.labels) === JSON.stringify(['小写', '大写', '随机'])
+            && lvCase.length === 3
+            && /^[a-z]$/.test(lvCase[0].shown) && /^[A-Z]$/.test(lvCase[1].shown)
+            && /^[A-Za-z]$/.test(lvCase[2].shown)
+            && lvCase.every(c => /^[a-z]$/.test(c.speak)),
+            alphabetLevels);
+
         // 限时冲刺进度条：不与返回/暂停按钮及题面重叠
+        // 认读类主题（字母/单词/拼音/数字）已禁用变体，这里用汉字主题验证冲刺玩法
         const rushBar = await cdp.eval(`(async () => {
           App.get('state').savePref('playVariant', 'rush');
-          App.get('ui').showLanguageMenu('en');
-          await App.get('game').enterTopic(window.topicsByLanguage.en.find(t => t.id === 'en-words'));
+          App.get('ui').showLanguageMenu('zh');
+          await App.get('game').enterTopic(window.topicsByLanguage.zh.find(t => t.id === 'zh-chars'));
           await new Promise(r => setTimeout(r, 550));
           const bar = document.getElementById('rush-timer');
           if (!bar) return { bar: false };
