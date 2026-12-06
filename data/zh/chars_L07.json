@@ -287,12 +287,12 @@
           "pinyin": "ǒu ěr"
         },
         {
-          "text": "莞尔",
-          "pinyin": "wǎn ěr"
-        },
-        {
           "text": "首尔",
           "pinyin": "shǒu ěr"
+        },
+        {
+          "text": "高尔夫",
+          "pinyin": "gāo ěr fū"
         }
       ]
     },
@@ -447,28 +447,7 @@
       "pinyin": "shī",
       "meaning": "body, corpse",
       "emoji": "",
-      "words": [
-        {
-          "text": "尸体",
-          "pinyin": "shī tǐ"
-        },
-        {
-          "text": "尸首",
-          "pinyin": "shī shǒu"
-        },
-        {
-          "text": "尸骨",
-          "pinyin": "shī gǔ"
-        },
-        {
-          "text": "尸身",
-          "pinyin": "shī shēn"
-        },
-        {
-          "text": "尸骸",
-          "pinyin": "shī hái"
-        }
-      ]
+      "words": []
     },
     {
       "text": "尺",
@@ -826,10 +805,6 @@
           "pinyin": "yǎn shǐ"
         },
         {
-          "text": "屙屎",
-          "pinyin": "ē shǐ"
-        },
-        {
           "text": "耳屎",
           "pinyin": "ěr shǐ"
         },
@@ -963,24 +938,24 @@
       "emoji": "",
       "words": [
         {
-          "text": "屠杀",
-          "pinyin": "tú shā"
-        },
-        {
           "text": "屠宰",
           "pinyin": "tú zǎi"
         },
         {
-          "text": "屠戮",
-          "pinyin": "tú lù"
-        },
-        {
-          "text": "屠刀",
-          "pinyin": "tú dāo"
-        },
-        {
           "text": "屠户",
           "pinyin": "tú hù"
+        },
+        {
+          "text": "屠夫",
+          "pinyin": "tú fū"
+        },
+        {
+          "text": "屠城",
+          "pinyin": "tú chéng"
+        },
+        {
+          "text": "浮屠",
+          "pinyin": "fú tú"
         }
       ]
     },
@@ -1089,10 +1064,6 @@
         {
           "text": "巍然屹立",
           "pinyin": "wēi rán yì lì"
-        },
-        {
-          "text": "傲然屹立",
-          "pinyin": "ào rán yì lì"
         }
       ]
     },
@@ -1434,14 +1405,6 @@
         {
           "text": "冈峦",
           "pinyin": "gāng luán"
-        },
-        {
-          "text": "层峦叠嶂",
-          "pinyin": "céng luán dié zhàng"
-        },
-        {
-          "text": "重峦叠嶂",
-          "pinyin": "chóng luán dié zhàng"
         }
       ]
     },
@@ -1498,8 +1461,8 @@
           "pinyin": "fēng zhí"
         },
         {
-          "text": "峰巅",
-          "pinyin": "fēng diān"
+          "text": "高峰",
+          "pinyin": "gāo fēng"
         }
       ]
     },
@@ -1586,12 +1549,12 @@
       "emoji": "",
       "words": [
         {
-          "text": "崔嵬",
-          "pinyin": "cuī wéi"
-        },
-        {
           "text": "崔巍",
           "pinyin": "cuī wēi"
+        },
+        {
+          "text": "崔崔",
+          "pinyin": "cuī cuī"
         }
       ]
     },
@@ -1695,10 +1658,6 @@
       "emoji": "",
       "words": [
         {
-          "text": "巍峨",
-          "pinyin": "wēi é"
-        },
-        {
           "text": "巍巍",
           "pinyin": "wēi wēi"
         },
@@ -1713,6 +1672,10 @@
         {
           "text": "颤巍巍",
           "pinyin": "chàn wēi wēi"
+        },
+        {
+          "text": "巍然屹立",
+          "pinyin": "wēi rán yì lì"
         }
       ]
     },
@@ -2031,10 +1994,6 @@
       "emoji": "",
       "words": [
         {
-          "text": "巾帼",
-          "pinyin": "jīn guó"
-        },
-        {
           "text": "毛巾",
           "pinyin": "máo jīn"
         },
@@ -2049,6 +2008,10 @@
         {
           "text": "头巾",
           "pinyin": "tóu jīn"
+        },
+        {
+          "text": "纸巾",
+          "pinyin": "zhǐ jīn"
         }
       ]
     },
@@ -2240,10 +2203,6 @@
         {
           "text": "头帕",
           "pinyin": "tóu pà"
-        },
-        {
-          "text": "帕金森病",
-          "pinyin": "pà jīn sēn bìng"
         }
       ]
     },
@@ -2267,12 +2226,12 @@
           "pinyin": "tuǒ tiē"
         },
         {
-          "text": "熨帖",
-          "pinyin": "yù tiē"
-        },
-        {
           "text": "服帖",
           "pinyin": "fú tiē"
+        },
+        {
+          "text": "喜帖",
+          "pinyin": "xǐ tiē"
         }
       ]
     },
@@ -2323,10 +2282,6 @@
         {
           "text": "扫帚",
           "pinyin": "sào zhou"
-        },
-        {
-          "text": "敝帚自珍",
-          "pinyin": "bì zhǒu zì zhēn"
         },
         {
           "text": "扫帚星",
@@ -2551,10 +2506,6 @@
         {
           "text": "布幌",
           "pinyin": "bù huǎng"
-        },
-        {
-          "text": "酒幌",
-          "pinyin": "jiǔ huǎng"
         }
       ]
     },
@@ -2572,10 +2523,6 @@
         {
           "text": "幔帐",
           "pinyin": "màn zhàng"
-        },
-        {
-          "text": "帷幔",
-          "pinyin": "wéi màn"
         },
         {
           "text": "窗幔",
@@ -2877,16 +2824,16 @@
           "pinyin": "bì yòu"
         },
         {
-          "text": "庇荫",
-          "pinyin": "bì yìn"
-        },
-        {
           "text": "包庇",
           "pinyin": "bāo bì"
         },
         {
           "text": "托庇",
           "pinyin": "tuō bì"
+        },
+        {
+          "text": "庇护所",
+          "pinyin": "bì hù suǒ"
         }
       ]
     },
@@ -2958,14 +2905,6 @@
         {
           "text": "茅庐",
           "pinyin": "máo lú"
-        },
-        {
-          "text": "穹庐",
-          "pinyin": "qióng lú"
-        },
-        {
-          "text": "庐山真面目",
-          "pinyin": "lú shān zhēn miàn mù"
         },
         {
           "text": "初出茅庐",
@@ -3138,16 +3077,16 @@
           "pinyin": "fǔ dì"
         },
         {
-          "text": "府邸",
-          "pinyin": "fǔ dǐ"
-        },
-        {
           "text": "府绸",
           "pinyin": "fǔ chóu"
         },
         {
-          "text": "政府",
-          "pinyin": "zhèng fǔ"
+          "text": "首府",
+          "pinyin": "shǒu fǔ"
+        },
+        {
+          "text": "王府",
+          "pinyin": "wáng fǔ"
         }
       ]
     },
@@ -3188,10 +3127,6 @@
       "emoji": "",
       "words": [
         {
-          "text": "废物",
-          "pinyin": "fèi wù"
-        },
-        {
           "text": "废水",
           "pinyin": "fèi shuǐ"
         },
@@ -3206,6 +3141,10 @@
         {
           "text": "废旧",
           "pinyin": "fèi jiù"
+        },
+        {
+          "text": "废弃",
+          "pinyin": "fèi qì"
         }
       ]
     },
@@ -3578,10 +3517,6 @@
           "pinyin": "nòng quán"
         },
         {
-          "text": "弄鬼",
-          "pinyin": "nòng guǐ"
-        },
-        {
           "text": "玩弄",
           "pinyin": "wán nòng"
         },
@@ -3592,6 +3527,10 @@
         {
           "text": "摆弄",
           "pinyin": "bǎi nòng"
+        },
+        {
+          "text": "卖弄",
+          "pinyin": "mài nòng"
         }
       ]
     },
@@ -3893,20 +3832,20 @@
           "pinyin": "tán xìng"
         },
         {
-          "text": "弹劾",
-          "pinyin": "tán hé"
-        },
-        {
-          "text": "弹簧",
-          "pinyin": "tán huáng"
-        },
-        {
           "text": "弹琴",
           "pinyin": "tán qín"
         },
         {
           "text": "弹头",
           "pinyin": "tán tóu"
+        },
+        {
+          "text": "弹奏",
+          "pinyin": "tán zòu"
+        },
+        {
+          "text": "弹唱",
+          "pinyin": "tán chàng"
         }
       ]
     },
@@ -4059,16 +3998,16 @@
           "pinyin": "cǎi sè"
         },
         {
-          "text": "彩票",
-          "pinyin": "cǎi piào"
-        },
-        {
           "text": "彩虹",
           "pinyin": "cǎi hóng"
         },
         {
           "text": "彩旗",
           "pinyin": "cǎi qí"
+        },
+        {
+          "text": "彩灯",
+          "pinyin": "cǎi dēng"
         }
       ]
     },
@@ -5044,20 +4983,12 @@
           "pinyin": "zhēng zhēng"
         },
         {
-          "text": "怔忡",
-          "pinyin": "zhēng chōng"
-        },
-        {
           "text": "一怔",
           "pinyin": "yì zhēng"
         },
         {
           "text": "发怔",
           "pinyin": "fā zhēng"
-        },
-        {
-          "text": "愣怔",
-          "pinyin": "lèng zhēng"
         }
       ]
     },
@@ -5069,24 +5000,12 @@
       "emoji": "",
       "words": [
         {
-          "text": "恐怖",
-          "pinyin": "kǒng bù"
-        },
-        {
           "text": "可怖",
           "pinyin": "kě bù"
         },
         {
-          "text": "恐怖片",
-          "pinyin": "kǒng bù piàn"
-        },
-        {
-          "text": "恐怖主义",
-          "pinyin": "kǒng bù zhǔ yì"
-        },
-        {
-          "text": "白色恐怖",
-          "pinyin": "bái sè kǒng bù"
+          "text": "怖怖",
+          "pinyin": "bù bù"
         }
       ]
     },
@@ -5388,10 +5307,6 @@
       "emoji": "",
       "words": [
         {
-          "text": "恍惚",
-          "pinyin": "huǎng hū"
-        },
-        {
           "text": "恍然",
           "pinyin": "huǎng rán"
         },
@@ -5406,6 +5321,10 @@
         {
           "text": "恍然大悟",
           "pinyin": "huǎng rán dà wù"
+        },
+        {
+          "text": "恍如隔世",
+          "pinyin": "huǎng rú gé shì"
         }
       ]
     },
@@ -5421,10 +5340,6 @@
           "pinyin": "kǒng pà"
         },
         {
-          "text": "恐怖",
-          "pinyin": "kǒng bù"
-        },
-        {
           "text": "恐惧",
           "pinyin": "kǒng jù"
         },
@@ -5435,6 +5350,10 @@
         {
           "text": "恐龙",
           "pinyin": "kǒng lóng"
+        },
+        {
+          "text": "恐吓",
+          "pinyin": "kǒng hè"
         }
       ]
     },

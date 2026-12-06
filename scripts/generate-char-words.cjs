@@ -16,6 +16,7 @@ const fs = require('fs');
 const path = require('path');
 const { pinyin } = require('pinyin-pro');
 const EXTRA = require('./char-words-extra.cjs');
+const { isKidSafeWord, isBlocked } = require('./kid-word-filter.cjs');
 
 const ROOT = path.join(__dirname, '..');
 const DATA = path.join(ROOT, 'data');
@@ -68,7 +69,9 @@ function collectWordSources() {
     const set = new Set();
     const add = (w) => {
         const s = String(w == null ? '' : w).replace(/\s+/g, '').trim();
-        if (/^[一-龥]{2,5}$/.test(s)) set.add(s);
+        if (!/^[一-龥]{2,5}$/.test(s)) return;
+        if (isBlocked(s)) return;              // 剔除不适儿童 / 政治 / 暴力 / 生僻
+        set.add(s);
     };
 
     // 1) 高频词表（文件本身按频序排列）
@@ -147,6 +150,7 @@ function pickWords(ch, cp, candidates, extraWords) {
     const out = [];
     for (const c of scored) {
         if (seen.has(c.word)) continue;
+        if (!isKidSafeWord(c.word)) continue;   // 儿童安全 + 常用
         seen.add(c.word);
         out.push({ text: c.word, pinyin: c.wordPy.join(' ') });
         if (out.length >= MAX_WORDS) break;
@@ -223,7 +227,7 @@ function fallbackWords(ch, cp) {
         if (!py) continue;
         // 目标字在词中的读音需与字条目一致（叠词两次都要核对）
         const ok = Array.from(w).every((c, i) => c !== ch || normPy(py[i]) === normPy(cp));
-        if (ok) out.push({ text: w, pinyin: py.join(' ') });
+        if (ok && isKidSafeWord(w)) out.push({ text: w, pinyin: py.join(' ') });
     }
     return out;
 }

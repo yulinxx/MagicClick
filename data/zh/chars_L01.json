@@ -453,10 +453,6 @@
           "pinyin": "zhōng guó"
         },
         {
-          "text": "中央",
-          "pinyin": "zhōng yāng"
-        },
-        {
           "text": "中心",
           "pinyin": "zhōng xīn"
         },
@@ -467,6 +463,10 @@
         {
           "text": "中学",
           "pinyin": "zhōng xué"
+        },
+        {
+          "text": "中的",
+          "pinyin": "zhōng de"
         }
       ]
     },
@@ -639,8 +639,8 @@
           "pinyin": "niǎo shòu"
         },
         {
-          "text": "鸟瞰",
-          "pinyin": "niǎo kàn"
+          "text": "鸟雀",
+          "pinyin": "niǎo què"
         }
       ]
     },
@@ -743,10 +743,6 @@
           "pinyin": "mén kǒu"
         },
         {
-          "text": "门槛",
-          "pinyin": "mén kǎn"
-        },
-        {
           "text": "门票",
           "pinyin": "mén piào"
         },
@@ -757,6 +753,10 @@
         {
           "text": "门类",
           "pinyin": "mén lèi"
+        },
+        {
+          "text": "门路",
+          "pinyin": "mén lù"
         }
       ]
     },
@@ -1029,10 +1029,6 @@
       "emoji": "🥤",
       "words": [
         {
-          "text": "喝醉",
-          "pinyin": "hē zuì"
-        },
-        {
           "text": "吃喝",
           "pinyin": "chī hē"
         },
@@ -1047,6 +1043,10 @@
         {
           "text": "吆喝",
           "pinyin": "yāo he"
+        },
+        {
+          "text": "大吃大喝",
+          "pinyin": "dà chī dà hē"
         }
       ]
     },
@@ -1298,16 +1298,16 @@
           "pinyin": "huā qián"
         },
         {
-          "text": "花卉",
-          "pinyin": "huā huì"
-        },
-        {
           "text": "花费",
           "pinyin": "huā fèi"
         },
         {
           "text": "花生",
           "pinyin": "huā shēng"
+        },
+        {
+          "text": "花朵",
+          "pinyin": "huā duǒ"
         }
       ]
     },
@@ -1613,20 +1613,8 @@
           "pinyin": "sēn lín"
         },
         {
-          "text": "森严",
-          "pinyin": "sēn yán"
-        },
-        {
-          "text": "森森",
-          "pinyin": "sēn sēn"
-        },
-        {
-          "text": "森然",
-          "pinyin": "sēn rán"
-        },
-        {
-          "text": "阴森",
-          "pinyin": "yīn sēn"
+          "text": "森的",
+          "pinyin": "sēn de"
         }
       ]
     },
@@ -2089,8 +2077,8 @@
           "pinyin": "àn dì"
         },
         {
-          "text": "暗杀",
-          "pinyin": "àn shā"
+          "text": "暗自",
+          "pinyin": "àn zì"
         }
       ]
     },
@@ -2197,16 +2185,16 @@
           "pinyin": "huáng jīn"
         },
         {
-          "text": "黄色",
-          "pinyin": "huáng sè"
-        },
-        {
           "text": "黄昏",
           "pinyin": "huáng hūn"
         },
         {
           "text": "黄土",
           "pinyin": "huáng tǔ"
+        },
+        {
+          "text": "黄瓜",
+          "pinyin": "huáng guā"
         }
       ]
     },
@@ -2868,12 +2856,12 @@
           "pinyin": "jiǔ tiān"
         },
         {
-          "text": "九霄",
-          "pinyin": "jiǔ xiāo"
-        },
-        {
           "text": "九鼎",
           "pinyin": "jiǔ dǐng"
+        },
+        {
+          "text": "九族",
+          "pinyin": "jiǔ zú"
         }
       ]
     },
@@ -4982,10 +4970,6 @@
       "emoji": "",
       "words": [
         {
-          "text": "秒杀",
-          "pinyin": "miǎo shā"
-        },
-        {
           "text": "秒针",
           "pinyin": "miǎo zhēn"
         },
@@ -5000,6 +4984,10 @@
         {
           "text": "毫秒",
           "pinyin": "háo miǎo"
+        },
+        {
+          "text": "读秒",
+          "pinyin": "dú miǎo"
         }
       ]
     },
@@ -5272,10 +5260,6 @@
           "pinyin": "chén bào"
         },
         {
-          "text": "晨曦",
-          "pinyin": "chén xī"
-        },
-        {
           "text": "晨光",
           "pinyin": "chén guāng"
         },
@@ -5286,6 +5270,10 @@
         {
           "text": "晨风",
           "pinyin": "chén fēng"
+        },
+        {
+          "text": "晨雾",
+          "pinyin": "chén wù"
         }
       ]
     },

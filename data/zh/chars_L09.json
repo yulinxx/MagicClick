@@ -226,16 +226,16 @@
           "pinyin": "bó jī"
         },
         {
-          "text": "搏杀",
-          "pinyin": "bó shā"
-        },
-        {
           "text": "搏动",
           "pinyin": "bó dòng"
         },
         {
           "text": "搏战",
           "pinyin": "bó zhàn"
+        },
+        {
+          "text": "拼搏",
+          "pinyin": "pīn bó"
         }
       ]
     },
@@ -290,10 +290,6 @@
         {
           "text": "隔靴搔痒",
           "pinyin": "gé xuē sāo yǎng"
-        },
-        {
-          "text": "扒耳搔腮",
-          "pinyin": "bā ěr sāo sāi"
         }
       ]
     },
@@ -346,12 +342,12 @@
           "pinyin": "gǎo fǎ"
         },
         {
-          "text": "搞鬼",
-          "pinyin": "gǎo guǐ"
-        },
-        {
           "text": "搞臭",
           "pinyin": "gǎo chòu"
+        },
+        {
+          "text": "搞头",
+          "pinyin": "gǎo tóu"
         }
       ]
     },
@@ -417,16 +413,16 @@
           "pinyin": "dā pèi"
         },
         {
-          "text": "搭讪",
-          "pinyin": "dā shàn"
-        },
-        {
           "text": "搭乘",
           "pinyin": "dā chéng"
         },
         {
           "text": "搭档",
           "pinyin": "dā dàng"
+        },
+        {
+          "text": "搭车",
+          "pinyin": "dā chē"
         }
       ]
     },
@@ -541,8 +537,8 @@
           "pinyin": "yáo dòng"
         },
         {
-          "text": "摇曳",
-          "pinyin": "yáo yè"
+          "text": "摇摆",
+          "pinyin": "yáo bǎi"
         }
       ]
     },
@@ -582,10 +578,6 @@
       "meaning": "to fall, to stumble, to trip",
       "emoji": "",
       "words": [
-        {
-          "text": "摔跤",
-          "pinyin": "shuāi jiāo"
-        },
         {
           "text": "摔打",
           "pinyin": "shuāi dǎ"
@@ -682,8 +674,8 @@
           "pinyin": "mó dēng"
         },
         {
-          "text": "摩挲",
-          "pinyin": "mó suō"
+          "text": "摩丝",
+          "pinyin": "mó sī"
         }
       ]
     },
@@ -763,10 +755,6 @@
         {
           "text": "左撇子",
           "pinyin": "zuǒ piě zǐ"
-        },
-        {
-          "text": "八字没一撇",
-          "pinyin": "bā zì méi yì piě"
         }
       ]
     },
@@ -946,10 +934,6 @@
         {
           "text": "撬动",
           "pinyin": "qiào dòng"
-        },
-        {
-          "text": "撬棍",
-          "pinyin": "qiào gùn"
         },
         {
           "text": "撬杠",
@@ -1150,28 +1134,7 @@
       "pinyin": "cāo",
       "meaning": "to conduct, to manage, to run",
       "emoji": "",
-      "words": [
-        {
-          "text": "操作",
-          "pinyin": "cāo zuò"
-        },
-        {
-          "text": "操纵",
-          "pinyin": "cāo zòng"
-        },
-        {
-          "text": "操心",
-          "pinyin": "cāo xīn"
-        },
-        {
-          "text": "操场",
-          "pinyin": "cāo chǎng"
-        },
-        {
-          "text": "操练",
-          "pinyin": "cāo liàn"
-        }
-      ]
+      "words": []
     },
     {
       "text": "擎",
@@ -1295,10 +1258,6 @@
         {
           "text": "熙来攘往",
           "pinyin": "xī lái rǎng wǎng"
-        },
-        {
-          "text": "安内攘外",
-          "pinyin": "ān nèi rǎng wài"
         }
       ]
     },
@@ -1339,24 +1298,24 @@
       "emoji": "",
       "words": [
         {
-          "text": "政府",
-          "pinyin": "zhèng fǔ"
-        },
-        {
-          "text": "政治",
-          "pinyin": "zhèng zhì"
-        },
-        {
           "text": "政策",
           "pinyin": "zhèng cè"
         },
         {
-          "text": "政协",
-          "pinyin": "zhèng xié"
+          "text": "政党",
+          "pinyin": "zhèng dǎng"
         },
         {
-          "text": "政权",
-          "pinyin": "zhèng quán"
+          "text": "政务",
+          "pinyin": "zhèng wù"
+        },
+        {
+          "text": "政法",
+          "pinyin": "zhèng fǎ"
+        },
+        {
+          "text": "政绩",
+          "pinyin": "zhèng jì"
         }
       ]
     },
@@ -1724,16 +1683,16 @@
           "pinyin": "bān bó"
         },
         {
-          "text": "斑斓",
-          "pinyin": "bān lán"
-        },
-        {
           "text": "斑点",
           "pinyin": "bān diǎn"
         },
         {
           "text": "斑白",
           "pinyin": "bān bái"
+        },
+        {
+          "text": "斑马",
+          "pinyin": "bān mǎ"
         }
       ]
     },
@@ -1753,16 +1712,16 @@
           "pinyin": "dòu zhì"
         },
         {
-          "text": "斗殴",
-          "pinyin": "dòu ōu"
-        },
-        {
           "text": "斗士",
           "pinyin": "dòu shì"
         },
         {
           "text": "斗牛",
           "pinyin": "dòu niú"
+        },
+        {
+          "text": "斗鸡",
+          "pinyin": "dòu jī"
         }
       ]
     },
@@ -1834,10 +1793,6 @@
         {
           "text": "斟酌",
           "pinyin": "zhēn zhuó"
-        },
-        {
-          "text": "斟酒",
-          "pinyin": "zhēn jiǔ"
         },
         {
           "text": "自斟",
@@ -1981,16 +1936,16 @@
           "pinyin": "wǎ sī"
         },
         {
-          "text": "螽斯",
-          "pinyin": "zhōng sī"
-        },
-        {
           "text": "俄罗斯",
           "pinyin": "é luó sī"
         },
         {
           "text": "莫斯科",
           "pinyin": "mò sī kē"
+        },
+        {
+          "text": "奥斯卡",
+          "pinyin": "ào sī kǎ"
         }
       ]
     },
@@ -2346,16 +2301,16 @@
           "pinyin": "hàn qíng"
         },
         {
-          "text": "旱烟",
-          "pinyin": "hàn yān"
-        },
-        {
           "text": "旱地",
           "pinyin": "hàn dì"
         },
         {
           "text": "旱作",
           "pinyin": "hàn zuò"
+        },
+        {
+          "text": "旱区",
+          "pinyin": "hàn qū"
         }
       ]
     },
@@ -2624,16 +2579,16 @@
           "pinyin": "yú mèi"
         },
         {
-          "text": "暧昧",
-          "pinyin": "ài mèi"
-        },
-        {
           "text": "冒昧",
           "pinyin": "mào mèi"
         },
         {
           "text": "蒙昧",
           "pinyin": "méng mèi"
+        },
+        {
+          "text": "昧良心",
+          "pinyin": "mèi liáng xīn"
         }
       ]
     },
@@ -2680,10 +2635,6 @@
         {
           "text": "亲昵",
           "pinyin": "qīn nì"
-        },
-        {
-          "text": "狎昵",
-          "pinyin": "xiá nì"
         }
       ]
     },
@@ -2861,20 +2812,20 @@
           "pinyin": "yūn dǎo"
         },
         {
-          "text": "晕厥",
-          "pinyin": "yūn jué"
-        },
-        {
           "text": "晕机",
           "pinyin": "yūn jī"
         },
         {
-          "text": "晕血",
-          "pinyin": "yūn xuè"
-        },
-        {
           "text": "晕针",
           "pinyin": "yūn zhēn"
+        },
+        {
+          "text": "头晕",
+          "pinyin": "tóu yūn"
+        },
+        {
+          "text": "发晕",
+          "pinyin": "fā yūn"
         }
       ]
     },
@@ -3205,12 +3156,12 @@
           "pinyin": "mù nián"
         },
         {
-          "text": "暮霭",
-          "pinyin": "mù ǎi"
-        },
-        {
           "text": "暮气",
           "pinyin": "mù qì"
+        },
+        {
+          "text": "暮秋",
+          "pinyin": "mù qiū"
         }
       ]
     },
@@ -3430,10 +3381,6 @@
       "emoji": "",
       "words": [
         {
-          "text": "朝鲜",
-          "pinyin": "cháo xiān"
-        },
-        {
           "text": "朝廷",
           "pinyin": "cháo tíng"
         },
@@ -3448,6 +3395,10 @@
         {
           "text": "朝野",
           "pinyin": "cháo yě"
+        },
+        {
+          "text": "朝日",
+          "pinyin": "cháo rì"
         }
       ]
     },
@@ -3677,28 +3628,7 @@
       "pinyin": "shā",
       "meaning": "to kill, to murder, to slaughter; to hurt",
       "emoji": "",
-      "words": [
-        {
-          "text": "杀害",
-          "pinyin": "shā hài"
-        },
-        {
-          "text": "杀跌",
-          "pinyin": "shā diē"
-        },
-        {
-          "text": "杀手",
-          "pinyin": "shā shǒu"
-        },
-        {
-          "text": "杀伤",
-          "pinyin": "shā shāng"
-        },
-        {
-          "text": "杀毒",
-          "pinyin": "shā dú"
-        }
-      ]
+      "words": []
     },
     {
       "text": "权",
@@ -4135,12 +4065,12 @@
           "pinyin": "bēi zhǎn"
         },
         {
-          "text": "酒杯",
-          "pinyin": "jiǔ bēi"
-        },
-        {
           "text": "茶杯",
           "pinyin": "chá bēi"
+        },
+        {
+          "text": "纸杯",
+          "pinyin": "zhǐ bēi"
         }
       ]
     },
@@ -4255,8 +4185,8 @@
           "pinyin": "wǎng fèi"
         },
         {
-          "text": "枉杀",
-          "pinyin": "wǎng shā"
+          "text": "枉自",
+          "pinyin": "wǎng zì"
         }
       ]
     },
@@ -4390,10 +4320,6 @@
         {
           "text": "中枢神经",
           "pinyin": "zhōng shū shén jīng"
-        },
-        {
-          "text": "户枢不蠹",
-          "pinyin": "hù shū bú dù"
         }
       ]
     },
@@ -4432,28 +4358,7 @@
       "pinyin": "qiāng",
       "meaning": "gun, rife; lance, spear",
       "emoji": "",
-      "words": [
-        {
-          "text": "枪声",
-          "pinyin": "qiāng shēng"
-        },
-        {
-          "text": "枪支",
-          "pinyin": "qiāng zhī"
-        },
-        {
-          "text": "枪毙",
-          "pinyin": "qiāng bì"
-        },
-        {
-          "text": "枪口",
-          "pinyin": "qiāng kǒu"
-        },
-        {
-          "text": "枪击",
-          "pinyin": "qiāng jī"
-        }
-      ]
+      "words": []
     },
     {
       "text": "枫",
@@ -4671,10 +4576,6 @@
           "pinyin": "qī yuán"
         },
         {
-          "text": "柒佰",
-          "pinyin": "qī bǎi"
-        },
-        {
           "text": "柒月",
           "pinyin": "qī yuè"
         }
@@ -4829,8 +4730,8 @@
           "pinyin": "qǐng jiǎn"
         },
         {
-          "text": "柬埔寨",
-          "pinyin": "jiǎn pǔ zhài"
+          "text": "柬柬",
+          "pinyin": "jiǎn jiǎn"
         }
       ]
     },
@@ -4916,8 +4817,8 @@
           "pinyin": "chái huǒ"
         },
         {
-          "text": "柴刀",
-          "pinyin": "chái dāo"
+          "text": "柴垛",
+          "pinyin": "chái duò"
         }
       ]
     },
@@ -5124,12 +5025,12 @@
           "pinyin": "shuān jì"
         },
         {
-          "text": "血栓",
-          "pinyin": "xuè shuān"
-        },
-        {
           "text": "螺栓",
           "pinyin": "luó shuān"
+        },
+        {
+          "text": "木栓",
+          "pinyin": "mù shuān"
         }
       ]
     },

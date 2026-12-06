@@ -195,6 +195,73 @@
                 });
             }
 
+            // 底部模式/速度按钮区域
+            const modeBar = document.getElementById('mode-speed-bar');
+            const modePanel = document.getElementById('mode-panel');
+            const speedPanel = document.getElementById('speed-panel');
+            const modeBtns = modeBar ? modeBar.querySelectorAll('.btn') : [];
+            const modeOpts = modePanel ? modePanel.querySelectorAll('.mode-option') : [];
+            const speedOpts = speedPanel ? speedPanel.querySelectorAll('.speed-option') : [];
+
+            // 模式按钮：切换动态/静态并显示面板
+            if (modeBtns.length > 0) {
+                modeBtns.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        // 更新按钮选中状态
+                        modeBtns.forEach(b => b.classList.remove('selected'));
+                        btn.classList.add('selected');
+                        const mode = btn.getAttribute('data-mode');
+                        // 保存偏好并同步游戏内模式
+                        try { state.savePref('playStyle', mode === 'dynamic' ? 'dynamic' : 'static'); } catch (err) { console.error(err); }
+                        // 更新游戏内模式标识
+                        if (App.get('game') && typeof App.get('game').setCurrentMode === 'function') {
+                            App.get('game').setCurrentMode(mode);
+                        }
+                        // 切换显示的面板
+                        const targetPanel = modePanel; // mode-panel always shows mode options
+                        const speedTargetPanel = speedPanel;
+                        // 隐藏速度面板（仅在点速度按钮时显示）
+                        if (speedTargetPanel) speedTargetPanel.classList.remove('show');
+                        // 显示模式面板
+                        if (targetPanel) targetPanel.classList.add('show');
+                    });
+                });
+            }
+
+            // 模式面板选项：选择具体的玩法
+            if (modeOpts.length > 0) {
+                modeOpts.forEach(opt => {
+                    opt.addEventListener('click', () => {
+                        modeOpts.forEach(o => o.classList.remove('selected'));
+                        opt.classList.add('selected');
+                        const target = opt.getAttribute('data-target');
+                        // 关闭模式面板
+                        if (modePanel) modePanel.classList.remove('show');
+                        // 这里可以根据 target 触发相应的游戏模式切换
+                        // 暂时只记录选择，实际玩法切换由 game.js 处理
+                        console.log('Selected mode:', target);
+                    });
+                });
+            }
+
+            // 速度按钮：选择等级
+            if (speedOpts.length > 0) {
+                speedOpts.forEach(opt => {
+                    opt.addEventListener('click', () => {
+                        speedOpts.forEach(o => o.classList.remove('selected'));
+                        opt.classList.add('selected');
+                        const level = opt.getAttribute('data-level');
+                        // 关闭速度面板
+                        if (speedPanel) speedPanel.classList.remove('show');
+                        // 保存速度级别偏好
+                        try { state.savePref('speedLevel', Number(level)); } catch (err) { console.error(err); }
+                        // 更新速度面板显示
+                        if (speedOpts[0]) speedOpts[0].textContent = level + ' 级';
+                        console.log('Selected speed level:', level);
+                    });
+                });
+            }
+
             // 辅助显示开关：学单词中文释义 / 中文拼音
             const bindAuxToggle = (id, key) => {
                 const el = document.getElementById(id);

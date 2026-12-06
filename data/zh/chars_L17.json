@@ -224,28 +224,7 @@
       "pinyin": "jiǔ",
       "meaning": "wine, spirits, liquor, alcohol",
       "emoji": "",
-      "words": [
-        {
-          "text": "酒店",
-          "pinyin": "jiǔ diàn"
-        },
-        {
-          "text": "酒杯",
-          "pinyin": "jiǔ bēi"
-        },
-        {
-          "text": "酒吧",
-          "pinyin": "jiǔ bā"
-        },
-        {
-          "text": "酒精",
-          "pinyin": "jiǔ jīng"
-        },
-        {
-          "text": "酒驾",
-          "pinyin": "jiǔ jià"
-        }
-      ]
+      "words": []
     },
     {
       "text": "酗",
@@ -255,12 +234,12 @@
       "emoji": "",
       "words": [
         {
-          "text": "酗酒",
-          "pinyin": "xù jiǔ"
-        },
-        {
           "text": "酗酗",
           "pinyin": "xù xù"
+        },
+        {
+          "text": "酗的",
+          "pinyin": "xù de"
         }
       ]
     },
@@ -305,8 +284,8 @@
           "pinyin": "hān yǐn"
         },
         {
-          "text": "酣醉",
-          "pinyin": "hān zuì"
+          "text": "酣梦",
+          "pinyin": "hān mèng"
         }
       ]
     },
@@ -316,28 +295,7 @@
       "pinyin": "sū",
       "meaning": "butter; crispy, flaky; fluffy, light",
       "emoji": "",
-      "words": [
-        {
-          "text": "酥油",
-          "pinyin": "sū yóu"
-        },
-        {
-          "text": "酥软",
-          "pinyin": "sū ruǎn"
-        },
-        {
-          "text": "酥脆",
-          "pinyin": "sū cuì"
-        },
-        {
-          "text": "酥麻",
-          "pinyin": "sū má"
-        },
-        {
-          "text": "酥糖",
-          "pinyin": "sū táng"
-        }
-      ]
+      "words": []
     },
     {
       "text": "酪",
@@ -463,16 +421,16 @@
           "pinyin": "chún xiāng"
         },
         {
-          "text": "醇酒",
-          "pinyin": "chún jiǔ"
-        },
-        {
           "text": "醇美",
           "pinyin": "chún měi"
         },
         {
           "text": "醇和",
           "pinyin": "chún hé"
+        },
+        {
+          "text": "醇正",
+          "pinyin": "chún zhèng"
         }
       ]
     },
@@ -482,28 +440,7 @@
       "pinyin": "zuì",
       "meaning": "intoxicated, drunk; addicted",
       "emoji": "",
-      "words": [
-        {
-          "text": "醉驾",
-          "pinyin": "zuì jià"
-        },
-        {
-          "text": "醉意",
-          "pinyin": "zuì yì"
-        },
-        {
-          "text": "醉心",
-          "pinyin": "zuì xīn"
-        },
-        {
-          "text": "醉酒",
-          "pinyin": "zuì jiǔ"
-        },
-        {
-          "text": "醉汉",
-          "pinyin": "zuì hàn"
-        }
-      ]
+      "words": []
     },
     {
       "text": "醋",
@@ -550,16 +487,16 @@
           "pinyin": "xǐng wù"
         },
         {
-          "text": "醒酒",
-          "pinyin": "xǐng jiǔ"
-        },
-        {
           "text": "醒脑",
           "pinyin": "xǐng nǎo"
         },
         {
           "text": "醒木",
           "pinyin": "xǐng mù"
+        },
+        {
+          "text": "清醒",
+          "pinyin": "qīng xǐng"
         }
       ]
     },
@@ -1011,10 +948,6 @@
           "pinyin": "qiān jūn yì fā"
         },
         {
-          "text": "雷霆万钧",
-          "pinyin": "léi tíng wàn jūn"
-        },
-        {
           "text": "一发千钧",
           "pinyin": "yì fā qiān jūn"
         }
@@ -1290,16 +1223,12 @@
       "emoji": "",
       "words": [
         {
-          "text": "锒铛",
-          "pinyin": "láng dāng"
-        },
-        {
           "text": "铃铛",
           "pinyin": "líng dang"
         },
         {
-          "text": "锒铛入狱",
-          "pinyin": "láng dāng rù yù"
+          "text": "铛铛",
+          "pinyin": "dāng dāng"
         }
       ]
     },
@@ -1310,10 +1239,6 @@
       "meaning": "aluminum",
       "emoji": "",
       "words": [
-        {
-          "text": "铝箔",
-          "pinyin": "lǚ bó"
-        },
         {
           "text": "铝锅",
           "pinyin": "lǚ guō"
@@ -1332,12 +1257,12 @@
       "emoji": "",
       "words": [
         {
-          "text": "铡刀",
-          "pinyin": "zhá dāo"
-        },
-        {
           "text": "铡草",
           "pinyin": "zhá cǎo"
+        },
+        {
+          "text": "铡铡",
+          "pinyin": "zhá zhá"
         }
       ]
     },
@@ -1351,10 +1276,6 @@
         {
           "text": "铣铁",
           "pinyin": "xiǎn tiě"
-        },
-        {
-          "text": "铣刀",
-          "pinyin": "xiǎn dāo"
         },
         {
           "text": "铣工",
@@ -1660,10 +1581,6 @@
       "emoji": "",
       "words": [
         {
-          "text": "锉刀",
-          "pinyin": "cuò dāo"
-        },
-        {
           "text": "锉磨",
           "pinyin": "cuò mó"
         },
@@ -1822,10 +1739,6 @@
           "pinyin": "xī kuàng"
         },
         {
-          "text": "锡箔",
-          "pinyin": "xī bó"
-        },
-        {
           "text": "锡纸",
           "pinyin": "xī zhǐ"
         },
@@ -1836,6 +1749,10 @@
         {
           "text": "锡器",
           "pinyin": "xī qì"
+        },
+        {
+          "text": "焊锡",
+          "pinyin": "hàn xī"
         }
       ]
     },
@@ -2138,10 +2055,6 @@
           "pinyin": "dù xīn"
         },
         {
-          "text": "镀铬",
-          "pinyin": "dù gè"
-        },
-        {
           "text": "镀层",
           "pinyin": "dù céng"
         },
@@ -2276,12 +2189,12 @@
       "emoji": "",
       "words": [
         {
-          "text": "镰刀",
-          "pinyin": "lián dāo"
-        },
-        {
           "text": "开镰",
           "pinyin": "kāi lián"
+        },
+        {
+          "text": "镰镰",
+          "pinyin": "lián lián"
         }
       ]
     },
@@ -2488,16 +2401,16 @@
           "pinyin": "zhá kǒu"
         },
         {
-          "text": "闸刀",
-          "pinyin": "zhá dāo"
-        },
-        {
           "text": "船闸",
           "pinyin": "chuán zhá"
         },
         {
           "text": "开闸",
           "pinyin": "kāi zhá"
+        },
+        {
+          "text": "水闸",
+          "pinyin": "shuǐ zhá"
         }
       ]
     },
@@ -3339,10 +3252,6 @@
           "pinyin": "táo cí"
         },
         {
-          "text": "陶醉",
-          "pinyin": "táo zuì"
-        },
-        {
           "text": "陶冶",
           "pinyin": "táo yě"
         },
@@ -3353,6 +3262,10 @@
         {
           "text": "陶艺",
           "pinyin": "táo yì"
+        },
+        {
+          "text": "陶然",
+          "pinyin": "táo rán"
         }
       ]
     },
@@ -3403,10 +3316,6 @@
         {
           "text": "向隅而泣",
           "pinyin": "xiàng yú ér qì"
-        },
-        {
-          "text": "安于一隅",
-          "pinyin": "ān yú yì yú"
         }
       ]
     },
@@ -3517,12 +3426,12 @@
           "pinyin": "gé jué"
         },
         {
-          "text": "隔阂",
-          "pinyin": "gé hé"
-        },
-        {
           "text": "隔膜",
           "pinyin": "gé mó"
+        },
+        {
+          "text": "隔开",
+          "pinyin": "gé kāi"
         }
       ]
     },
@@ -3820,16 +3729,16 @@
           "pinyin": "cí xìng"
         },
         {
-          "text": "雌蕊",
-          "pinyin": "cí ruǐ"
-        },
-        {
           "text": "雌蜂",
           "pinyin": "cí fēng"
         },
         {
           "text": "雌花",
           "pinyin": "cí huā"
+        },
+        {
+          "text": "信口雌黄",
+          "pinyin": "xìn kǒu cí huáng"
         }
       ]
     },
@@ -3970,24 +3879,24 @@
       "emoji": "",
       "words": [
         {
-          "text": "雾霾",
-          "pinyin": "wù mái"
-        },
-        {
           "text": "雾气",
           "pinyin": "wù qì"
         },
         {
-          "text": "雾霭",
-          "pinyin": "wù ǎi"
-        },
-        {
-          "text": "雾凇",
-          "pinyin": "wù sōng"
-        },
-        {
           "text": "雾化",
           "pinyin": "wù huà"
+        },
+        {
+          "text": "云雾",
+          "pinyin": "yún wù"
+        },
+        {
+          "text": "迷雾",
+          "pinyin": "mí wù"
+        },
+        {
+          "text": "浓雾",
+          "pinyin": "nóng wù"
         }
       ]
     },
@@ -4040,12 +3949,12 @@
           "pinyin": "zhèn hàn"
         },
         {
-          "text": "震慑",
-          "pinyin": "zhèn shè"
-        },
-        {
           "text": "震荡",
           "pinyin": "zhèn dàng"
+        },
+        {
+          "text": "震颤",
+          "pinyin": "zhèn chàn"
         }
       ]
     },
@@ -4281,8 +4190,8 @@
           "pinyin": "jìng luàn"
         },
         {
-          "text": "绥靖",
-          "pinyin": "suí jìng"
+          "text": "靖靖",
+          "pinyin": "jìng jìng"
         }
       ]
     },
@@ -4381,10 +4290,6 @@
       "emoji": "",
       "words": [
         {
-          "text": "革命",
-          "pinyin": "gé mìng"
-        },
-        {
           "text": "革新",
           "pinyin": "gé xīn"
         },
@@ -4399,6 +4304,10 @@
         {
           "text": "革职",
           "pinyin": "gé zhí"
+        },
+        {
+          "text": "改革",
+          "pinyin": "gǎi gé"
         }
       ]
     },
@@ -4530,8 +4439,8 @@
           "pinyin": "jū gōng"
         },
         {
-          "text": "鞠躬尽瘁",
-          "pinyin": "jū gōng jìn cuì"
+          "text": "鞠鞠",
+          "pinyin": "jū jū"
         }
       ]
     },
@@ -4543,10 +4452,6 @@
       "emoji": "",
       "words": [
         {
-          "text": "鞭炮",
-          "pinyin": "biān pào"
-        },
-        {
           "text": "鞭子",
           "pinyin": "biān zǐ"
         },
@@ -4555,12 +4460,16 @@
           "pinyin": "biān cè"
         },
         {
-          "text": "鞭挞",
-          "pinyin": "biān tà"
-        },
-        {
           "text": "鞭打",
           "pinyin": "biān dǎ"
+        },
+        {
+          "text": "鞭梢",
+          "pinyin": "biān shāo"
+        },
+        {
+          "text": "皮鞭",
+          "pinyin": "pí biān"
         }
       ]
     },
@@ -4821,16 +4730,16 @@
           "pinyin": "xū yào"
         },
         {
-          "text": "须臾",
-          "pinyin": "xū yú"
-        },
-        {
           "text": "须眉",
           "pinyin": "xū méi"
         },
         {
           "text": "须发",
           "pinyin": "xū fà"
+        },
+        {
+          "text": "须生",
+          "pinyin": "xū shēng"
         }
       ]
     },
@@ -5307,16 +5216,16 @@
           "pinyin": "diān bǒ"
         },
         {
-          "text": "颠覆",
-          "pinyin": "diān fù"
-        },
-        {
           "text": "颠茄",
           "pinyin": "diān qié"
         },
         {
           "text": "颠倒黑白",
           "pinyin": "diān dǎo hēi bái"
+        },
+        {
+          "text": "颠扑不破",
+          "pinyin": "diān pū bú pò"
         }
       ]
     },

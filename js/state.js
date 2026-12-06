@@ -35,6 +35,9 @@
             // 辅助信息：学单词泡泡显示中文释义；中文词条显示拼音。均可关闭。
             showWordZh: { type: 'boolean', default: true, storage: 'funnytype_show_word_zh' },
             showPinyin: { type: 'boolean', default: true, storage: 'funnytype_show_pinyin' },
+            // 是否在数学题中语音报出答案（包含"等于几"等提示）
+            // false 时仅报算式本身，不报"等于几"等冗长提示，减少干扰
+            speakAnswer: { type: 'boolean', default: true, storage: 'funnytype_speak_answer' },
 
             // ===== 运行时状态（每次 startGame 重置）=====
             language: { type: 'string', default: null },
@@ -52,7 +55,7 @@
             flyingElements: { type: 'array', default: [] },
             globalFlyingCounter: { type: 'number', default: 0 },
             currentSkin: { type: 'string', default: null },
-            currentMode: { type: 'string', default: 'find', enum: ['find', 'build', 'match', 'static-find', 'static-order', 'math', 'basic', 'phrase', 'pair', 'fighter', 'memory', 'odd', 'rush'] },
+            currentMode: { type: 'string', default: 'find', enum: ['find', 'build', 'match', 'static-find', 'static-order', 'math', 'basic', 'phrase', 'pair', 'fighter', 'memory', 'odd', 'rush', 'pair-word'] },
             fighterMode: { type: 'boolean', default: false },
             phraseChars: { type: 'array', default: [] },
             phrasePinyins: { type: 'array', default: [] },
@@ -173,7 +176,7 @@
                 'coins', 'itemCount', 'speedLevel', 'fontScaleValue',
                 'emojiScaleValue', 'voiceProfile', 'voiceZhName', 'voiceEnName',
                 'tradMode', 'showHintAlways', 'playStyle',
-                'staticOrderStyle', 'orderedStyle', 'playVariant', 'showWordZh', 'showPinyin',
+                'staticOrderStyle', 'orderedStyle', 'playVariant', 'showWordZh', 'showPinyin', 'speakAnswer',
                 'language', 'currentTopic', 'currentSkin', 'fighterMode',
                 // v2.0/P1：关卡进度 / 易错词应跨局保留
                 'levelStars', 'levelBest', 'levelCleared', 'easyWords',

@@ -113,12 +113,12 @@
           "pinyin": "huì tǔ"
         },
         {
-          "text": "秽亵",
-          "pinyin": "huì xiè"
-        },
-        {
           "text": "秽闻",
           "pinyin": "huì wén"
+        },
+        {
+          "text": "秽行",
+          "pinyin": "huì xíng"
         }
       ]
     },
@@ -250,8 +250,8 @@
           "pinyin": "chóu mì"
         },
         {
-          "text": "黏稠",
-          "pinyin": "nián chóu"
+          "text": "稠稠",
+          "pinyin": "chóu chóu"
         }
       ]
     },
@@ -321,10 +321,6 @@
       "emoji": "",
       "words": [
         {
-          "text": "稼穑",
-          "pinyin": "jià sè"
-        },
-        {
           "text": "庄稼",
           "pinyin": "zhuāng jia"
         },
@@ -339,6 +335,10 @@
         {
           "text": "庄稼汉",
           "pinyin": "zhuāng jia hàn"
+        },
+        {
+          "text": "庄稼院",
+          "pinyin": "zhuāng jia yuàn"
         }
       ]
     },
@@ -777,12 +777,12 @@
           "pinyin": "bīng jiào"
         },
         {
-          "text": "酒窖",
-          "pinyin": "jiǔ jiào"
-        },
-        {
           "text": "老窖",
           "pinyin": "lǎo jiào"
+        },
+        {
+          "text": "菜窖",
+          "pinyin": "cài jiào"
         }
       ]
     },
@@ -1192,8 +1192,8 @@
           "pinyin": "duān zuò"
         },
         {
-          "text": "端倪",
-          "pinyin": "duān ní"
+          "text": "端午",
+          "pinyin": "duān wǔ"
         }
       ]
     },
@@ -1409,16 +1409,16 @@
           "pinyin": "bèn zhòng"
         },
         {
-          "text": "笨蛋",
-          "pinyin": "bèn dàn"
-        },
-        {
           "text": "笨伯",
           "pinyin": "bèn bó"
         },
         {
           "text": "愚笨",
           "pinyin": "yú bèn"
+        },
+        {
+          "text": "蠢笨",
+          "pinyin": "chǔn bèn"
         }
       ]
     },
@@ -1853,10 +1853,6 @@
       "emoji": "",
       "words": [
         {
-          "text": "筲箕",
-          "pinyin": "shāo jī"
-        },
-        {
           "text": "斗箕",
           "pinyin": "dòu jī"
         },
@@ -1936,10 +1932,6 @@
           "pinyin": "luó kuāng"
         },
         {
-          "text": "笸箩",
-          "pinyin": "pǒ luó"
-        },
-        {
           "text": "簸箩",
           "pinyin": "bò luó"
         }
@@ -1986,8 +1978,8 @@
           "pinyin": "jiàn lóu"
         },
         {
-          "text": "箭镞",
-          "pinyin": "jiàn zú"
+          "text": "火箭",
+          "pinyin": "huǒ jiàn"
         }
       ]
     },
@@ -2067,10 +2059,6 @@
         {
           "text": "油篓",
           "pinyin": "yóu lǒu"
-        },
-        {
-          "text": "篾篓",
-          "pinyin": "miè lǒu"
         },
         {
           "text": "字纸篓",
@@ -2161,10 +2149,6 @@
           "pinyin": "lí bā"
         },
         {
-          "text": "藩篱",
-          "pinyin": "fān lí"
-        },
-        {
           "text": "竹篱",
           "pinyin": "zhú lí"
         },
@@ -2173,8 +2157,12 @@
           "pinyin": "fán lí"
         },
         {
-          "text": "笊篱",
-          "pinyin": "zhào lí"
+          "text": "绿篱",
+          "pinyin": "lǜ lí"
+        },
+        {
+          "text": "寄人篱下",
+          "pinyin": "jì rén lí xià"
         }
       ]
     },
@@ -2331,16 +2319,16 @@
           "pinyin": "mǐ fěn"
         },
         {
-          "text": "米酒",
-          "pinyin": "mǐ jiǔ"
-        },
-        {
           "text": "米面",
           "pinyin": "mǐ miàn"
         },
         {
           "text": "米汤",
           "pinyin": "mǐ tāng"
+        },
+        {
+          "text": "米色",
+          "pinyin": "mǐ sè"
         }
       ]
     },
@@ -2495,10 +2483,6 @@
         {
           "text": "粟子",
           "pinyin": "sù zǐ"
-        },
-        {
-          "text": "罂粟",
-          "pinyin": "yīng sù"
         },
         {
           "text": "沧海一粟",
@@ -2709,16 +2693,16 @@
           "pinyin": "hú kǒu"
         },
         {
-          "text": "裱糊",
-          "pinyin": "biǎo hú"
-        },
-        {
-          "text": "黏糊",
-          "pinyin": "nián hú"
-        },
-        {
           "text": "烂糊",
           "pinyin": "làn hú"
+        },
+        {
+          "text": "糊涂虫",
+          "pinyin": "hú tu chóng"
+        },
+        {
+          "text": "糊涂账",
+          "pinyin": "hú tu zhàng"
         }
       ]
     },
@@ -2834,16 +2818,16 @@
           "pinyin": "zāo tà"
         },
         {
-          "text": "糟粕",
-          "pinyin": "zāo pò"
-        },
-        {
           "text": "糟践",
           "pinyin": "zāo jiàn"
         },
         {
           "text": "糟糠",
           "pinyin": "zāo kāng"
+        },
+        {
+          "text": "糟心",
+          "pinyin": "zāo xīn"
         }
       ]
     },
@@ -3079,8 +3063,8 @@
           "pinyin": "xù dao"
         },
         {
-          "text": "絮聒",
-          "pinyin": "xù guō"
+          "text": "絮烦",
+          "pinyin": "xù fán"
         }
       ]
     },
@@ -3473,8 +3457,8 @@
           "pinyin": "zhǐ bì"
         },
         {
-          "text": "纸烟",
-          "pinyin": "zhǐ yān"
+          "text": "纸片",
+          "pinyin": "zhǐ piàn"
         }
       ]
     },
@@ -3701,8 +3685,8 @@
           "pinyin": "bàn ér"
         },
         {
-          "text": "羁绊",
-          "pinyin": "jī bàn"
+          "text": "绊脚石",
+          "pinyin": "bàn jiǎo shí"
         }
       ]
     },
@@ -3728,10 +3712,6 @@
         {
           "text": "介绍人",
           "pinyin": "jiè shào rén"
-        },
-        {
-          "text": "婚姻介绍所",
-          "pinyin": "hūn yīn jiè shào suǒ"
         }
       ]
     },
@@ -3950,16 +3930,16 @@
           "pinyin": "jué wàng"
         },
         {
-          "text": "绝杀",
-          "pinyin": "jué shā"
-        },
-        {
           "text": "绝非",
           "pinyin": "jué fēi"
         },
         {
           "text": "绝迹",
           "pinyin": "jué jì"
+        },
+        {
+          "text": "绝活",
+          "pinyin": "jué huó"
         }
       ]
     },
@@ -3983,12 +3963,12 @@
           "pinyin": "jiǎo sǐ"
         },
         {
-          "text": "绞杀",
-          "pinyin": "jiǎo shā"
-        },
-        {
           "text": "绞刑",
           "pinyin": "jiǎo xíng"
+        },
+        {
+          "text": "绞索",
+          "pinyin": "jiǎo suǒ"
         }
       ]
     },
@@ -4348,10 +4328,6 @@
           "pinyin": "chóu duàn"
         },
         {
-          "text": "绸缪",
-          "pinyin": "chóu móu"
-        },
-        {
           "text": "绸子",
           "pinyin": "chóu zǐ"
         },
@@ -4362,6 +4338,10 @@
         {
           "text": "彩绸",
           "pinyin": "cǎi chóu"
+        },
+        {
+          "text": "纺绸",
+          "pinyin": "fǎng chóu"
         }
       ]
     },
@@ -4605,8 +4585,8 @@
           "pinyin": "qiān sī wàn lǚ"
         },
         {
-          "text": "筚路蓝缕",
-          "pinyin": "bì lù lán lǚ"
+          "text": "不绝如缕",
+          "pinyin": "bù jué rú lǚ"
         }
       ]
     },
@@ -4757,10 +4737,6 @@
         {
           "text": "长缨",
           "pinyin": "cháng yīng"
-        },
-        {
-          "text": "红缨枪",
-          "pinyin": "hóng yīng qiāng"
         }
       ]
     },
@@ -5050,16 +5026,16 @@
           "pinyin": "bà miǎn"
         },
         {
-          "text": "罢工",
-          "pinyin": "bà gōng"
-        },
-        {
           "text": "罢休",
           "pinyin": "bà xiū"
         },
         {
           "text": "罢官",
           "pinyin": "bà guān"
+        },
+        {
+          "text": "罢手",
+          "pinyin": "bà shǒu"
         }
       ]
     },
@@ -5195,16 +5171,16 @@
           "pinyin": "yáng juàn"
         },
         {
-          "text": "羊倌",
-          "pinyin": "yáng guān"
-        },
-        {
           "text": "羊水",
           "pinyin": "yáng shuǐ"
         },
         {
           "text": "羊奶",
           "pinyin": "yáng nǎi"
+        },
+        {
+          "text": "羊毫",
+          "pinyin": "yáng háo"
         }
       ]
     },
@@ -5469,16 +5445,16 @@
           "pinyin": "fēi xiáng"
         },
         {
-          "text": "翱翔",
-          "pinyin": "áo xiáng"
-        },
-        {
           "text": "滑翔",
           "pinyin": "huá xiáng"
         },
         {
           "text": "回翔",
           "pinyin": "huí xiáng"
+        },
+        {
+          "text": "滑翔机",
+          "pinyin": "huá xiáng jī"
         }
       ]
     }

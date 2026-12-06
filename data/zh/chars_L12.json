@@ -57,10 +57,6 @@
         {
           "text": "瓢泼大雨",
           "pinyin": "piáo pō dà yǔ"
-        },
-        {
-          "text": "照葫芦画瓢",
-          "pinyin": "zhào hú lu huà piáo"
         }
       ]
     },
@@ -425,10 +421,6 @@
       "emoji": "",
       "words": [
         {
-          "text": "甲醛",
-          "pinyin": "jiǎ quán"
-        },
-        {
           "text": "甲板",
           "pinyin": "jiǎ bǎn"
         },
@@ -443,6 +435,10 @@
         {
           "text": "甲鱼",
           "pinyin": "jiǎ yú"
+        },
+        {
+          "text": "甲壳",
+          "pinyin": "jiǎ qiào"
         }
       ]
     },
@@ -803,10 +799,6 @@
       "emoji": "",
       "words": [
         {
-          "text": "畸形",
-          "pinyin": "jī xíng"
-        },
-        {
           "text": "畸变",
           "pinyin": "jī biàn"
         },
@@ -1064,16 +1056,16 @@
           "pinyin": "chuāng kǒu"
         },
         {
-          "text": "痔疮",
-          "pinyin": "zhì chuāng"
-        },
-        {
           "text": "冻疮",
           "pinyin": "dòng chuāng"
         },
         {
           "text": "褥疮",
           "pinyin": "rù chuāng"
+        },
+        {
+          "text": "狼疮",
+          "pinyin": "láng chuāng"
         }
       ]
     },
@@ -1151,16 +1143,16 @@
           "pinyin": "má zhěn"
         },
         {
-          "text": "疱疹",
-          "pinyin": "pào zhěn"
-        },
-        {
           "text": "皮疹",
           "pinyin": "pí zhěn"
         },
         {
           "text": "湿疹",
           "pinyin": "shī zhěn"
+        },
+        {
+          "text": "丘疹",
+          "pinyin": "qiū zhěn"
         }
       ]
     },
@@ -1234,10 +1226,6 @@
           "pinyin": "bìng rén"
         },
         {
-          "text": "病毒",
-          "pinyin": "bìng dú"
-        },
-        {
           "text": "病情",
           "pinyin": "bìng qíng"
         },
@@ -1248,6 +1236,10 @@
         {
           "text": "病房",
           "pinyin": "bìng fáng"
+        },
+        {
+          "text": "病床",
+          "pinyin": "bìng chuáng"
         }
       ]
     },
@@ -1321,8 +1313,8 @@
           "pinyin": "tòng yǎng"
         },
         {
-          "text": "瘙痒",
-          "pinyin": "sào yǎng"
+          "text": "手痒",
+          "pinyin": "shǒu yǎng"
         }
       ]
     },
@@ -1421,10 +1413,6 @@
           "pinyin": "lì jí"
         },
         {
-          "text": "瘌痢",
-          "pinyin": "là lì"
-        },
-        {
           "text": "赤痢",
           "pinyin": "chì lì"
         },
@@ -1459,20 +1447,12 @@
       "emoji": "",
       "words": [
         {
-          "text": "痰盂",
-          "pinyin": "tán yú"
-        },
-        {
           "text": "吐痰",
           "pinyin": "tǔ tán"
         },
         {
           "text": "化痰",
           "pinyin": "huà tán"
-        },
-        {
-          "text": "祛痰",
-          "pinyin": "qū tán"
         }
       ]
     },
@@ -1519,10 +1499,6 @@
         {
           "text": "麻痹",
           "pinyin": "má bì"
-        },
-        {
-          "text": "小儿麻痹症",
-          "pinyin": "xiǎo ér má bì zhèng"
         }
       ]
     },
@@ -1571,16 +1547,16 @@
           "pinyin": "zhǒng liú"
         },
         {
-          "text": "毒瘤",
-          "pinyin": "dú liú"
-        },
-        {
           "text": "肉瘤",
           "pinyin": "ròu liú"
         },
         {
           "text": "脑瘤",
           "pinyin": "nǎo liú"
+        },
+        {
+          "text": "根瘤",
+          "pinyin": "gēn liú"
         }
       ]
     },
@@ -1721,16 +1697,16 @@
           "pinyin": "guò yǐn"
         },
         {
-          "text": "烟瘾",
-          "pinyin": "yān yǐn"
-        },
-        {
           "text": "上瘾",
           "pinyin": "shàng yǐn"
         },
         {
           "text": "成瘾",
           "pinyin": "chéng yǐn"
+        },
+        {
+          "text": "脱瘾",
+          "pinyin": "tuō yǐn"
         }
       ]
     },
@@ -1804,16 +1780,8 @@
           "pinyin": "pí xuǎn"
         },
         {
-          "text": "疥癣",
-          "pinyin": "jiè xuǎn"
-        },
-        {
           "text": "牛皮癣",
           "pinyin": "niú pí xuǎn"
-        },
-        {
-          "text": "癣疥之疾",
-          "pinyin": "xuǎn jiè zhī jí"
         }
       ]
     },
@@ -2007,16 +1975,16 @@
           "pinyin": "zhòu méi"
         },
         {
-          "text": "皱褶",
-          "pinyin": "zhòu zhě"
-        },
-        {
           "text": "皱折",
           "pinyin": "zhòu zhé"
         },
         {
           "text": "皱痕",
           "pinyin": "zhòu hén"
+        },
+        {
+          "text": "起皱",
+          "pinyin": "qǐ zhòu"
         }
       ]
     },
@@ -2045,12 +2013,12 @@
       "emoji": "",
       "words": [
         {
-          "text": "酒盅",
-          "pinyin": "jiǔ zhōng"
-        },
-        {
           "text": "茶盅",
           "pinyin": "chá zhōng"
+        },
+        {
+          "text": "盅盅",
+          "pinyin": "zhōng zhōng"
         }
       ]
     },
@@ -2690,10 +2658,6 @@
         {
           "text": "一眨眼",
           "pinyin": "yì zhǎ yǎn"
-        },
-        {
-          "text": "杀人不眨眼",
-          "pinyin": "shā rén bù zhǎ yǎn"
         }
       ]
     },
@@ -3279,16 +3243,16 @@
           "pinyin": "shǐ liàng"
         },
         {
-          "text": "矢志不渝",
-          "pinyin": "shǐ zhì bù yú"
-        },
-        {
           "text": "矢志不移",
           "pinyin": "shǐ zhì bù yí"
         },
         {
           "text": "有的放矢",
           "pinyin": "yǒu dì fàng shǐ"
+        },
+        {
+          "text": "众矢之的",
+          "pinyin": "zhòng shǐ zhī dì"
         }
       ]
     },
@@ -3576,24 +3540,7 @@
       "pinyin": "kǎn",
       "meaning": "to hack, to chop, to cut, to fell",
       "emoji": "",
-      "words": [
-        {
-          "text": "砍伐",
-          "pinyin": "kǎn fá"
-        },
-        {
-          "text": "砍刀",
-          "pinyin": "kǎn dāo"
-        },
-        {
-          "text": "砍价",
-          "pinyin": "kǎn jià"
-        },
-        {
-          "text": "乱砍滥伐",
-          "pinyin": "luàn kǎn làn fá"
-        }
-      ]
+      "words": []
     },
     {
       "text": "研",
@@ -3828,10 +3775,6 @@
       "emoji": "",
       "words": [
         {
-          "text": "硝烟",
-          "pinyin": "xiāo yān"
-        },
-        {
           "text": "硝酸",
           "pinyin": "xiāo suān"
         },
@@ -3846,6 +3789,10 @@
         {
           "text": "芒硝",
           "pinyin": "máng xiāo"
+        },
+        {
+          "text": "硝酸甘油",
+          "pinyin": "xiāo suān gān yóu"
         }
       ]
     },
@@ -4127,8 +4074,8 @@
           "pinyin": "diǎn yán"
         },
         {
-          "text": "碘酒",
-          "pinyin": "diǎn jiǔ"
+          "text": "碘碘",
+          "pinyin": "diǎn diǎn"
         }
       ]
     },
@@ -4268,12 +4215,12 @@
           "pinyin": "tàn sù gāng"
         },
         {
-          "text": "碳水化合物",
-          "pinyin": "tàn shuǐ huà hé wù"
-        },
-        {
           "text": "二氧化碳",
           "pinyin": "èr yǎng huà tàn"
+        },
+        {
+          "text": "一氧化碳",
+          "pinyin": "yì yǎng huà tàn"
         }
       ]
     },
@@ -4368,10 +4315,6 @@
       "emoji": "",
       "words": [
         {
-          "text": "磅礴",
-          "pinyin": "bàng bó"
-        },
-        {
           "text": "磅秤",
           "pinyin": "bàng chèng"
         },
@@ -4434,12 +4377,12 @@
           "pinyin": "mó sǔn"
         },
         {
-          "text": "磨砺",
-          "pinyin": "mó lì"
-        },
-        {
           "text": "磨合",
           "pinyin": "mó hé"
+        },
+        {
+          "text": "磨蹭",
+          "pinyin": "mó ceng"
         }
       ]
     },
@@ -4480,12 +4423,12 @@
       "emoji": "",
       "words": [
         {
-          "text": "磺胺",
-          "pinyin": "huáng àn"
-        },
-        {
           "text": "硫磺",
           "pinyin": "liú huáng"
+        },
+        {
+          "text": "磺磺",
+          "pinyin": "huáng huáng"
         }
       ]
     },
@@ -4511,10 +4454,6 @@
         {
           "text": "屿礁",
           "pinyin": "yǔ jiāo"
-        },
-        {
-          "text": "珊瑚礁",
-          "pinyin": "shān hú jiāo"
         }
       ]
     },
@@ -4530,10 +4469,6 @@
           "pinyin": "shì fàn"
         },
         {
-          "text": "示威",
-          "pinyin": "shì wēi"
-        },
-        {
           "text": "示意",
           "pinyin": "shì yì"
         },
@@ -4544,6 +4479,10 @@
         {
           "text": "示众",
           "pinyin": "shì zhòng"
+        },
+        {
+          "text": "示人",
+          "pinyin": "shì rén"
         }
       ]
     },
@@ -4704,20 +4643,8 @@
           "pinyin": "zuò suì"
         },
         {
-          "text": "鬼祟",
-          "pinyin": "guǐ suì"
-        },
-        {
           "text": "祸祟",
           "pinyin": "huò suì"
-        },
-        {
-          "text": "邪祟",
-          "pinyin": "xié suì"
-        },
-        {
-          "text": "鬼鬼祟祟",
-          "pinyin": "guǐ guǐ suì suì"
         }
       ]
     },
@@ -4808,10 +4735,6 @@
       "emoji": "",
       "words": [
         {
-          "text": "祭祀",
-          "pinyin": "jì sì"
-        },
-        {
           "text": "祭奠",
           "pinyin": "jì diàn"
         },
@@ -4826,6 +4749,10 @@
         {
           "text": "祭坛",
           "pinyin": "jì tán"
+        },
+        {
+          "text": "祭品",
+          "pinyin": "jì pǐn"
         }
       ]
     },
@@ -4928,10 +4855,6 @@
           "pinyin": "jìn zhǐ"
         },
         {
-          "text": "禁毒",
-          "pinyin": "jìn dú"
-        },
-        {
           "text": "禁令",
           "pinyin": "jìn lìng"
         },
@@ -4942,6 +4865,10 @@
         {
           "text": "禁忌",
           "pinyin": "jìn jì"
+        },
+        {
+          "text": "禁用",
+          "pinyin": "jìn yòng"
         }
       ]
     },
@@ -5289,10 +5216,6 @@
       "emoji": "",
       "words": [
         {
-          "text": "秤砣",
-          "pinyin": "chèng tuó"
-        },
-        {
           "text": "秤杆",
           "pinyin": "chèng gǎn"
         },
@@ -5307,6 +5230,10 @@
         {
           "text": "杆秤",
           "pinyin": "gān chèng"
+        },
+        {
+          "text": "过秤",
+          "pinyin": "guò chèng"
         }
       ]
     },
@@ -5322,10 +5249,6 @@
           "pinyin": "qín qiāng"
         },
         {
-          "text": "秦俑",
-          "pinyin": "qín yǒng"
-        },
-        {
           "text": "先秦",
           "pinyin": "xiān qín"
         },
@@ -5336,6 +5259,10 @@
         {
           "text": "前秦",
           "pinyin": "qián qín"
+        },
+        {
+          "text": "秦晋之好",
+          "pinyin": "qín jìn zhī hǎo"
         }
       ]
     },

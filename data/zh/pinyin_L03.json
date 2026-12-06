@@ -6,25 +6,541 @@
   "label": "学拼音 · L3 后鼻韵母与整体认读音节",
   "playType": "single",
   "items": [
-    { "text": "ang", "word": "羊", "emoji": "🐑" },
-    { "text": "eng", "word": "灯", "emoji": "💡" },
-    { "text": "ing", "word": "星", "emoji": "⭐" },
-    { "text": "ong", "word": "龙", "emoji": "🐉" },
-    { "text": "zhi", "word": "纸", "emoji": "📄" },
-    { "text": "chi", "word": "吃", "emoji": "🍚" },
-    { "text": "shi", "word": "狮", "emoji": "🦁" },
-    { "text": "ri", "word": "日", "emoji": "☀️" },
-    { "text": "zi", "word": "字", "emoji": "🔤" },
-    { "text": "ci", "word": "刺", "emoji": "🌵" },
-    { "text": "si", "word": "丝", "emoji": "🧵" },
-    { "text": "yi", "word": "衣", "emoji": "👕" },
-    { "text": "wu", "word": "乌", "emoji": "🐦" },
-    { "text": "yu", "word": "鱼", "emoji": "🐟" },
-    { "text": "ye", "word": "叶", "emoji": "🍃" },
-    { "text": "yue", "word": "月", "emoji": "🌙" },
-    { "text": "yuan", "word": "圆", "emoji": "⭕" },
-    { "text": "yin", "word": "音", "emoji": "🎵" },
-    { "text": "yun", "word": "云", "emoji": "☁️" },
-    { "text": "ying", "word": "鹰", "emoji": "🦅" }
+    {
+      "text": "ang",
+      "word": "羊",
+      "emoji": "🐑",
+      "words": [
+        {
+          "text": "羊",
+          "pinyin": "yang"
+        }
+      ]
+    },
+    {
+      "text": "eng",
+      "word": "灯",
+      "emoji": "💡",
+      "words": [
+        {
+          "text": "灯",
+          "pinyin": "deng"
+        }
+      ]
+    },
+    {
+      "text": "ing",
+      "word": "星",
+      "emoji": "⭐",
+      "words": [
+        {
+          "text": "星",
+          "pinyin": "xing"
+        }
+      ]
+    },
+    {
+      "text": "ong",
+      "word": "龙",
+      "emoji": "🐉",
+      "words": [
+        {
+          "text": "龙",
+          "pinyin": "long"
+        }
+      ]
+    },
+    {
+      "text": "zhi",
+      "word": "纸",
+      "emoji": "📄",
+      "words": [
+        {
+          "text": "报纸",
+          "pinyin": "bào zhǐ"
+        },
+        {
+          "text": "标志",
+          "pinyin": "biāo zhì"
+        },
+        {
+          "text": "不知",
+          "pinyin": "bù zhī"
+        },
+        {
+          "text": "导致",
+          "pinyin": "dǎo zhì"
+        },
+        {
+          "text": "法制",
+          "pinyin": "fǎ zhì"
+        },
+        {
+          "text": "防止",
+          "pinyin": "fáng zhǐ"
+        }
+      ]
+    },
+    {
+      "text": "chi",
+      "word": "吃",
+      "emoji": "🍚",
+      "words": [
+        {
+          "text": "保持",
+          "pinyin": "bǎo chí"
+        },
+        {
+          "text": "吃饭",
+          "pinyin": "chī fàn"
+        },
+        {
+          "text": "持续",
+          "pinyin": "chí xù"
+        },
+        {
+          "text": "尺子",
+          "pinyin": "chǐ zi"
+        },
+        {
+          "text": "鸡翅",
+          "pinyin": "jī chì"
+        },
+        {
+          "text": "坚持",
+          "pinyin": "jiān chí"
+        }
+      ]
+    },
+    {
+      "text": "shi",
+      "word": "狮",
+      "emoji": "🦁",
+      "words": [
+        {
+          "text": "办事",
+          "pinyin": "bàn shì"
+        },
+        {
+          "text": "表示",
+          "pinyin": "biǎo shì"
+        },
+        {
+          "text": "博士",
+          "pinyin": "bó shì"
+        },
+        {
+          "text": "超市",
+          "pinyin": "chāo shì"
+        },
+        {
+          "text": "城市",
+          "pinyin": "chéng shì"
+        },
+        {
+          "text": "厨师",
+          "pinyin": "chú shī"
+        }
+      ]
+    },
+    {
+      "text": "ri",
+      "word": "日",
+      "emoji": "☀️",
+      "words": [
+        {
+          "text": "节日",
+          "pinyin": "jié rì"
+        },
+        {
+          "text": "今日",
+          "pinyin": "jīn rì"
+        },
+        {
+          "text": "日本",
+          "pinyin": "rì běn"
+        },
+        {
+          "text": "日期",
+          "pinyin": "rì qī"
+        },
+        {
+          "text": "日益",
+          "pinyin": "rì yì"
+        },
+        {
+          "text": "日子",
+          "pinyin": "rì zi"
+        }
+      ]
+    },
+    {
+      "text": "zi",
+      "word": "字",
+      "emoji": "🔤",
+      "words": [
+        {
+          "text": "包子",
+          "pinyin": "bāo zǐ"
+        },
+        {
+          "text": "鼻子",
+          "pinyin": "bí zi"
+        },
+        {
+          "text": "橙子",
+          "pinyin": "chéng zǐ"
+        },
+        {
+          "text": "尺子",
+          "pinyin": "chǐ zi"
+        },
+        {
+          "text": "电子",
+          "pinyin": "diàn zǐ"
+        },
+        {
+          "text": "儿子",
+          "pinyin": "ér zi"
+        }
+      ]
+    },
+    {
+      "text": "ci",
+      "word": "刺",
+      "emoji": "🌵",
+      "words": [
+        {
+          "text": "此时",
+          "pinyin": "cǐ shí"
+        },
+        {
+          "text": "此外",
+          "pinyin": "cǐ wài"
+        },
+        {
+          "text": "从此",
+          "pinyin": "cóng cǐ"
+        },
+        {
+          "text": "多次",
+          "pinyin": "duō cì"
+        },
+        {
+          "text": "如此",
+          "pinyin": "rú cǐ"
+        },
+        {
+          "text": "因此",
+          "pinyin": "yīn cǐ"
+        }
+      ]
+    },
+    {
+      "text": "si",
+      "word": "丝",
+      "emoji": "🧵",
+      "words": [
+        {
+          "text": "公司",
+          "pinyin": "gōng sī"
+        },
+        {
+          "text": "寿司",
+          "pinyin": "shòu sī"
+        },
+        {
+          "text": "司机",
+          "pinyin": "sī jī"
+        },
+        {
+          "text": "思考",
+          "pinyin": "sī kǎo"
+        },
+        {
+          "text": "思想",
+          "pinyin": "sī xiǎng"
+        },
+        {
+          "text": "死亡",
+          "pinyin": "sǐ wáng"
+        }
+      ]
+    },
+    {
+      "text": "yi",
+      "word": "衣",
+      "emoji": "👕",
+      "words": [
+        {
+          "text": "阿姨",
+          "pinyin": "ā yí"
+        },
+        {
+          "text": "第一",
+          "pinyin": "dì yī"
+        },
+        {
+          "text": "会议",
+          "pinyin": "huì yì"
+        },
+        {
+          "text": "加以",
+          "pinyin": "jiā yǐ"
+        },
+        {
+          "text": "建议",
+          "pinyin": "jiàn yì"
+        },
+        {
+          "text": "可以",
+          "pinyin": "kě yǐ"
+        }
+      ]
+    },
+    {
+      "text": "wu",
+      "word": "乌",
+      "emoji": "🐦",
+      "words": [
+        {
+          "text": "错误",
+          "pinyin": "cuò wù"
+        },
+        {
+          "text": "动物",
+          "pinyin": "dòng wù"
+        },
+        {
+          "text": "队伍",
+          "pinyin": "duì wu"
+        },
+        {
+          "text": "服务",
+          "pinyin": "fú wù"
+        },
+        {
+          "text": "谷物",
+          "pinyin": "gǔ wù"
+        },
+        {
+          "text": "人物",
+          "pinyin": "rén wù"
+        }
+      ]
+    },
+    {
+      "text": "yu",
+      "word": "鱼",
+      "emoji": "🐟",
+      "words": [
+        {
+          "text": "参与",
+          "pinyin": "cān yù"
+        },
+        {
+          "text": "处于",
+          "pinyin": "chǔ yú"
+        },
+        {
+          "text": "对于",
+          "pinyin": "duì yú"
+        },
+        {
+          "text": "鳄鱼",
+          "pinyin": "è yú"
+        },
+        {
+          "text": "给予",
+          "pinyin": "jǐ yǔ"
+        },
+        {
+          "text": "关于",
+          "pinyin": "guān yú"
+        }
+      ]
+    },
+    {
+      "text": "ye",
+      "word": "叶",
+      "emoji": "🍃",
+      "words": [
+        {
+          "text": "毕业",
+          "pinyin": "bì yè"
+        },
+        {
+          "text": "产业",
+          "pinyin": "chǎn yè"
+        },
+        {
+          "text": "工业",
+          "pinyin": "gōng yè"
+        },
+        {
+          "text": "就业",
+          "pinyin": "jiù yè"
+        },
+        {
+          "text": "农业",
+          "pinyin": "nóng yè"
+        },
+        {
+          "text": "企业",
+          "pinyin": "qǐ yè"
+        }
+      ]
+    },
+    {
+      "text": "yue",
+      "word": "月",
+      "emoji": "🌙",
+      "words": [
+        {
+          "text": "大约",
+          "pinyin": "dà yuē"
+        },
+        {
+          "text": "跳跃",
+          "pinyin": "tiào yuè"
+        },
+        {
+          "text": "音乐",
+          "pinyin": "yīn yuè"
+        },
+        {
+          "text": "月饼",
+          "pinyin": "yuè bǐng"
+        },
+        {
+          "text": "月亮",
+          "pinyin": "yuè liàng"
+        }
+      ]
+    },
+    {
+      "text": "yuan",
+      "word": "圆",
+      "emoji": "⭕",
+      "words": [
+        {
+          "text": "成员",
+          "pinyin": "chéng yuán"
+        },
+        {
+          "text": "法院",
+          "pinyin": "fǎ yuàn"
+        },
+        {
+          "text": "公园",
+          "pinyin": "gōng yuán"
+        },
+        {
+          "text": "官员",
+          "pinyin": "guān yuán"
+        },
+        {
+          "text": "美元",
+          "pinyin": "měi yuán"
+        },
+        {
+          "text": "能源",
+          "pinyin": "néng yuán"
+        }
+      ]
+    },
+    {
+      "text": "yin",
+      "word": "音",
+      "emoji": "🎵",
+      "words": [
+        {
+          "text": "拼音",
+          "pinyin": "pīn yīn"
+        },
+        {
+          "text": "声音",
+          "pinyin": "shēng yīn"
+        },
+        {
+          "text": "吸引",
+          "pinyin": "xī yǐn"
+        },
+        {
+          "text": "因此",
+          "pinyin": "yīn cǐ"
+        },
+        {
+          "text": "因而",
+          "pinyin": "yīn ér"
+        },
+        {
+          "text": "因素",
+          "pinyin": "yīn sù"
+        }
+      ]
+    },
+    {
+      "text": "yun",
+      "word": "云",
+      "emoji": "☁️",
+      "words": [
+        {
+          "text": "白云",
+          "pinyin": "bái yún"
+        },
+        {
+          "text": "命运",
+          "pinyin": "mìng yùn"
+        },
+        {
+          "text": "云朵",
+          "pinyin": "yún duǒ"
+        },
+        {
+          "text": "允许",
+          "pinyin": "yǔn xǔ"
+        },
+        {
+          "text": "运动",
+          "pinyin": "yùn dòng"
+        },
+        {
+          "text": "运输",
+          "pinyin": "yùn shū"
+        }
+      ]
+    },
+    {
+      "text": "ying",
+      "word": "鹰",
+      "emoji": "🦅",
+      "words": [
+        {
+          "text": "电影",
+          "pinyin": "diàn yǐng"
+        },
+        {
+          "text": "反应",
+          "pinyin": "fǎn yìng"
+        },
+        {
+          "text": "反映",
+          "pinyin": "fǎn yìng"
+        },
+        {
+          "text": "欢迎",
+          "pinyin": "huān yíng"
+        },
+        {
+          "text": "黄莺",
+          "pinyin": "huáng yīng"
+        },
+        {
+          "text": "经营",
+          "pinyin": "jīng yíng"
+        }
+      ]
+    }
   ]
 }

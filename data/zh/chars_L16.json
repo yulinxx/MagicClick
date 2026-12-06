@@ -59,8 +59,8 @@
           "pinyin": "móu shēng"
         },
         {
-          "text": "谋杀",
-          "pinyin": "móu shā"
+          "text": "谋略",
+          "pinyin": "móu lüè"
         }
       ]
     },
@@ -130,12 +130,12 @@
           "pinyin": "xié qù"
         },
         {
-          "text": "谐谑",
-          "pinyin": "xié xuè"
-        },
-        {
           "text": "谐声",
           "pinyin": "xié shēng"
+        },
+        {
+          "text": "谐剧",
+          "pinyin": "xié jù"
         }
       ]
     },
@@ -379,8 +379,8 @@
           "pinyin": "huāng miù"
         },
         {
-          "text": "悖谬",
-          "pinyin": "bèi miù"
+          "text": "乖谬",
+          "pinyin": "guāi miù"
         }
       ]
     },
@@ -669,10 +669,6 @@
         {
           "text": "豺狗",
           "pinyin": "chái gǒu"
-        },
-        {
-          "text": "投畀豺虎",
-          "pinyin": "tóu bì chái hǔ"
         }
       ]
     },
@@ -713,10 +709,6 @@
       "emoji": "",
       "words": [
         {
-          "text": "贞操",
-          "pinyin": "zhēn cāo"
-        },
-        {
           "text": "贞节",
           "pinyin": "zhēn jié"
         },
@@ -731,6 +723,10 @@
         {
           "text": "忠贞",
           "pinyin": "zhōng zhēn"
+        },
+        {
+          "text": "坚贞",
+          "pinyin": "jiān zhēn"
         }
       ]
     },
@@ -783,12 +779,12 @@
           "pinyin": "gòng duàn"
         },
         {
-          "text": "贡酒",
-          "pinyin": "gòng jiǔ"
-        },
-        {
           "text": "贡奉",
           "pinyin": "gòng fèng"
+        },
+        {
+          "text": "进贡",
+          "pinyin": "jìn gòng"
         }
       ]
     },
@@ -945,10 +941,6 @@
       "emoji": "",
       "words": [
         {
-          "text": "贩毒",
-          "pinyin": "fàn dú"
-        },
-        {
           "text": "贩卖",
           "pinyin": "fàn mài"
         },
@@ -963,6 +955,10 @@
         {
           "text": "贩黄",
           "pinyin": "fàn huáng"
+        },
+        {
+          "text": "贩私",
+          "pinyin": "fàn sī"
         }
       ]
     },
@@ -978,10 +974,6 @@
           "pinyin": "tān wū"
         },
         {
-          "text": "贪婪",
-          "pinyin": "tān lán"
-        },
-        {
           "text": "贪图",
           "pinyin": "tān tú"
         },
@@ -992,6 +984,10 @@
         {
           "text": "贪玩",
           "pinyin": "tān wán"
+        },
+        {
+          "text": "贪欲",
+          "pinyin": "tān yù"
         }
       ]
     },
@@ -1566,28 +1562,7 @@
       "pinyin": "dǔ",
       "meaning": "to bet, to gamble, to wager",
       "emoji": "",
-      "words": [
-        {
-          "text": "赌博",
-          "pinyin": "dǔ bó"
-        },
-        {
-          "text": "赌气",
-          "pinyin": "dǔ qì"
-        },
-        {
-          "text": "赌场",
-          "pinyin": "dǔ chǎng"
-        },
-        {
-          "text": "赌注",
-          "pinyin": "dǔ zhù"
-        },
-        {
-          "text": "赌钱",
-          "pinyin": "dǔ qián"
-        }
-      ]
+      "words": []
     },
     {
       "text": "赎",
@@ -1721,16 +1696,16 @@
           "pinyin": "zhuì yán"
         },
         {
-          "text": "赘疣",
-          "pinyin": "zhuì yóu"
-        },
-        {
           "text": "赘婿",
           "pinyin": "zhuì xù"
         },
         {
           "text": "赘肉",
           "pinyin": "zhuì ròu"
+        },
+        {
+          "text": "入赘",
+          "pinyin": "rù zhuì"
         }
       ]
     },
@@ -1974,12 +1949,12 @@
           "pinyin": "xiǎn hè"
         },
         {
-          "text": "煊赫",
-          "pinyin": "xuān hè"
-        },
-        {
           "text": "兆赫",
           "pinyin": "zhào hè"
+        },
+        {
+          "text": "千赫",
+          "pinyin": "qiān hè"
         }
       ]
     },
@@ -2310,10 +2285,6 @@
           "pinyin": "bá shè"
         },
         {
-          "text": "跋扈",
-          "pinyin": "bá hù"
-        },
-        {
           "text": "跋文",
           "pinyin": "bá wén"
         },
@@ -2324,6 +2295,10 @@
         {
           "text": "题跋",
           "pinyin": "tí bá"
+        },
+        {
+          "text": "跋山涉水",
+          "pinyin": "bá shān shè shuǐ"
         }
       ]
     },
@@ -2347,12 +2322,12 @@
           "pinyin": "diē luò"
         },
         {
-          "text": "跌宕",
-          "pinyin": "diē dàng"
-        },
-        {
           "text": "跌幅",
           "pinyin": "diē fú"
+        },
+        {
+          "text": "跌坐",
+          "pinyin": "diē zuò"
         }
       ]
     },
@@ -2550,10 +2525,6 @@
       "meaning": "to stand on tiptoe; stilts",
       "emoji": "",
       "words": [
-        {
-          "text": "蹊跷",
-          "pinyin": "qī qiāo"
-        },
         {
           "text": "高跷",
           "pinyin": "gāo qiāo"
@@ -3068,10 +3039,6 @@
           "pinyin": "tǎng yǐ"
         },
         {
-          "text": "躺枪",
-          "pinyin": "tǎng qiāng"
-        },
-        {
           "text": "躺柜",
           "pinyin": "tǎng guì"
         },
@@ -3093,10 +3060,6 @@
       "emoji": "",
       "words": [
         {
-          "text": "轧辊",
-          "pinyin": "yà gǔn"
-        },
-        {
           "text": "轧制",
           "pinyin": "yà zhì"
         },
@@ -3111,6 +3074,10 @@
         {
           "text": "热轧",
           "pinyin": "rè yà"
+        },
+        {
+          "text": "倾轧",
+          "pinyin": "qīng yà"
         }
       ]
     },
@@ -3333,16 +3300,16 @@
           "pinyin": "fǔ zhù"
         },
         {
-          "text": "辅佐",
-          "pinyin": "fǔ zuǒ"
-        },
-        {
           "text": "辅料",
           "pinyin": "fǔ liào"
         },
         {
           "text": "辅修",
           "pinyin": "fǔ xiū"
+        },
+        {
+          "text": "辅币",
+          "pinyin": "fǔ bì"
         }
       ]
     },
@@ -5328,12 +5295,8 @@
           "pinyin": "xìng dèng"
         },
         {
-          "text": "邓小平",
-          "pinyin": "dèng xiǎo píng"
-        },
-        {
-          "text": "邓小平理论",
-          "pinyin": "dèng xiǎo píng lǐ lùn"
+          "text": "邓邓",
+          "pinyin": "dèng dèng"
         }
       ]
     },
@@ -5389,28 +5352,7 @@
       "pinyin": "xié",
       "meaning": "wrong, evil, demonic; perverse, depraved, heterodox",
       "emoji": "",
-      "words": [
-        {
-          "text": "邪教",
-          "pinyin": "xié jiào"
-        },
-        {
-          "text": "邪恶",
-          "pinyin": "xié è"
-        },
-        {
-          "text": "邪说",
-          "pinyin": "xié shuō"
-        },
-        {
-          "text": "邪气",
-          "pinyin": "xié qì"
-        },
-        {
-          "text": "邪路",
-          "pinyin": "xié lù"
-        }
-      ]
+      "words": []
     },
     {
       "text": "邮",

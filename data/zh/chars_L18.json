@@ -113,12 +113,12 @@
           "pinyin": "yǐn yòng"
         },
         {
-          "text": "饮酒",
-          "pinyin": "yǐn jiǔ"
-        },
-        {
           "text": "饮品",
           "pinyin": "yǐn pǐn"
+        },
+        {
+          "text": "饮片",
+          "pinyin": "yǐn piàn"
         }
       ]
     },
@@ -196,16 +196,16 @@
           "pinyin": "yòu ěr"
         },
         {
-          "text": "毒饵",
-          "pinyin": "dú ěr"
-        },
-        {
           "text": "鱼饵",
           "pinyin": "yú ěr"
         },
         {
           "text": "香饵",
           "pinyin": "xiāng ěr"
+        },
+        {
+          "text": "药饵",
+          "pinyin": "yào ěr"
         }
       ]
     },
@@ -383,12 +383,12 @@
           "pinyin": "chán māo"
         },
         {
-          "text": "馋鬼",
-          "pinyin": "chán guǐ"
-        },
-        {
           "text": "眼馋",
           "pinyin": "yǎn chán"
+        },
+        {
+          "text": "解馋",
+          "pinyin": "jiě chán"
         }
       ]
     },
@@ -513,10 +513,6 @@
           "pinyin": "chí míng"
         },
         {
-          "text": "驰骋",
-          "pinyin": "chí chěng"
-        },
-        {
           "text": "驰援",
           "pinyin": "chí yuán"
         },
@@ -527,6 +523,10 @@
         {
           "text": "驰驱",
           "pinyin": "chí qū"
+        },
+        {
+          "text": "驰誉",
+          "pinyin": "chí yù"
         }
       ]
     },
@@ -741,10 +741,6 @@
           "pinyin": "jià shǐ"
         },
         {
-          "text": "驾驭",
-          "pinyin": "jià yù"
-        },
-        {
           "text": "驾车",
           "pinyin": "jià chē"
         },
@@ -755,6 +751,10 @@
         {
           "text": "驾照",
           "pinyin": "jià zhào"
+        },
+        {
+          "text": "驾龄",
+          "pinyin": "jià líng"
         }
       ]
     },
@@ -797,10 +797,6 @@
         {
           "text": "骆驼",
           "pinyin": "luò tuó"
-        },
-        {
-          "text": "骆驼刺",
-          "pinyin": "luò tuó cì"
         },
         {
           "text": "骆驼草",
@@ -878,8 +874,8 @@
           "pinyin": "jùn mǎ"
         },
         {
-          "text": "按图索骏",
-          "pinyin": "àn tú suǒ jùn"
+          "text": "骏骏",
+          "pinyin": "jùn jùn"
         }
       ]
     },
@@ -1109,28 +1105,7 @@
       "pinyin": "guǐ",
       "meaning": "ghost; demon; sly, mischievous",
       "emoji": "",
-      "words": [
-        {
-          "text": "鬼子",
-          "pinyin": "guǐ zi"
-        },
-        {
-          "text": "鬼神",
-          "pinyin": "guǐ shén"
-        },
-        {
-          "text": "鬼脸",
-          "pinyin": "guǐ liǎn"
-        },
-        {
-          "text": "鬼魂",
-          "pinyin": "guǐ hún"
-        },
-        {
-          "text": "鬼话",
-          "pinyin": "guǐ huà"
-        }
-      ]
+      "words": []
     },
     {
       "text": "魁",
@@ -1181,12 +1156,12 @@
           "pinyin": "líng hún"
         },
         {
-          "text": "鬼魂",
-          "pinyin": "guǐ hún"
-        },
-        {
           "text": "招魂",
           "pinyin": "zhāo hún"
+        },
+        {
+          "text": "冤魂",
+          "pinyin": "yuān hún"
         }
       ]
     },
@@ -1256,10 +1231,6 @@
       "emoji": "",
       "words": [
         {
-          "text": "魔鬼",
-          "pinyin": "mó guǐ"
-        },
-        {
           "text": "魔术",
           "pinyin": "mó shù"
         },
@@ -1274,6 +1245,10 @@
         {
           "text": "魔法",
           "pinyin": "mó fǎ"
+        },
+        {
+          "text": "魔王",
+          "pinyin": "mó wáng"
         }
       ]
     },
@@ -1333,10 +1308,6 @@
         {
           "text": "蓝鲸",
           "pinyin": "lán jīng"
-        },
-        {
-          "text": "鳌掷鲸呿",
-          "pinyin": "áo zhì jīng qū"
         }
       ]
     },
@@ -1352,8 +1323,8 @@
           "pinyin": "bèi qí"
         },
         {
-          "text": "白鳍豚",
-          "pinyin": "bái qí tún"
+          "text": "鳍鳍",
+          "pinyin": "qí qí"
         }
       ]
     },
@@ -1375,10 +1346,6 @@
         {
           "text": "瓮中捉鳖",
           "pinyin": "wèng zhōng zhuō biē"
-        },
-        {
-          "text": "鳌鸣鳖应",
-          "pinyin": "áo míng biē yìng"
         }
       ]
     },
@@ -1406,8 +1373,8 @@
           "pinyin": "yú lín kēng"
         },
         {
-          "text": "鳞次栉比",
-          "pinyin": "lín cì zhì bǐ"
+          "text": "遍体鳞伤",
+          "pinyin": "biàn tǐ lín shāng"
         }
       ]
     },
@@ -1421,10 +1388,6 @@
         {
           "text": "斑鸠",
           "pinyin": "bān jiū"
-        },
-        {
-          "text": "雎鸠",
-          "pinyin": "jū jiū"
         },
         {
           "text": "鸠占鹊巢",
@@ -1481,16 +1444,16 @@
           "pinyin": "míng jiào"
         },
         {
-          "text": "鸣枪",
-          "pinyin": "míng qiāng"
-        },
-        {
           "text": "鸣笛",
           "pinyin": "míng dí"
         },
         {
           "text": "鸣冤",
           "pinyin": "míng yuān"
+        },
+        {
+          "text": "鸣禽",
+          "pinyin": "míng qín"
         }
       ]
     },
@@ -1535,8 +1498,8 @@
           "pinyin": "hán yā"
         },
         {
-          "text": "鸦片战争",
-          "pinyin": "yā piàn zhàn zhēng"
+          "text": "鸦雀无声",
+          "pinyin": "yā què wú shēng"
         }
       ]
     },
@@ -1761,12 +1724,12 @@
       "emoji": "",
       "words": [
         {
-          "text": "鲲鹏",
-          "pinyin": "kūn péng"
-        },
-        {
           "text": "鹏程万里",
           "pinyin": "péng chéng wàn lǐ"
+        },
+        {
+          "text": "鹏鹏",
+          "pinyin": "péng péng"
         }
       ]
     },
@@ -1840,16 +1803,16 @@
           "pinyin": "yīng quǎn"
         },
         {
-          "text": "鹰隼",
-          "pinyin": "yīng sǔn"
-        },
-        {
           "text": "鹰爪",
           "pinyin": "yīng zhǎo"
         },
         {
           "text": "鹰洋",
           "pinyin": "yīng yáng"
+        },
+        {
+          "text": "老鹰",
+          "pinyin": "lǎo yīng"
         }
       ]
     },
@@ -1869,16 +1832,16 @@
           "pinyin": "lù róng"
         },
         {
-          "text": "麋鹿",
-          "pinyin": "mí lù"
-        },
-        {
           "text": "驯鹿",
           "pinyin": "xùn lù"
         },
         {
           "text": "马鹿",
           "pinyin": "mǎ lù"
+        },
+        {
+          "text": "逐鹿",
+          "pinyin": "zhú lù"
         }
       ]
     },
@@ -2210,16 +2173,16 @@
           "pinyin": "chǐ lěng"
         },
         {
-          "text": "齿龈",
-          "pinyin": "chǐ yín"
-        },
-        {
           "text": "牙齿",
           "pinyin": "yá chǐ"
         },
         {
           "text": "切齿",
           "pinyin": "qiè chǐ"
+        },
+        {
+          "text": "口齿",
+          "pinyin": "kǒu chǐ"
         }
       ]
     },

@@ -911,12 +911,12 @@
           "pinyin": "huáng huáng"
         },
         {
-          "text": "惶悚",
-          "pinyin": "huáng sǒng"
+          "text": "惊惶",
+          "pinyin": "jīng huáng"
         },
         {
-          "text": "惶遽",
-          "pinyin": "huáng jù"
+          "text": "凄惶",
+          "pinyin": "qī huáng"
         }
       ]
     },
@@ -1052,8 +1052,8 @@
           "pinyin": "fèn rán"
         },
         {
-          "text": "愤懑",
-          "pinyin": "fèn mèn"
+          "text": "愤激",
+          "pinyin": "fèn jī"
         }
       ]
     },
@@ -1301,10 +1301,6 @@
           "pinyin": "wèi wèn"
         },
         {
-          "text": "慰藉",
-          "pinyin": "wèi jiè"
-        },
-        {
           "text": "慰劳",
           "pinyin": "wèi láo"
         },
@@ -1315,6 +1311,10 @@
         {
           "text": "慰勉",
           "pinyin": "wèi miǎn"
+        },
+        {
+          "text": "安慰",
+          "pinyin": "ān wèi"
         }
       ]
     },
@@ -1488,12 +1488,12 @@
           "pinyin": "dǒng háng"
         },
         {
-          "text": "懵懂",
-          "pinyin": "měng dǒng"
-        },
-        {
           "text": "好懂",
           "pinyin": "hǎo dǒng"
+        },
+        {
+          "text": "似懂非懂",
+          "pinyin": "sì dǒng fēi dǒng"
         }
       ]
     },
@@ -1544,10 +1544,6 @@
         {
           "text": "懊丧",
           "pinyin": "ào sàng"
-        },
-        {
-          "text": "懊悔无及",
-          "pinyin": "ào huǐ wú jí"
         }
       ]
     },
@@ -1642,20 +1638,20 @@
           "pinyin": "jiè zhǐ"
         },
         {
-          "text": "戒毒",
-          "pinyin": "jiè dú"
-        },
-        {
           "text": "戒备",
           "pinyin": "jiè bèi"
         },
         {
-          "text": "戒烟",
-          "pinyin": "jiè yān"
-        },
-        {
           "text": "戒严",
           "pinyin": "jiè yán"
+        },
+        {
+          "text": "戒心",
+          "pinyin": "jiè xīn"
+        },
+        {
+          "text": "戒律",
+          "pinyin": "jiè lǜ"
         }
       ]
     },
@@ -1667,10 +1663,6 @@
       "emoji": "",
       "words": [
         {
-          "text": "战争",
-          "pinyin": "zhàn zhēng"
-        },
-        {
           "text": "战士",
           "pinyin": "zhàn shì"
         },
@@ -1679,12 +1671,16 @@
           "pinyin": "zhàn lüè"
         },
         {
-          "text": "战斗",
-          "pinyin": "zhàn dòu"
-        },
-        {
           "text": "战胜",
           "pinyin": "zhàn shèng"
+        },
+        {
+          "text": "战场",
+          "pinyin": "zhàn chǎng"
+        },
+        {
+          "text": "战线",
+          "pinyin": "zhàn xiàn"
         }
       ]
     },
@@ -1996,10 +1992,6 @@
         {
           "text": "扛大个儿",
           "pinyin": "káng dà gè ér"
-        },
-        {
-          "text": "拔山扛鼎",
-          "pinyin": "bá shān káng dǐng"
         }
       ]
     },
@@ -2599,16 +2591,16 @@
           "pinyin": "dǒu luò"
         },
         {
-          "text": "抖擞",
-          "pinyin": "dǒu sǒu"
-        },
-        {
           "text": "抖颤",
           "pinyin": "dǒu chàn"
         },
         {
           "text": "抖搂",
           "pinyin": "dǒu lōu"
+        },
+        {
+          "text": "颤抖",
+          "pinyin": "chàn dǒu"
         }
       ]
     },
@@ -2632,12 +2624,12 @@
           "pinyin": "kàng jī"
         },
         {
-          "text": "抗议",
-          "pinyin": "kàng yì"
-        },
-        {
           "text": "抗旱",
           "pinyin": "kàng hàn"
+        },
+        {
+          "text": "抗洪",
+          "pinyin": "kàng hóng"
         }
       ]
     },
@@ -2947,12 +2939,12 @@
           "pinyin": "chōu diào"
         },
         {
-          "text": "抽烟",
-          "pinyin": "chōu yān"
-        },
-        {
           "text": "抽屉",
           "pinyin": "chōu tì"
+        },
+        {
+          "text": "抽签",
+          "pinyin": "chōu qiān"
         }
       ]
     },
@@ -3003,10 +2995,6 @@
         {
           "text": "拄杖",
           "pinyin": "zhǔ zhàng"
-        },
-        {
-          "text": "拄棍",
-          "pinyin": "zhǔ gùn"
         }
       ]
     },
@@ -3769,10 +3757,6 @@
       "emoji": "",
       "words": [
         {
-          "text": "拾掇",
-          "pinyin": "shí duo"
-        },
-        {
           "text": "拾遗",
           "pinyin": "shí yí"
         },
@@ -3787,6 +3771,10 @@
         {
           "text": "拾取",
           "pinyin": "shí qǔ"
+        },
+        {
+          "text": "拾荒",
+          "pinyin": "shí huāng"
         }
       ]
     },
@@ -3893,16 +3881,16 @@
           "pinyin": "àn shí"
         },
         {
-          "text": "按摩",
-          "pinyin": "àn mó"
-        },
-        {
           "text": "按期",
           "pinyin": "àn qī"
         },
         {
           "text": "按钮",
           "pinyin": "àn niǔ"
+        },
+        {
+          "text": "按说",
+          "pinyin": "àn shuō"
         }
       ]
     },
@@ -4385,16 +4373,7 @@
       "pinyin": "tǒng",
       "meaning": "to jab, to poke",
       "emoji": "",
-      "words": [
-        {
-          "text": "捅娄子",
-          "pinyin": "tǒng lóu zǐ"
-        },
-        {
-          "text": "捅马蜂窝",
-          "pinyin": "tǒng mǎ fēng wō"
-        }
-      ]
+      "words": []
     },
     {
       "text": "捆",
@@ -4437,8 +4416,8 @@
           "pinyin": "zhuō jiān"
         },
         {
-          "text": "捉刀",
-          "pinyin": "zhuō dāo"
+          "text": "捉对",
+          "pinyin": "zhuō duì"
         }
       ]
     },
@@ -4452,10 +4431,6 @@
         {
           "text": "捌元",
           "pinyin": "bā yuán"
-        },
-        {
-          "text": "捌佰",
-          "pinyin": "bā bǎi"
         },
         {
           "text": "捌月",
@@ -4583,8 +4558,8 @@
           "pinyin": "bǔ shí"
         },
         {
-          "text": "捕杀",
-          "pinyin": "bǔ shā"
+          "text": "捕猎",
+          "pinyin": "bǔ liè"
         }
       ]
     },
@@ -4666,12 +4641,12 @@
           "pinyin": "dǎo dàn"
         },
         {
-          "text": "捣鬼",
-          "pinyin": "dǎo guǐ"
-        },
-        {
           "text": "捣鼓",
           "pinyin": "dǎo gǔ"
+        },
+        {
+          "text": "鼓捣",
+          "pinyin": "gǔ dǎo"
         }
       ]
     },
@@ -4795,8 +4770,8 @@
           "pinyin": "àn nà"
         },
         {
-          "text": "按捺不住",
-          "pinyin": "àn nà bú zhù"
+          "text": "捺捺",
+          "pinyin": "nà nà"
         }
       ]
     },
@@ -4852,10 +4827,6 @@
         {
           "text": "掂量",
           "pinyin": "diān liáng"
-        },
-        {
-          "text": "掂掇",
-          "pinyin": "diān duō"
         },
         {
           "text": "掂一掂",

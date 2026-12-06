@@ -1373,10 +1373,6 @@
       "emoji": "",
       "words": [
         {
-          "text": "抹杀",
-          "pinyin": "mǒ shā"
-        },
-        {
           "text": "抹黑",
           "pinyin": "mǒ hēi"
         },
@@ -1391,6 +1387,10 @@
         {
           "text": "抹子",
           "pinyin": "mǒ zǐ"
+        },
+        {
+          "text": "抹脸",
+          "pinyin": "mǒ liǎn"
         }
       ]
     },
@@ -1617,8 +1617,8 @@
           "pinyin": "liàng shài"
         },
         {
-          "text": "曝晒",
-          "pinyin": "pù shài"
+          "text": "暴晒",
+          "pinyin": "bào shài"
         }
       ]
     },
@@ -2285,8 +2285,8 @@
           "pinyin": "hùn zá"
         },
         {
-          "text": "混沌",
-          "pinyin": "hùn dùn"
+          "text": "混战",
+          "pinyin": "hùn zhàn"
         }
       ]
     },
@@ -2296,28 +2296,7 @@
       "pinyin": "cuì",
       "meaning": "grassy; thick, dense, close; to gather, to assemble",
       "emoji": "",
-      "words": [
-        {
-          "text": "萃取",
-          "pinyin": "cuì qǔ"
-        },
-        {
-          "text": "荟萃",
-          "pinyin": "huì cuì"
-        },
-        {
-          "text": "出类拔萃",
-          "pinyin": "chū lèi bá cuì"
-        },
-        {
-          "text": "拔萃出类",
-          "pinyin": "bá cuì chū lèi"
-        },
-        {
-          "text": "拔萃出群",
-          "pinyin": "bá cuì chū qún"
-        }
-      ]
+      "words": []
     },
     {
       "text": "纯",
@@ -2530,10 +2509,6 @@
           "pinyin": "niàng chéng"
         },
         {
-          "text": "酿酒",
-          "pinyin": "niàng jiǔ"
-        },
-        {
           "text": "酿造",
           "pinyin": "niàng zào"
         },
@@ -2544,6 +2519,10 @@
         {
           "text": "酝酿",
           "pinyin": "yùn niàng"
+        },
+        {
+          "text": "佳酿",
+          "pinyin": "jiā niàng"
         }
       ]
     },
@@ -2721,10 +2700,6 @@
       "emoji": "",
       "words": [
         {
-          "text": "爆炸",
-          "pinyin": "bào zhà"
-        },
-        {
           "text": "爆发",
           "pinyin": "bào fā"
         },
@@ -2739,6 +2714,10 @@
         {
           "text": "爆破",
           "pinyin": "bào pò"
+        },
+        {
+          "text": "爆满",
+          "pinyin": "bào mǎn"
         }
       ]
     },
@@ -2750,14 +2729,6 @@
       "emoji": "",
       "words": [
         {
-          "text": "炸弹",
-          "pinyin": "zhà dàn"
-        },
-        {
-          "text": "炸药",
-          "pinyin": "zhà yào"
-        },
-        {
           "text": "炸毁",
           "pinyin": "zhà huǐ"
         },
@@ -2768,6 +2739,14 @@
         {
           "text": "炸雷",
           "pinyin": "zhà léi"
+        },
+        {
+          "text": "炸酱",
+          "pinyin": "zhà jiàng"
+        },
+        {
+          "text": "炸窝",
+          "pinyin": "zhà wō"
         }
       ]
     },
@@ -2816,16 +2795,16 @@
           "pinyin": "xiān huā"
         },
         {
-          "text": "鲜血",
-          "pinyin": "xiān xuè"
-        },
-        {
           "text": "鲜艳",
           "pinyin": "xiān yàn"
         },
         {
           "text": "鲜活",
           "pinyin": "xiān huó"
+        },
+        {
+          "text": "鲜红",
+          "pinyin": "xiān hóng"
         }
       ]
     },
@@ -2874,16 +2853,16 @@
           "pinyin": "jiù shì"
         },
         {
-          "text": "旧时",
-          "pinyin": "jiù shí"
-        },
-        {
           "text": "旧事",
           "pinyin": "jiù shì"
         },
         {
           "text": "旧日",
           "pinyin": "jiù rì"
+        },
+        {
+          "text": "旧货",
+          "pinyin": "jiù huò"
         }
       ]
     },
@@ -3073,10 +3052,6 @@
           "pinyin": "xiāng gǎng"
         },
         {
-          "text": "香烟",
-          "pinyin": "xiāng yān"
-        },
-        {
           "text": "香味",
           "pinyin": "xiāng wèi"
         },
@@ -3087,6 +3062,10 @@
         {
           "text": "香蕉",
           "pinyin": "xiāng jiāo"
+        },
+        {
+          "text": "香水",
+          "pinyin": "xiāng shuǐ"
         }
       ]
     },
@@ -3529,16 +3508,16 @@
           "pinyin": "qiū bā"
         },
         {
-          "text": "丘壑",
-          "pinyin": "qiū hè"
-        },
-        {
           "text": "丘疹",
           "pinyin": "qiū zhěn"
         },
         {
           "text": "沙丘",
           "pinyin": "shā qiū"
+        },
+        {
+          "text": "山丘",
+          "pinyin": "shān qiū"
         }
       ]
     },
@@ -3549,10 +3528,6 @@
       "meaning": "third; 3rd heavenly stem",
       "emoji": "",
       "words": [
-        {
-          "text": "丙纶",
-          "pinyin": "bǐng lún"
-        },
         {
           "text": "丙级",
           "pinyin": "bǐng jí"
@@ -3960,16 +3935,16 @@
           "pinyin": "zhǔ rèn"
         },
         {
-          "text": "主席",
-          "pinyin": "zhǔ xí"
-        },
-        {
           "text": "主张",
           "pinyin": "zhǔ zhāng"
         },
         {
           "text": "主动",
           "pinyin": "zhǔ dòng"
+        },
+        {
+          "text": "主义",
+          "pinyin": "zhǔ yì"
         }
       ]
     },
@@ -3995,10 +3970,6 @@
         {
           "text": "木乃伊",
           "pinyin": "mù nǎi yī"
-        },
-        {
-          "text": "康乃馨",
-          "pinyin": "kāng nǎi xīn"
         }
       ]
     },
@@ -4280,16 +4251,16 @@
           "pinyin": "guāi qiǎo"
         },
         {
-          "text": "乖戾",
-          "pinyin": "guāi lì"
-        },
-        {
           "text": "乖觉",
           "pinyin": "guāi jué"
         },
         {
           "text": "乖张",
           "pinyin": "guāi zhāng"
+        },
+        {
+          "text": "乖谬",
+          "pinyin": "guāi miù"
         }
       ]
     },
@@ -4338,16 +4309,12 @@
           "pinyin": "yǐ fāng"
         },
         {
-          "text": "乙炔",
-          "pinyin": "yǐ quē"
-        },
-        {
           "text": "乙脑",
           "pinyin": "yǐ nǎo"
         },
         {
-          "text": "乙醚",
-          "pinyin": "yǐ mí"
+          "text": "甲乙丙",
+          "pinyin": "jiǎ yǐ bǐng"
         }
       ]
     },
@@ -4823,8 +4790,8 @@
           "pinyin": "hài shí"
         },
         {
-          "text": "辛亥革命",
-          "pinyin": "xīn hài gé mìng"
+          "text": "亥亥",
+          "pinyin": "hài hài"
         }
       ]
     },
@@ -5130,8 +5097,8 @@
           "pinyin": "chóu dí"
         },
         {
-          "text": "仇杀",
-          "pinyin": "chóu shā"
+          "text": "仇家",
+          "pinyin": "chóu jiā"
         }
       ]
     },
@@ -5255,8 +5222,8 @@
           "pinyin": "cāng cù"
         },
         {
-          "text": "仓猝",
-          "pinyin": "cāng cù"
+          "text": "仓房",
+          "pinyin": "cāng fáng"
         }
       ]
     },

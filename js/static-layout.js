@@ -1651,6 +1651,17 @@
             const g = game();
             // 「题面常显」下同步刷新为当前句，避免顶部一直停留在第一句
             if (g && typeof g.updateTargetDisplay === 'function') g.updateTargetDisplay();
+            // 学古诗：下一句，再念下一句（只念当前一句，不全念完）
+            if (isPoem && staticModes && typeof staticModes.getOrderData === 'function') {
+                const order = staticModes.getOrderData();
+                const nextLine = order && Array.isArray(order.lines) ? order.lines[order.lineIdx] : null;
+                const nextText = nextLine ? String(nextLine.text || '').trim() : '';
+                const lang = state.get('language') === 'en' ? 'en-US' : 'zh-CN';
+                if (nextText) {
+                    if (g && typeof g.runWhenActive === 'function') g.runWhenActive(() => audio.speakIdiom(nextText, lang), 200);
+                    else setTimeout(() => audio.speakIdiom(nextText, lang), 200);
+                }
+            }
             const next = () => exports.renderBatch();
             if (g && typeof g.runWhenActive === 'function') g.runWhenActive(next, 700);
             else setTimeout(next, 700);
@@ -1677,6 +1688,9 @@
             effects.celebratePhraseCompletion();
             const isPoem = !!(ctx.data && ctx.data.isPoem);
             if (isPoem) {
+                // 整首诗点完后：先把整首诗显示出来，再将整首诗重读一遍（温习）
+                const g2 = game();
+                if (g2 && typeof g2.updateTargetDisplay === 'function') g2.updateTargetDisplay();
                 // 整首一次朗读：句间已是「。」，TTS 自然停顿，不逐句打断
                 audio.speakIdiom(ctx.data.targetText, lang);
             } else {

@@ -80,7 +80,7 @@ MagicClick/
 │   ├── content.js          # 学科 / 类别 / 关卡 / 主题查询
 │   ├── state.js            # 统一状态、校验、localStorage 持久化
 │   ├── progress.js         # 星级 / 最高分 / 通关 / 易错词
-│   ├── modes.js            # 动态内核：find / build / match
+│   ├── modes.js            # 动态内核：find / build / match / pair-word
 │   ├── modes-static.js     # 静态内核：static-find / static-order
 │   ├── static-layout.js    # 静态网格、槽位、拖拽、点选布局
 │   ├── spawn.js            # 动态飞行物生成、回收、临近减速
@@ -141,21 +141,41 @@ MagicClick/
 
 ## 玩法
 
-### 三种动态内核
+### 四种动态内核
 
 | 内核 | 适用内容 | 规则 |
 |------|----------|------|
 | `find` | 字母、拼音、汉字、数字、英文单词 | 点中与当前目标文本相同的飞行物 |
 | `build` | 词语、成语、词句 | 按顺序点出每个字/词，全部正确才算一次命中 |
 | `match` | 反义词、同义词 | 题面给提示字，点出与之配对的答案字 |
+| `pair-word` | 拼词语（中文两字词/三字词 / 英文复合词） | **只提示一个字/词**，从多个选项中选出另外能正确组合成完整词语的**一个或两个字/词**：两字词提示1选1；三字词提示1**按顺序选2**。随机提示位置；干扰项绝不与已选凑成别的词。选中中间一个→`pair-word-step`，选齐→`match-correct`，点错→`match-wrong`；**拼写正确后念出当前拼写正确的完整词语**（`announcePairWord`，中英 zh-CN/en-US，把换题顺延到念完） |
 
 `modes.resolveMode(topic)` 按 `type` / `playMode` 自动选择内核，主题数据不需要手写模式映射。
+
+### 拼词语（`pair-word`）
+
+`zh-word-pairs` / `en-word-pairs` 主题（playType `word-pair`）固定走 `pair-word` 内核，**不被静态点选 / 随机玩法接管**，并支持**级数选择**。每条题目形如：
+
+```json
+{ "text": "太阳", "pinyin": "tài yáng", "left": "太", "right": "阳",
+  "leftPinyin": "tài", "rightPinyin": "yáng", "blockedLeft": [], "blockedRight": [] }
+```
+
+- 中文：从已生成的两字词（`data/zh/words_L*.json`）拆成两个字；去掉两字相同（爸爸/妈妈…）与缺拼音的词；
+- 英文：`scripts/sources/en_compounds.tsv` 手工维护的儿童常见复合词（sun+flower=sunflower、hot+dog=hotdog…）；
+- `blockedLeft` / `blockedRight`：与本半还能凑成别的词的“另一半”，出题时不能当干扰项；
+- 数据由 `scripts/gen-word-pairs.cjs` 生成（`node scripts/gen-word-pairs.cjs`，或 `npm run data`）。
 
 ### 学汉字：答对后报组词
 
 「学汉字」的单个字答对后，会从该字预留的 **2–5 个组词**里随机选一个朗读，帮助孩子理解这个字能用在哪些词里（例如「时」→ 时间 / 时候 / 时代…）。组词读音与该字在题库中的拼音严格对应，多音字不会串音：如「乐[lè]」只会报 快乐 / 乐趣 / 乐园，不会报「音乐[yuè]」。
 
 组词数据在生成阶段由 `scripts/generate-char-words.cjs` 产出（`node scripts/generate-char-words.cjs`），写入 `data/zh/chars_L*.json` 每个条目的 `words` 字段；运行时的报词逻辑在 `js/game.js` 的答对分支（`announceCharWord`）。动态 / 静态点选玩法都生效。
+
+### 学拼音：按标准拼音来拼读 + 答对后报相关词语
+
+- **语音播放按标准拼音来拼读**：题面朗读 `dataset.speakText` = 拼音本身（标准音节/声母/韵母，如 `en`、`ang`、`zhi`），**不读示例汉字**；音频缺失时的 TTS 回退（`audioFallback`）也只回退到“标准拼音文本”，不会回退成示例汉字（例如 pinyin「en」不会读成「mén」，pinyin「g」不会读成「gē」）。中文本地拼音音频 `assets/audio/zh-pinyin/` 按音节键查找，缺失则用系统语音读标准拼音。见 `modes.speakTextFor` + `game.updateTargetDisplay`（`standardPinyin`）。
+- **答对后再报一个相关词语**：拼音答对后，从该拼音的 `words` 里**随机播放一个**，让小朋友知道这个拼音用于什么用途；每个拼音提供**多个**相关词（`scripts/gen-pinyin-words.cjs`，`node scripts/gen-pinyin-words.cjs`），报词在 success 音效后播放、换题顺延，不被下一题朗读打断。与学汉字报组词共用 `announceCharWord`。
 
 ### 静态玩法
 

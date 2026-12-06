@@ -602,16 +602,16 @@
           "pinyin": "zǒng tǒng"
         },
         {
-          "text": "总理",
-          "pinyin": "zǒng lǐ"
-        },
-        {
           "text": "总结",
           "pinyin": "zǒng jié"
         },
         {
           "text": "总体",
           "pinyin": "zǒng tǐ"
+        },
+        {
+          "text": "总量",
+          "pinyin": "zǒng liàng"
         }
       ]
     },
@@ -921,16 +921,8 @@
           "pinyin": "mò lù"
         },
         {
-          "text": "阡陌",
-          "pinyin": "qiān mò"
-        },
-        {
           "text": "陌生人",
           "pinyin": "mò shēng rén"
-        },
-        {
-          "text": "阡陌纵横",
-          "pinyin": "qiān mò zòng héng"
         }
       ]
     },
@@ -1103,8 +1095,8 @@
           "pinyin": "qīng shān"
         },
         {
-          "text": "青睐",
-          "pinyin": "qīng lài"
+          "text": "青蛙",
+          "pinyin": "qīng wā"
         }
       ]
     },
@@ -1364,8 +1356,8 @@
           "pinyin": "jìng jì"
         },
         {
-          "text": "静谧",
-          "pinyin": "jìng mì"
+          "text": "静脉",
+          "pinyin": "jìng mài"
         }
       ]
     },
@@ -1725,16 +1717,16 @@
           "pinyin": "xiōng měng"
         },
         {
-          "text": "凶狠",
-          "pinyin": "xiōng hěn"
-        },
-        {
           "text": "凶恶",
           "pinyin": "xiōng è"
         },
         {
           "text": "凶残",
           "pinyin": "xiōng cán"
+        },
+        {
+          "text": "凶险",
+          "pinyin": "xiōng xiǎn"
         }
       ]
     },
@@ -1762,8 +1754,8 @@
           "pinyin": "wēn bǎo"
         },
         {
-          "text": "温馨",
-          "pinyin": "wēn xīn"
+          "text": "温室",
+          "pinyin": "wēn shì"
         }
       ]
     },
@@ -1774,10 +1766,6 @@
       "meaning": "violent, brutal, tyrannical",
       "emoji": "",
       "words": [
-        {
-          "text": "暴力",
-          "pinyin": "bào lì"
-        },
         {
           "text": "暴露",
           "pinyin": "bào lù"
@@ -1793,6 +1781,10 @@
         {
           "text": "暴行",
           "pinyin": "bào xíng"
+        },
+        {
+          "text": "暴动",
+          "pinyin": "bào dòng"
         }
       ]
     },
@@ -1903,12 +1895,12 @@
           "pinyin": "bēi tòng"
         },
         {
-          "text": "悲惨",
-          "pinyin": "bēi cǎn"
-        },
-        {
           "text": "悲观",
           "pinyin": "bēi guān"
+        },
+        {
+          "text": "悲伤",
+          "pinyin": "bēi shāng"
         }
       ]
     },
@@ -2351,16 +2343,16 @@
           "pinyin": "jí wéi"
         },
         {
-          "text": "极端",
-          "pinyin": "jí duān"
-        },
-        {
           "text": "极力",
           "pinyin": "jí lì"
         },
         {
           "text": "极限",
           "pinyin": "jí xiàn"
+        },
+        {
+          "text": "极度",
+          "pinyin": "jí dù"
         }
       ]
     },
@@ -2562,8 +2554,8 @@
           "pinyin": "cū zhuàng"
         },
         {
-          "text": "粗犷",
-          "pinyin": "cū guǎng"
+          "text": "粗大",
+          "pinyin": "cū dà"
         }
       ]
     },
@@ -5338,12 +5330,12 @@
           "pinyin": "qǐ fā"
         },
         {
-          "text": "启迪",
-          "pinyin": "qǐ dí"
-        },
-        {
           "text": "启用",
           "pinyin": "qǐ yòng"
+        },
+        {
+          "text": "启程",
+          "pinyin": "qǐ chéng"
         }
       ]
     },
@@ -5425,12 +5417,12 @@
           "pinyin": "zhǐ tòng"
         },
         {
-          "text": "止血",
-          "pinyin": "zhǐ xuè"
-        },
-        {
           "text": "止息",
           "pinyin": "zhǐ xī"
+        },
+        {
+          "text": "止泻",
+          "pinyin": "zhǐ xiè"
         }
       ]
     },

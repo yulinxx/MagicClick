@@ -989,7 +989,10 @@
 
             // 声音优先：拼一拼/静态排序读整句；找一找 / 配一配 / 静态点选读目标
             if (state.get('currentMode') === 'build' || state.get('currentMode') === 'static-order') {
-                audio.speakIdiom(modes.displayTextFor(target), state.get('language') === 'en' ? 'en-US' : 'zh-CN');
+                // 学古诗：**只念当前一句**，不全念完；整首诗完成后再整首重读（见 static-layout.finishSequence）
+                const poemLine = currentPoemLineText();
+                const speakText = poemLine != null ? poemLine : modes.displayTextFor(target);
+                audio.speakIdiom(speakText, state.get('language') === 'en' ? 'en-US' : 'zh-CN');
             } else {
                 exports.runWhenActive(() => exports.replayTarget(), 250);
             }
@@ -1295,21 +1298,28 @@
         };
 
         /**
-         * 学汉字：答对后随机报一个由该字组成的词，帮助孩子理解这个字能用在哪些词里。
-         * - 组词数据在生成阶段已按该字拼音严格匹配（多音字如 乐[lè] 只会配 快乐/欢乐，
-         *   不会串到 音乐[yuè]），因此这里直接朗读词文本即可保证读音对应。
+         * 答对后随机报一个“相关词语”，帮助孩子理解该内容用在哪些词里。
+         * - 学汉字（zh-chars）：单字答对后从该字的 `words` 组词里随机报一个；
+         *   组词在生成阶段已按该字拼音严格匹配（多音字如 乐[lè] 只会配 快乐/欢乐，不串到 音乐[yuè]）；
+         * - 学拼音（zh-pinyin）：拼音答对后从该拼音的 `words` 相关词语里随机报一个，
+         *   让小朋友知道这个拼音用于什么用途；每个拼音提供多个相关词，答对时随机播放一个；
+         *   （拼音本身在题面按标准拼音来拼读，不读示例汉字；见 updateTargetDisplay）
          * - 报词在 success 音效之后播放，并把换题推迟到报词读完，避免被下一题出题朗读打断。
          * @returns {number|null} 需要推迟的换题毫秒数；未触发报词返回 null
          */
         function announceCharWord(item) {
             if (state.get('language') !== 'zh') return null;
             const topic = state.get('currentTopic') || {};
-            if (topic.id !== 'zh-chars' && topic.key !== 'chars') return null;
+            // 学汉字：单字答对后报组词；学拼音：拼音答对后报一个相关词语（多选随机一个）
+            const isCharTopic = topic.id === 'zh-chars' || topic.key === 'chars';
+            const isPinyinTopic = topic.id === 'zh-pinyin' || topic.key === 'pinyin';
+            if (!isCharTopic && !isPinyinTopic) return null;
             // 只针对「单个汉字」题（拼音/数字等同为 single 但没有 words 字段）
             const words = item && item.words;
             if (!Array.isArray(words) || words.length === 0) return null;
-            if (Array.from(String((item && item.text) || '')).length !== 1) return null;
+            if (isCharTopic && Array.from(String((item && item.text) || '')).length !== 1) return null;
 
+            // 多个相关词语：答对时随机播放一个
             const picked = words[Math.floor(Math.random() * words.length)];
             const wordText = picked && (picked.text || picked.word);
             if (!wordText) return null;
@@ -1326,6 +1336,29 @@
                 audio.speak(wordText, 'zh-CN');
             }, speakDelay);
 
+            return nextDelay;
+        }
+
+        /**
+         * 拼词语（pair-word）：**拼写正确后，念一下当前拼写正确的词语**。
+         * 选齐所有部分（match-correct）后，朗读拼成的完整词语；把换题顺延到念完，不被下一题朗读打断。
+         * 中英都支持（zh-CN / en-US）；三字词 / 两字词 / 英文复合词均读完整词。
+         * @returns {number|null} 需要推迟的换题毫秒数；非 pair-word 或无词返回 null
+         */
+        function announcePairWord() {
+            if (state.get('currentMode') !== 'pair-word') return null;
+            const wordText = state.get('pairWordText');
+            if (!wordText) return null;
+            const lang = state.get('language') === 'en' ? 'en-US' : 'zh-CN';
+            const speakDelay = 650;
+            const charCount = Array.from(String(wordText)).length;
+            // 英文按词长留余量；中文每字约 330ms
+            const speakMs = 450 + charCount * (lang === 'en-US' ? 260 : 330);
+            const nextDelay = speakDelay + speakMs + 120;
+            exports.runWhenActive(() => {
+                if (!state.get('gameActive') || state.get('paused')) return;
+                audio.speak(wordText, lang);
+            }, speakDelay);
             return nextDelay;
         }
 
@@ -1356,7 +1389,7 @@
                     if (staticLayout && staticLayout.isActiveMode()) staticLayout.clear();
                     // 学汉字答对后随机报一个组词；读完再换题，避免被下一题朗读打断。
                     // 未触发（非单字 / 非汉字主题）时沿用默认 850ms。
-                    const wordDelay = announceCharWord(item);
+                    const wordDelay = announceCharWord(item) || announcePairWord();
                     exports.runWhenActive(exports.pickNewTarget, wordDelay || 850);
                     break;
                 }
@@ -1368,6 +1401,14 @@
                     effects.showFail(element);       // 只抖动（失败特效 + 屏幕抖动），不移除泡泡
                     audio.playSound('fail');
                     exports.runWhenActive(exports.replayTarget, 550);
+                    break;
+                }
+                case 'pair-word-step': {
+                    // 拼词语（三字词）：选中一个正确部分，还剩一个待选；不加分不扣分，继续选
+                    effects.celebrateHit(element);
+                    audio.playSound('success');
+                    popOutFlying(element);
+                    exports.runWhenActive(exports.updateTargetDisplay, 60);
                     break;
                 }
                 case 'math-correct':
@@ -1410,6 +1451,42 @@
             return `✖️ 乘法口诀 · ${tier}（${speech}）`;
         }
 
+        /**
+         * 标准拼音规范化（朗读用）：保留标准拼音拼写，只做最小清洗——
+         * ü/Ü → v? 不，学拼音用 ü；统一小写、去首尾空白；不改写声母/韵母、不读示例字。
+         */
+        function standardPinyin(text) {
+            return String(text == null ? '' : text).trim().toLowerCase();
+        }
+
+        /** 学古诗：当前应朗读的“当前一句”（非诗 / 完成后返回 null） */
+        function currentPoemLineText() {
+            try {
+                const staticModes = App.get('staticModes');
+                const order = staticModes && typeof staticModes.getOrderData === 'function' ? staticModes.getOrderData() : null;
+                if (order && order.isPoem && !order.done && Array.isArray(order.lines) && order.lines.length) {
+                    const idx = Math.max(0, Math.min(order.lineIdx || 0, order.lines.length - 1));
+                    const line = order.lines[idx];
+                    return line ? String(line.text || '').trim() : null;
+                }
+            } catch (e) { /* ignore */ }
+            // 动态拼句（orderedStyle=dynamic）学古诗：当前句取 buildLines[buildLineIdx]
+            try {
+                if (state.get('currentMode') === 'build') {
+                    const lines = state.get('buildLines') || [];
+                    const idx = Math.max(0, Math.min(state.get('buildLineIdx') || 0, lines.length - 1));
+                    if (lines.length && Array.isArray(lines[idx].tokens)) {
+                        const lang = state.get('language') === 'en' ? ' ' : '';
+                        const t = lines[idx].tokens.join(lang);
+                        if (t) return t;
+                    }
+                    const ch = state.get('phraseChars') || [];
+                    if (ch.length) return ch.join(state.get('language') === 'en' ? ' ' : '');
+                }
+            } catch (e) { /* ignore */ }
+            return null;
+        }
+
         /** 更新目标大字 / 模式提示 */
         exports.updateTargetDisplay = function () {
             const render = App.get('render');
@@ -1422,9 +1499,23 @@
 
             // 顶部模式说明（始终跟随模式）
             const matchRel = state.get('pairRelation') === 'synonym' ? 'synonym' : 'antonym';
-            // 拼词语：出第一个选下一个 / 出第二个选第一个
+            // 拼词语：**只提示一个字**，选另外一个或两个字拼成词语
             const pwForward = state.get('pairWordDirection') !== 'backward';
-            const pwLabel = '🧩 拼词语 · ' + (pwForward ? '点出下一个，拼成词语：' : '点出第一个，拼成词语：');
+            const pwNeed = state.get('pairWordNeedCount') || 1;
+            const pwPicked = state.get('pairWordPicked') || 0;
+            const pwLeft = Math.max(0, pwNeed - pwPicked);
+            let pwLabel;
+            if (pwNeed >= 2) {
+                // 三字词：提示一个，按顺序选另外两个；已选一个后只剩一个
+                pwLabel = pwPicked >= 1
+                    ? '🧩 拼词语 · 再点一个，拼成词语：'
+                    : '🧩 拼词语 · 点出另外两个字（按顺序），拼成词语：';
+            } else {
+                pwLabel = '🧩 拼词语 · ' + (pwForward ? '点出下一个，拼成词语：' : '点出第一个，拼成词语：');
+            }
+            const pwHint = pwNeed >= 2
+                ? `🧩 拼词语 · 只提示一个字，再选 ${pwLeft || pwNeed} 个字拼成词语`
+                : '🧩 拼词语 · 选出能和题面组成词语的另一半';
             // 静态拼句的两种呈现文案：点选用「点一点」，拖拽用「拖一拖」
             const staticModes = App.get('staticModes');
             const tapStyle = !!(staticModes && typeof staticModes.isTapStyle === 'function' && staticModes.isTapStyle());
@@ -1453,7 +1544,7 @@
                 modeHint.textContent = mode === 'match'
                     ? (matchRel === 'synonym' ? '✨ 同义词 · 点出意思相同的字' : '↔️ 反义词 · 点出意思相反的字')
                     : (mode === 'pair-word'
-                        ? '🧩 拼词语 · 选出能和题面组成词语的另一半'
+                        ? pwHint
                         : (mode === 'math'
                         ? (item && item.mulTable ? mulHintText(item) + '，点出正确的得数'
                             : (item && item.form === 'puzzle' ? '🧩 算式拼图 · 点数字和符号，拼出目标'
@@ -1526,8 +1617,11 @@
             // 开启「题面常显」后必须给出可见题面，否则听障 / 看读儿童完全无法作答。
             if (mode === 'build' || mode === 'static-order') {
                 const fullText = modes.displayTextFor(item);
-                utils.$('game-screen')?.classList.toggle('order-hint-visible', shouldShowHintAlways());
-                if (shouldShowHintAlways()) {
+                // 整首诗点完后强制显示整首（温习），不依赖“题面常显”开关
+                const orderData = (mode === 'static-order') ? (App.get('staticModes')?.getOrderData?.() || null) : null;
+                const poemDone = !!(orderData && orderData.isPoem && orderData.done);
+                utils.$('game-screen')?.classList.toggle('order-hint-visible', shouldShowHintAlways() || poemDone);
+                if (shouldShowHintAlways() || poemDone) {
                     // 古诗按当前句提示（整首直接摆出会让逐句排序失去意义）
                     const order = App.get('staticModes')?.getOrderData?.();
                     const buildChars = state.get('phraseChars') || [];
@@ -1535,7 +1629,10 @@
                     const joinTokens = tokens => state.get('language') === 'en'
                         ? tokens.join(' ')
                         : tokens.join('');
-                    if (mode === 'static-order' && order && order.isPoem && Array.isArray(order.expected)) {
+                    if (mode === 'static-order' && order && order.isPoem && order.done) {
+                        // 整首诗点完后：把整首诗显示出来
+                        shown = order.targetText || fullText;
+                    } else if (mode === 'static-order' && order && order.isPoem && Array.isArray(order.expected)) {
                         shown = joinTokens(order.expected);
                     } else if (mode === 'build' && buildChars.length) {
                         shown = joinTokens(buildChars);
@@ -1546,7 +1643,9 @@
                     targetEl.innerHTML = '';
                     targetEl.dataset.plainText = '';
                 }
-                targetEl.dataset.speakText = fullText;
+                // 学古诗：朗读只读当前一句；整首完成后再整首重读
+                const poemLine = (mode === 'static-order') ? currentPoemLineText() : null;
+                targetEl.dataset.speakText = poemLine != null ? poemLine : fullText;
                 return;
             }
 
@@ -1570,9 +1669,12 @@
             // 统一收敛为小写字母：屏幕是大写也只听字母名，不会出现 "capital X"。
             let speakText;
             if (topicId === 'zh-pinyin') {
-                // 拼音字母本身就是音频 key，同时保存汉字例词做 TTS 回退
-                speakText = item.text || targetText;
-                targetEl.dataset.audioFallback = item.word || '';
+                // 学拼音：**按标准拼音来拼读**——朗读拼音本身（标准音节/声母/韵母），
+                // 不读示例汉字（例如 pinyin「en」不能读成「mén」，pinyin「g」不能读成「gē」）；
+                // 听到拼音后，答对还会再随机报一个相关词语（见 announceRelatedWord）。
+                speakText = standardPinyin(item.text || targetText);
+                // 音频缺失时也只回退到“标准拼音文本”，绝不回退到示例汉字
+                targetEl.dataset.audioFallback = speakText;
             } else if (modes && typeof modes.speakTextFor === 'function') {
                 speakText = modes.speakTextFor(item, targetText);
             } else {
@@ -1750,6 +1852,35 @@
                     opts.audioFallback = el.dataset.audioFallback;
                 }
                 audio.speakTwice(text, lang, Object.keys(opts).length ? opts : undefined);
+            }
+        };
+
+        /**
+         * 显示并朗读全诗—— 在古诗答对最后一句后调用
+         * 读完全诗后自动换题
+         */
+        exports.showFullPoem = function (fullText) {
+            if (!state.get('gameActive') || state.get('paused')) return;
+            const targetEl = utils.$('target-text');
+            const lang = state.get('language') === 'en' ? 'en-US' : 'zh-CN';
+            if (targetEl) {
+                targetEl.textContent = fullText;
+                targetEl.dataset.plainText = fullText;
+                fitTargetText(targetEl);
+            }
+            // 朗读全诗（用与显示一致的形态，不包含“等于几”此类冗长提示）
+            if (fullText) {
+                const spoken = state.get('language') === 'en' ? fullText : fullText;
+                audio.speakTwice(spoken, lang);
+            }
+            // 延后 1.5s 后换题，避免与上一句朗读重叠
+            const g = App.get('game');
+            if (g && typeof g.runWhenActive === 'function') {
+                g.runWhenActive(() => {
+                    if (state.get('gameActive') && !state.get('paused')) {
+                        exports.pickNewTarget();
+                    }
+                }, 1500);
             }
         };
 

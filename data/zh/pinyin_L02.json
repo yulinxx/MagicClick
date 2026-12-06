@@ -6,19 +6,199 @@
   "label": "学拼音 · L2 复韵母与前鼻韵母",
   "playType": "single",
   "items": [
-    { "text": "ai", "word": "爱", "emoji": "❤️" },
-    { "text": "ei", "word": "飞", "emoji": "✈️" },
-    { "text": "ui", "word": "水", "emoji": "💧" },
-    { "text": "ao", "word": "猫", "emoji": "🐱" },
-    { "text": "ou", "word": "手", "emoji": "✋" },
-    { "text": "iu", "word": "牛", "emoji": "🐮" },
-    { "text": "ie", "word": "叶", "emoji": "🍃" },
-    { "text": "üe", "word": "月", "emoji": "🌙" },
-    { "text": "er", "word": "耳", "emoji": "👂" },
-    { "text": "an", "word": "山", "emoji": "⛰️" },
-    { "text": "en", "word": "门", "emoji": "🚪" },
-    { "text": "in", "word": "心", "emoji": "❤️" },
-    { "text": "un", "word": "文", "emoji": "📝" },
-    { "text": "ün", "word": "群", "emoji": "👨‍👩‍👧‍👦" }
+    {
+      "text": "ai",
+      "word": "爱",
+      "emoji": "❤️",
+      "words": [
+        {
+          "text": "爱",
+          "pinyin": "ai"
+        }
+      ]
+    },
+    {
+      "text": "ei",
+      "word": "飞",
+      "emoji": "✈️",
+      "words": [
+        {
+          "text": "飞",
+          "pinyin": "fei"
+        }
+      ]
+    },
+    {
+      "text": "ui",
+      "word": "水",
+      "emoji": "💧",
+      "words": [
+        {
+          "text": "水",
+          "pinyin": "shui"
+        }
+      ]
+    },
+    {
+      "text": "ao",
+      "word": "猫",
+      "emoji": "🐱",
+      "words": [
+        {
+          "text": "猫",
+          "pinyin": "mao"
+        }
+      ]
+    },
+    {
+      "text": "ou",
+      "word": "手",
+      "emoji": "✋",
+      "words": [
+        {
+          "text": "海鸥",
+          "pinyin": "hǎi ōu"
+        },
+        {
+          "text": "欧洲",
+          "pinyin": "ōu zhōu"
+        }
+      ]
+    },
+    {
+      "text": "iu",
+      "word": "牛",
+      "emoji": "🐮",
+      "words": [
+        {
+          "text": "牛",
+          "pinyin": "niu"
+        }
+      ]
+    },
+    {
+      "text": "ie",
+      "word": "叶",
+      "emoji": "🍃",
+      "words": [
+        {
+          "text": "叶",
+          "pinyin": "ye"
+        }
+      ]
+    },
+    {
+      "text": "üe",
+      "word": "月",
+      "emoji": "🌙",
+      "words": [
+        {
+          "text": "月",
+          "pinyin": "yue"
+        }
+      ]
+    },
+    {
+      "text": "er",
+      "word": "耳",
+      "emoji": "👂",
+      "words": [
+        {
+          "text": "草儿",
+          "pinyin": "cǎo ér"
+        },
+        {
+          "text": "从而",
+          "pinyin": "cóng ér"
+        },
+        {
+          "text": "儿歌",
+          "pinyin": "ér gē"
+        },
+        {
+          "text": "儿童",
+          "pinyin": "ér tóng"
+        },
+        {
+          "text": "儿子",
+          "pinyin": "ér zi"
+        },
+        {
+          "text": "而且",
+          "pinyin": "ér qiě"
+        }
+      ]
+    },
+    {
+      "text": "an",
+      "word": "山",
+      "emoji": "⛰️",
+      "words": [
+        {
+          "text": "安排",
+          "pinyin": "ān pái"
+        },
+        {
+          "text": "安全",
+          "pinyin": "ān quán"
+        },
+        {
+          "text": "按照",
+          "pinyin": "àn zhào"
+        },
+        {
+          "text": "案件",
+          "pinyin": "àn jiàn"
+        },
+        {
+          "text": "方案",
+          "pinyin": "fāng àn"
+        }
+      ]
+    },
+    {
+      "text": "en",
+      "word": "门",
+      "emoji": "🚪",
+      "words": [
+        {
+          "text": "门",
+          "pinyin": "men"
+        }
+      ]
+    },
+    {
+      "text": "in",
+      "word": "心",
+      "emoji": "❤️",
+      "words": [
+        {
+          "text": "心",
+          "pinyin": "xin"
+        }
+      ]
+    },
+    {
+      "text": "un",
+      "word": "文",
+      "emoji": "📝",
+      "words": [
+        {
+          "text": "文",
+          "pinyin": "wen"
+        }
+      ]
+    },
+    {
+      "text": "ün",
+      "word": "群",
+      "emoji": "👨‍👩‍👧‍👦",
+      "words": [
+        {
+          "text": "群",
+          "pinyin": "qun"
+        }
+      ]
+    }
   ]
 }
