@@ -1295,7 +1295,7 @@ input:checked + .switch-slider:before {
    flex item，词语被竖排。这里用一个两行容器包住整词，横排由内部 flex 负责。 */
 .bubble-ruby {
     display: inline-flex;
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
     justify-content: center;
     gap: 0;
@@ -3984,3 +3984,11 @@ body { min-height: 100dvh; }
     color: #2E9FD8;
     letter-spacing: 0.02em;
 }
+
+
+/* 进度条（单个字也显示） */
+.game-progress {
+    display: inline-block; width: 48px; height: 6px; border-radius: 999px;
+    background: rgba(0,0,0,.12); overflow: hidden; vertical-align: middle; margin-left: 6px;
+}
+.game-progress-fill { display: block; height: 100%; width: 0%; background: linear-gradient(90deg,#4CAF50,#8BC34A); transition: width .2s; }
