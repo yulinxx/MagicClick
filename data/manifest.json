@@ -367,17 +367,33 @@
           "icon": "🔤",
           "emoji": "✈️",
           "playType": "single",
-          "totalItems": 26,
-          "totalLevels": 1,
+          "totalItems": 78,
+          "totalLevels": 3,
           "id": "en-alphabet",
           "levels": [
             {
               "level": 1,
               "file": "en/alphabet_L01.json",
               "count": 26,
-              "anchor": "L1"
+              "anchor": "小写",
+              "name": "小写"
+            },
+            {
+              "level": 2,
+              "file": "en/alphabet_L02.json",
+              "count": 26,
+              "anchor": "大写",
+              "name": "大写"
+            },
+            {
+              "level": 3,
+              "file": "en/alphabet_L03.json",
+              "count": 26,
+              "anchor": "随机",
+              "name": "随机"
             }
-          ]
+          ],
+          "noAppRandom": true
         },
         "words": {
           "label": "学单词",

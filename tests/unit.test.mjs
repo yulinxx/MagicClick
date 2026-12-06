@@ -115,7 +115,7 @@ test('中文词语 L1–L8：不含临时叠字和句法片段，跨等级不重
     }
 });
 
-test('英语字母：题卡保留例词，但朗读只能是字母本身', () => {
+test('英语字母：题卡保留例词，但朗读只能是字母本身（且不含 capital）', () => {
     const alphabet = JSON.parse(fs.readFileSync(path.join(DATA, 'en', 'alphabet_L01.json'), 'utf-8'));
     assert.equal(alphabet.items.length, 26);
     for (const item of alphabet.items) {
@@ -126,12 +126,24 @@ test('英语字母：题卡保留例词，但朗读只能是字母本身', () =>
         assert.equal(speechText, item.text);
         assert.notEqual(speechText, item.word);
     }
+    // 三级：小写 / 大写 / 随机
+    const levels = ['L01', 'L02', 'L03'].map(lv =>
+        JSON.parse(fs.readFileSync(path.join(DATA, 'en', `alphabet_${lv}.json`), 'utf-8')));
+    assert.deepEqual(levels.map(d => d.caseMode), ['lowercase', 'uppercase', 'random']);
+
     const modesSource = fs.readFileSync(path.join(ROOT, 'js', 'modes.js'), 'utf-8');
     const speechFn = modesSource.slice(modesSource.indexOf('function speakTextFor'), modesSource.indexOf('exports.speakTextFor'));
-    assert.ok(speechFn.includes('if (isAlphabetItem(item) && /^[A-Za-z]$/.test(shown)) return shown;'));
+    // 学字母交给 TTS 的必须是小写单字母：系统 TTS 会把大写单字母念成 "capital A"。
+    assert.ok(speechFn.includes('return shown.toLowerCase();'));
+    assert.ok(!speechFn.includes('toUpperCase()'));
+
     const audioSource = fs.readFileSync(path.join(ROOT, 'js', 'audio.js'), 'utf-8');
-    assert.ok(audioSource.includes("o.kind === 'alphabet'"));
-    assert.ok(audioSource.includes('toUpperCase()'));
+    const normalizeFn = audioSource.slice(
+        audioSource.indexOf('function normalizeSpeechText'),
+        audioSource.indexOf('const WORD_AUDIO_BASE'));
+    assert.ok(normalizeFn.includes('return one.toLowerCase();'));
+    // 不允许再把字母转成大写送给 TTS（那就是 capital X 的来源）
+    assert.ok(!audioSource.includes('one.toUpperCase()'));
 });
 
 test('英语发音：单词、常用词和口语全部有有效本地音频，并随发布目录复制', () => {

@@ -427,13 +427,15 @@
             }
             const out = levels.map((level, i) => {
                 const n = Number(level.difficulty) || i + 1;
-                // 优先用 levelName（可能来自 manifest anchor，如"声母与单韵母"），否则回退到传统档位名
-                const fallbackLabel = (labels[i] && labels[i - 1] == null) ? labels[i] : `第${n}级`;
+                // 优先用 levelName（小写/大写/随机或 manifest anchor），否则回退到档位名
+                const fallbackLabel = `第${n}级`;
                 const label = level.levelName || fallbackLabel;
                 return { label, level };
             });
-            // 仅当真实级数 > 1 时追加随机；单级（如学字母26字母）不分级、无随机
-            if (out.length > 1) out.push({ label: '🎲 随机', random: true, level: { random: true, levelId: `${id}-lv0-random`, categoryId: id } });
+            // `en-alphabet` 第3级已经是「随机」，不要再追加第4个 app 随机；其它主题仅当真实级数>1时追加随机
+            if (out.length > 1 && !topic.noAppRandom && id !== 'en-alphabet') {
+                out.push({ label: '🎲 随机', random: true, level: { random: true, levelId: `${id}-lv0-random`, categoryId: id } });
+            }
             return out;
         }
 
@@ -1473,8 +1475,8 @@
             //         item.word（汉字例词）存作 audioFallback，音频失败时 TTS 用它兜底。
             // 学数字 / 汉字 / 成语：dataset.speakText 存 item.word 的中文读法，
             //         避免 TTS 把 "1/2" 念成 "一斜杠二"。
-            // 英文显示随机大小写时必须按「显示形态」朗读：屏幕是小写就念 lowercase，
-            // 不能再按 item.text（恒大写）念 capital，否则孩子会听到错误的大小写。
+            // 英文显示随机大小写时按「显示形态」朗读，但学字母的朗读文本已在 modes.speakTextFor
+            // 统一收敛为小写字母：屏幕是大写也只听字母名，不会出现 "capital X"。
             let speakText;
             if (topicId === 'zh-pinyin') {
                 // 拼音字母本身就是音频 key，同时保存汉字例词做 TTS 回退

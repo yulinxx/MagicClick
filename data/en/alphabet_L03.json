@@ -1,0 +1,141 @@
+{
+  "schema": "v1",
+  "language": "en",
+  "topic": "alphabet",
+  "level": 3,
+  "label": "学字母 · 随机",
+  "playType": "single",
+  "caseMode": "random",
+  "items": [
+    {
+      "text": "A",
+      "word": "Apple",
+      "emoji": "🍎"
+    },
+    {
+      "text": "B",
+      "word": "Bear",
+      "emoji": "🐻"
+    },
+    {
+      "text": "C",
+      "word": "Cat",
+      "emoji": "🐱"
+    },
+    {
+      "text": "D",
+      "word": "Dog",
+      "emoji": "🐶"
+    },
+    {
+      "text": "E",
+      "word": "Elephant",
+      "emoji": "🐘"
+    },
+    {
+      "text": "F",
+      "word": "Fish",
+      "emoji": "🐟"
+    },
+    {
+      "text": "G",
+      "word": "Giraffe",
+      "emoji": "🦒"
+    },
+    {
+      "text": "H",
+      "word": "House",
+      "emoji": "🏠"
+    },
+    {
+      "text": "I",
+      "word": "Ice cream",
+      "emoji": "🍦"
+    },
+    {
+      "text": "J",
+      "word": "Juice",
+      "emoji": "🧃"
+    },
+    {
+      "text": "K",
+      "word": "Kite",
+      "emoji": "🪁"
+    },
+    {
+      "text": "L",
+      "word": "Lion",
+      "emoji": "🦁"
+    },
+    {
+      "text": "M",
+      "word": "Monkey",
+      "emoji": "🐒"
+    },
+    {
+      "text": "N",
+      "word": "Nest",
+      "emoji": "🐣"
+    },
+    {
+      "text": "O",
+      "word": "Orange",
+      "emoji": "🍊"
+    },
+    {
+      "text": "P",
+      "word": "Panda",
+      "emoji": "🐼"
+    },
+    {
+      "text": "Q",
+      "word": "Queen",
+      "emoji": "👑"
+    },
+    {
+      "text": "R",
+      "word": "Rabbit",
+      "emoji": "🐰"
+    },
+    {
+      "text": "S",
+      "word": "Sun",
+      "emoji": "☀️"
+    },
+    {
+      "text": "T",
+      "word": "Tiger",
+      "emoji": "🐯"
+    },
+    {
+      "text": "U",
+      "word": "Umbrella",
+      "emoji": "☂️"
+    },
+    {
+      "text": "V",
+      "word": "Violin",
+      "emoji": "🎻"
+    },
+    {
+      "text": "W",
+      "word": "Water",
+      "emoji": "💧"
+    },
+    {
+      "text": "X",
+      "word": "Xylophone",
+      "emoji": "🎹"
+    },
+    {
+      "text": "Y",
+      "word": "Yogurt",
+      "emoji": "🥛"
+    },
+    {
+      "text": "Z",
+      "word": "Zoo",
+      "emoji": "🐾"
+    }
+  ]
+}

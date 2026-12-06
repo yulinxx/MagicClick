@@ -230,15 +230,19 @@
          * - twice=true：自然语速读一遍，停顿后再稍慢重复（替代旧版 1.25x + 0.6x 的机械感）
          * - voiceName：显式指定音色（试听用）；不传则用当前语言保存的音色
          */
-        // 英文字母朗读：一律转为小写送给 TTS，彻底避免 macOS/iOS 等系统 TTS
-        // 对单独大写字母加 "Capital X" / "大写 X" 前缀。TTS 对小写字母只会念
-        // 标准字母名（如 b→/biː/、k→/keɪ/），不会加任何描述性前缀。
-        function normalizeSpeechText(text, lang, kind) {
+        /**
+         * 送给 TTS 的文本一律经过这里。
+         * 学字母时只允许出现「字母本身」：系统 TTS（macOS / iOS / Android）会把单独的大写
+         * 字母念成 "capital A"（大写 A），所以单个英文字母统一转小写再朗读。
+         * 小写单字母只会念字母名（a→/eɪ/、b→/biː/），不会附加任何大小写描述。
+         * 这里不看 kind：只要是一个英文字母，就不存在说出 capital 的路径。
+         */
+        function normalizeSpeechText(text, lang) {
             const raw = String(text == null ? '' : text);
-            if (kind !== 'alphabet' || langPrefixOf(lang) !== 'en') return raw;
+            if (langPrefixOf(lang) !== 'en') return raw;
             const one = raw.trim();
             if (!/^[A-Za-z]$/.test(one)) return raw;
-            return one.toUpperCase();
+            return one.toLowerCase();
         }
 
         const WORD_AUDIO_BASE = 'assets/audio/en-words/';
@@ -432,7 +436,7 @@
         function speakText(text, lang, opts) {
             if (!text) return false;
             const o = opts || {};
-            const speechText = normalizeSpeechText(text, lang, o.kind);
+            const speechText = normalizeSpeechText(text, lang);
 
             // 先让上一轮声音/定时器全部失效；录音清单返回后还要再次核对代次。
             forceStopSpeaking();
@@ -446,7 +450,7 @@
 
             if (recordedKind) {
                 const fallbackText = o.audioFallback || text;
-                const fallbackSpeech = normalizeSpeechText(fallbackText, lang, o.kind);
+                const fallbackSpeech = normalizeSpeechText(fallbackText, lang);
                 const startManifest = () => {
                     if (gen !== _speechGeneration) return false;
                     const file = localAudioFile(speechText, lang, recordedKind);
@@ -467,7 +471,12 @@
         }
 
         function speakTwice(text, lang, opts) {
-            return speakText(text, lang, { ...(opts || {}), twice: true });
+            const o = opts || {};
+            // 学字母：只报字母本身，一次；不读辅助语音，不复读
+            if (o.kind === 'alphabet') {
+                return speakText(text, lang, { ...o, kind: 'alphabet', twice: false });
+            }
+            return speakText(text, lang, { ...o, twice: true });
         }
         function speak(text, lang, opts) {
             return speakText(text, lang, { ...(opts || {}), twice: false });

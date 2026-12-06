@@ -136,6 +136,20 @@
          * - 中文：开关打开恒繁体，关闭恒简体；
          * - 同一题的题面 / 泡泡 / dataset / 槽位都复用同一份结果。
          */
+        /** 学字母 `en-alphabet` 三级：1=小写，2=大写，3=随机；不改变发音。 */
+        function alphabetCasePolicy(topic) {
+            const t = topic || {};
+            const id = String((state.get('currentLevelId') || ''));
+            const explicit = String(t.caseMode || t.levelCase || t.levelName || '');
+            if (t.random || /-lv0-random$/i.test(id) || /随机|random/i.test(explicit)) return 'random';
+            const m = id.match(/-lv(\d+)$/i);
+            const n = m ? (parseInt(m[1], 10) || 1)
+                : (Number(t.manifestLevel || t.difficulty || t.level || 1) || 1);
+            if (n >= 3 || /小写.*大写|大写.*小写|random|随机/i.test(explicit)) return n >= 3 ? 'random' : (n === 2 ? 'uppercase' : 'lowercase');
+            if (n === 2 || /uppercase|upper|大写/i.test(explicit)) return 'uppercase';
+            return 'lowercase';
+        }
+
         function displayTextFor(item) {
             if (!item) return '';
             const topic = state.get('currentTopic') || {};
@@ -154,13 +168,21 @@
             if (topic.id === 'en-words') return String(text).toLowerCase();
             if (!isAlphabet) return text;
 
-            const key = `${_displaySeq}:${item.text || ''}`;
+            // `en-alphabet` `en-alphabet-lv1` 小写 / `-lv2` 大写 / `-lv3` 随机
+            const alphabetOnly = topic.id === 'en-alphabet' || topic.key === 'alphabet';
+            const policy = alphabetOnly ? alphabetCasePolicy(topic) : 'random';
+            const key = `${_displaySeq}:${policy}:${item.text || ''}`;
             if (!_displayCache.has(key)) {
-                _displayCache.set(key, utils.randomizeCase(text));
+                let shown;
+                if (policy === 'lowercase') shown = String(text).toLowerCase();
+                else if (policy === 'uppercase') shown = String(text).toUpperCase();
+                else shown = utils.randomizeCase(text);
+                _displayCache.set(key, shown);
             }
             return _displayCache.get(key);
         }
         exports.displayTextFor = displayTextFor;
+        exports.alphabetCasePolicy = alphabetCasePolicy;
         // 静态点选 / 编排等既有调用点统一委托到同一个入口
         exports.findDisplayText = displayTextFor;
 
@@ -175,16 +197,16 @@
         exports.isAlphabetItem = isAlphabetItem;
 
         /**
-         * 朗读文本：必须与屏幕上显示的形态一致。
-         * 学字母只返回字母本身，绝不返回 item.word（Apple / Bear 等例词）；
-         * 大小写都交给音频层映射为同一个字母名，避免小写 a 被读成冠词。
+         * 朗读文本：学字母只返回「字母本身」，绝不返回 item.word（Apple / Bear 等例词）。
+         * 屏幕可以是大写（大写/随机等级），但交给 TTS 的一律是小写字母：
+         * 系统 TTS 会把单独的大写字母念成 "capital A"，孩子只需要听到字母名。
          */
         function speakTextFor(item, displayText) {
             const lang = state.get('language');
             const raw = String((item && item.text) || '');
             const shown = String(displayText == null ? raw : displayText);
             if (lang === 'en') {
-                if (isAlphabetItem(item) && /^[A-Za-z]$/.test(shown)) return shown;
+                if (isAlphabetItem(item) && /^[A-Za-z]$/.test(shown)) return shown.toLowerCase();
                 return raw;
             }
             return (item && item.word) ? item.word : shown;
