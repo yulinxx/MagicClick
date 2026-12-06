@@ -136,6 +136,12 @@ const DataLoader = (() => {
             const res = await fetch(url, { cache: 'no-cache' });
             if (!res.ok) throw new Error('HTTP ' + res.status);
             const data = await res.json();
+            // 年级档位：同一份按难度排好序的词池，按 sliceTo 取「最简单累计到该年级」的前缀
+            if (lvEntry.sliceTo && Array.isArray(data.items)) {
+                if (data.items.length > lvEntry.sliceTo) data.items = data.items.slice(0, lvEntry.sliceTo);
+                data.level = level;
+                data.label = lvEntry.anchor || lvEntry.name || data.label;
+            }
             cache.set(key, data);
             return data;
         } catch (err) {
@@ -170,9 +176,17 @@ const DataLoader = (() => {
     // 加载 1~N 级合并（复习模式）
     async function loadRange(lang, topicKey, fromLevel, toLevel) {
         const chunks = [];
+        const seen = new Set();
         for (let lv = fromLevel; lv <= toLevel; lv++) {
             const data = await loadLevel(lang, topicKey, lv);
-            if (data && data.items) chunks.push(...data.items);
+            if (!data || !data.items) continue;
+            // 年级档位是累计前缀，跨级合并会重复；按词条稳定键去重后再交给游戏
+            for (const it of data.items) {
+                const k = String(it.text || '') + '|' + String(it.left || '') + '|' + String(it.right || '');
+                if (seen.has(k)) continue;
+                seen.add(k);
+                chunks.push(it);
+            }
         }
         return chunks;
     }

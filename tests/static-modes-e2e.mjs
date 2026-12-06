@@ -313,7 +313,8 @@ const PAGE_HELPERS = `window.__ftest = {
     st.savePref('showHintAlways', true);
     App.get('ui').showLanguageMenu('en');
     const base = window.topicsByLanguage.en.find(t => t.id === 'en-sentences');
-    const data = await DataLoader.loadLevel('en', 'sentences', 1);
+    // 用最高年级（完整词池）取 fixture：低年级只含累计前缀，不保证有这两句
+    const data = await DataLoader.loadLevel('en', 'sentences', 10);
     const wanted = ['Where is the bathroom', 'She has three brothers'];
     const items = wanted.map(text => data.items.find(it => it.text === text)).filter(Boolean);
     if (items.length !== wanted.length) throw new Error('English sentence fixtures missing');
@@ -1651,6 +1652,31 @@ async function main() {
             && /^[A-Za-z]$/.test(lvCase[2].shown)
             && lvCase.every(c => /^[a-z]$/.test(c.speak)),
             alphabetLevels);
+
+        // 年级级数：日常口语 + 中文成语/词语等，幼儿园→初三 10 档 + 随机
+        const gradePicker = await cdp.eval(`(async () => {
+          const out = {};
+          for (const [lang, id] of [['en','en-sentences'],['zh','zh-idioms'],['zh','zh-words']]) {
+            App.get('state').set('language', lang);
+            App.get('ui').showLanguageMenu(lang);
+            const topic = window.topicsByLanguage[lang].find(t => t.id === id);
+            await App.get('game').enterTopic(topic);
+            await new Promise(r => setTimeout(r, 260));
+            const sw = document.getElementById('level-switch');
+            sw.querySelector('button').click();
+            const pop = document.getElementById('level-picker-overlay');
+            out[id] = {
+              visible: getComputedStyle(sw).display !== 'none',
+              labels: Array.from(pop.querySelectorAll('button')).map(b => b.textContent)
+            };
+          }
+          return out;
+        })()`);
+        const grades = ['幼儿园','一年级','二年级','三年级','四年级','五年级','六年级','初一','初二','初三'];
+        check('日常口语/成语/词语：级数按钮含幼儿园→初三 10 档 + 随机',
+            Object.values(gradePicker).every(x => x.visible
+                && JSON.stringify(x.labels.slice(0, 10)) === JSON.stringify(grades)
+                && x.labels[10] === '🎲 随机'), gradePicker);
 
         // 限时冲刺进度条：不与返回/暂停按钮及题面重叠
         // 认读类主题（字母/单词/拼音/数字）已禁用变体，这里用汉字主题验证冲刺玩法
