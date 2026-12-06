@@ -76,6 +76,13 @@
             const totalEl = utils.$('game-total');
             if (doneEl) doneEl.textContent = state.get('correctOnce');
             if (totalEl) totalEl.textContent = total;
+            // 进度条（含单个字）
+            const fill = utils.$('game-progress-fill');
+            if (fill) {
+                const done = state.get('correctOnce') || 0;
+                const pct = total > 0 ? Math.max(0, Math.min(100, Math.round(done / total * 100))) : 0;
+                fill.style.width = pct + '%';
+            }
         };
 
         /**
