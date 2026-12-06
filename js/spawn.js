@@ -12,6 +12,8 @@
         let _spawnTimer = null;
         let tickSpawn = null;
         let _lastSpawnY = [];
+        // 车道轮转游标：不同轨道错开出生，避免反复落在同一位置
+        let _laneCursor = 0;
         // 动态拼句的成批补发：延迟随机 + 同一时刻只排一批
         let _batchTimer = null;
         let _batchPending = false;
@@ -137,31 +139,46 @@
             const lanePx = Math.max(48, visualH * 0.86);
             const range = Math.max(0, maxY - minY);
             const lanes = Math.max(1, Math.min(12, Math.floor(range / 100 * spanPx / lanePx)));
-            const refs = _lastSpawnY;
+            const activeRefs = (state.all().flyingElements || [])
+                .filter(el => el && el.isConnected && !el.classList.contains('already-clicked')
+                    && el.dataset && el.dataset.laneY != null
+                    && el.dataset.verticalFlow === String(!!vertical))
+                .map(el => Number(el.dataset.laneY))
+                .filter(Number.isFinite);
+            // 最近出生 + 屏上仍在飞行的，都参与避让；不只看最近 8 个
+            const refs = _lastSpawnY.concat(activeRefs);
             const laneY = i => minY + range * ((i + 0.5) / lanes);
             const gapOf = y => refs.length
                 ? Math.min.apply(null, refs.map(ly => Math.abs(ly - y)))
                 : Infinity;
 
-            let best = minY + Math.random() * range;
+            // 轮转 + 间距最大化：确定性错开，不重复随机命中同一车道
+            const start = lanes > 1 ? (_laneCursor % lanes) : 0;
+            _laneCursor = (start + 1) % lanes;
+            let best = lanes > 1 ? laneY(start) : (minY + Math.random() * range);
             let bestGap = -Infinity;
-            for (let tries = 0; tries < 32; tries++) {
-                const y = lanes > 1 ? laneY(Math.floor(Math.random() * lanes)) : minY + Math.random() * range;
+            for (let tries = 0; tries < lanes * 2 + 1; tries++) {
+                const i = lanes > 1 ? ((start + tries) % lanes) : 0;
+                const y = lanes > 1 ? laneY(i) : (minY + Math.random() * range);
                 const gap = gapOf(y);
                 if (gap > bestGap) { bestGap = gap; best = y; }
                 if (gap >= lanePx / spanPx * 100) break;
             }
-            // 相邻两次出生不落在同一车道：速度差很小，同车道会长时间叠在一起。
+            // 相邻两次出生不落在同一车道；竖屏看 X，横屏看 Y
             if (lanes > 1 && refs.length && range > 0) {
+                const lastRef = _lastSpawnY.length ? _lastSpawnY[_lastSpawnY.length - 1] : refs[refs.length - 1];
                 const lastLane = Math.max(0, Math.min(lanes - 1,
-                    Math.round((refs[refs.length - 1] - minY) / range * lanes - 0.5)));
+                    Math.round((lastRef - minY) / range * lanes - 0.5)));
                 let altBest = null;
                 let altGap = -Infinity;
-                for (let i = 0; i < lanes; i++) {
+                for (let k = 0; k < lanes; k++) {
+                    const i = (start + k) % lanes;
                     if (i === lastLane) continue;
                     const y = laneY(i);
                     const gap = gapOf(y);
-                    if (gap > altGap) { altGap = gap; altBest = y; }
+                    if (gap > altGap + 1e-9 || (Math.abs(gap - altGap) < 1e-9 && i === start)) {
+                        altGap = gap; altBest = y;
+                    }
                 }
                 if (altBest !== null) best = altBest;
             }
@@ -293,7 +310,7 @@
             }
             if (changed) {
                 clearFlyingForOrientation();
-                _lastSpawnY = [];
+                _lastSpawnY = []; _laneCursor = 0;
                 _measuredVisualH = 0;
                 if (tickSpawn) exports.startContinuousSpawn({ resupply: true });
             } else {
@@ -346,7 +363,7 @@
             _needsOrientationRefill = false;
             _lastVerticalFlow = isVerticalFlow();
             clearFlyingForOrientation();
-            _lastSpawnY = [];
+            _lastSpawnY = []; _laneCursor = 0;
             _measuredVisualH = 0;
             return true;
         };
@@ -381,7 +398,7 @@
             startProximityLoop();
             const resupply = !options || options.resupply !== false;
             // 暂停恢复(resupply=false)时保留车道历史，避免新泡泡叠在已有泡泡上
-            if (resupply) { _lastSpawnY = []; _measuredVisualH = 0; }
+            if (resupply) { _lastSpawnY = []; _laneCursor = 0; _measuredVisualH = 0; }
 
             const currentSkin = () => (config.SKINS || []).find(s => s.id === state.get('currentSkin')) || config.SKINS[0];
 
@@ -958,6 +975,8 @@
             // 竖屏纵向模式：laneY 被当作「列位置(%)」使用，泡泡从底部升起。
             // 横屏保持原样：left 固定在屏外右侧，laneY 是垂直轨道。
             const vertical = isVerticalFlow();
+            flying.dataset.laneY = String(laneY);           // 供 pickLaneY 避让屏上泡泡
+            flying.dataset.verticalFlow = String(!!vertical);
             if (vertical) flying.classList.add('flow-up');
             flying.style.left = vertical ? (laneY + '%') : '100%';
             flying.style.top = vertical ? '100%' : (laneY + '%');
