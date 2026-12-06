@@ -32,8 +32,9 @@
             if (topic.playMode === 'static-order') return true;
             if (state.get('language') === 'en') return topic.type === 'sentence';
             if (topic.type === 'phrase') return true;
-            if (topic.type === 'word' && topic.items && topic.items[0]
-                && String(topic.items[0].text || '').length >= 2) return true;
+            // 词库按难度重排后，首个词可能是单字；只要批内有多字词就仍按拼句处理。
+            if (topic.type === 'word' && topic.items && Array.isArray(topic.items)
+                && topic.items.some(it => String(it.text || '').length >= 2)) return true;
             return false;
         }
 

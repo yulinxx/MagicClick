@@ -1,0 +1,352 @@
+{
+  "schema": "v1",
+  "language": "zh",
+  "topic": "poems",
+  "label": "学古诗 · 年级词池",
+  "playType": "phrase",
+  "playMode": "static-order",
+  "items": [
+    {
+      "title": "咏鹅",
+      "author": "骆宾王",
+      "emoji": "🦢",
+      "text": "鹅鹅鹅。曲项向天歌。白毛浮绿水。红掌拨清波。",
+      "trad": "鵝鵝鵝。曲項向天歌。白毛浮綠水。紅掌撥清波。",
+      "lines": [
+        "鹅鹅鹅",
+        "曲项向天歌",
+        "白毛浮绿水",
+        "红掌拨清波"
+      ],
+      "pinyins": [
+        "é é é",
+        "qū xiàng xiàng tiān gē",
+        "bái máo fú lǜ shuǐ",
+        "hóng zhǎng bō qīng bō"
+      ]
+    },
+    {
+      "title": "静夜思",
+      "author": "李白",
+      "emoji": "🌙",
+      "text": "床前明月光。疑是地上霜。举头望明月。低头思故乡。",
+      "trad": "床前明月光。疑是地上霜。舉頭望明月。低頭思故鄉。",
+      "lines": [
+        "床前明月光",
+        "疑是地上霜",
+        "举头望明月",
+        "低头思故乡"
+      ],
+      "pinyins": [
+        "chuáng qián míng yuè guāng",
+        "yí shì dì shàng shuāng",
+        "jǔ tóu wàng míng yuè",
+        "dī tóu sī gù xiāng"
+      ]
+    },
+    {
+      "title": "春晓",
+      "author": "孟浩然",
+      "emoji": "🌱",
+      "text": "春眠不觉晓。处处闻啼鸟。夜来风雨声。花落知多少。",
+      "trad": "春眠不覺曉。處處聞啼鳥。夜來風雨聲。花落知多少。",
+      "lines": [
+        "春眠不觉晓",
+        "处处闻啼鸟",
+        "夜来风雨声",
+        "花落知多少"
+      ],
+      "pinyins": [
+        "chūn mián bù jué xiǎo",
+        "chù chù wén tí niǎo",
+        "yè lái fēng yǔ shēng",
+        "huā luò zhī duō shǎo"
+      ]
+    },
+    {
+      "title": "登鹳雀楼",
+      "author": "王之涣",
+      "emoji": "🏯",
+      "text": "白日依山尽。黄河入海流。欲穷千里目。更上一层楼。",
+      "trad": "白日依山盡。黃河入海流。欲窮千里目。更上一層樓。",
+      "lines": [
+        "白日依山尽",
+        "黄河入海流",
+        "欲穷千里目",
+        "更上一层楼"
+      ],
+      "pinyins": [
+        "bái rì yī shān jìn",
+        "huáng hé rù hǎi liú",
+        "yù qióng qiān lǐ mù",
+        "gèng shàng yī céng lóu"
+      ]
+    },
+    {
+      "title": "悯农",
+      "author": "李绅",
+      "emoji": "🌾",
+      "text": "锄禾日当午。汗滴禾下土。谁知盘中餐。粒粒皆辛苦。",
+      "trad": "鋤禾日當午。汗滴禾下土。誰知盤中餐。粒粒皆辛苦。",
+      "lines": [
+        "锄禾日当午",
+        "汗滴禾下土",
+        "谁知盘中餐",
+        "粒粒皆辛苦"
+      ],
+      "pinyins": [
+        "chú hé rì dāng wǔ",
+        "hàn dī hé xià tǔ",
+        "shuí zhī pán zhōng cān",
+        "lì lì jiē xīn kǔ"
+      ]
+    },
+    {
+      "title": "池上",
+      "author": "白居易",
+      "emoji": "🪷",
+      "text": "小娃撑小艇。偷采白莲回。不解藏踪迹。浮萍一道开。",
+      "trad": "小娃撐小艇。偷採白蓮回。不解藏蹤跡。浮萍一道開。",
+      "lines": [
+        "小娃撑小艇",
+        "偷采白莲回",
+        "不解藏踪迹",
+        "浮萍一道开"
+      ],
+      "pinyins": [
+        "xiǎo wá chēng xiǎo tǐng",
+        "tōu cǎi bái lián huí",
+        "bù jiě cáng zōng jì",
+        "fú píng yī dào kāi"
+      ]
+    },
+    {
+      "title": "江雪",
+      "author": "柳宗元",
+      "emoji": "❄️",
+      "text": "千山鸟飞绝。万径人踪灭。孤舟蓑笠翁。独钓寒江雪。",
+      "trad": "千山鳥飛絕。萬徑人蹤滅。孤舟蓑笠翁。獨釣寒江雪。",
+      "lines": [
+        "千山鸟飞绝",
+        "万径人踪灭",
+        "孤舟蓑笠翁",
+        "独钓寒江雪"
+      ],
+      "pinyins": [
+        "qiān shān niǎo fēi jué",
+        "wàn jìng rén zōng miè",
+        "gū zhōu suō lì wēng",
+        "dú diào hán jiāng xuě"
+      ]
+    },
+    {
+      "title": "画",
+      "author": "王维",
+      "emoji": "🖼️",
+      "text": "远看山有色。近听水无声。春去花还在。人来鸟不惊。",
+      "trad": "遠看山有色。近聽水無聲。春去花還在。人來鳥不驚。",
+      "lines": [
+        "远看山有色",
+        "近听水无声",
+        "春去花还在",
+        "人来鸟不惊"
+      ],
+      "pinyins": [
+        "yuǎn kàn shān yǒu sè",
+        "jìn tīng shuǐ wú shēng",
+        "chūn qù huā hái zài",
+        "rén lái niǎo bù jīng"
+      ]
+    },
+    {
+      "title": "风",
+      "author": "李峤",
+      "emoji": "🍃",
+      "text": "解落三秋叶。能开二月花。过江千尺浪。入竹万竿斜。",
+      "trad": "解落三秋葉。能開二月花。過江千尺浪。入竹萬竿斜。",
+      "lines": [
+        "解落三秋叶",
+        "能开二月花",
+        "过江千尺浪",
+        "入竹万竿斜"
+      ],
+      "pinyins": [
+        "jiě luò sān qiū yè",
+        "néng kāi èr yuè huā",
+        "guò jiāng qiān chǐ làng",
+        "rù zhú wàn gān xié"
+      ]
+    },
+    {
+      "title": "所见",
+      "author": "袁枚",
+      "emoji": "🐂",
+      "text": "牧童骑黄牛。歌声振林樾。意欲捕鸣蝉。忽然闭口立。",
+      "trad": "牧童騎黃牛。歌聲振林樾。意欲捕鳴蟬。忽然閉口立。",
+      "lines": [
+        "牧童骑黄牛",
+        "歌声振林樾",
+        "意欲捕鸣蝉",
+        "忽然闭口立"
+      ],
+      "pinyins": [
+        "mù tóng qí huáng niú",
+        "gē shēng zhèn lín yuè",
+        "yì yù bǔ míng chán",
+        "hū rán bì kǒu lì"
+      ]
+    },
+    {
+      "title": "古朗月行（节选）",
+      "author": "李白",
+      "emoji": "🌕",
+      "text": "小时不识月。呼作白玉盘。又疑瑶台镜。飞在青云端。",
+      "trad": "小時不識月。呼作白玉盤。又疑瑤臺鏡。飛在青雲端。",
+      "lines": [
+        "小时不识月",
+        "呼作白玉盘",
+        "又疑瑶台镜",
+        "飞在青云端"
+      ],
+      "pinyins": [
+        "xiǎo shí bù shí yuè",
+        "hū zuò bái yù pán",
+        "yòu yí yáo tái jìng",
+        "fēi zài qīng yún duān"
+      ]
+    },
+    {
+      "title": "村居",
+      "author": "高鼎",
+      "emoji": "🪁",
+      "text": "草长莺飞二月天。拂堤杨柳醉春烟。儿童散学归来早。忙趁东风放纸鸢。",
+      "trad": "草長鶯飛二月天。拂堤楊柳醉春煙。兒童散學歸來早。忙趁東風放紙鳶。",
+      "lines": [
+        "草长莺飞二月天",
+        "拂堤杨柳醉春烟",
+        "儿童散学归来早",
+        "忙趁东风放纸鸢"
+      ],
+      "pinyins": [
+        "cǎo zhǎng yīng fēi èr yuè tiān",
+        "fú dī yáng liǔ zuì chūn yān",
+        "ér tóng sàn xué guī lái zǎo",
+        "máng chèn dōng fēng fàng zhǐ yuān"
+      ]
+    },
+    {
+      "title": "赠汪伦",
+      "author": "李白",
+      "emoji": "⛵",
+      "text": "李白乘舟将欲行。忽闻岸上踏歌声。桃花潭水深千尺。不及汪伦送我情。",
+      "trad": "李白乘舟將欲行。忽聞岸上踏歌聲。桃花潭水深千尺。不及汪倫送我情。",
+      "lines": [
+        "李白乘舟将欲行",
+        "忽闻岸上踏歌声",
+        "桃花潭水深千尺",
+        "不及汪伦送我情"
+      ],
+      "pinyins": [
+        "lǐ bái chéng zhōu jiāng yù xíng",
+        "hū wén àn shàng tà gē shēng",
+        "táo huā tán shuǐ shēn qiān chǐ",
+        "bù jí wāng lún sòng wǒ qíng"
+      ]
+    },
+    {
+      "title": "望庐山瀑布",
+      "author": "李白",
+      "emoji": "🌊",
+      "text": "日照香炉生紫烟。遥看瀑布挂前川。飞流直下三千尺。疑是银河落九天。",
+      "trad": "日照香爐生紫煙。遙看瀑布掛前川。飛流直下三千尺。疑是銀河落九天。",
+      "lines": [
+        "日照香炉生紫烟",
+        "遥看瀑布挂前川",
+        "飞流直下三千尺",
+        "疑是银河落九天"
+      ],
+      "pinyins": [
+        "rì zhào xiāng lú shēng zǐ yān",
+        "yáo kàn pù bù guà qián chuān",
+        "fēi liú zhí xià sān qiān chǐ",
+        "yí shì yín hé luò jiǔ tiān"
+      ]
+    },
+    {
+      "title": "早发白帝城",
+      "author": "李白",
+      "emoji": "🚤",
+      "text": "朝辞白帝彩云间。千里江陵一日还。两岸猿声啼不住。轻舟已过万重山。",
+      "trad": "朝辭白帝彩雲間。千里江陵一日還。兩岸猿聲啼不住。輕舟已過萬重山。",
+      "lines": [
+        "朝辞白帝彩云间",
+        "千里江陵一日还",
+        "两岸猿声啼不住",
+        "轻舟已过万重山"
+      ],
+      "pinyins": [
+        "zhāo cí bái dì cǎi yún jiān",
+        "qiān lǐ jiāng líng yī rì huán",
+        "liǎng àn yuán shēng tí bù zhù",
+        "qīng zhōu yǐ guò wàn chóng shān"
+      ]
+    },
+    {
+      "title": "回乡偶书",
+      "author": "贺知章",
+      "emoji": "🏘️",
+      "text": "少小离家老大回。乡音无改鬓毛衰。儿童相见不相识。笑问客从何处来。",
+      "trad": "少小離家老大回。鄉音無改鬢毛衰。兒童相見不相識。笑問客從何處來。",
+      "lines": [
+        "少小离家老大回",
+        "乡音无改鬓毛衰",
+        "儿童相见不相识",
+        "笑问客从何处来"
+      ],
+      "pinyins": [
+        "shào xiǎo lí jiā lǎo dà huí",
+        "xiāng yīn wú gǎi bìn máo shuāi",
+        "ér tóng xiāng jiàn bù xiāng shí",
+        "xiào wèn kè cóng hé chù lái"
+      ]
+    },
+    {
+      "title": "望天门山",
+      "author": "李白",
+      "emoji": "🏞️",
+      "text": "天门中断楚江开。碧水东流至此回。两岸青山相对出。孤帆一片日边来。",
+      "trad": "天門中斷楚江開。碧水東流至此回。兩岸青山相對出。孤帆一片日邊來。",
+      "lines": [
+        "天门中断楚江开",
+        "碧水东流至此回",
+        "两岸青山相对出",
+        "孤帆一片日边来"
+      ],
+      "pinyins": [
+        "tiān mén zhōng duàn chǔ jiāng kāi",
+        "bì shuǐ dōng liú zhì cǐ huí",
+        "liǎng àn qīng shān xiāng duì chū",
+        "gū fān yī piàn rì biān lái"
+      ]
+    },
+    {
+      "title": "枫桥夜泊",
+      "author": "张继",
+      "emoji": "🌙",
+      "text": "月落乌啼霜满天。江枫渔火对愁眠。姑苏城外寒山寺。夜半钟声到客船。",
+      "trad": "月落烏啼霜滿天。江楓漁火對愁眠。姑蘇城外寒山寺。夜半鐘聲到客船。",
+      "lines": [
+        "月落乌啼霜满天",
+        "江枫渔火对愁眠",
+        "姑苏城外寒山寺",
+        "夜半钟声到客船"
+      ],
+      "pinyins": [
+        "yuè luò wū tí shuāng mǎn tiān",
+        "jiāng fēng yú huǒ duì chóu mián",
+        "gū sū chéng wài hán shān sì",
+        "yè bàn zhōng shēng dào kè chuán"
+      ]
+    }
+  ]
+}

@@ -24,15 +24,54 @@ test('manifest: pinyin + alphabet 有真实 levels', () => {
 test('manifest: count/totalItems 与文件一致', () => {
     for (const [lang, o] of Object.entries(manifest.languages)) {
         for (const [, topic] of Object.entries(o.topics)) {
+            const graded = topic.levels.some(l => l.sliceTo != null);
             let sum = 0;
             for (const lv of topic.levels) {
                 const d = JSON.parse(fs.readFileSync(path.join(DATA, lv.file), 'utf-8'));
-                assert.equal(d.items.length, lv.count);
-                sum += d.items.length;
+                // 年级档位共用一个词池，count 是该级累计取用的前缀长度
+                const count = lv.sliceTo != null ? Math.min(lv.sliceTo, d.items.length) : d.items.length;
+                assert.equal(count, lv.count);
+                if (!graded) sum += count;
             }
-            assert.equal(sum, topic.totalItems);
+            if (graded) {
+                const pool = JSON.parse(fs.readFileSync(path.join(DATA, topic.levels[0].file), 'utf-8'));
+                assert.equal(pool.items.length, topic.totalItems, '年级词池条目数应等于 totalItems');
+                assert.equal(topic.levels[topic.levels.length - 1].sliceTo, topic.totalItems, '最高年级应覆盖全部词条');
+            } else {
+                assert.equal(sum, topic.totalItems);
+            }
         }
     }
+});
+
+test('年级级数：日常口语与中文成语/词语等均为幼儿园→初三 10 档 + 随机', () => {
+    const grades = ['幼儿园', '一年级', '二年级', '三年级', '四年级', '五年级', '六年级', '初一', '初二', '初三'];
+    const targetKeys = [
+        ['en', 'sentences', 'en-sentences'],
+        ['zh', 'idioms', 'zh-idioms'],
+        ['zh', 'words', 'zh-words'],
+        ['zh', 'phrases', 'zh-phrases'],
+        ['zh', 'poems', 'zh-poems'],
+        ['zh', 'antonyms', 'zh-antonyms'],
+        ['zh', 'synonyms', 'zh-synonyms']
+    ];
+    for (const [lang, key, id] of targetKeys) {
+        const topic = manifest.languages[lang].topics[key];
+        assert.equal(topic.id, id);
+        assert.equal(topic.totalLevels, 10, `${id} 应有 10 档`);
+        assert.deepEqual(topic.levels.map(l => l.anchor), grades, `${id} 年级标签不对`);
+        assert.ok(topic.levels.every(l => l.sliceTo > 0), `${id} 缺少累计词池切片`);
+        for (let i = 1; i < topic.levels.length; i++) {
+            assert.ok(topic.levels[i].sliceTo >= topic.levels[i - 1].sliceTo, `${id} 年级词池必须逐级不减`);
+        }
+        assert.ok(!topic.noAppRandom, `${id} 必须显示随机档`);
+    }
+    // DataLoader 必须按 sliceTo 截取；随机档 loadRange 必须去重
+    const loaderSrc = fs.readFileSync(path.join(ROOT, 'js', 'data-loader.js'), 'utf-8');
+    assert.ok(loaderSrc.includes('data.items.slice(0, lvEntry.sliceTo)'));
+    assert.ok(loaderSrc.includes('跨级合并会重复'));
+    const gameSrc = fs.readFileSync(path.join(ROOT, 'js', 'game.js'), 'utf-8');
+    assert.ok(gameSrc.includes("src.some(l => l.sliceTo != null)"), '年级级数须以 manifest 为准');
 });
 
 test('数据质量: 拼音无 "*", 不重复填充', () => {
@@ -303,7 +342,7 @@ test('词汇量已扩大；成语改为儿童精选而非完整成语库', () =>
     assert.ok(manifest.languages.zh.topics.words.totalItems >= 1000, 'words >=1000');
     // 成语不再“越多越好”：从 465 个偏僻完整成语库改为小学/初中以下儿童精选。
     assert.ok(manifest.languages.zh.topics.idioms.totalItems >= 40, 'kid idioms >=40');
-    assert.equal(manifest.languages.zh.topics.idioms.totalLevels, 1, 'kid idioms single level');
+    assert.equal(manifest.languages.zh.topics.idioms.totalLevels, 10, 'kid idioms 按幼儿园→初三分级');
     assert.ok(manifest.languages.zh.topics.idioms.totalItems <= 100, 'kid idioms not full dictionary');
 });
 

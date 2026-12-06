@@ -407,12 +407,34 @@
                 }
                 return out;
             }
-            const labels = ['入门', '进阶', '挑战', '高手', '大师'];
-            let levels = (config.LEVELS || [])
-                .filter(l => l.categoryId === id)
-                .sort((a, b) => (Number(a.difficulty) || 1) - (Number(b.difficulty) || 1));
-            // 兜底：从 manifest 取真实级数 + 每级 anchor 中文名
+            // 年级档位（幼儿园→初三）以 manifest 为准：config.LEVELS 里这些主题只有 1 档，
+            // 继续沿用会挡掉manifest 的真实级数。其他主题保持原有的 config 优先逻辑。
+            let levels = [];
             let metaLevels = null;
+            if (window.DataLoader) {
+                try {
+                    const meta = window.DataLoader.getTopicMeta(topic.lang || langFromId(id), topic.key || keyFromId(id, topic.lang));
+                    const src = meta && Array.isArray(meta.levels) ? meta.levels : null;
+                    const graded = src && src.length > 1 && src.some(l => l.sliceTo != null);
+                    if (graded) {
+                        levels = src.map((lv, i) => ({
+                            levelId: `${id}-lv${lv.level || i + 1}`,
+                            categoryId: id,
+                            difficulty: lv.level || i + 1,
+                            manifestLevel: lv.level || i + 1,
+                            levelName: lv.anchor || lv.name || '',
+                            targetTotal: config.TARGET_TOTAL, passRate: config.PASS_RATE,
+                            speedLevel: 3, skinId: 'default', soundPackId: 'classic', mode: 'find'
+                        }));
+                    }
+                } catch (e) {}
+            }
+            if (!levels.length) {
+                levels = (config.LEVELS || [])
+                    .filter(l => l.categoryId === id)
+                    .sort((a, b) => (Number(a.difficulty) || 1) - (Number(b.difficulty) || 1));
+            }
+            // 兜底：从 manifest 取真实级数 + 每级 anchor 中文名
             if (!levels.length && window.DataLoader) {
                 try {
                     const meta = window.DataLoader.getTopicMeta(topic.lang || langFromId(id), topic.key || keyFromId(id, topic.lang));
