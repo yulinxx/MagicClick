@@ -146,6 +146,24 @@ test('英语字母：题卡保留例词，但朗读只能是字母本身（且�
     assert.ok(!audioSource.includes('one.toUpperCase()'));
 });
 
+test('学单词发音：一套音色一个格式，不再混入其它来源的 m4a', () => {
+    const dir = path.join(ROOT, 'assets', 'audio', 'en-words');
+    const man = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf-8')).words;
+    // 学单词 / 常用词的全部词条都必须有一份 mp3，且文件名与 key 一一对应
+    const expectKeys = new Set();
+    for (const f of ['words_L01.json', 'words_L02.json', 'words_L03.json', 'words_L04.json', 'common_L01.json']) {
+        const data = JSON.parse(fs.readFileSync(path.join(DATA, 'en', f), 'utf-8'));
+        data.items.forEach(it => expectKeys.add(String(it.text).trim().toLowerCase()));
+    }
+    assert.deepEqual(new Set(Object.keys(man)), expectKeys);
+    for (const [key, file] of Object.entries(man)) {
+        assert.equal(file, key + '.mp3', `${key} 应使用同名 mp3（同一音色）`);
+        assert.ok(fs.existsSync(path.join(dir, file)), `缺少音频：${file}`);
+    }
+    const stray = fs.readdirSync(dir).filter(f => /\.(m4a|wav|aac)$/i.test(f));
+    assert.deepEqual(stray, [], 'en-words 里不应再有其它格式/其它音色的发音');
+});
+
 test('英语发音：单词、常用词和口语全部有有效本地音频，并随发布目录复制', () => {
     const cases = [
         { dataFile: 'words_L01.json', dir: 'en-words', key: 'words', count: 36, minBytes: 1500 },
