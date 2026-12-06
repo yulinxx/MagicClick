@@ -95,10 +95,11 @@
         /** 级数超过 2 级：不显示提示词（或更快隐藏），避免边对照边选。
          *  开启「题面常显」后无视级数，始终显示（听障 / 看读学习儿童友好）；
          *  但本需求：三级以后不显示左上角提示。 */
+        /** 提示在启动/播报后 **十秒内** 自动消失，不再一直显示 */
+        const HINT_DURATION_MS = 10000;
         function hintDurationMs() {
-            if (shouldShowHintAlways()) return Infinity;   // 常显，自动隐藏逻辑据此跳过
             if (isHintBlockedByLevel()) return 0;          // 三级以后不显示
-            return 2000;
+            return HINT_DURATION_MS;                        // **十秒内消失**，不再 Infinity 常显
         }
 
         // ===== 限时冲刺：每题倒计时（v2.9）=====
@@ -189,8 +190,8 @@
             if (dur <= 0) { td.classList.add('hint-hidden'); return; }
             td.classList.remove('hint-hidden');
             if (_hintTimer) { clearTimeout(_hintTimer); _hintTimer = null; }
-            // Infinity = 题面常显：不安排自动隐藏
-            if (!isFinite(dur)) return;
+            // 一直显示？改为 **十秒内** 自动隐藏（requirement）
+            // dur 恒为有限值 HINT_DURATION_MS
             _hintTimer = setTimeout(() => {
                 const td2 = utils.$('target-display');
                 if (td2) td2.classList.add('hint-hidden');

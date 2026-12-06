@@ -3971,3 +3971,16 @@ body { min-height: 100dvh; }
 }
 #speed-panel .speed-option:hover,
 #speed-panel .speed-option.selected { background: #FFFCF1; }
+
+
+/* 英语日常口语完全答对后：中文意思提示，单独一行 */
+.sentence-zh-break { display: block; width: 100%; }
+.sentence-zh {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.5em;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #2E9FD8;
+    letter-spacing: 0.02em;
+}

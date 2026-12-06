@@ -361,7 +361,7 @@
                 : requestedRate;
             const pitch = o.pitch != null ? o.pitch : (isAlphabet ? 1 : profile.pitch);
             const gap = o.gap == null ? (isAlphabet ? 480 : 380) : o.gap;
-            const secondRateMul = isAlphabet ? 0.9 : 0.86;
+            const firstRateMul = isAlphabet ? 0.78 : 0.82;   // 第一遍慢
 
             const prefix = langPrefixOf(lang);
             const fallbackVoice = (prefix && voice)
@@ -396,8 +396,8 @@
             if (o.twice === false) {
                 speakOne(1, 80);
             } else {
-                // 自然语速读一遍 → 停顿 → 0.8 倍速再读一遍（不再用 0.6 倍速的机械音）
-                speakOne(1, 80, () => speakOne(secondRateMul, gap));
+                // **第一遍慢 → 停顿 → 第二遍正常语速**（原生 TTS 也按此顺序，不是反过来）
+                speakOne(firstRateMul, 80, () => speakOne(1, gap));
             }
             return true;
         }
@@ -407,6 +407,9 @@
             const gap = o.gap == null ? (kind === 'sentence' ? 420 : 300) : o.gap;
             const rate = clamp(Number(o.rate) || 0.94, 0.75, 1.15);
             let copies = o.twice === false ? 1 : 2;
+            // **第一遍慢，第二遍正常语速**：第一次 `rate*FIRST_SLOW`，第二次 `rate`
+            const FIRST_SLOW = 0.8;
+            const firstPass = { value: true };
             let fallbackStarted = false;
 
             const fallback = () => {
@@ -426,7 +429,8 @@
                 const audio = new Audio(file);
                 _wordAudio = audio;
                 audio.preload = 'auto';
-                audio.playbackRate = rate;
+                // 两遍：第一遍慢，第二遍正常语速
+                audio.playbackRate = (copies === 2 && firstPass.value) ? clamp(rate * FIRST_SLOW, 0.5, 1.15) : rate;
                 let settled = false;
                 let started = false;
                 let watchdog = null;
@@ -437,6 +441,7 @@
                     if (_wordAudio === audio) _wordAudio = null;
                     if (seq !== _wordAudioSeq || gen !== _speechGeneration) return;
                     copies--;
+                    firstPass.value = false;
                     if (copies > 0) {
                         const id = setTimeout(playOne, gap);
                         _speechTimers.add(id);
@@ -510,16 +515,8 @@
 
         function speakTwice(text, lang, opts) {
             const o = opts || {};
-            // 学字母：只报字母本身，一次；不读辅助语音，不复读。
-            // 录音本身是自然语速，这里放慢一点让低龄孩子听清字母名。
-            if (o.kind === 'alphabet') {
-                return speakText(text, lang, {
-                    ...o,
-                    kind: 'alphabet',
-                    twice: false,
-                    rate: o.rate != null ? o.rate : 0.85
-                });
-            }
+            // **读两遍：第一遍慢，第二遍正常语速**（单词 / 字母 / 拼音 / 词语等）。
+            // 学字母也读两遍（只报字母本身，不读辅助/例词）；第一遍慢一点让低龄孩子听清。
             return speakText(text, lang, { ...o, twice: true });
         }
         function speak(text, lang, opts) {
