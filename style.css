@@ -2758,7 +2758,7 @@ input:checked + .switch-slider:before {
     border: 3px dashed #BEB0A2;
     border-radius: 16px;
     background: rgba(255, 255, 255, 0.96);
-    font-size: calc(clamp(1.2rem, 3.8vw, 1.9rem) * var(--bubble-text-scale, 1) * var(--slot-text-fit, 1));
+    font-size: calc(clamp(1rem, 3vw, 1.4rem) * var(--bubble-text-scale, 1) * var(--slot-text-fit, 1));
     font-weight: 800;
     color: var(--ink);
     touch-action: none;
@@ -2848,7 +2848,7 @@ input:checked + .switch-slider:before {
     border: 3px solid #7ADFD2;
     border-radius: 16px;
     box-shadow: 0 6px 0 rgba(255, 255, 255, 0.6), 0 12px 20px rgba(150, 120, 90, 0.18);
-    font-size: calc(var(--token-size, 60px) * 0.36 * var(--font-scale, 1) * var(--bubble-text-scale, 1) * var(--token-text-fit, 1));
+    font-size: calc(var(--token-size, 60px) * 0.30 * var(--font-scale, 1) * var(--bubble-text-scale, 1) * var(--token-text-fit, 1));
     font-weight: 800;
     color: var(--ink);
     line-height: 1.05;
