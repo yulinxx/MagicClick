@@ -241,13 +241,8 @@
             gs.classList.add('skin-' + skin.id);
             state.set('currentSkin', skin.id);
 
-            // 徽章
+            // 不显示右下角皮肤徽章，避免遮挡太多元素 / 干扰
             utils.$('skin-badge')?.remove();
-            const badge = document.createElement('div');
-            badge.id = 'skin-badge';
-            badge.style.cssText = 'position:fixed;bottom:20px;right:20px;background:rgba(255,255,255,0.94);color:#8C7A6D;border:2px solid #fff;padding:8px 16px;border-radius:20px;font-size:1rem;font-weight:700;z-index:200;box-shadow:0 6px 16px rgba(140,110,85,0.18);';
-            badge.textContent = `🎨 ${skin.name}`;
-            gs.appendChild(badge);
 
             events.emit('skin:change', skin);
         }
