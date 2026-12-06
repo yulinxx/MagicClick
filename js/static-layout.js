@@ -1668,6 +1668,54 @@
         }
 
         /** 整首（或整条）完成：拖拽与点击拼句共用同一套计分 / 庆祝 / 朗读 / 换题 */
+        /**
+         * 英语日常口语（en-sentences）完全答对后：**提示中文意思**。
+         * 取 currentTarget.zh / ctx 携带的中文，附在题面下方 `.sentence-zh`；不朗读、不改变判定。
+         */
+        function showChineseMeaning(ctx) {
+            const topic = state.get('currentTopic') || {};
+            const topicId = topic.id || '';
+            const key = topic.key || '';
+            const isEnglishSentenceTopic = state.get('language') === 'en'
+                && (topicId === 'en-sentences' || key === 'sentences' || topic.type === 'sentence' || topic.playType === 'sentence');
+            if (!isEnglishSentenceTopic) return;
+            // 中文意思来源：currentTarget.zh / ctx 数据 / 当前句对应词条
+            let zh = '';
+            const target = state.get('currentTarget') || {};
+            zh = String(target.zh || target.meaning || '').trim();
+            if (!zh && ctx && ctx.data) zh = String(ctx.data.zh || ctx.data.meaning || '').trim();
+            if (!zh && ctx && ctx.data && Array.isArray(ctx.data.targetItem)) zh = '';
+            if (!zh) {
+                // 从主题词条里按英文原文匹配中文
+                const text = String((ctx && ctx.data && ctx.data.targetText) || target.text || '').trim();
+                const items = topic.items || [];
+                const found = items.find(it => it && String(it.text || '').trim() === text);
+                if (found) zh = String(found.zh || found.meaning || '').trim();
+            }
+            if (!zh) return;
+            const targetEl = utils.$('target-text');
+            if (!targetEl) return;
+            // 英文原文 + 中文意思：保留英文，中文单独一行
+            const english = String((ctx && ctx.data && ctx.data.targetText) || (state.get('currentTarget') || {}).text || '').trim();
+            targetEl.textContent = '';
+            targetEl.dataset.plainText = english;
+            if (english) targetEl.appendChild(document.createTextNode(english));
+            // 去重：避免重复追加
+            targetEl.querySelectorAll('.sentence-zh').forEach(el => el.remove());
+            const span = document.createElement('span');
+            span.className = 'sentence-zh';
+            span.textContent = zh;
+            const br = document.createElement('span');
+            br.className = 'sentence-zh-break';
+            targetEl.appendChild(br);
+            targetEl.appendChild(span);
+            // 确保题面可见
+            const gs = utils.$('game-screen');
+            if (gs) gs.classList.add('order-hint-visible');
+            const td = utils.$('target-display');
+            if (td) td.classList.remove('hint-hidden');
+        }
+
         function finishSequence(ctx) {
             if (!ctx || ctx.completed) return;
             ctx.completed = true;
@@ -1696,6 +1744,8 @@
             } else {
                 const sentenceOpts = state.get('language') === 'en' ? { kind: 'sentence' } : undefined;
                 audio.speakTwice(ctx.data.targetText, lang, sentenceOpts);
+                // 英语日常口语：完全答对后，**也提示中文意思**，让小朋友知道这句英语是什么意思
+                if (state.get('language') === 'en') showChineseMeaning(ctx);
             }
             state.set('phraseNextIdx', ctx.expectedTexts.length);
 
