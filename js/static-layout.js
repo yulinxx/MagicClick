@@ -1103,7 +1103,10 @@
             el.style.setProperty('--token-size', Math.round(cardSize) + 'px');
             el.style.setProperty('--token-text-fit', fit.toFixed(3));
             el.style.maxWidth = Math.round(maxTextW) + 'px';
-            el.style.minWidth = Math.round(Math.min(maxTextW, Math.max(baseMin, cardSize * 1.1))) + 'px';
+            // 英文词卡的文字已缩到约 20px，沿用 cardSize * 1.1 会得到 70px 的宽扁空框；
+            // 最小宽度只看触摸目标下限，让短词（to / is）按内容自然收缩。
+            const minCardW = englishCard ? baseMin : cardSize * 1.1;
+            el.style.minWidth = Math.round(Math.min(maxTextW, Math.max(baseMin, minCardW))) + 'px';
             el.style.minHeight = Math.round(Math.max(baseMin, cardSize)) + 'px';
         }
 
