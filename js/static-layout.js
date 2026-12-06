@@ -230,11 +230,7 @@
             _orderCtx = null;
             _tapCtx = null;
             _findCtx = null;
-            if (_layer) {
-                _layer.innerHTML = '';
-                // 英文拼句的词卡会收敛字号，换模式/换批时必须清掉，避免影响汉字拼句
-                _layer.classList.remove('order-en');
-            }
+            if (_layer) _layer.innerHTML = '';
             clearStaticElements();
             if (_settleTimer) { clearTimeout(_settleTimer); _settleTimer = null; }
         }
@@ -629,7 +625,6 @@
 
             const expectedTexts = data.expected.map(t => String(t));
             const english = state.get('language') === 'en';
-            if (_layer) _layer.classList.toggle('order-en', english);
 
             // ---- token 层（先建 token，才能按真实文字宽度决定槽位大小）----
             const panel = document.createElement('div');
@@ -838,13 +833,14 @@
                 const twinW = twin ? Math.round(twin.offsetWidth) + 12 : baseW;
                 const wantW = Math.max(baseW, twinW);
                 if (forceSingleRow && isFinite(perSlot)) {
-                    // 槽位宽度取「对应词卡的真实宽度」与「整行均分宽度」的较小值：
-                    // 词少时按内容收缩（两个词就两个小框，不再把空槽拉成半屏宽的巨型空框），
-                    // 词多时按均分宽封顶，保证整句仍能排在一行。
-                    // flex-grow 必须为 0，否则 flex 容器会把剩余宽度重新分给槽位，等于没改。
-                    const basis = Math.max(english ? 30 : 26, Math.min(wantW, Math.floor(perSlot)));
+                    // 英文槽位按整行均分，避免 bathroom 等长词独占一行；
+                    // 中文仍按“内容需要”和可用宽度取较小值。
+                    const basis = english
+                        ? Math.max(30, Math.floor(perSlot))
+                        : Math.max(26, Math.min(wantW, Math.floor(perSlot)));
                     slot.style.minWidth = basis + 'px';
-                    slot.style.flex = `0 1 ${basis}px`;
+                    // 长句按可用宽度压缩；短句保持内容宽度，避免一两个字被拉成整条宽。
+                    slot.style.flex = english ? `1 1 ${basis}px` : `0 1 ${basis}px`;
                     slot.style.maxWidth = english ? `${basis + 1}px` : '100%';
                 } else {
                     slot.style.minWidth = wantW + 'px';
@@ -907,7 +903,6 @@
 
             const expectedTexts = data.expected.map(t => String(t));
             const english = state.get('language') === 'en';
-            if (_layer) _layer.classList.toggle('order-en', english);
             const stageRect = utils.$('stage').getBoundingClientRect();
             const narrow = stageRect.width <= 600;
 
@@ -1080,13 +1075,7 @@
             const text = el.dataset.text || '';
             const scale = tier || bubbleTextScale();
             const fontScale = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--font-scale')) || 1;
-            // 英文按词成句：卡片尺寸不再跟着视口高度膨胀。
-            // size 来自 min(stageW/6, stageH/8)，在桌面会顶到 96px 上限，再乘字号倍率
-            // 一个词就吃掉小半屏；封顶后桌面（1280）与手机（390）的字号落在同一量级，
-            // 也与字母卡的观感一致。中文单字卡仍沿用原尺寸（汉字需要更大的字面）。
-            const englishCard = state.get('language') === 'en';
-            const cardSize = englishCard ? Math.min(size, short ? 46 : 64) : size;
-            const fontPx = cardSize * 0.36 * scale * fontScale;
+            const fontPx = size * 0.36 * scale * fontScale;
             const avail = Math.max(44, maxTextW - 26);
             const estimatedFit = textFit(text, fontPx, avail, 0.6);
             let fit = estimatedFit;
@@ -1100,14 +1089,11 @@
             }
             const baseMin = short ? 46 : 52;
 
-            el.style.setProperty('--token-size', Math.round(cardSize) + 'px');
+            el.style.setProperty('--token-size', Math.round(size) + 'px');
             el.style.setProperty('--token-text-fit', fit.toFixed(3));
             el.style.maxWidth = Math.round(maxTextW) + 'px';
-            // 英文词卡的文字已缩到约 20px，沿用 cardSize * 1.1 会得到 70px 的宽扁空框；
-            // 最小宽度只看触摸目标下限，让短词（to / is）按内容自然收缩。
-            const minCardW = englishCard ? baseMin : cardSize * 1.1;
-            el.style.minWidth = Math.round(Math.min(maxTextW, Math.max(baseMin, minCardW))) + 'px';
-            el.style.minHeight = Math.round(Math.max(baseMin, cardSize)) + 'px';
+            el.style.minWidth = Math.round(Math.min(maxTextW, Math.max(baseMin, size * 1.1))) + 'px';
+            el.style.minHeight = Math.round(Math.max(short ? 46 : 52, size)) + 'px';
         }
 
         /** 槽位尺寸跟随对应 token 的真实大小，避免放入后整块面板重排 */
@@ -1130,12 +1116,10 @@
                 const twin = ctx.tokenEls.find(t => t.dataset.text === text);
                 if (!twin) return;
                 if (singleRow) {
-                    // 与点击拼句一致：按词卡内容宽收缩，不 grow 撑满整行
-                    const wantW = Math.max(baseW, Math.round(twin.offsetWidth) + 12);
-                    const basis = Math.max(30, Math.min(wantW, Math.floor(perSlot)));
+                    const basis = Math.max(30, Math.floor(perSlot));
                     slot.style.minWidth = basis + 'px';
                     slot.style.maxWidth = (basis + 1) + 'px';
-                    slot.style.flex = `0 1 ${basis}px`;
+                    slot.style.flex = `1 1 ${basis}px`;
                     slot.style.minHeight = (short ? 46 : 48) + 'px';
                 } else {
                     slot.style.minWidth = Math.max(baseW, Math.round(twin.offsetWidth) + 14) + 'px';

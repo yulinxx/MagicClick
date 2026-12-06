@@ -1331,7 +1331,10 @@ input:checked + .switch-slider:before {
 /* 英文按词拼句：没有拼音行，使用紧凑的横向词卡。
    原中文 40–64px 大字 + -30px 底部偏移会让长词占据半个屏幕并压到底部开关。 */
 .flying-label.phrase-single-char.phrase-word-en {
-    --phrase-token-font: clamp(1.35rem, 3.6vw, 2.15rem);
+    /* 这个值还会再乘 --bubble-text-scale（动态档位通常为 2）。
+       原先 2.15rem 上限 ×2 = 68.8px，一个词就占掉小半屏；
+       收到 0.8rem 上限 ×2 ≈ 25px，一屏能同时看到多个飞行词。 */
+    --phrase-token-font: clamp(0.65rem, 1.1vw, 0.8rem);
     --phrase-token-bottom: -18px;
     min-height: 44px;
     display: flex;
@@ -1351,14 +1354,14 @@ input:checked + .switch-slider:before {
 }
 @media (max-width: 600px) {
     .flying-label.phrase-single-char.phrase-word-en {
-        --phrase-token-font: clamp(1.25rem, 5.4vw, 1.85rem);
+        --phrase-token-font: clamp(0.65rem, 3.1vw, 0.8rem);
         --phrase-token-bottom: -14px;
         padding: 4px 10px;
     }
 }
 @media (max-height: 520px) {
     .flying-label.phrase-single-char.phrase-word-en {
-        --phrase-token-font: clamp(1.15rem, 4.6vh, 1.7rem);
+        --phrase-token-font: clamp(0.6rem, 2.4vh, 0.75rem);
         --phrase-token-bottom: -12px;
         min-height: 40px;
         padding: 3px 9px;
@@ -2879,32 +2882,6 @@ input:checked + .switch-slider:before {
     min-width: 48px !important;
     min-height: 48px;
     padding: 3px 6px;
-}
-
-/* 英文拼句：答题条按内容收窄并居中。
-   原来 left/right:10px 让面板横贯整屏，两个词的空槽被均分拉成各 500px 的巨型空框；
-   槽位改成按词卡宽度收缩后，面板还留着整屏白带。这里给一个固定上限（不依赖内容宽度，
-   避免「面板宽度 ↔ 可用宽度 ↔ 槽位宽度」互相反馈的死循环），窄屏仍走 100% - 20px。 */
-.static-order-panel.order-panel-en {
-    left: 50%;
-    right: auto;
-    transform: translateX(-50%);
-    width: min(calc(100% - 20px), 660px);
-}
-
-/* 英文拼句（学口语 / 英文词语）：候选词卡字号再降一档。
-   倍率沿革 0.36 → 0.27 → 0.16：0.27 时桌面实测仍有 34.56px，一个词占掉小半屏。
-   0.16 后桌面约 20.5px、手机约 20.8px，两档屏幕字号一致，一屏能排完整句 + 干扰词。
-   卡片外框仍保持 44px 最小触摸高度（儿童点按建议 44px），只缩文字。
-   用 ID 提高优先级，压过 tap-compact / 小屏媒体查询里的内边距。 */
-#static-layer.order-en .static-token:not(.in-slot),
-#static-layer.order-en .tap-token:not(.in-slot) {
-    font-size: calc(var(--token-size, 60px) * 0.16 * var(--font-scale, 1) * var(--bubble-text-scale, 1) * var(--token-text-fit, 1));
-    padding: 4px 9px;
-    /* 词卡的最小高度是 JS 按旧字号写进内联样式的，这里用 !important 压掉，
-       否则字号小了卡片还是 62px 高，一屏照样放不下几个词 */
-    min-height: 44px !important;
-    border-radius: 14px;
 }
 
 /* 横屏/矮窗口：找一找题面压缩为一行，避免 80px 大字 + 说明 + 按钮
