@@ -3734,3 +3734,57 @@ body { min-height: 100dvh; }
     .math-lab .ml-pan-value { font-size: 1.12rem; }
     .math-lab .ml-num-btn { font-size: 1rem; padding: 9px 2px; }
 }
+
+/* 底部两个游戏内开关：级数 / 玩法，并排同一行。
+   两个旧开关各自带 fixed + 媒体查询里的 !important，这里统一收进一个 fixed 容器，
+   内部改用 relative，避免互相压在对方上面。 */
+#game-switches {
+    position: fixed;
+    right: calc(env(safe-area-inset-right, 0px) + 10px);
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+    z-index: 171;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+}
+#game-switches #level-switch,
+#game-switches #order-style-switch {
+    position: relative !important;
+    right: auto !important;
+    bottom: auto !important;
+    z-index: auto;
+}
+#game-switches #level-switch { order: 2; }
+#game-switches #order-style-switch { order: 1; }
+/* 玩法选择器：与级数选择器同样的糖葫芦弹层，默认收起 */
+#style-picker-overlay {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    right: 0;
+    z-index: 400;
+    background: #fff;
+    border-radius: 18px;
+    padding: 10px 12px 12px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .25);
+    min-width: 130px;
+    animation: levelPop .22s cubic-bezier(.34, 1.56, .64, 1);
+}
+#style-picker-overlay .style-option {
+    display: block;
+    width: 112px;
+    height: 38px;
+    margin: 5px auto;
+    border: 2px solid #fff;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: .86rem;
+    cursor: pointer;
+    background: #FFF3CD;
+    color: #8C7A6D;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, .15);
+}
+#style-picker-overlay .style-option[aria-pressed="true"] {
+    background: linear-gradient(135deg, #FF9AA6, #FFB07E);
+    color: #fff;
+}

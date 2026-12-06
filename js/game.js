@@ -461,15 +461,22 @@
             return out;
         }
 
+        /** 级数 / 玩法两个开关共用一行浮条，避免各自 fixed 互相遮挡 */
+        let _switchBarEl = null;
+        function ensureSwitchBar() {
+            if (_switchBarEl && _switchBarEl.isConnected) return _switchBarEl;
+            const bar = document.createElement('div');
+            bar.id = 'game-switches';
+            (utils.$('game-screen') || document.body).appendChild(bar);
+            _switchBarEl = bar;
+            return bar;
+        }
+
         function ensureLevelSwitch() {
             if (_levelSwitchEl && _levelSwitchEl.isConnected) return _levelSwitchEl;
             const wrap = document.createElement('div');
             wrap.id = 'level-switch';
             wrap.style.cssText = [
-                'position:fixed',
-                'right:calc(env(safe-area-inset-right, 0px) + 10px)',
-                'bottom:calc(env(safe-area-inset-bottom, 0px) + 58px)',
-                'z-index:170',
                 'display:none',
                 'align-items:center',
                 'gap:4px',
@@ -479,7 +486,7 @@
                 'border:2px solid rgba(255,255,255,.9)',
                 'box-shadow:0 6px 16px rgba(140,110,85,.18)'
             ].join(';');
-            (utils.$('game-screen') || document.body).appendChild(wrap);
+            ensureSwitchBar().appendChild(wrap);
             _levelSwitchEl = wrap;
             return wrap;
         }
@@ -505,11 +512,15 @@
             trigger.addEventListener('click', (e) => { e.stopPropagation(); openLevelPicker(topic, options, current, wrap); });
             wrap.appendChild(trigger);
             wrap.style.display = 'flex';
-            wrap.style.position = 'fixed';
         }
 
         function closeLevelPicker() {
             document.getElementById('level-picker-overlay')?.remove();
+        }
+        function closeStylePicker() {
+            const pop = document.getElementById('style-picker-overlay');
+            // 只收起不移除：切换玩法会重开本局并重建开关，移除会把刚生成的选项一起删掉
+            if (pop) pop.style.display = 'none';
         }
 
         /** 糖葫芦样式级数选择：一根竖杆串起 N 个级数 + 随机；**原位置弹出** + 动态效果 */
@@ -523,6 +534,7 @@
 
         function openLevelPicker(topic, options, current, anchor) {
             closeLevelPicker();
+            closeStylePicker();
             ensureLevelPopStyle();
             const host = anchor || (utils.$('game-screen') || document.body);
             // 年级级数有 10 档 + 随机，默认尺寸会超出手机一屏、随机档要滚动才看得到；
@@ -660,22 +672,14 @@
             const wrap = document.createElement('div');
             wrap.id = 'order-style-switch';
             wrap.setAttribute('role', 'group');
-            wrap.setAttribute('aria-label', '拼句呈现方式');
+            wrap.setAttribute('aria-label', '玩法切换');
             wrap.style.cssText = [
-                'position:fixed',
-                'right:calc(env(safe-area-inset-right, 0px) + 10px)',
-                'bottom:calc(env(safe-area-inset-bottom, 0px) + 108px)',
-                'z-index:171',
-                'display:none',
-                'align-items:center',
-                'gap:4px',
-                'padding:4px',
-                'border-radius:999px',
-                'background:rgba(255,255,255,.94)',
+                'display:none','align-items:center','padding:4px',
+                'border-radius:999px','background:rgba(255,255,255,.94)',
                 'border:2px solid rgba(255,255,255,.9)',
                 'box-shadow:0 6px 16px rgba(140,110,85,.18)'
             ].join(';');
-            (utils.$('game-screen') || document.body).appendChild(wrap);
+            ensureSwitchBar().appendChild(wrap);
             _orderSwitchEl = wrap;
             return wrap;
         }
@@ -694,61 +698,76 @@
             const visible = !!topic && !state.get('fighterMode') && (isOrder || isFind);
             if (!visible) {
                 wrap.style.display = 'none';
+                closeStylePicker();
                 return;
             }
             const options = isOrder ? ORDER_STYLES : FIND_STYLES;
             const current = isOrder ? currentOrderStyle() : (state.get('playStyle') === 'static' ? 'static' : 'dynamic');
             wrap.setAttribute('aria-label', isOrder ? '拼句呈现方式' : '泡泡呈现方式');
             wrap.dataset.switchKind = isOrder ? 'order' : 'find';
-            // 竖屏窄屏下长条模式提示已隐藏（style.css），没有「级数」按钮时就该贴底，
-            // 否则这颗浮钮会孤零零悬在离底 56px 的位置。
-            const lvlEl = utils.$('level-switch');
-            const lvlShown = !!(lvlEl && lvlEl.isConnected
-                && getComputedStyle(lvlEl).display !== 'none'
-                && lvlEl.getBoundingClientRect().height > 0);
-            wrap.style.setProperty('--order-switch-bottom', lvlShown ? '56px' : '10px');
             wrap.innerHTML = '';
+
+            // 和「级数」一样：外露一颗按钮，点开才显示选项；选项按钮始终在 DOM 中
+            // （隐藏在弹层里），外部读取 data-* / aria-pressed 仍能拿到当前玩法。
+            const apply = (opt) => {
+                if (current === opt.id) { closeStylePicker(); return; }
+                try {
+                    state.savePref(isOrder ? 'orderedStyle' : 'playStyle', opt.id);
+                } catch (err) { console.error(err); return; }
+                // 换呈现方式按新内核重开本局，避免两套渲染同时存在
+                const levels = config.LEVELS || [];
+                const currentLevelId = state.get('currentLevelId');
+                // 「随机」等级不在 config.LEVELS 里，需原样保留，避免回退到第 1 级
+                const level = (topic.random || /-lv0-random$/.test(currentLevelId || ''))
+                    ? { random: true, levelId: currentLevelId, categoryId: topic.id }
+                    : (levels.find(l => l.levelId === currentLevelId)
+                        || levels.find(l => l.categoryId === topic.id) || null);
+                exports.enterTopic(topic, level, !!state.get('fighterMode'));
+                showLevelToast(`已切换为${opt.name}，重新开始本关`);
+                closeStylePicker();
+            };
+
+            const active = options.find(o => o.id === current) || options[0];
+            const trigger = document.createElement('button');
+            trigger.type = 'button';
+            trigger.textContent = active.label + ' ▾';
+            trigger.dataset.styleTrigger = '1';
+            trigger.style.cssText = [
+                'border:0','border-radius:999px','padding:7px 10px','font-size:0.9rem',
+                'font-weight:700','line-height:1.1','cursor:pointer','white-space:nowrap',
+                'background:linear-gradient(135deg,#FF9AA6,#FFB07E)','color:#fff'
+            ].join(';');
+            trigger.addEventListener('click', (e) => {
+                e.stopPropagation();
+                closeLevelPicker();
+                const pop = document.getElementById('style-picker-overlay');
+                if (pop) { pop.style.display = pop.style.display === 'none' ? 'block' : 'none'; }
+            });
+            wrap.appendChild(trigger);
+
+            const pop = document.createElement('div');
+            pop.id = 'style-picker-overlay';
+            pop.style.display = 'none';
+            const title = document.createElement('div');
+            title.textContent = '选择玩法';
+            title.style.cssText = 'font-weight:800;color:#8C7A6D;text-align:center;margin-bottom:6px;font-size:.9rem;';
+            pop.appendChild(title);
             options.forEach(opt => {
-                const active = current === opt.id;
                 const btn = document.createElement('button');
                 btn.type = 'button';
+                btn.className = 'style-option';
                 btn.textContent = opt.label;
                 btn.dataset.orderStyle = opt.id;
                 btn.dataset.playStyle = opt.id;
-                btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-                btn.style.cssText = [
-                    'border:0',
-                    'border-radius:999px',
-                    'padding:7px 10px',
-                    'font-size:0.9rem',
-                    'font-weight:700',
-                    'line-height:1.1',
-                    'cursor:pointer',
-                    'white-space:nowrap',
-                    active ? 'background:linear-gradient(135deg,#FF9AA6,#FFB07E)' : 'background:transparent',
-                    active ? 'color:#fff' : 'color:#8C7A6D'
-                ].join(';');
-                btn.addEventListener('click', () => {
-                    if (current === opt.id) return;
-                    try {
-                        state.savePref(isOrder ? 'orderedStyle' : 'playStyle', opt.id);
-                    } catch (err) {
-                        console.error(err);
-                        return;
-                    }
-                    // 换呈现方式按新内核重开本局，避免两套渲染同时存在
-                    const levels = config.LEVELS || [];
-                    const currentLevelId = state.get('currentLevelId');
-                    // 「随机」等级不在 config.LEVELS 里，需原样保留，避免回退到第 1 级
-                    const level = (topic.random || /-lv0-random$/.test(currentLevelId || ''))
-                        ? { random: true, levelId: currentLevelId, categoryId: topic.id }
-                        : (levels.find(l => l.levelId === currentLevelId)
-                            || levels.find(l => l.categoryId === topic.id) || null);
-                    exports.enterTopic(topic, level, !!state.get('fighterMode'));
-                    showLevelToast(`已切换为${opt.name}，重新开始本关`);
-                });
-                wrap.appendChild(btn);
+                btn.setAttribute('aria-pressed', current === opt.id ? 'true' : 'false');
+                btn.addEventListener('click', (e) => { e.stopPropagation(); apply(opt); });
+                pop.appendChild(btn);
             });
+            wrap.appendChild(pop);
+            setTimeout(() => {
+                const onDoc = (ev) => { if (!wrap.contains(ev.target)) closeStylePicker(); };
+                document.addEventListener('click', onDoc, { once: true });
+            }, 0);
             wrap.style.display = 'flex';
         }
 

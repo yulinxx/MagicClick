@@ -1417,7 +1417,7 @@ async function main() {
             await __ftest.enter('zh', 'zh-words');
             await new Promise(r => setTimeout(r, 450));
             out.order = __ftest.fighterInfo();
-            out.orderButtons = [...document.querySelectorAll('#order-style-switch button')].map(b => b.dataset.orderStyle);
+            out.orderButtons = [...document.querySelectorAll('#order-style-switch [data-order-style]')].map(b => b.dataset.orderStyle);
             g.exitGame();
             await new Promise(r => setTimeout(r, 200));
             await __ftest.enter('zh', 'zh-antonyms');
@@ -1677,6 +1677,27 @@ async function main() {
             Object.values(gradePicker).every(x => x.visible
                 && JSON.stringify(x.labels.slice(0, 10)) === JSON.stringify(grades)
                 && x.labels[10] === '🎲 随机'), gradePicker);
+
+        // 底部两个浮钮并排：玩法按钮点开后列出点击/拖拽/动态
+        const switchBar = await cdp.eval(`(async () => {
+          App.get('state').savePref('orderedStyle', 'tap');
+          const topic = window.topicsByLanguage.en.find(t => t.id === 'en-sentences');
+          await App.get('game').enterTopic(topic);
+          await new Promise(r => setTimeout(r, 280));
+          const lv = document.getElementById('level-switch').getBoundingClientRect();
+          const st = document.getElementById('order-style-switch').getBoundingClientRect();
+          document.querySelector('[data-style-trigger]').click();
+          const pop = document.getElementById('style-picker-overlay');
+          return {
+            sameRow: Math.abs(lv.top - st.top) < 6,
+            adjacent: lv.left >= st.right - 1 && lv.left - st.right < 16,
+            shown: getComputedStyle(pop).display !== 'none',
+            options: Array.from(pop.querySelectorAll('[data-order-style]')).map(b => b.dataset.orderStyle)
+          };
+        })()`);
+        check('玩法与级数并排成一行的两个按钮，玩法弹层列出三个选项',
+            switchBar.sameRow && switchBar.adjacent && switchBar.shown
+            && JSON.stringify(switchBar.options) === JSON.stringify(['tap', 'drag', 'dynamic']), switchBar);
 
         // 限时冲刺进度条：不与返回/暂停按钮及题面重叠
         // 认读类主题（字母/单词/拼音/数字）已禁用变体，这里用汉字主题验证冲刺玩法
