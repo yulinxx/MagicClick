@@ -90,6 +90,8 @@
         let _sentenceManifestPromise = null;
         let _pinyinManifest = null;
         let _pinyinManifestPromise = null;
+        let _alphabetManifest = null;
+        let _alphabetManifestPromise = null;
         const _speechTimers = new Set();
 
         function clearSpeechTimers() {
@@ -248,6 +250,27 @@
         const WORD_AUDIO_BASE = 'assets/audio/en-words/';
         const SENTENCE_AUDIO_BASE = 'assets/audio/en-sentences/';
         const PINYIN_AUDIO_BASE = 'assets/audio/zh-pinyin/';
+        const ALPHABET_AUDIO_BASE = 'assets/audio/en-alphabet/';
+
+        /**
+         * 字母录音清单：和单词/口语同一套音色（en-US-AvaNeural）。
+         * 有录音时完全不走系统 TTS，也就不存在 "capital X" 这种引擎差异。
+         */
+        function loadAlphabetManifest() {
+            if (_alphabetManifestPromise) return _alphabetManifestPromise;
+            _alphabetManifestPromise = fetch(ALPHABET_AUDIO_BASE + 'manifest.json', { cache: 'force-cache' })
+                .then(r => {
+                    if (!r.ok) throw new Error('alphabet manifest HTTP ' + r.status);
+                    return r.json();
+                })
+                .then(data => (_alphabetManifest = (data && data.letters) || {}))
+                .catch(err => {
+                    _alphabetManifest = {};
+                    console.warn('[audio] alphabet 录音清单加载失败，改用系统语音', err);
+                    return _alphabetManifest;
+                });
+            return _alphabetManifestPromise;
+        }
 
         function loadAudioManifest(kind) {
             const sentence = kind === 'sentence';
@@ -280,11 +303,20 @@
             return promise;
         }
 
-        /** 英文单词/口语/中文拼音录音按文本映射；未覆盖的内容继续走 TTS。 */
+        /** 英文单词/口语/字母/中文拼音录音按文本映射；未覆盖的内容继续走 TTS。 */
         function localAudioFile(text, lang, kind) {
             const pinyin = kind === 'pinyin';
             const sentence = kind === 'sentence';
             const englishWord = !pinyin && !sentence && kind === 'word';
+            // 学字母：录音 key 就是单个小写字母，有录音时不再依赖系统 TTS
+            if (kind === 'alphabet' && langPrefixOf(lang) === 'en') {
+                if (!_alphabetManifest) return '';
+                const key = String(text == null ? '' : text).trim().toLowerCase();
+                if (!/^[a-z]$/.test(key)) return '';
+                const file = _alphabetManifest[key];
+                return typeof file === 'string' && /\.mp3$/i.test(file)
+                    ? ALPHABET_AUDIO_BASE + file : '';
+            }
             if (langPrefixOf(lang) === 'en') {
                 if (!sentence && !englishWord) return '';
                 if (sentence && !_sentenceManifest) return '';
@@ -413,9 +445,13 @@
                 audio.onplaying = () => { started = true; };
                 audio.onended = finish;
                 audio.onerror = fallback;
+                // 日志里的文件名按各自目录前缀裁剪，方便诊断是哪一套录音在响
+                const logBase = kind === 'sentence' ? SENTENCE_AUDIO_BASE
+                    : kind === 'pinyin' ? PINYIN_AUDIO_BASE
+                    : kind === 'alphabet' ? ALPHABET_AUDIO_BASE : WORD_AUDIO_BASE;
                 logSpeech(speechText, lang, null, {
                     kind: kind || 'word', source: 'local-audio',
-                    file: file.slice((kind === 'sentence' ? SENTENCE_AUDIO_BASE : WORD_AUDIO_BASE).length), seq
+                    file: file.slice(logBase.length), seq
                 });
                 const playPromise = audio.play();
                 if (playPromise && typeof playPromise.catch === 'function') {
@@ -442,11 +478,11 @@
             forceStopSpeaking();
             const gen = _speechGeneration;
 
-            // 本地音频优先级：英文 sentence / word，中文拼音 alphabet
+            // 本地音频优先级：英文 sentence / word / alphabet，中文拼音 alphabet
             const isZh = langPrefixOf(lang) === 'zh';
             const recordedKind = o.kind === 'sentence' ? 'sentence'
                 : o.kind === 'word' ? 'word'
-                : (isZh && o.kind === 'alphabet' ? 'pinyin' : '');
+                : (o.kind === 'alphabet' ? (isZh ? 'pinyin' : 'alphabet') : '');
 
             if (recordedKind) {
                 const fallbackText = o.audioFallback || text;
@@ -459,9 +495,11 @@
                 };
                 const manifestReady = recordedKind === 'sentence' ? _sentenceManifest
                     : recordedKind === 'word' ? _wordManifest
-                    : _pinyinManifest;
+                    : recordedKind === 'pinyin' ? _pinyinManifest
+                    : _alphabetManifest;
                 if (manifestReady) return startManifest();
-                loadAudioManifest(recordedKind).then(() => startManifest()).catch(() => {
+                const loadManifest = recordedKind === 'alphabet' ? loadAlphabetManifest : loadAudioManifest;
+                loadManifest(recordedKind).then(() => startManifest()).catch(() => {
                     if (gen === _speechGeneration) speakSystemText(fallbackText, lang, o, fallbackSpeech);
                 });
                 // 清单加载期间先返回 true；失败会自动回退 TTS，不会卡住出题流程。
@@ -472,9 +510,15 @@
 
         function speakTwice(text, lang, opts) {
             const o = opts || {};
-            // 学字母：只报字母本身，一次；不读辅助语音，不复读
+            // 学字母：只报字母本身，一次；不读辅助语音，不复读。
+            // 录音本身是自然语速，这里放慢一点让低龄孩子听清字母名。
             if (o.kind === 'alphabet') {
-                return speakText(text, lang, { ...o, kind: 'alphabet', twice: false });
+                return speakText(text, lang, {
+                    ...o,
+                    kind: 'alphabet',
+                    twice: false,
+                    rate: o.rate != null ? o.rate : 0.85
+                });
             }
             return speakText(text, lang, { ...o, twice: true });
         }

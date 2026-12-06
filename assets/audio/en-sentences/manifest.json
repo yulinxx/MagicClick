@@ -1,8 +1,8 @@
 {
   "schema": "v1",
-  "updated": "2026-12-04",
+  "updated": "2026-12-06",
   "base": "assets/audio/en-sentences/",
-  "description": "Local English sentence pronunciations. Most files were retrieved from dict.youdao.com dictvoice; unavailable phrases were generated with macOS Samantha. Playback falls back to system TTS if audio loading fails.",
+  "description": "Local English sentence pronunciations for en-sentences. All 44 files are generated with Microsoft edge-tts en-US-AvaNeural, same voice as en-words. Keep source attribution with these assets.",
   "sentences": {
     "good morning": "good-morning.mp3",
     "good night": "good-night.mp3",
@@ -36,17 +36,17 @@
     "there is a cat": "there-is-a-cat.mp3",
     "do you have a car": "do-you-have-a-car.mp3",
     "yes i have": "yes-i-have.mp3",
-    "i do not understand": "i-do-not-understand.m4a",
-    "no i do not": "no-i-do-not.m4a",
-    "she likes dogs": "she-likes-dogs.m4a",
-    "he does not like fish": "he-does-not-like-fish.m4a",
-    "she wants milk": "she-wants-milk.m4a",
-    "they want cookies": "they-want-cookies.m4a",
-    "please give me a book": "please-give-me-a-book.m4a",
-    "there are two dogs": "there-are-two-dogs.m4a",
-    "i have a sister": "i-have-a-sister.m4a",
-    "she has three brothers": "she-has-three-brothers.m4a",
-    "we have a house": "we-have-a-house.m4a",
-    "they do not have pets": "they-do-not-have-pets.m4a"
+    "i do not understand": "i-do-not-understand.mp3",
+    "no i do not": "no-i-do-not.mp3",
+    "she likes dogs": "she-likes-dogs.mp3",
+    "he does not like fish": "he-does-not-like-fish.mp3",
+    "she wants milk": "she-wants-milk.mp3",
+    "they want cookies": "they-want-cookies.mp3",
+    "please give me a book": "please-give-me-a-book.mp3",
+    "there are two dogs": "there-are-two-dogs.mp3",
+    "i have a sister": "i-have-a-sister.mp3",
+    "she has three brothers": "she-has-three-brothers.mp3",
+    "we have a house": "we-have-a-house.mp3",
+    "they do not have pets": "they-do-not-have-pets.mp3"
   }
 }
