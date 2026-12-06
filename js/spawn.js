@@ -574,6 +574,7 @@
                 const narrow = vw <= 600;
                 const noEmojiMode = state.get('currentMode') === 'build'
                     || state.get('currentMode') === 'match'
+                    || state.get('currentMode') === 'pair-word'
                     || state.get('currentMode') === 'math';
                 // 视觉高度估算（v2.8：泡泡文字统一倍率 ×2，按倍率增加轨道间距防压字）；
                 // 有实测卡片高度时以实测为准，避免估算过大把轨道算窄。
@@ -1106,7 +1107,7 @@
                     // 悬在外层上方 20px，被 clampFlyingWithinViewport 统一夹到同一可见 top。
                     label.style.cssText = 'position:absolute;top:0;bottom:auto;left:50%;transform:translateX(-50%);font-size:calc(clamp(1.5rem,5vh,2rem) * var(--font-scale,1));font-weight:800;color:#4B3B33;background:rgba(255,255,255,0.96);padding:3px 10px;border-radius:12px;border:2px solid #FFE6A6;box-shadow:0 5px 14px rgba(140,110,85,0.18);height:auto;min-height:36px;line-height:1.1;';
                 } else {
-                    label.style.cssText = 'position:absolute;bottom:var(--phrase-token-bottom,-30px);left:50%;transform:translateX(-50%);font-size:calc(var(--phrase-token-font,clamp(2.5rem,7vw,4rem)) * var(--font-scale) * var(--bubble-text-scale,1) * var(--phrase-text-fit,1));font-weight:800;color:#4B3B33;background:rgba(255,255,255,0.96);padding:4px 14px;border-radius:14px;border:3px solid #FFE6A6;box-shadow:0 5px 14px rgba(140,110,85,0.18);height:auto;min-height:1.6em;line-height:1.15;';
+                    label.style.cssText = 'position:absolute;bottom:var(--phrase-token-bottom,-30px);left:50%;transform:translateX(-50%);font-size:calc(var(--phrase-token-font,clamp(1.2rem,3.5vw,2rem)) * var(--font-scale) * var(--bubble-text-scale,1) * var(--phrase-text-fit,1));font-weight:800;color:#4B3B33;background:rgba(255,255,255,0.96);padding:4px 14px;border-radius:14px;border:3px solid #FFE6A6;box-shadow:0 5px 14px rgba(140,110,85,0.18);height:auto;min-height:1.6em;line-height:1.15;';
                 }
                 if (state.get('language') === 'en' && state.get('currentMode') === 'build') {
                     label.classList.add('phrase-word-en');

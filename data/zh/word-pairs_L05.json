@@ -9,6 +9,20 @@
     {
       "text": "祖父",
       "pinyin": "zǔ fù",
+      "parts": [
+        {
+          "text": "祖",
+          "pinyin": "zǔ"
+        },
+        {
+          "text": "父",
+          "pinyin": "fù"
+        }
+      ],
+      "partPinyins": [
+        "zǔ",
+        "fù"
+      ],
       "left": "祖",
       "right": "父",
       "leftPinyin": "zǔ",
@@ -16,7 +30,6 @@
       "emoji": "👴",
       "meaning": "grandfather",
       "blockedRight": [
-        "国",
         "母"
       ],
       "blockedLeft": []
@@ -24,6 +37,20 @@
     {
       "text": "祖母",
       "pinyin": "zǔ mǔ",
+      "parts": [
+        {
+          "text": "祖",
+          "pinyin": "zǔ"
+        },
+        {
+          "text": "母",
+          "pinyin": "mǔ"
+        }
+      ],
+      "partPinyins": [
+        "zǔ",
+        "mǔ"
+      ],
       "left": "祖",
       "right": "母",
       "leftPinyin": "zǔ",
@@ -31,16 +58,27 @@
       "emoji": "👵",
       "meaning": "grandmother",
       "blockedRight": [
-        "国",
         "父"
       ],
-      "blockedLeft": [
-        "父"
-      ]
+      "blockedLeft": []
     },
     {
       "text": "外公",
       "pinyin": "wài gōng",
+      "parts": [
+        {
+          "text": "外",
+          "pinyin": "wài"
+        },
+        {
+          "text": "公",
+          "pinyin": "gōng"
+        }
+      ],
+      "partPinyins": [
+        "wài",
+        "gōng"
+      ],
       "left": "外",
       "right": "公",
       "leftPinyin": "wài",
@@ -48,7 +86,6 @@
       "emoji": "👴",
       "meaning": "maternal grandpa",
       "blockedRight": [
-        "国",
         "婆"
       ],
       "blockedLeft": []
@@ -56,6 +93,20 @@
     {
       "text": "外婆",
       "pinyin": "wài pó",
+      "parts": [
+        {
+          "text": "外",
+          "pinyin": "wài"
+        },
+        {
+          "text": "婆",
+          "pinyin": "pó"
+        }
+      ],
+      "partPinyins": [
+        "wài",
+        "pó"
+      ],
       "left": "外",
       "right": "婆",
       "leftPinyin": "wài",
@@ -63,14 +114,27 @@
       "emoji": "👵",
       "meaning": "maternal grandma",
       "blockedRight": [
-        "公",
-        "国"
+        "公"
       ],
       "blockedLeft": []
     },
     {
       "text": "姨妈",
       "pinyin": "yí mā",
+      "parts": [
+        {
+          "text": "姨",
+          "pinyin": "yí"
+        },
+        {
+          "text": "妈",
+          "pinyin": "mā"
+        }
+      ],
+      "partPinyins": [
+        "yí",
+        "mā"
+      ],
       "left": "姨",
       "right": "妈",
       "leftPinyin": "yí",
@@ -83,6 +147,20 @@
     {
       "text": "表哥",
       "pinyin": "biǎo gē",
+      "parts": [
+        {
+          "text": "表",
+          "pinyin": "biǎo"
+        },
+        {
+          "text": "哥",
+          "pinyin": "gē"
+        }
+      ],
+      "partPinyins": [
+        "biǎo",
+        "gē"
+      ],
       "left": "表",
       "right": "哥",
       "leftPinyin": "biǎo",
@@ -90,17 +168,27 @@
       "emoji": "👦",
       "meaning": "cousin",
       "blockedRight": [
-        "明",
-        "演",
-        "现",
-        "示",
-        "达"
+        "示"
       ],
       "blockedLeft": []
     },
     {
       "text": "侄子",
       "pinyin": "zhí zi",
+      "parts": [
+        {
+          "text": "侄",
+          "pinyin": "zhí"
+        },
+        {
+          "text": "子",
+          "pinyin": "zi"
+        }
+      ],
+      "partPinyins": [
+        "zhí",
+        "zi"
+      ],
       "left": "侄",
       "right": "子",
       "leftPinyin": "zhí",
@@ -109,19 +197,14 @@
       "meaning": "nephew",
       "blockedRight": [],
       "blockedLeft": [
-        "儿",
         "兔",
-        "分",
         "包",
-        "女",
         "妻",
         "孙",
         "孩",
         "尺",
         "帽",
         "房",
-        "日",
-        "样",
         "桃",
         "桌",
         "梨",
@@ -131,8 +214,6 @@
         "狮",
         "猴",
         "王",
-        "电",
-        "男",
         "粽",
         "裤",
         "鞋",
@@ -145,6 +226,20 @@
     {
       "text": "孙子",
       "pinyin": "sūn zi",
+      "parts": [
+        {
+          "text": "孙",
+          "pinyin": "sūn"
+        },
+        {
+          "text": "子",
+          "pinyin": "zi"
+        }
+      ],
+      "partPinyins": [
+        "sūn",
+        "zi"
+      ],
       "left": "孙",
       "right": "子",
       "leftPinyin": "sūn",
@@ -154,18 +249,13 @@
       "blockedRight": [],
       "blockedLeft": [
         "侄",
-        "儿",
         "兔",
-        "分",
         "包",
-        "女",
         "妻",
         "孩",
         "尺",
         "帽",
         "房",
-        "日",
-        "样",
         "桃",
         "桌",
         "梨",
@@ -175,8 +265,6 @@
         "狮",
         "猴",
         "王",
-        "电",
-        "男",
         "粽",
         "裤",
         "鞋",
@@ -189,6 +277,20 @@
     {
       "text": "丈夫",
       "pinyin": "zhàng fu",
+      "parts": [
+        {
+          "text": "丈",
+          "pinyin": "zhàng"
+        },
+        {
+          "text": "夫",
+          "pinyin": "fu"
+        }
+      ],
+      "partPinyins": [
+        "zhàng",
+        "fu"
+      ],
       "left": "丈",
       "right": "夫",
       "leftPinyin": "zhàng",
@@ -201,6 +303,20 @@
     {
       "text": "妻子",
       "pinyin": "qī zǐ",
+      "parts": [
+        {
+          "text": "妻",
+          "pinyin": "qī"
+        },
+        {
+          "text": "子",
+          "pinyin": "zǐ"
+        }
+      ],
+      "partPinyins": [
+        "qī",
+        "zǐ"
+      ],
       "left": "妻",
       "right": "子",
       "leftPinyin": "qī",
@@ -210,18 +326,13 @@
       "blockedRight": [],
       "blockedLeft": [
         "侄",
-        "儿",
         "兔",
-        "分",
         "包",
-        "女",
         "孙",
         "孩",
         "尺",
         "帽",
         "房",
-        "日",
-        "样",
         "桃",
         "桌",
         "梨",
@@ -231,8 +342,6 @@
         "狮",
         "猴",
         "王",
-        "电",
-        "男",
         "粽",
         "裤",
         "鞋",
@@ -245,6 +354,20 @@
     {
       "text": "哥们",
       "pinyin": "gē men",
+      "parts": [
+        {
+          "text": "哥",
+          "pinyin": "gē"
+        },
+        {
+          "text": "们",
+          "pinyin": "men"
+        }
+      ],
+      "partPinyins": [
+        "gē",
+        "men"
+      ],
       "left": "哥",
       "right": "们",
       "leftPinyin": "gē",
@@ -255,16 +378,26 @@
       "blockedLeft": [
         "人",
         "他",
-        "你",
-        "咱",
-        "她",
-        "它",
         "我"
       ]
     },
     {
       "text": "姐妹",
       "pinyin": "jiě mèi",
+      "parts": [
+        {
+          "text": "姐",
+          "pinyin": "jiě"
+        },
+        {
+          "text": "妹",
+          "pinyin": "mèi"
+        }
+      ],
+      "partPinyins": [
+        "jiě",
+        "mèi"
+      ],
       "left": "姐",
       "right": "妹",
       "leftPinyin": "jiě",
@@ -277,6 +410,20 @@
     {
       "text": "兄弟",
       "pinyin": "xiōng dì",
+      "parts": [
+        {
+          "text": "兄",
+          "pinyin": "xiōng"
+        },
+        {
+          "text": "弟",
+          "pinyin": "dì"
+        }
+      ],
+      "partPinyins": [
+        "xiōng",
+        "dì"
+      ],
       "left": "兄",
       "right": "弟",
       "leftPinyin": "xiōng",
@@ -289,6 +436,20 @@
     {
       "text": "校长",
       "pinyin": "xiào zhǎng",
+      "parts": [
+        {
+          "text": "校",
+          "pinyin": "xiào"
+        },
+        {
+          "text": "长",
+          "pinyin": "zhǎng"
+        }
+      ],
+      "partPinyins": [
+        "xiào",
+        "zhǎng"
+      ],
       "left": "校",
       "right": "长",
       "leftPinyin": "xiào",
@@ -297,14 +458,26 @@
       "meaning": "principal",
       "blockedRight": [],
       "blockedLeft": [
-        "增",
-        "市",
-        "部"
+        "市"
       ]
     },
     {
       "text": "教授",
       "pinyin": "jiào shòu",
+      "parts": [
+        {
+          "text": "教",
+          "pinyin": "jiào"
+        },
+        {
+          "text": "授",
+          "pinyin": "shòu"
+        }
+      ],
+      "partPinyins": [
+        "jiào",
+        "shòu"
+      ],
       "left": "教",
       "right": "授",
       "leftPinyin": "jiào",
@@ -312,7 +485,6 @@
       "emoji": "🧑‍🏫",
       "meaning": "professor",
       "blockedRight": [
-        "师",
         "练",
         "育"
       ],
@@ -321,6 +493,20 @@
     {
       "text": "助教",
       "pinyin": "zhù jiào",
+      "parts": [
+        {
+          "text": "助",
+          "pinyin": "zhù"
+        },
+        {
+          "text": "教",
+          "pinyin": "jiào"
+        }
+      ],
+      "partPinyins": [
+        "zhù",
+        "jiào"
+      ],
       "left": "助",
       "right": "教",
       "leftPinyin": "zhù",
@@ -328,13 +514,25 @@
       "emoji": "🧑‍🎓",
       "meaning": "TA",
       "blockedRight": [],
-      "blockedLeft": [
-        "宗"
-      ]
+      "blockedLeft": []
     },
     {
       "text": "病人",
       "pinyin": "bìng rén",
+      "parts": [
+        {
+          "text": "病",
+          "pinyin": "bìng"
+        },
+        {
+          "text": "人",
+          "pinyin": "rén"
+        }
+      ],
+      "partPinyins": [
+        "bìng",
+        "rén"
+      ],
       "left": "病",
       "right": "人",
       "leftPinyin": "bìng",
@@ -343,22 +541,31 @@
       "meaning": "patient",
       "blockedRight": [],
       "blockedLeft": [
-        "个",
         "军",
         "别",
-        "夫",
-        "女",
-        "客",
         "工",
-        "敌",
-        "有",
-        "老",
-        "诗"
+        "诗",
+        "负",
+        "陌"
       ]
     },
     {
       "text": "工人",
       "pinyin": "gōng rén",
+      "parts": [
+        {
+          "text": "工",
+          "pinyin": "gōng"
+        },
+        {
+          "text": "人",
+          "pinyin": "rén"
+        }
+      ],
+      "partPinyins": [
+        "gōng",
+        "rén"
+      ],
       "left": "工",
       "right": "人",
       "leftPinyin": "gōng",
@@ -366,43 +573,44 @@
       "emoji": "👷",
       "meaning": "worker",
       "blockedRight": [
-        "业",
         "作",
-        "具",
-        "程",
-        "资"
+        "师"
       ],
       "blockedLeft": [
-        "个",
         "军",
         "别",
-        "夫",
-        "女",
-        "客",
-        "敌",
-        "有",
         "病",
-        "老",
-        "诗"
+        "诗",
+        "负",
+        "陌"
       ]
     },
     {
       "text": "农民",
       "pinyin": "nóng mín",
+      "parts": [
+        {
+          "text": "农",
+          "pinyin": "nóng"
+        },
+        {
+          "text": "民",
+          "pinyin": "mín"
+        }
+      ],
+      "partPinyins": [
+        "nóng",
+        "mín"
+      ],
       "left": "农",
       "right": "民",
       "leftPinyin": "nóng",
       "rightPinyin": "mín",
       "emoji": "👨‍🌾",
       "meaning": "farmer",
-      "blockedRight": [
-        "业",
-        "村"
-      ],
+      "blockedRight": [],
       "blockedLeft": [
         "人",
-        "公",
-        "居",
         "平",
         "渔"
       ]
@@ -410,6 +618,20 @@
     {
       "text": "渔民",
       "pinyin": "yú mín",
+      "parts": [
+        {
+          "text": "渔",
+          "pinyin": "yú"
+        },
+        {
+          "text": "民",
+          "pinyin": "mín"
+        }
+      ],
+      "partPinyins": [
+        "yú",
+        "mín"
+      ],
       "left": "渔",
       "right": "民",
       "leftPinyin": "yú",
@@ -419,62 +641,90 @@
       "blockedRight": [],
       "blockedLeft": [
         "人",
-        "公",
         "农",
-        "居",
         "平"
       ]
     },
     {
       "text": "军人",
       "pinyin": "jūn rén",
+      "parts": [
+        {
+          "text": "军",
+          "pinyin": "jūn"
+        },
+        {
+          "text": "人",
+          "pinyin": "rén"
+        }
+      ],
+      "partPinyins": [
+        "jūn",
+        "rén"
+      ],
       "left": "军",
       "right": "人",
       "leftPinyin": "jūn",
       "rightPinyin": "rén",
       "emoji": "🪖",
       "meaning": "soldier",
-      "blockedRight": [
-        "事",
-        "队"
-      ],
+      "blockedRight": [],
       "blockedLeft": [
-        "个",
         "别",
-        "夫",
-        "女",
-        "客",
         "工",
-        "敌",
-        "有",
         "病",
-        "老",
-        "诗"
+        "诗",
+        "负",
+        "陌"
       ]
     },
     {
       "text": "演员",
       "pinyin": "yǎn yuán",
+      "parts": [
+        {
+          "text": "演",
+          "pinyin": "yǎn"
+        },
+        {
+          "text": "员",
+          "pinyin": "yuán"
+        }
+      ],
+      "partPinyins": [
+        "yǎn",
+        "yuán"
+      ],
       "left": "演",
       "right": "员",
       "leftPinyin": "yǎn",
       "rightPinyin": "yuán",
       "emoji": "🎭",
       "meaning": "actor",
-      "blockedRight": [
-        "出"
-      ],
+      "blockedRight": [],
       "blockedLeft": [
-        "人",
-        "党",
-        "委",
-        "官",
-        "成"
+        "服",
+        "程",
+        "运"
       ]
     },
     {
       "text": "歌手",
       "pinyin": "gē shǒu",
+      "parts": [
+        {
+          "text": "歌",
+          "pinyin": "gē"
+        },
+        {
+          "text": "手",
+          "pinyin": "shǒu"
+        }
+      ],
+      "partPinyins": [
+        "gē",
+        "shǒu"
+      ],
       "left": "歌",
       "right": "手",
       "leftPinyin": "gē",
@@ -487,6 +737,20 @@
     {
       "text": "画家",
       "pinyin": "huà jiā",
+      "parts": [
+        {
+          "text": "画",
+          "pinyin": "huà"
+        },
+        {
+          "text": "家",
+          "pinyin": "jiā"
+        }
+      ],
+      "partPinyins": [
+        "huà",
+        "jiā"
+      ],
       "left": "画",
       "right": "家",
       "leftPinyin": "huà",
@@ -497,41 +761,62 @@
         "眉"
       ],
       "blockedLeft": [
-        "专",
-        "人",
         "作",
         "国",
-        "大"
+        "大",
+        "科",
+        "舞"
       ]
     },
     {
       "text": "作家",
       "pinyin": "zuò jiā",
+      "parts": [
+        {
+          "text": "作",
+          "pinyin": "zuò"
+        },
+        {
+          "text": "家",
+          "pinyin": "jiā"
+        }
+      ],
+      "partPinyins": [
+        "zuò",
+        "jiā"
+      ],
       "left": "作",
       "right": "家",
       "leftPinyin": "zuò",
       "rightPinyin": "jiā",
       "emoji": "✍️",
       "meaning": "writer",
-      "blockedRight": [
-        "为",
-        "品",
-        "战",
-        "用",
-        "者",
-        "风"
-      ],
+      "blockedRight": [],
       "blockedLeft": [
-        "专",
-        "人",
         "国",
         "大",
-        "画"
+        "画",
+        "科",
+        "舞"
       ]
     },
     {
       "text": "诗人",
       "pinyin": "shī rén",
+      "parts": [
+        {
+          "text": "诗",
+          "pinyin": "shī"
+        },
+        {
+          "text": "人",
+          "pinyin": "rén"
+        }
+      ],
+      "partPinyins": [
+        "shī",
+        "rén"
+      ],
       "left": "诗",
       "right": "人",
       "leftPinyin": "shī",
@@ -540,42 +825,59 @@
       "meaning": "poet",
       "blockedRight": [],
       "blockedLeft": [
-        "个",
         "军",
         "别",
-        "夫",
-        "女",
-        "客",
         "工",
-        "敌",
-        "有",
         "病",
-        "老"
+        "负",
+        "陌"
       ]
     },
     {
       "text": "记者",
       "pinyin": "jì zhě",
+      "parts": [
+        {
+          "text": "记",
+          "pinyin": "jì"
+        },
+        {
+          "text": "者",
+          "pinyin": "zhě"
+        }
+      ],
+      "partPinyins": [
+        "jì",
+        "zhě"
+      ],
       "left": "记",
       "right": "者",
       "leftPinyin": "jì",
       "rightPinyin": "zhě",
       "emoji": "📰",
       "meaning": "journalist",
-      "blockedRight": [
-        "得"
-      ],
+      "blockedRight": [],
       "blockedLeft": [
-        "作",
-        "学",
-        "患",
-        "或",
-        "读"
+        "志"
       ]
     },
     {
       "text": "律师",
       "pinyin": "lǜ shī",
+      "parts": [
+        {
+          "text": "律",
+          "pinyin": "lǜ"
+        },
+        {
+          "text": "师",
+          "pinyin": "shī"
+        }
+      ],
+      "partPinyins": [
+        "lǜ",
+        "shī"
+      ],
       "left": "律",
       "right": "师",
       "leftPinyin": "lǜ",
@@ -585,31 +887,55 @@
       "blockedRight": [],
       "blockedLeft": [
         "厨",
-        "教",
-        "老"
+        "工",
+        "摄",
+        "老",
+        "设"
       ]
     },
     {
       "text": "会计",
       "pinyin": "kuài jì",
+      "parts": [
+        {
+          "text": "会",
+          "pinyin": "kuài"
+        },
+        {
+          "text": "计",
+          "pinyin": "jì"
+        }
+      ],
+      "partPinyins": [
+        "kuài",
+        "jì"
+      ],
       "left": "会",
       "right": "计",
       "leftPinyin": "kuài",
       "rightPinyin": "jì",
       "emoji": "💰",
       "meaning": "accountant",
-      "blockedRight": [
-        "见",
-        "议"
-      ],
-      "blockedLeft": [
-        "统",
-        "设"
-      ]
+      "blockedRight": [],
+      "blockedLeft": []
     },
     {
       "text": "经理",
       "pinyin": "jīng lǐ",
+      "parts": [
+        {
+          "text": "经",
+          "pinyin": "jīng"
+        },
+        {
+          "text": "理",
+          "pinyin": "lǐ"
+        }
+      ],
+      "partPinyins": [
+        "jīng",
+        "lǐ"
+      ],
       "left": "经",
       "right": "理",
       "leftPinyin": "jīng",
@@ -617,26 +943,27 @@
       "emoji": "👔",
       "meaning": "manager",
       "blockedRight": [
-        "历",
-        "常",
-        "济",
-        "营",
-        "过",
-        "验"
+        "济"
       ],
-      "blockedLeft": [
-        "办",
-        "合",
-        "处",
-        "心",
-        "总",
-        "管",
-        "道"
-      ]
+      "blockedLeft": []
     },
     {
       "text": "老板",
       "pinyin": "lǎo bǎn",
+      "parts": [
+        {
+          "text": "老",
+          "pinyin": "lǎo"
+        },
+        {
+          "text": "板",
+          "pinyin": "bǎn"
+        }
+      ],
+      "partPinyins": [
+        "lǎo",
+        "bǎn"
+      ],
       "left": "老",
       "right": "板",
       "leftPinyin": "lǎo",
@@ -644,7 +971,7 @@
       "emoji": "💼",
       "meaning": "boss",
       "blockedRight": [
-        "人",
+        "姓",
         "师",
         "虎"
       ],
@@ -653,6 +980,20 @@
     {
       "text": "员工",
       "pinyin": "yuán gōng",
+      "parts": [
+        {
+          "text": "员",
+          "pinyin": "yuán"
+        },
+        {
+          "text": "工",
+          "pinyin": "gōng"
+        }
+      ],
+      "partPinyins": [
+        "yuán",
+        "gōng"
+      ],
       "left": "员",
       "right": "工",
       "leftPinyin": "yuán",
@@ -660,32 +1001,53 @@
       "emoji": "👷",
       "meaning": "employee",
       "blockedRight": [],
-      "blockedLeft": [
-        "加",
-        "职"
-      ]
+      "blockedLeft": []
     },
     {
       "text": "客户",
       "pinyin": "kè hù",
+      "parts": [
+        {
+          "text": "客",
+          "pinyin": "kè"
+        },
+        {
+          "text": "户",
+          "pinyin": "hù"
+        }
+      ],
+      "partPinyins": [
+        "kè",
+        "hù"
+      ],
       "left": "客",
       "right": "户",
       "leftPinyin": "kè",
       "rightPinyin": "hù",
       "emoji": "🤝",
       "meaning": "client",
-      "blockedRight": [
-        "人",
-        "观"
-      ],
+      "blockedRight": [],
       "blockedLeft": [
-        "用",
         "窗"
       ]
     },
     {
       "text": "伙伴",
       "pinyin": "huǒ bàn",
+      "parts": [
+        {
+          "text": "伙",
+          "pinyin": "huǒ"
+        },
+        {
+          "text": "伴",
+          "pinyin": "bàn"
+        }
+      ],
+      "partPinyins": [
+        "huǒ",
+        "bàn"
+      ],
       "left": "伙",
       "right": "伴",
       "leftPinyin": "huǒ",
@@ -698,6 +1060,20 @@
     {
       "text": "邻居",
       "pinyin": "lín jū",
+      "parts": [
+        {
+          "text": "邻",
+          "pinyin": "lín"
+        },
+        {
+          "text": "居",
+          "pinyin": "jū"
+        }
+      ],
+      "partPinyins": [
+        "lín",
+        "jū"
+      ],
       "left": "邻",
       "right": "居",
       "leftPinyin": "lín",
@@ -710,21 +1086,46 @@
     {
       "text": "亲戚",
       "pinyin": "qīn qi",
+      "parts": [
+        {
+          "text": "亲",
+          "pinyin": "qīn"
+        },
+        {
+          "text": "戚",
+          "pinyin": "qi"
+        }
+      ],
+      "partPinyins": [
+        "qīn",
+        "qi"
+      ],
       "left": "亲",
       "right": "戚",
       "leftPinyin": "qīn",
       "rightPinyin": "qi",
       "emoji": "👨‍👩‍👧",
       "meaning": "relative",
-      "blockedRight": [
-        "切",
-        "自"
-      ],
+      "blockedRight": [],
       "blockedLeft": []
     },
     {
       "text": "同事",
       "pinyin": "tóng shì",
+      "parts": [
+        {
+          "text": "同",
+          "pinyin": "tóng"
+        },
+        {
+          "text": "事",
+          "pinyin": "shì"
+        }
+      ],
+      "partPinyins": [
+        "tóng",
+        "shì"
+      ],
       "left": "同",
       "right": "事",
       "leftPinyin": "tóng",
@@ -734,21 +1135,29 @@
       "blockedRight": [
         "学",
         "志",
-        "意",
-        "时",
-        "样"
+        "时"
       ],
       "blockedLeft": [
-        "从",
-        "军",
-        "办",
-        "大",
         "故"
       ]
     },
     {
       "text": "教练",
       "pinyin": "jiào liàn",
+      "parts": [
+        {
+          "text": "教",
+          "pinyin": "jiào"
+        },
+        {
+          "text": "练",
+          "pinyin": "liàn"
+        }
+      ],
+      "partPinyins": [
+        "jiào",
+        "liàn"
+      ],
       "left": "教",
       "right": "练",
       "leftPinyin": "jiào",
@@ -756,17 +1165,28 @@
       "emoji": "🏆",
       "meaning": "coach",
       "blockedRight": [
-        "师",
         "授",
         "育"
       ],
-      "blockedLeft": [
-        "训"
-      ]
+      "blockedLeft": []
     },
     {
       "text": "裁判",
       "pinyin": "cái pàn",
+      "parts": [
+        {
+          "text": "裁",
+          "pinyin": "cái"
+        },
+        {
+          "text": "判",
+          "pinyin": "pàn"
+        }
+      ],
+      "partPinyins": [
+        "cái",
+        "pàn"
+      ],
       "left": "裁",
       "right": "判",
       "leftPinyin": "cái",
@@ -779,69 +1199,104 @@
     {
       "text": "主席",
       "pinyin": "zhǔ xí",
+      "parts": [
+        {
+          "text": "主",
+          "pinyin": "zhǔ"
+        },
+        {
+          "text": "席",
+          "pinyin": "xí"
+        }
+      ],
+      "partPinyins": [
+        "zhǔ",
+        "xí"
+      ],
       "left": "主",
       "right": "席",
       "leftPinyin": "zhǔ",
       "rightPinyin": "xí",
       "emoji": "🎖️",
       "meaning": "chairman",
-      "blockedRight": [
-        "义",
-        "任",
-        "体",
-        "动",
-        "张",
-        "持",
-        "要",
-        "题"
-      ],
-      "blockedLeft": [
-        "出"
-      ]
+      "blockedRight": [],
+      "blockedLeft": []
     },
     {
       "text": "市长",
       "pinyin": "shì zhǎng",
+      "parts": [
+        {
+          "text": "市",
+          "pinyin": "shì"
+        },
+        {
+          "text": "长",
+          "pinyin": "zhǎng"
+        }
+      ],
+      "partPinyins": [
+        "shì",
+        "zhǎng"
+      ],
       "left": "市",
       "right": "长",
       "leftPinyin": "shì",
       "rightPinyin": "zhǎng",
       "emoji": "🏙️",
       "meaning": "mayor",
-      "blockedRight": [
-        "场"
-      ],
+      "blockedRight": [],
       "blockedLeft": [
-        "增",
-        "校",
-        "部"
+        "校"
       ]
     },
     {
       "text": "平民",
       "pinyin": "píng mín",
+      "parts": [
+        {
+          "text": "平",
+          "pinyin": "píng"
+        },
+        {
+          "text": "民",
+          "pinyin": "mín"
+        }
+      ],
+      "partPinyins": [
+        "píng",
+        "mín"
+      ],
       "left": "平",
       "right": "民",
       "leftPinyin": "píng",
       "rightPinyin": "mín",
       "emoji": "👥",
       "meaning": "commoner",
-      "blockedRight": [
-        "均",
-        "等",
-        "衡"
-      ],
+      "blockedRight": [],
       "blockedLeft": [
         "人",
-        "公",
         "农",
-        "居",
         "渔"
       ]
     },
     {
       "text": "贵族",
       "pinyin": "guì zú",
+      "parts": [
+        {
+          "text": "贵",
+          "pinyin": "guì"
+        },
+        {
+          "text": "族",
+          "pinyin": "zú"
+        }
+      ],
+      "partPinyins": [
+        "guì",
+        "zú"
+      ],
       "left": "贵",
       "right": "族",
       "leftPinyin": "guì",
@@ -849,13 +1304,25 @@
       "emoji": "👑",
       "meaning": "noble",
       "blockedRight": [],
-      "blockedLeft": [
-        "民"
-      ]
+      "blockedLeft": []
     },
     {
       "text": "皇帝",
       "pinyin": "huáng dì",
+      "parts": [
+        {
+          "text": "皇",
+          "pinyin": "huáng"
+        },
+        {
+          "text": "帝",
+          "pinyin": "dì"
+        }
+      ],
+      "partPinyins": [
+        "huáng",
+        "dì"
+      ],
       "left": "皇",
       "right": "帝",
       "leftPinyin": "huáng",
@@ -870,6 +1337,20 @@
     {
       "text": "皇后",
       "pinyin": "huáng hòu",
+      "parts": [
+        {
+          "text": "皇",
+          "pinyin": "huáng"
+        },
+        {
+          "text": "后",
+          "pinyin": "hòu"
+        }
+      ],
+      "partPinyins": [
+        "huáng",
+        "hòu"
+      ],
       "left": "皇",
       "right": "后",
       "leftPinyin": "huáng",
@@ -879,19 +1360,25 @@
       "blockedRight": [
         "帝"
       ],
-      "blockedLeft": [
-        "之",
-        "今",
-        "以",
-        "先",
-        "最",
-        "然",
-        "落"
-      ]
+      "blockedLeft": []
     },
     {
       "text": "王子",
       "pinyin": "wáng zǐ",
+      "parts": [
+        {
+          "text": "王",
+          "pinyin": "wáng"
+        },
+        {
+          "text": "子",
+          "pinyin": "zǐ"
+        }
+      ],
+      "partPinyins": [
+        "wáng",
+        "zǐ"
+      ],
       "left": "王",
       "right": "子",
       "leftPinyin": "wáng",
@@ -901,19 +1388,14 @@
       "blockedRight": [],
       "blockedLeft": [
         "侄",
-        "儿",
         "兔",
-        "分",
         "包",
-        "女",
         "妻",
         "孙",
         "孩",
         "尺",
         "帽",
         "房",
-        "日",
-        "样",
         "桃",
         "桌",
         "梨",
@@ -922,8 +1404,6 @@
         "燕",
         "狮",
         "猴",
-        "电",
-        "男",
         "粽",
         "裤",
         "鞋",
@@ -936,6 +1416,20 @@
     {
       "text": "公主",
       "pinyin": "gōng zhǔ",
+      "parts": [
+        {
+          "text": "公",
+          "pinyin": "gōng"
+        },
+        {
+          "text": "主",
+          "pinyin": "zhǔ"
+        }
+      ],
+      "partPinyins": [
+        "gōng",
+        "zhǔ"
+      ],
       "left": "公",
       "right": "主",
       "leftPinyin": "gōng",
@@ -943,31 +1437,36 @@
       "emoji": "👸",
       "meaning": "princess",
       "blockedRight": [
-        "共",
         "司",
         "园",
-        "开",
-        "民",
-        "路",
-        "里"
+        "车"
       ],
-      "blockedLeft": [
-        "为",
-        "民"
-      ]
+      "blockedLeft": []
     },
     {
       "text": "英雄",
       "pinyin": "yīng xióng",
+      "parts": [
+        {
+          "text": "英",
+          "pinyin": "yīng"
+        },
+        {
+          "text": "雄",
+          "pinyin": "xióng"
+        }
+      ],
+      "partPinyins": [
+        "yīng",
+        "xióng"
+      ],
       "left": "英",
       "right": "雄",
       "leftPinyin": "yīng",
       "rightPinyin": "xióng",
       "emoji": "🦸",
       "meaning": "hero",
-      "blockedRight": [
-        "国"
-      ],
+      "blockedRight": [],
       "blockedLeft": []
     }
   ]

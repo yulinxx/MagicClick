@@ -14,12 +14,12 @@
       "emoji": "",
       "words": [
         {
-          "text": "烟囱",
-          "pinyin": "yān cōng"
-        },
-        {
           "text": "囱囱",
           "pinyin": "cōng cōng"
+        },
+        {
+          "text": "囱的",
+          "pinyin": "cōng de"
         }
       ]
     },
@@ -263,24 +263,12 @@
       "emoji": "",
       "words": [
         {
-          "text": "垃圾",
-          "pinyin": "lā jī"
+          "text": "圾圾",
+          "pinyin": "jī jī"
         },
         {
-          "text": "垃圾箱",
-          "pinyin": "lā jī xiāng"
-        },
-        {
-          "text": "垃圾股",
-          "pinyin": "lā jī gǔ"
-        },
-        {
-          "text": "电子垃圾",
-          "pinyin": "diàn zǐ lā jī"
-        },
-        {
-          "text": "文化垃圾",
-          "pinyin": "wén huà lā jī"
+          "text": "圾的",
+          "pinyin": "jī de"
         }
       ]
     },
@@ -807,20 +795,8 @@
       "emoji": "",
       "words": [
         {
-          "text": "垃圾",
-          "pinyin": "lā jī"
-        },
-        {
           "text": "坷垃",
           "pinyin": "kē lā"
-        },
-        {
-          "text": "垃圾箱",
-          "pinyin": "lā jī xiāng"
-        },
-        {
-          "text": "垃圾股",
-          "pinyin": "lā jī gǔ"
         },
         {
           "text": "土坷垃",
@@ -1524,8 +1500,8 @@
           "pinyin": "dǎo tā"
         },
         {
-          "text": "坍塌",
-          "pinyin": "tān tā"
+          "text": "崩塌",
+          "pinyin": "bēng tā"
         }
       ]
     },
@@ -1877,10 +1853,6 @@
           "pinyin": "háo gōu"
         },
         {
-          "text": "壕堑",
-          "pinyin": "háo qiàn"
-        },
-        {
           "text": "战壕",
           "pinyin": "zhàn háo"
         },
@@ -1889,8 +1861,12 @@
           "pinyin": "chéng háo"
         },
         {
-          "text": "堑壕",
-          "pinyin": "qiàn háo"
+          "text": "交通壕",
+          "pinyin": "jiāo tōng háo"
+        },
+        {
+          "text": "防空壕",
+          "pinyin": "fáng kōng háo"
         }
       ]
     },
@@ -1997,16 +1973,16 @@
           "pinyin": "shuǐ hú"
         },
         {
-          "text": "酒壶",
-          "pinyin": "jiǔ hú"
-        },
-        {
           "text": "暖壶",
           "pinyin": "nuǎn hú"
         },
         {
           "text": "夜壶",
           "pinyin": "yè hú"
+        },
+        {
+          "text": "铜壶",
+          "pinyin": "tóng hú"
         }
       ]
     },
@@ -2020,14 +1996,6 @@
         {
           "text": "壹元",
           "pinyin": "yī yuán"
-        },
-        {
-          "text": "壹佰",
-          "pinyin": "yī bǎi"
-        },
-        {
-          "text": "壹仟",
-          "pinyin": "yī qiān"
         },
         {
           "text": "壹月",
@@ -2109,16 +2077,16 @@
           "pinyin": "xī zhào"
         },
         {
-          "text": "夕烟",
-          "pinyin": "xī yān"
-        },
-        {
           "text": "前夕",
           "pinyin": "qián xī"
         },
         {
           "text": "除夕",
           "pinyin": "chú xī"
+        },
+        {
+          "text": "日夕",
+          "pinyin": "rì xī"
         }
       ]
     },
@@ -2277,14 +2245,6 @@
         {
           "text": "央告",
           "pinyin": "yāng gào"
-        },
-        {
-          "text": "中央",
-          "pinyin": "zhōng yāng"
-        },
-        {
-          "text": "党中央",
-          "pinyin": "dǎng zhōng yāng"
         }
       ]
     },
@@ -2416,16 +2376,16 @@
           "pinyin": "jiá yī"
         },
         {
-          "text": "夹峙",
-          "pinyin": "jiá zhì"
-        },
-        {
           "text": "夹被",
           "pinyin": "jiá bèi"
         },
         {
           "text": "画夹",
           "pinyin": "huà jiá"
+        },
+        {
+          "text": "发夹",
+          "pinyin": "fā jiá"
         }
       ]
     },
@@ -2798,16 +2758,16 @@
           "pinyin": "nú cái"
         },
         {
-          "text": "奴婢",
-          "pinyin": "nú bì"
-        },
-        {
           "text": "奴役",
           "pinyin": "nú yì"
         },
         {
           "text": "奴仆",
           "pinyin": "nú pú"
+        },
+        {
+          "text": "奴性",
+          "pinyin": "nú xìng"
         }
       ]
     },
@@ -2848,10 +2808,6 @@
       "emoji": "",
       "words": [
         {
-          "text": "奸淫",
-          "pinyin": "jiān yín"
-        },
-        {
           "text": "奸细",
           "pinyin": "jiān xì"
         },
@@ -2866,6 +2822,10 @@
         {
           "text": "奸人",
           "pinyin": "jiān rén"
+        },
+        {
+          "text": "奸诈",
+          "pinyin": "jiān zhà"
         }
       ]
     },
@@ -2906,10 +2866,6 @@
       "emoji": "",
       "words": [
         {
-          "text": "妆奁",
-          "pinyin": "zhuāng lián"
-        },
-        {
           "text": "妆饰",
           "pinyin": "zhuāng shì"
         },
@@ -2924,6 +2880,10 @@
         {
           "text": "梳妆",
           "pinyin": "shū zhuāng"
+        },
+        {
+          "text": "素妆",
+          "pinyin": "sù zhuāng"
         }
       ]
     },
@@ -3030,16 +2990,16 @@
           "pinyin": "jì yuàn"
         },
         {
-          "text": "娼妓",
-          "pinyin": "chāng jì"
-        },
-        {
           "text": "艺妓",
           "pinyin": "yì jì"
         },
         {
           "text": "雏妓",
           "pinyin": "chú jì"
+        },
+        {
+          "text": "男妓",
+          "pinyin": "nán jì"
         }
       ]
     },
@@ -3049,28 +3009,7 @@
       "pinyin": "yāo",
       "meaning": "strange, weird, supernatural; bewitching, enchanting, seductive",
       "emoji": "",
-      "words": [
-        {
-          "text": "妖精",
-          "pinyin": "yāo jīng"
-        },
-        {
-          "text": "妖怪",
-          "pinyin": "yāo guài"
-        },
-        {
-          "text": "妖魔",
-          "pinyin": "yāo mó"
-        },
-        {
-          "text": "妖艳",
-          "pinyin": "yāo yàn"
-        },
-        {
-          "text": "妖娆",
-          "pinyin": "yāo ráo"
-        }
-      ]
+      "words": []
     },
     {
       "text": "妙",
@@ -3200,10 +3139,6 @@
           "pinyin": "qī zǐ"
         },
         {
-          "text": "妻妾",
-          "pinyin": "qī qiè"
-        },
-        {
           "text": "妻室",
           "pinyin": "qī shì"
         },
@@ -3214,6 +3149,10 @@
         {
           "text": "妻小",
           "pinyin": "qī xiǎo"
+        },
+        {
+          "text": "妻舅",
+          "pinyin": "qī jiù"
         }
       ]
     },
@@ -3231,10 +3170,6 @@
         {
           "text": "欧姆",
           "pinyin": "ōu mǔ"
-        },
-        {
-          "text": "克里姆林宫",
-          "pinyin": "kè lǐ mǔ lín gōng"
         }
       ]
     },
@@ -3435,10 +3370,6 @@
         {
           "text": "生姜",
           "pinyin": "shēng jiāng"
-        },
-        {
-          "text": "熬姜呷醋",
-          "pinyin": "áo jiāng xiā cù"
         }
       ]
     },
@@ -3616,8 +3547,8 @@
           "pinyin": "lóu zǐ"
         },
         {
-          "text": "捅娄子",
-          "pinyin": "tǒng lóu zǐ"
+          "text": "娄娄",
+          "pinyin": "lóu lóu"
         }
       ]
     },
@@ -3795,8 +3726,8 @@
           "pinyin": "pó xí"
         },
         {
-          "text": "婆娑",
-          "pinyin": "pó suō"
+          "text": "婆母",
+          "pinyin": "pó mǔ"
         }
       ]
     },
@@ -3940,8 +3871,8 @@
           "pinyin": "méi pó"
         },
         {
-          "text": "媒妁",
-          "pinyin": "méi shuò"
+          "text": "传媒",
+          "pinyin": "chuán méi"
         }
       ]
     },
@@ -5068,8 +4999,8 @@
           "pinyin": "gōng shì"
         },
         {
-          "text": "宫闱",
-          "pinyin": "gōng wéi"
+          "text": "宫墙",
+          "pinyin": "gōng qiáng"
         }
       ]
     },
@@ -5085,10 +5016,6 @@
           "pinyin": "zǎi xiàng"
         },
         {
-          "text": "宰杀",
-          "pinyin": "zǎi shā"
-        },
-        {
           "text": "宰割",
           "pinyin": "zǎi gē"
         },
@@ -5099,6 +5026,10 @@
         {
           "text": "宰人",
           "pinyin": "zǎi rén"
+        },
+        {
+          "text": "屠宰",
+          "pinyin": "tú zǎi"
         }
       ]
     },
@@ -5350,16 +5281,16 @@
           "pinyin": "rù kòu"
         },
         {
-          "text": "倭寇",
-          "pinyin": "wō kòu"
-        },
-        {
           "text": "流寇",
           "pinyin": "liú kòu"
         },
         {
           "text": "敌寇",
           "pinyin": "dí kòu"
+        },
+        {
+          "text": "穷寇",
+          "pinyin": "qióng kòu"
         }
       ]
     },
@@ -5416,8 +5347,8 @@
           "pinyin": "hán qì"
         },
         {
-          "text": "寒暄",
-          "pinyin": "hán xuān"
+          "text": "寒冬",
+          "pinyin": "hán dōng"
         }
       ]
     },

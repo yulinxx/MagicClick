@@ -217,6 +217,9 @@
                 if (isAlphabetItem(item) && /^[A-Za-z]$/.test(shown)) return shown.toLowerCase();
                 return raw;
             }
+            // 学拼音：按标准拼音来拼读——读拼音本身，不读示例汉字
+            const topic = state.get('currentTopic') || {};
+            if (topic.id === 'zh-pinyin' || topic.key === 'pinyin') return raw.trim().toLowerCase();
             return (item && item.word) ? item.word : shown;
         }
         exports.speakTextFor = speakTextFor;
@@ -549,57 +552,69 @@
         };
 
         // =============== pair-word：拼词语（拆开组合）===============
-        // 给出词语的一半，从多个选项里选出能正确组合成完整词语的另一半。
-        //   forward（出第一个，点下一个）：题面=前半，答案=后半；
-        //   backward（出第二个，选第一个）：题面=后半，答案=前半。
-        // 中文两字词拆成两个字；英文复合词拆成两个词。干扰项绝不能与题面凑成别的词。
+        // **只提示一个字/词**，从多个选项里选出另外能正确组合成完整词语的**一个或两个字/词**。
+        //   两字词（N=2）：提示 1，选另 1；
+        //   三字词（N=3）：提示 1，**按顺序**选另 2。
+        // 中文字（`字`）拆成单个汉字；英文复合词拆成英文词。干扰项绝不能与已选部分凑成别的词。
+        // 跨繁简 + 大小写归一（judgeText）。计分：选中最后一个待选 → match-correct；
+        //   选中中间一个（还剩一个）→ pair-word-step（无加分无扣分，继续选下一个）；点错 → match-wrong。
         MODES['pair-word'] = {
             id: 'pair-word',
             label: '拼词语',
             detect() { return false; },
             init(target, topic) {
                 const items = (topic && topic.items) || [];
-                const left = displayTextFor({ text: (target && target.left) || '' });
-                const right = displayTextFor({ text: (target && target.right) || '' });
-                const direction = Math.random() < 0.5 ? 'forward' : 'backward';
-                const forward = direction === 'forward';
-                const prompt = forward ? left : right;
-                const answer = forward ? right : left;
-                const promptPinyin = forward ? (target.leftPinyin || '') : (target.rightPinyin || '');
-                const answerPinyin = forward ? (target.rightPinyin || '') : (target.leftPinyin || '');
+                const parts = partsOf(target);                 // 完整词语拆成 N 个部分（2 或 3）
+                const partPy = partPinyinsOf(target, parts);    // 每部分拼音（中文）
+                const n = parts.length;
+                // **只提示一个字**：随机选一个位置作为题面，其余按顺序作为待选
+                const hintIndex = n > 0 ? Math.floor(Math.random() * n) : 0;
+                const answerQueue = [];
+                for (let i = 0; i < n; i++) {
+                    if (i === hintIndex) continue;
+                    answerQueue.push({ text: parts[i], pinyin: partPy[i] || '', index: i });
+                }
+                const prompt = parts[hintIndex] || '';
+                const promptPinyin = partPy[hintIndex] || '';
+                // 保留旧的“出第一个/出第二个”方向语义（N=2 时）
+                const direction = n === 2 ? (hintIndex === 0 ? 'forward' : 'backward') : 'hint-one';
+                // N=2 兼容：单个答案字段（旧 UI/逻辑）
+                const firstAnswer = answerQueue[0] || { text: '', pinyin: '' };
 
                 state.set('pairWordDirection', direction);
+                state.set('pairWordHintIndex', hintIndex);
+                state.set('pairWordParts', parts);
+                state.set('pairWordNeedCount', answerQueue.length);       // 还需选 1 或 2
+                state.set('pairWordAnswerQueue', answerQueue);
+                state.set('pairWordPicked', 0);                          // 已选对的个数
                 state.set('pairWordPrompt', prompt);
                 state.set('pairWordPromptPinyin', promptPinyin);
-                state.set('pairWordAnswer', answer);
-                state.set('pairWordAnswerPinyin', answerPinyin);
+                state.set('pairWordAnswer', firstAnswer.text);
+                state.set('pairWordAnswerPinyin', firstAnswer.pinyin || '');
                 state.set('pairWordText', displayTextFor(target) || String((target && target.text) || ''));
-                state.set('pairWordDistractors', buildPairWordDistractors(target, topic, items, direction, prompt, answer));
+                state.set('pairWordDistractors', buildPairWordDistractors(target, topic, items, parts, hintIndex, prompt));
                 state.set('targetSpawnMiss', 0);
             },
             pickSpawn() {
-                const answer = state.get('pairWordAnswer');
+                const queue = state.get('pairWordAnswerQueue') || [];
+                const picked = state.get('pairWordPicked') || 0;
                 const prompt = state.get('pairWordPrompt');
+                if (picked >= queue.length) return null;                 // 已选齐
+                const need = queue[picked];
+                const answer = need.text;
                 if (!answer) return null;
                 const miss = state.get('targetSpawnMiss') || 0;
                 const screen = onScreenNormalized();
-                const answerItem = {
-                    text: answer,
-                    pinyin: state.get('pairWordAnswerPinyin') || '',
-                    _isPairChar: true,
-                    _isAnswer: true
-                };
-                // 答案必须始终可找到：不在屏上就立刻补答案（已在场则不重复注入）
-                if (!screen.has(judgeText(answer))) {
-                    state.set('targetSpawnMiss', 0);
-                    return answerItem;
-                }
-                // 干扰项：同类型、不与题面凑成别的词、不与答案重复、屏上已有的不再出
-                const answerKey = judgeText(answer);
-                const promptKey = judgeText(prompt || '');
+                const answerItem = { text: answer, pinyin: need.pinyin || '', _isPairChar: true, _isAnswer: true };
+                // 当前需要的字必须始终可找到：不在屏上就立刻补发（已在场则不重复注入）
+                if (!screen.has(judgeText(answer))) { state.set('targetSpawnMiss', 0); return answerItem; }
+                // 干扰项：不与题面/已选/未选凑成别的词、不重复、屏上已有的不再出
+                const blockedKeys = new Set([judgeText(prompt || '')]);
+                (state.get('pairWordParts') || []).forEach(t => blockedKeys.add(judgeText(t)));
+                queue.forEach(t => blockedKeys.add(judgeText(t.text)));
                 const fresh = (state.get('pairWordDistractors') || []).filter(d => {
                     const key = judgeText(d.text);
-                    return key && key !== answerKey && key !== promptKey && !screen.has(key);
+                    return key && !blockedKeys.has(key) && !screen.has(key);
                 });
                 if (fresh.length > 0) {
                     state.set('targetSpawnMiss', miss + 1);
@@ -617,8 +632,22 @@
                 }
             },
             handleClick(el, item, displayText) {
-                // 跨繁简归一：旧形态泡泡同样可判对
-                return judgeText(displayText) === judgeText(state.get('pairWordAnswer')) ? 'match-correct' : 'match-wrong';
+                const queue = state.get('pairWordAnswerQueue') || [];
+                const picked = state.get('pairWordPicked') || 0;
+                if (picked >= queue.length) return 'match-wrong';
+                const need = queue[picked];
+                const clicked = judgeText(displayText);
+                const needKey = judgeText(need.text);
+                if (clicked !== needKey) return 'match-wrong';                       // 点错
+                // 选中正确的一个
+                const nowPicked = picked + 1;
+                state.set('pairWordPicked', nowPicked);
+                // N=2 兼容答案字段 + 当前“下一个需要的”
+                const next = queue[nowPicked];
+                state.set('pairWordAnswer', next ? next.text : need.text);
+                state.set('pairWordAnswerPinyin', next ? (next.pinyin || '') : (need.pinyin || ''));
+                if (nowPicked >= queue.length) return 'match-correct';              // 选齐 → 完成
+                return 'pair-word-step';                                            // 选中一个，还剩一个
             },
             handleMissed(el, item) {
                 if (item && item._isPairChar && item._isAnswer) {
@@ -629,30 +658,80 @@
             }
         };
 
+        /** 词语拆成 N 个部分（2 或 3；中文按字，英文按词）。优先 `parts`，兜底 `left/right`/`mid`，最后按语言切 `text`。 */
+        function partsOf(target) {
+            const lang = state.get('language');
+            const t = target || {};
+            const norm = (x) => displayTextFor({ text: String(x == null ? '' : x).trim() });
+            if (Array.isArray(t.parts) && t.parts.length >= 2) {
+                return t.parts.map(p => norm((p && p.text) != null ? p.text : p));
+            }
+            if (t.left != null && t.right != null && String(t.left) !== '' && String(t.right) !== '') {
+                const arr = [norm(t.left)];
+                if (t.mid != null && String(t.mid) !== '') arr.push(norm(t.mid));
+                arr.push(norm(t.right));
+                return arr;
+            }
+            const text = String(t.text || '').trim();
+            if (!text) return [];
+            if (lang === 'zh') return Array.from(text).map(ch => norm(ch));        // 中文按字
+            if (/\s/.test(text)) return text.split(/\s+/).filter(Boolean).map(norm); // 英文多词
+            return [norm(text)];
+        }
+
+        /** 每部分拼音（中文）。`partPinyins` > `parts[].pinyin` > `left/mid/rightPinyin` > 整词拼音对齐。 */
+        function partPinyinsOf(target, parts) {
+            const t = target || {};
+            const n = parts.length;
+            if (Array.isArray(t.partPinyins) && t.partPinyins.length === n) return t.partPinyins.map(x => x || '');
+            if (Array.isArray(t.parts) && t.parts.length === n && t.parts.every(p => p && typeof p === 'object')) {
+                return t.parts.map(p => (p.pinyin || p.py || '') || '');
+            }
+            const arr = new Array(n).fill('');
+            if (n === 2) {
+                if (t.leftPinyin) arr[0] = t.leftPinyin;
+                if (t.rightPinyin) arr[1] = t.rightPinyin;
+            } else if (n === 3) {
+                if (t.leftPinyin) arr[0] = t.leftPinyin;
+                if (t.midPinyin) arr[1] = t.midPinyin;
+                if (t.rightPinyin) arr[2] = t.rightPinyin;
+            }
+            if (arr.some(x => !x) && typeof charPinyins === 'function') {
+                const rawText = String(t.text || '').trim();
+                const aligned = charPinyins(rawText, t.pinyin);
+                for (let i = 0; i < n && i < aligned.length; i++) if (!arr[i]) arr[i] = aligned[i] || '';
+            }
+            return arr;
+        }
+
         /**
          * 拼词语干扰项池：
-         * - 与答案同类型（选下一个→收集各词的后半；选第一个→收集各词的前半）；
-         * - 排除题面、答案本身；
-         * - 排除“和题面还能凑成别的词”的那一半（blockedLeft/blockedRight + 现场扫描），
+         * - 与待选部分同类型（都是单字 / 都是英文词）；
+         * - 排除题面、完整词语的任何一个部分、待选本身；
+         * - 排除“能和已知部分凑成别的词”的部分（emitted blocked + 现场扫描同主题），
          *   否则会出现“看似也能拼成一个词”的歧义干扰。
          */
-        function buildPairWordDistractors(target, topic, items, direction, prompt, answer) {
-            const forward = direction === 'forward';
-            const partOf = it => (forward ? it.right : it.left);
-            const pinyinOf = it => (forward ? (it.rightPinyin || '') : (it.leftPinyin || ''));
-            // 还能与题面组成别的词的“另一半”
+        function buildPairWordDistractors(target, topic, items, parts, hintIndex, prompt) {
+            const lang = state.get('language');
+            // 还能与本词某个部分凑成别的词的部分
             const blocked = new Set();
             const addBlocked = arr => (Array.isArray(arr) ? arr : []).forEach(x => blocked.add(judgeText(String(x))));
-            // 现场扫描同主题：题面 + 任意另一半 → 成词
-            const hintedKey = judgeText((forward ? target.left : target.right) || prompt || '');
+            addBlocked(target && target.blockedParts);
+            addBlocked(target && target.blockedLeft);
+            addBlocked(target && target.blockedRight);
+            // 本词所有部分都不能当干扰
+            const selfKeys = new Set(parts.map(t => judgeText(t)));
+            // 现场扫描同主题：已选/题面 + 任意部分 → 别的词
             for (const it of items) {
                 if (!it) continue;
-                const mate = judgeText(forward ? it.left : it.right);
-                const other = forward ? it.right : it.left;
-                if (mate && other && mate === hintedKey) blocked.add(judgeText(other));
+                const otherParts = partsOf(it);
+                for (const key of selfKeys) {
+                    if (otherParts.some(op => judgeText(op) === key)) {
+                        // it 与本词共享某部分 → it 的其它部分可能凑成别的词；排除它们
+                        otherParts.forEach(op => { if (judgeText(op) !== key) blocked.add(judgeText(op)); });
+                    }
+                }
             }
-            addBlocked(forward ? target.blockedRight : target.blockedLeft);
-            const answerKey = judgeText(answer || '');
             const promptKey = judgeText(prompt || '');
 
             const map = new Map();
@@ -661,19 +740,25 @@
                 if (!raw) return;
                 const shown = displayTextFor({ text: raw });
                 const key = judgeText(shown);
-                if (!key || key === answerKey || key === promptKey) return;
-                if (blocked.has(key) || blocked.has(judgeText(raw))) return;
+                if (!key || key === promptKey) return;
+                if (selfKeys.has(key) || blocked.has(key) || blocked.has(judgeText(raw))) return;
                 if (!map.has(key)) map.set(key, { text: shown, pinyin: pinyin || '' });
             };
+            // 收集同类型部分
             for (const it of items) {
                 if (!it || it === target) continue;
-                consider(partOf(it), pinyinOf(it));
+                const ps = partsOf(it);
+                const pys = partPinyinsOf(it, ps);
+                // 与待选同类型：中文单字 vs 英文词
+                const singleChar = lang === 'zh' ? (s) => Array.from(s).length === 1 : () => true;
+                ps.forEach((part, i) => { if (singleChar(part)) consider(part, pys[i] || ''); });
             }
-            // 兜底：同类型不够时，用任意另一半补充（仍排除 blocked/答案/题面）
+            // 兜底：不够时放宽（仍排除自身/题面/blocked）
             if (map.size < 3) {
                 for (const it of items) {
                     if (!it || it === target) continue;
-                    consider(forward ? it.left : it.right, forward ? (it.leftPinyin || '') : (it.rightPinyin || ''));
+                    const ps = partsOf(it); const pys = partPinyinsOf(it, ps);
+                    ps.forEach((part, i) => consider(part, pys[i] || ''));
                 }
             }
             return Array.from(map.values());
@@ -769,6 +854,7 @@
             },
             getDisplayText(item) { return displayTextFor(item); },
             shouldSkipEmoji() { return false; },
+            applyItemMetadata() {},
             handleClick(el, item, displayText) {
                 const target = state.get('currentTarget');
                 if (!target) return null;
@@ -876,7 +962,40 @@
 
         /** 静态玩法注册入口：modes-static.js 借此把 static-find / static-order 并入统一注册表 */
         exports.registerMode = function (mode) {
-            if (mode && mode.id) MODES[mode.id] = mode;
+            if (mode && mode.id) MODES[mode.id] = normalizeMode(mode);
+        };
+
+        /** 玩法判定结果（统一词汇，game 层据此计分/特效；保持历史字符串兼容） */
+        exports.VERDICT = Object.freeze({
+            CORRECT: 'correct', WRONG: 'wrong',
+            MATCH_CORRECT: 'match-correct', MATCH_WRONG: 'match-wrong',
+            PAIR_WORD_STEP: 'pair-word-step',   // 拼词语：选中一个正确部分，还剩待选（不加分）
+            BUILD_CORRECT: 'build-correct', BUILD_WRONG: 'build-wrong',
+            STATIC_WRONG: 'static-wrong',
+            MATH_CORRECT: 'math-correct', MATH_WRONG: 'math-wrong',
+            STALE: 'stale', IGNORE: null
+        });
+
+        /** 统一玩法接口：缺省填充，保证每个内核都具备完整钩子，避免调用方各自兜底不一致 */
+        const MODE_DEFAULTS = {
+            label: '找到',
+            detect() { return false; },
+            init() {},
+            pickSpawn() { return null; },
+            pickBatch() { return null; },
+            getDisplayText(item) { return (item && item.text) || ''; },
+            shouldSkipEmoji() { return false; },
+            applyItemMetadata() {},
+            handleClick() { return null; },
+            handleMissed() {}
+        };
+        function normalizeMode(mode) {
+            return Object.assign({}, MODE_DEFAULTS, mode, { id: mode.id, label: mode.label || MODE_DEFAULTS.label });
+        }
+
+        /** 列出全部玩法元信息（UI / 调试用，顺序稳定） */
+        exports.listModes = function () {
+            return Object.keys(MODES).sort().map(id => ({ id, label: MODES[id].label || id }));
         };
 
         /** 根据主题解析模式 id（开局前用，避免重复判定） */

@@ -185,13 +185,45 @@
                 if (g && typeof g.lockCurrentTarget === 'function') g.lockCurrentTarget();
                 // 不清屏：本句已点走的字由命中反馈收走，其余泡泡继续自然飞走
                 events.emit('answer:correct', { mode: 'build', phraseComplete: true });
-                const g2 = App.get('game');
-                const schedule = (g2 && typeof g2.runWhenActive === 'function')
-                    ? (fn, ms) => g2.runWhenActive(fn, ms)
-                    : (fn, ms) => setTimeout(fn, ms);
-                schedule(() => {
-                    if (g2 && typeof g2.pickNewTarget === 'function') g2.pickNewTarget();
-                }, 1000);
+                // 判断是否为古诗且刚好完成了最后一句
+                const buildLines = state.get('buildLines') || [];
+                const buildLineIdx = state.get('buildLineIdx') || 0;
+                const isPoem = buildLines && buildLines.length > 0 && buildLines.some(l => l.tokens && l.tokens.length > 0);
+                if (isPoem && buildLineIdx >= buildLines.length - 1) {
+                    // 古诗全句完成：延后若干毫秒后显示并朗读全诗
+                    const fullPoemText = buildLines.map(l => l.text || '').join('');
+                    // 简单去除首尾空白
+                    const trimmed = fullPoemText.replace(/^(\s*|\n)+|(\s*|\n)+$/g, '');
+                    // 调用游戏内的全诗显示与朗读接口
+                    if (game && typeof game.showFullPoem === 'function') {
+                        game.showFullPoem(trimmed);
+                    } else {
+                        // 兜底：直接设置目标文本并朗读
+                        const targetEl = utils.$('target-text');
+                        if (targetEl) {
+                            targetEl.textContent = trimmed;
+                            targetEl.dataset.plainText = trimmed;
+                            fitTargetText(targetEl);
+                        }
+                    }
+                    // 延后 1.2s 后换题，避免与上一句朗读重叠
+                    const g2 = App.get('game');
+                    const schedule = (g2 && typeof g2.runWhenActive === 'function')
+                        ? (fn, ms) => g2.runWhenActive(fn, ms)
+                        : (fn, ms) => setTimeout(fn, ms);
+                    schedule(() => {
+                        if (g2 && typeof g2.pickNewTarget === 'function') g2.pickNewTarget();
+                    }, 1200);
+                } else {
+                    // 常规换题流程
+                    const g2 = App.get('game');
+                    const schedule = (g2 && typeof g2.runWhenActive === 'function')
+                        ? (fn, ms) => g2.runWhenActive(fn, ms)
+                        : (fn, ms) => setTimeout(fn, ms);
+                    schedule(() => {
+                        if (g2 && typeof g2.pickNewTarget === 'function') g2.pickNewTarget();
+                    }, 1000);
+                }
             } else {
                 // 继续下一个字：不额外朗读下一个字/提示，补发走随机延迟的成批补发
                 App.get('spawn')?.requestRefill?.();

@@ -1364,6 +1364,16 @@ input:checked + .switch-slider:before {
     min-height: 44px;
 }
 
+/* 词句组合 / 拼词语 / 配对等“大字卡”与其它飞行物**文字大小一致**，不再放大；
+   行内 cssText 也会被这条 !important 覆盖。英文按词拼句 (phrase-word-en) 保留其紧凑小字。 */
+.flying-label.phrase-single-char:not(.phrase-word-en):not(.math-choice) {
+    font-size: calc(clamp(1.2rem, 3.5vw, 2rem) * var(--font-scale, 1) * var(--bubble-text-scale, 1) * var(--phrase-text-fit, 1)) !important;
+}
+/* 配对/拼词语多字卡不再单独放大也不缩小，保持与普通泡泡一致 */
+.flying-label.pair-multi-char {
+    font-size: calc(clamp(1.2rem, 3.5vw, 2rem) * var(--font-scale, 1) * var(--bubble-text-scale, 1) * var(--phrase-text-fit, 1)) !important;
+}
+
 /* 无载体大字卡的高度兜底：矮横屏/大字号时由 JS 按剩余游戏区设置。 */
 .flying-item:not(.find-card) .flying-label {
     scale: var(--phrase-height-fit, 1);
@@ -3854,3 +3864,110 @@ body { min-height: 100dvh; }
 .flying-item.math-choice .flying-label.math-frac-label {
     --phrase-token-bottom: -24px;
 }
+
+/* ====== 底部模式/速度按钮区（横屏/竖屏共用，文字大小通过 --word-token-font 统一） ====== */
+.mode-speed-bar {
+    position: absolute;
+    bottom: 16px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 12px;
+    gap: 8px;
+    z-index: 80;
+}
+.mode-speed-bar .btn {
+    flex: 1;
+    min-width: 80px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.9);
+    border: 2px solid #FFE6A6;
+    font-size: calc(var(--word-token-font) * var(--font-scale, 1) * var(--bubble-text-scale, 1));
+    color: var(--ink, #4B3B33);
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.12s;
+    white-space: nowrap;
+}
+.mode-speed-bar .btn:hover { background: #FFF8EF; }
+.mode-speed-bar .btn:active { transform: scale(0.97); }
+.mode-speed-bar .btn.selected { background: #FFFCF1; border-color: #7ADFD2; }
+.mode-speed-bar .btn .label { display: block; margin-bottom: 2px; font-size: 0.85em; }
+.mode-speed-bar .btn .value { display: block; font-size: 0.7em; color: #666; }
+/* 模式面板：动态/静态选择 */
+#mode-panel {
+    position: absolute;
+    bottom: 48px;
+    left: 50%;
+    transform: translateX(-50%) translateY(8px);
+    z-index: 90;
+    min-width: 160px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.98);
+    border: 2px solid #7ADFD2;
+    box-shadow: 0 8px 20px rgba(140, 110, 85, 0.2);
+    font-size: calc(var(--word-token-font) * var(--font-scale, 1));
+    backdrop-filter: blur(4px);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+#mode-panel.show { display: flex; }
+#mode-panel .mode-option {
+    width: 100%;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: transparent;
+    border: none;
+    font-size: calc(var(--word-token-font) * var(--font-scale, 1));
+    color: var(--ink, #4B3B33);
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    white-space: nowrap;
+    transition: background 0.15s;
+}
+#mode-panel .mode-option:hover,
+#mode-panel .mode-option.selected { background: #FFFCF1; }
+/* 速度面板：等级选择 */
+#speed-panel {
+    position: absolute;
+    bottom: 48px;
+    left: 50%;
+    transform: translateX(-50%) translateY(8px);
+    z-index: 90;
+    min-width: 160px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.98);
+    border: 2px solid #7ADFD2;
+    box-shadow: 0 8px 20px rgba(140, 110, 85, 0.2);
+    font-size: calc(var(--word-token-font) * var(--font-scale, 1));
+    backdrop-filter: blur(4px);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+#speed-panel.show { display: flex; }
+#speed-panel .speed-option {
+    width: 100%;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: transparent;
+    border: none;
+    font-size: calc(var(--word-token-font) * var(--font-scale, 1));
+    color: var(--ink, #4B3B33);
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    white-space: nowrap;
+    transition: background 0.15s;
+}
+#speed-panel .speed-option:hover,
+#speed-panel .speed-option.selected { background: #FFFCF1; }

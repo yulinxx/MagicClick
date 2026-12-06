@@ -84,7 +84,8 @@ function genZhWordPairs() {
         try { items = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf-8')).items || []; } catch (e) {}
         for (const it of items) {
             const text = String(it.text || '').trim();
-            if (Array.from(text).length !== 2) continue;      // 只要两字词
+            const n = Array.from(text).length;
+            if (n !== 2 && n !== 3) continue;                // 两字词 + 三字词
             if (!isHanzi(text)) continue;
             if (seen.has(text)) continue;
             seen.add(text);
@@ -98,39 +99,51 @@ function genZhWordPairs() {
 
     const raw = words.map(w => {
         const parts = Array.from(w.text);
+        const n = parts.length;
         let sylls = pyParts(w.text);
-        if (sylls.length !== 2) sylls = [py(parts[0]), py(parts[1])];
-        const leftPinyin = sylls[0] || '';
-        const rightPinyin = sylls[1] || '';
-        noteChar(parts[0], leftPinyin);
-        noteChar(parts[1], rightPinyin);
-        return {
+        if (sylls.length !== n) sylls = parts.map(ch => py(ch));
+        const partPinyins = sylls.slice(0, n).map((x, i) => x || py(parts[i]));
+        parts.forEach((ch, i) => noteChar(ch, partPinyins[i]));
+        const base = {
             text: w.text,
-            pinyin: [leftPinyin, rightPinyin].filter(Boolean).join(' '),
+            pinyin: partPinyins.filter(Boolean).join(' '),
+            // 拆成 N 个部分（两字词 N=2，三字词 N=3）：只提示一个，选另外一个或两个
+            parts: parts.map((ch, i) => ({ text: ch, pinyin: partPinyins[i] || '' })),
+            partPinyins,
             left: parts[0],
-            right: parts[1],
-            leftPinyin,
-            rightPinyin,
+            right: parts[n - 1],
+            leftPinyin: partPinyins[0] || '',
+            rightPinyin: partPinyins[n - 1] || '',
             emoji: w.emoji,
             ...(w.meaning ? { meaning: w.meaning } : {})
         };
+        if (n === 3) { base.mid = parts[1]; base.midPinyin = partPinyins[1] || ''; }
+        return base;
     });
 
-    // 两个字相同（爸爸/妈妈/星星…）不出：选“下一个”与“第一个”会重合，组合关系不清晰
-    const filtered = raw.filter(it => it.left !== it.right && it.left && it.right);
+    // 任意两个部分相同（爸爸/妈妈/星星…）不出：组合关系不清晰
+    const filtered = raw.filter(it => new Set(it.parts.map(p => p.text)).size === it.parts.length && it.parts.length >= 2);
     // 缺拼音的不出
-    const clean = filtered.filter(it => it.leftPinyin && it.rightPinyin);
+    const clean = filtered.filter(it => it.parts.every(p => p.pinyin));
 
     // 兜底补全拼音（保险）
     for (const it of clean) {
-        if (!it.leftPinyin) it.leftPinyin = charPy.get(it.left) || py(it.left);
-        if (!it.rightPinyin) it.rightPinyin = charPy.get(it.right) || py(it.right);
-        it.pinyin = [it.leftPinyin, it.rightPinyin].filter(Boolean).join(' ');
+        for (const part of it.parts) {
+            if (!part.pinyin) part.pinyin = charPy.get(part.text) || py(part.text);
+        }
+        it.partPinyins = it.parts.map(p => p.pinyin || '');
+        it.pinyin = it.partPinyins.filter(Boolean).join(' ');
+        it.leftPinyin = it.partPinyins[0] || '';
+        it.rightPinyin = it.partPinyins[it.parts.length - 1] || '';
     }
 
-    computeBlocked(clean);
-
-    const capped = clean.slice(0, ZH_PER_LEVEL * ZH_MAX_LEVELS);
+    // 两字词优先，但保留三字词名额（支持“选另外两个字”）
+    const twoChar = clean.filter(it => it.parts.length === 2);
+    const threeChar = clean.filter(it => it.parts.length === 3);
+    const cap = ZH_PER_LEVEL * ZH_MAX_LEVELS;
+    const reserve3 = Math.min(threeChar.length, Math.floor(cap * 0.25));   // 给三字词留名额
+    const capped = twoChar.slice(0, cap - reserve3).concat(threeChar.slice(0, reserve3));
+    computeBlocked(capped);
     writeLevels('zh', '拼词语', capped, ZH_PER_LEVEL, /*withPinyin*/ true);
     return { totalItems: Math.min(clean.length, ZH_PER_LEVEL * ZH_MAX_LEVELS), totalLevels: Math.min(ZH_MAX_LEVELS, chunk(capped, ZH_PER_LEVEL).length) };
 }

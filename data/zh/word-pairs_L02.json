@@ -9,6 +9,20 @@
     {
       "text": "蚂蚁",
       "pinyin": "mǎ yǐ",
+      "parts": [
+        {
+          "text": "蚂",
+          "pinyin": "mǎ"
+        },
+        {
+          "text": "蚁",
+          "pinyin": "yǐ"
+        }
+      ],
+      "partPinyins": [
+        "mǎ",
+        "yǐ"
+      ],
       "left": "蚂",
       "right": "蚁",
       "leftPinyin": "mǎ",
@@ -21,6 +35,20 @@
     {
       "text": "汽车",
       "pinyin": "qì chē",
+      "parts": [
+        {
+          "text": "汽",
+          "pinyin": "qì"
+        },
+        {
+          "text": "车",
+          "pinyin": "chē"
+        }
+      ],
+      "partPinyins": [
+        "qì",
+        "chē"
+      ],
       "left": "汽",
       "right": "车",
       "leftPinyin": "qì",
@@ -29,13 +57,31 @@
       "meaning": "car",
       "blockedRight": [],
       "blockedLeft": [
+        "公",
+        "出",
         "卡",
-        "火"
+        "摩",
+        "火",
+        "自"
       ]
     },
     {
       "text": "火车",
       "pinyin": "huǒ chē",
+      "parts": [
+        {
+          "text": "火",
+          "pinyin": "huǒ"
+        },
+        {
+          "text": "车",
+          "pinyin": "chē"
+        }
+      ],
+      "partPinyins": [
+        "huǒ",
+        "chē"
+      ],
       "left": "火",
       "right": "车",
       "leftPinyin": "huǒ",
@@ -43,30 +89,67 @@
       "emoji": "🚂",
       "meaning": "train",
       "blockedRight": [
+        "站",
         "箭"
       ],
       "blockedLeft": [
+        "公",
+        "出",
         "卡",
-        "汽"
+        "摩",
+        "汽",
+        "自"
       ]
     },
     {
       "text": "飞机",
       "pinyin": "fēi jī",
+      "parts": [
+        {
+          "text": "飞",
+          "pinyin": "fēi"
+        },
+        {
+          "text": "机",
+          "pinyin": "jī"
+        }
+      ],
+      "partPinyins": [
+        "fēi",
+        "jī"
+      ],
       "left": "飞",
       "right": "机",
       "leftPinyin": "fēi",
       "rightPinyin": "jī",
       "emoji": "✈️",
       "meaning": "airplane",
-      "blockedRight": [],
+      "blockedRight": [
+        "场"
+      ],
       "blockedLeft": [
-        "司"
+        "司",
+        "直",
+        "计"
       ]
     },
     {
       "text": "轮船",
       "pinyin": "lún chuán",
+      "parts": [
+        {
+          "text": "轮",
+          "pinyin": "lún"
+        },
+        {
+          "text": "船",
+          "pinyin": "chuán"
+        }
+      ],
+      "partPinyins": [
+        "lún",
+        "chuán"
+      ],
       "left": "轮",
       "right": "船",
       "leftPinyin": "lún",
@@ -79,25 +162,46 @@
     {
       "text": "地铁",
       "pinyin": "dì tiě",
+      "parts": [
+        {
+          "text": "地",
+          "pinyin": "dì"
+        },
+        {
+          "text": "铁",
+          "pinyin": "tiě"
+        }
+      ],
+      "partPinyins": [
+        "dì",
+        "tiě"
+      ],
       "left": "地",
       "right": "铁",
       "leftPinyin": "dì",
       "rightPinyin": "tiě",
       "emoji": "🚇",
       "meaning": "subway",
-      "blockedRight": [
-        "上",
-        "下",
-        "位",
-        "区",
-        "方",
-        "球"
-      ],
+      "blockedRight": [],
       "blockedLeft": []
     },
     {
       "text": "火箭",
       "pinyin": "huǒ jiàn",
+      "parts": [
+        {
+          "text": "火",
+          "pinyin": "huǒ"
+        },
+        {
+          "text": "箭",
+          "pinyin": "jiàn"
+        }
+      ],
+      "partPinyins": [
+        "huǒ",
+        "jiàn"
+      ],
       "left": "火",
       "right": "箭",
       "leftPinyin": "huǒ",
@@ -105,6 +209,7 @@
       "emoji": "🚀",
       "meaning": "rocket",
       "blockedRight": [
+        "站",
         "车"
       ],
       "blockedLeft": []
@@ -112,6 +217,20 @@
     {
       "text": "书包",
       "pinyin": "shū bāo",
+      "parts": [
+        {
+          "text": "书",
+          "pinyin": "shū"
+        },
+        {
+          "text": "包",
+          "pinyin": "bāo"
+        }
+      ],
+      "partPinyins": [
+        "shū",
+        "bāo"
+      ],
       "left": "书",
       "right": "包",
       "leftPinyin": "shū",
@@ -119,8 +238,7 @@
       "emoji": "🎒",
       "meaning": "backpack",
       "blockedRight": [
-        "本",
-        "记"
+        "本"
       ],
       "blockedLeft": [
         "面"
@@ -129,6 +247,20 @@
     {
       "text": "铅笔",
       "pinyin": "qiān bǐ",
+      "parts": [
+        {
+          "text": "铅",
+          "pinyin": "qiān"
+        },
+        {
+          "text": "笔",
+          "pinyin": "bǐ"
+        }
+      ],
+      "partPinyins": [
+        "qiān",
+        "bǐ"
+      ],
       "left": "铅",
       "right": "笔",
       "leftPinyin": "qiān",
@@ -141,6 +273,20 @@
     {
       "text": "橡皮",
       "pinyin": "xiàng pí",
+      "parts": [
+        {
+          "text": "橡",
+          "pinyin": "xiàng"
+        },
+        {
+          "text": "皮",
+          "pinyin": "pí"
+        }
+      ],
+      "partPinyins": [
+        "xiàng",
+        "pí"
+      ],
       "left": "橡",
       "right": "皮",
       "leftPinyin": "xiàng",
@@ -153,6 +299,20 @@
     {
       "text": "尺子",
       "pinyin": "chǐ zi",
+      "parts": [
+        {
+          "text": "尺",
+          "pinyin": "chǐ"
+        },
+        {
+          "text": "子",
+          "pinyin": "zi"
+        }
+      ],
+      "partPinyins": [
+        "chǐ",
+        "zi"
+      ],
       "left": "尺",
       "right": "子",
       "leftPinyin": "chǐ",
@@ -162,18 +322,13 @@
       "blockedRight": [],
       "blockedLeft": [
         "侄",
-        "儿",
         "兔",
-        "分",
         "包",
-        "女",
         "妻",
         "孙",
         "孩",
         "帽",
         "房",
-        "日",
-        "样",
         "桃",
         "桌",
         "梨",
@@ -183,8 +338,6 @@
         "狮",
         "猴",
         "王",
-        "电",
-        "男",
         "粽",
         "裤",
         "鞋",
@@ -197,6 +350,20 @@
     {
       "text": "书本",
       "pinyin": "shū běn",
+      "parts": [
+        {
+          "text": "书",
+          "pinyin": "shū"
+        },
+        {
+          "text": "本",
+          "pinyin": "běn"
+        }
+      ],
+      "partPinyins": [
+        "shū",
+        "běn"
+      ],
       "left": "书",
       "right": "本",
       "leftPinyin": "shū",
@@ -204,20 +371,29 @@
       "emoji": "📚",
       "meaning": "book",
       "blockedRight": [
-        "包",
-        "记"
+        "包"
       ],
       "blockedLeft": [
-        "基",
-        "成",
-        "日",
-        "根",
-        "资"
+        "日"
       ]
     },
     {
       "text": "桌子",
       "pinyin": "zhuō zi",
+      "parts": [
+        {
+          "text": "桌",
+          "pinyin": "zhuō"
+        },
+        {
+          "text": "子",
+          "pinyin": "zi"
+        }
+      ],
+      "partPinyins": [
+        "zhuō",
+        "zi"
+      ],
       "left": "桌",
       "right": "子",
       "leftPinyin": "zhuō",
@@ -227,19 +403,14 @@
       "blockedRight": [],
       "blockedLeft": [
         "侄",
-        "儿",
         "兔",
-        "分",
         "包",
-        "女",
         "妻",
         "孙",
         "孩",
         "尺",
         "帽",
         "房",
-        "日",
-        "样",
         "桃",
         "梨",
         "椅",
@@ -248,8 +419,6 @@
         "狮",
         "猴",
         "王",
-        "电",
-        "男",
         "粽",
         "裤",
         "鞋",
@@ -262,6 +431,20 @@
     {
       "text": "椅子",
       "pinyin": "yǐ zi",
+      "parts": [
+        {
+          "text": "椅",
+          "pinyin": "yǐ"
+        },
+        {
+          "text": "子",
+          "pinyin": "zi"
+        }
+      ],
+      "partPinyins": [
+        "yǐ",
+        "zi"
+      ],
       "left": "椅",
       "right": "子",
       "leftPinyin": "yǐ",
@@ -271,19 +454,14 @@
       "blockedRight": [],
       "blockedLeft": [
         "侄",
-        "儿",
         "兔",
-        "分",
         "包",
-        "女",
         "妻",
         "孙",
         "孩",
         "尺",
         "帽",
         "房",
-        "日",
-        "样",
         "桃",
         "桌",
         "梨",
@@ -292,8 +470,6 @@
         "狮",
         "猴",
         "王",
-        "电",
-        "男",
         "粽",
         "裤",
         "鞋",
@@ -306,6 +482,20 @@
     {
       "text": "窗户",
       "pinyin": "chuāng hù",
+      "parts": [
+        {
+          "text": "窗",
+          "pinyin": "chuāng"
+        },
+        {
+          "text": "户",
+          "pinyin": "hù"
+        }
+      ],
+      "partPinyins": [
+        "chuāng",
+        "hù"
+      ],
       "left": "窗",
       "right": "户",
       "leftPinyin": "chuāng",
@@ -314,13 +504,26 @@
       "meaning": "window",
       "blockedRight": [],
       "blockedLeft": [
-        "客",
-        "用"
+        "客"
       ]
     },
     {
       "text": "房子",
       "pinyin": "fáng zi",
+      "parts": [
+        {
+          "text": "房",
+          "pinyin": "fáng"
+        },
+        {
+          "text": "子",
+          "pinyin": "zi"
+        }
+      ],
+      "partPinyins": [
+        "fáng",
+        "zi"
+      ],
       "left": "房",
       "right": "子",
       "leftPinyin": "fáng",
@@ -330,18 +533,13 @@
       "blockedRight": [],
       "blockedLeft": [
         "侄",
-        "儿",
         "兔",
-        "分",
         "包",
-        "女",
         "妻",
         "孙",
         "孩",
         "尺",
         "帽",
-        "日",
-        "样",
         "桃",
         "桌",
         "梨",
@@ -351,8 +549,6 @@
         "狮",
         "猴",
         "王",
-        "电",
-        "男",
         "粽",
         "裤",
         "鞋",
@@ -365,6 +561,20 @@
     {
       "text": "沙发",
       "pinyin": "shā fā",
+      "parts": [
+        {
+          "text": "沙",
+          "pinyin": "shā"
+        },
+        {
+          "text": "发",
+          "pinyin": "fā"
+        }
+      ],
+      "partPinyins": [
+        "shā",
+        "fā"
+      ],
       "left": "沙",
       "right": "发",
       "leftPinyin": "shā",
@@ -373,14 +583,26 @@
       "meaning": "sofa",
       "blockedRight": [],
       "blockedLeft": [
-        "出",
-        "头",
-        "开"
+        "头"
       ]
     },
     {
       "text": "电灯",
       "pinyin": "diàn dēng",
+      "parts": [
+        {
+          "text": "电",
+          "pinyin": "diàn"
+        },
+        {
+          "text": "灯",
+          "pinyin": "dēng"
+        }
+      ],
+      "partPinyins": [
+        "diàn",
+        "dēng"
+      ],
       "left": "电",
       "right": "灯",
       "leftPinyin": "diàn",
@@ -388,17 +610,29 @@
       "emoji": "💡",
       "meaning": "lamp",
       "blockedRight": [
-        "子",
         "影",
         "脑",
-        "视",
-        "话"
+        "视"
       ],
       "blockedLeft": []
     },
     {
       "text": "雨伞",
       "pinyin": "yǔ sǎn",
+      "parts": [
+        {
+          "text": "雨",
+          "pinyin": "yǔ"
+        },
+        {
+          "text": "伞",
+          "pinyin": "sǎn"
+        }
+      ],
+      "partPinyins": [
+        "yǔ",
+        "sǎn"
+      ],
       "left": "雨",
       "right": "伞",
       "leftPinyin": "yǔ",
@@ -414,6 +648,20 @@
     {
       "text": "帽子",
       "pinyin": "mào zi",
+      "parts": [
+        {
+          "text": "帽",
+          "pinyin": "mào"
+        },
+        {
+          "text": "子",
+          "pinyin": "zi"
+        }
+      ],
+      "partPinyins": [
+        "mào",
+        "zi"
+      ],
       "left": "帽",
       "right": "子",
       "leftPinyin": "mào",
@@ -423,18 +671,13 @@
       "blockedRight": [],
       "blockedLeft": [
         "侄",
-        "儿",
         "兔",
-        "分",
         "包",
-        "女",
         "妻",
         "孙",
         "孩",
         "尺",
         "房",
-        "日",
-        "样",
         "桃",
         "桌",
         "梨",
@@ -444,8 +687,6 @@
         "狮",
         "猴",
         "王",
-        "电",
-        "男",
         "粽",
         "裤",
         "鞋",
@@ -458,6 +699,20 @@
     {
       "text": "衣服",
       "pinyin": "yī fu",
+      "parts": [
+        {
+          "text": "衣",
+          "pinyin": "yī"
+        },
+        {
+          "text": "服",
+          "pinyin": "fu"
+        }
+      ],
+      "partPinyins": [
+        "yī",
+        "fu"
+      ],
       "left": "衣",
       "right": "服",
       "leftPinyin": "yī",
@@ -470,6 +725,20 @@
     {
       "text": "裤子",
       "pinyin": "kù zǐ",
+      "parts": [
+        {
+          "text": "裤",
+          "pinyin": "kù"
+        },
+        {
+          "text": "子",
+          "pinyin": "zǐ"
+        }
+      ],
+      "partPinyins": [
+        "kù",
+        "zǐ"
+      ],
       "left": "裤",
       "right": "子",
       "leftPinyin": "kù",
@@ -479,19 +748,14 @@
       "blockedRight": [],
       "blockedLeft": [
         "侄",
-        "儿",
         "兔",
-        "分",
         "包",
-        "女",
         "妻",
         "孙",
         "孩",
         "尺",
         "帽",
         "房",
-        "日",
-        "样",
         "桃",
         "桌",
         "梨",
@@ -501,8 +765,6 @@
         "狮",
         "猴",
         "王",
-        "电",
-        "男",
         "粽",
         "鞋",
         "饺",
@@ -514,6 +776,20 @@
     {
       "text": "鞋子",
       "pinyin": "xié zǐ",
+      "parts": [
+        {
+          "text": "鞋",
+          "pinyin": "xié"
+        },
+        {
+          "text": "子",
+          "pinyin": "zǐ"
+        }
+      ],
+      "partPinyins": [
+        "xié",
+        "zǐ"
+      ],
       "left": "鞋",
       "right": "子",
       "leftPinyin": "xié",
@@ -523,19 +799,14 @@
       "blockedRight": [],
       "blockedLeft": [
         "侄",
-        "儿",
         "兔",
-        "分",
         "包",
-        "女",
         "妻",
         "孙",
         "孩",
         "尺",
         "帽",
         "房",
-        "日",
-        "样",
         "桃",
         "桌",
         "梨",
@@ -545,8 +816,6 @@
         "狮",
         "猴",
         "王",
-        "电",
-        "男",
         "粽",
         "裤",
         "饺",
@@ -558,6 +827,20 @@
     {
       "text": "苹果",
       "pinyin": "píng guǒ",
+      "parts": [
+        {
+          "text": "苹",
+          "pinyin": "píng"
+        },
+        {
+          "text": "果",
+          "pinyin": "guǒ"
+        }
+      ],
+      "partPinyins": [
+        "píng",
+        "guǒ"
+      ],
       "left": "苹",
       "right": "果",
       "leftPinyin": "píng",
@@ -567,30 +850,53 @@
       "blockedRight": [],
       "blockedLeft": [
         "如",
-        "成",
-        "效",
         "水",
-        "糖",
-        "结"
+        "糖"
       ]
     },
     {
       "text": "香蕉",
       "pinyin": "xiāng jiāo",
+      "parts": [
+        {
+          "text": "香",
+          "pinyin": "xiāng"
+        },
+        {
+          "text": "蕉",
+          "pinyin": "jiāo"
+        }
+      ],
+      "partPinyins": [
+        "xiāng",
+        "jiāo"
+      ],
       "left": "香",
       "right": "蕉",
       "leftPinyin": "xiāng",
       "rightPinyin": "jiāo",
       "emoji": "🍌",
       "meaning": "banana",
-      "blockedRight": [
-        "港"
-      ],
+      "blockedRight": [],
       "blockedLeft": []
     },
     {
       "text": "橙子",
       "pinyin": "chéng zǐ",
+      "parts": [
+        {
+          "text": "橙",
+          "pinyin": "chéng"
+        },
+        {
+          "text": "子",
+          "pinyin": "zǐ"
+        }
+      ],
+      "partPinyins": [
+        "chéng",
+        "zǐ"
+      ],
       "left": "橙",
       "right": "子",
       "leftPinyin": "chéng",
@@ -600,19 +906,14 @@
       "blockedRight": [],
       "blockedLeft": [
         "侄",
-        "儿",
         "兔",
-        "分",
         "包",
-        "女",
         "妻",
         "孙",
         "孩",
         "尺",
         "帽",
         "房",
-        "日",
-        "样",
         "桃",
         "桌",
         "梨",
@@ -621,8 +922,6 @@
         "狮",
         "猴",
         "王",
-        "电",
-        "男",
         "粽",
         "裤",
         "鞋",
@@ -635,6 +934,20 @@
     {
       "text": "葡萄",
       "pinyin": "pú táo",
+      "parts": [
+        {
+          "text": "葡",
+          "pinyin": "pú"
+        },
+        {
+          "text": "萄",
+          "pinyin": "táo"
+        }
+      ],
+      "partPinyins": [
+        "pú",
+        "táo"
+      ],
       "left": "葡",
       "right": "萄",
       "leftPinyin": "pú",
@@ -647,6 +960,20 @@
     {
       "text": "西瓜",
       "pinyin": "xī guā",
+      "parts": [
+        {
+          "text": "西",
+          "pinyin": "xī"
+        },
+        {
+          "text": "瓜",
+          "pinyin": "guā"
+        }
+      ],
+      "partPinyins": [
+        "xī",
+        "guā"
+      ],
       "left": "西",
       "right": "瓜",
       "leftPinyin": "xī",
@@ -654,8 +981,7 @@
       "emoji": "🍉",
       "meaning": "watermelon",
       "blockedRight": [
-        "方",
-        "部"
+        "柿"
       ],
       "blockedLeft": [
         "南",
@@ -665,6 +991,20 @@
     {
       "text": "草莓",
       "pinyin": "cǎo méi",
+      "parts": [
+        {
+          "text": "草",
+          "pinyin": "cǎo"
+        },
+        {
+          "text": "莓",
+          "pinyin": "méi"
+        }
+      ],
+      "partPinyins": [
+        "cǎo",
+        "méi"
+      ],
       "left": "草",
       "right": "莓",
       "leftPinyin": "cǎo",
@@ -680,6 +1020,20 @@
     {
       "text": "桃子",
       "pinyin": "táo zǐ",
+      "parts": [
+        {
+          "text": "桃",
+          "pinyin": "táo"
+        },
+        {
+          "text": "子",
+          "pinyin": "zǐ"
+        }
+      ],
+      "partPinyins": [
+        "táo",
+        "zǐ"
+      ],
       "left": "桃",
       "right": "子",
       "leftPinyin": "táo",
@@ -689,19 +1043,14 @@
       "blockedRight": [],
       "blockedLeft": [
         "侄",
-        "儿",
         "兔",
-        "分",
         "包",
-        "女",
         "妻",
         "孙",
         "孩",
         "尺",
         "帽",
         "房",
-        "日",
-        "样",
         "桌",
         "梨",
         "椅",
@@ -710,8 +1059,6 @@
         "狮",
         "猴",
         "王",
-        "电",
-        "男",
         "粽",
         "裤",
         "鞋",
@@ -724,6 +1071,20 @@
     {
       "text": "梨子",
       "pinyin": "lí zǐ",
+      "parts": [
+        {
+          "text": "梨",
+          "pinyin": "lí"
+        },
+        {
+          "text": "子",
+          "pinyin": "zǐ"
+        }
+      ],
+      "partPinyins": [
+        "lí",
+        "zǐ"
+      ],
       "left": "梨",
       "right": "子",
       "leftPinyin": "lí",
@@ -733,19 +1094,14 @@
       "blockedRight": [],
       "blockedLeft": [
         "侄",
-        "儿",
         "兔",
-        "分",
         "包",
-        "女",
         "妻",
         "孙",
         "孩",
         "尺",
         "帽",
         "房",
-        "日",
-        "样",
         "桃",
         "桌",
         "椅",
@@ -754,8 +1110,6 @@
         "狮",
         "猴",
         "王",
-        "电",
-        "男",
         "粽",
         "裤",
         "鞋",
@@ -768,6 +1122,20 @@
     {
       "text": "菠萝",
       "pinyin": "bō luó",
+      "parts": [
+        {
+          "text": "菠",
+          "pinyin": "bō"
+        },
+        {
+          "text": "萝",
+          "pinyin": "luó"
+        }
+      ],
+      "partPinyins": [
+        "bō",
+        "luó"
+      ],
       "left": "菠",
       "right": "萝",
       "leftPinyin": "bō",
@@ -780,6 +1148,20 @@
     {
       "text": "樱桃",
       "pinyin": "yīng táo",
+      "parts": [
+        {
+          "text": "樱",
+          "pinyin": "yīng"
+        },
+        {
+          "text": "桃",
+          "pinyin": "táo"
+        }
+      ],
+      "partPinyins": [
+        "yīng",
+        "táo"
+      ],
       "left": "樱",
       "right": "桃",
       "leftPinyin": "yīng",
@@ -792,6 +1174,20 @@
     {
       "text": "白菜",
       "pinyin": "bái cài",
+      "parts": [
+        {
+          "text": "白",
+          "pinyin": "bái"
+        },
+        {
+          "text": "菜",
+          "pinyin": "cài"
+        }
+      ],
+      "partPinyins": [
+        "bái",
+        "cài"
+      ],
       "left": "白",
       "right": "菜",
       "leftPinyin": "bái",
@@ -810,6 +1206,20 @@
     {
       "text": "萝卜",
       "pinyin": "luó bo",
+      "parts": [
+        {
+          "text": "萝",
+          "pinyin": "luó"
+        },
+        {
+          "text": "卜",
+          "pinyin": "bo"
+        }
+      ],
+      "partPinyins": [
+        "luó",
+        "bo"
+      ],
       "left": "萝",
       "right": "卜",
       "leftPinyin": "luó",
@@ -822,6 +1232,20 @@
     {
       "text": "黄瓜",
       "pinyin": "huáng guā",
+      "parts": [
+        {
+          "text": "黄",
+          "pinyin": "huáng"
+        },
+        {
+          "text": "瓜",
+          "pinyin": "guā"
+        }
+      ],
+      "partPinyins": [
+        "huáng",
+        "guā"
+      ],
       "left": "黄",
       "right": "瓜",
       "leftPinyin": "huáng",
@@ -829,7 +1253,6 @@
       "emoji": "🥒",
       "meaning": "cucumber",
       "blockedRight": [
-        "河",
         "色",
         "莺",
         "酒"
@@ -842,29 +1265,53 @@
     {
       "text": "土豆",
       "pinyin": "tǔ dòu",
+      "parts": [
+        {
+          "text": "土",
+          "pinyin": "tǔ"
+        },
+        {
+          "text": "豆",
+          "pinyin": "dòu"
+        }
+      ],
+      "partPinyins": [
+        "tǔ",
+        "dòu"
+      ],
       "left": "土",
       "right": "豆",
       "leftPinyin": "tǔ",
       "rightPinyin": "dòu",
       "emoji": "🥔",
       "meaning": "potato",
-      "blockedRight": [
-        "地"
-      ],
+      "blockedRight": [],
       "blockedLeft": []
     },
     {
       "text": "南瓜",
       "pinyin": "nán guā",
+      "parts": [
+        {
+          "text": "南",
+          "pinyin": "nán"
+        },
+        {
+          "text": "瓜",
+          "pinyin": "guā"
+        }
+      ],
+      "partPinyins": [
+        "nán",
+        "guā"
+      ],
       "left": "南",
       "right": "瓜",
       "leftPinyin": "nán",
       "rightPinyin": "guā",
       "emoji": "🎃",
       "meaning": "pumpkin",
-      "blockedRight": [
-        "京"
-      ],
+      "blockedRight": [],
       "blockedLeft": [
         "西",
         "黄"
@@ -873,6 +1320,20 @@
     {
       "text": "米饭",
       "pinyin": "mǐ fàn",
+      "parts": [
+        {
+          "text": "米",
+          "pinyin": "mǐ"
+        },
+        {
+          "text": "饭",
+          "pinyin": "fàn"
+        }
+      ],
+      "partPinyins": [
+        "mǐ",
+        "fàn"
+      ],
       "left": "米",
       "right": "饭",
       "leftPinyin": "mǐ",
@@ -880,13 +1341,25 @@
       "emoji": "🍚",
       "meaning": "cooked rice",
       "blockedRight": [],
-      "blockedLeft": [
-        "吃"
-      ]
+      "blockedLeft": []
     },
     {
       "text": "面条",
       "pinyin": "miàn tiáo",
+      "parts": [
+        {
+          "text": "面",
+          "pinyin": "miàn"
+        },
+        {
+          "text": "条",
+          "pinyin": "tiáo"
+        }
+      ],
+      "partPinyins": [
+        "miàn",
+        "tiáo"
+      ],
       "left": "面",
       "right": "条",
       "leftPinyin": "miàn",
@@ -894,11 +1367,7 @@
       "emoji": "🍜",
       "meaning": "noodles",
       "blockedRight": [
-        "临",
-        "前",
-        "包",
-        "对",
-        "积"
+        "包"
       ],
       "blockedLeft": [
         "薯"
@@ -907,6 +1376,20 @@
     {
       "text": "包子",
       "pinyin": "bāo zǐ",
+      "parts": [
+        {
+          "text": "包",
+          "pinyin": "bāo"
+        },
+        {
+          "text": "子",
+          "pinyin": "zǐ"
+        }
+      ],
+      "partPinyins": [
+        "bāo",
+        "zǐ"
+      ],
       "left": "包",
       "right": "子",
       "leftPinyin": "bāo",
@@ -914,23 +1397,17 @@
       "emoji": "🥟",
       "meaning": "steamed bun",
       "blockedRight": [
-        "括",
         "裹"
       ],
       "blockedLeft": [
         "侄",
-        "儿",
         "兔",
-        "分",
-        "女",
         "妻",
         "孙",
         "孩",
         "尺",
         "帽",
         "房",
-        "日",
-        "样",
         "桃",
         "桌",
         "梨",
@@ -940,8 +1417,6 @@
         "狮",
         "猴",
         "王",
-        "电",
-        "男",
         "粽",
         "裤",
         "鞋",
@@ -954,6 +1429,20 @@
     {
       "text": "饺子",
       "pinyin": "jiǎo zǐ",
+      "parts": [
+        {
+          "text": "饺",
+          "pinyin": "jiǎo"
+        },
+        {
+          "text": "子",
+          "pinyin": "zǐ"
+        }
+      ],
+      "partPinyins": [
+        "jiǎo",
+        "zǐ"
+      ],
       "left": "饺",
       "right": "子",
       "leftPinyin": "jiǎo",
@@ -963,19 +1452,14 @@
       "blockedRight": [],
       "blockedLeft": [
         "侄",
-        "儿",
         "兔",
-        "分",
         "包",
-        "女",
         "妻",
         "孙",
         "孩",
         "尺",
         "帽",
         "房",
-        "日",
-        "样",
         "桃",
         "桌",
         "梨",
@@ -985,8 +1469,6 @@
         "狮",
         "猴",
         "王",
-        "电",
-        "男",
         "粽",
         "裤",
         "鞋",
@@ -998,6 +1480,20 @@
     {
       "text": "鸡蛋",
       "pinyin": "jī dàn",
+      "parts": [
+        {
+          "text": "鸡",
+          "pinyin": "jī"
+        },
+        {
+          "text": "蛋",
+          "pinyin": "dàn"
+        }
+      ],
+      "partPinyins": [
+        "jī",
+        "dàn"
+      ],
       "left": "鸡",
       "right": "蛋",
       "leftPinyin": "jī",
@@ -1012,6 +1508,20 @@
     {
       "text": "牛奶",
       "pinyin": "niú nǎi",
+      "parts": [
+        {
+          "text": "牛",
+          "pinyin": "niú"
+        },
+        {
+          "text": "奶",
+          "pinyin": "nǎi"
+        }
+      ],
+      "partPinyins": [
+        "niú",
+        "nǎi"
+      ],
       "left": "牛",
       "right": "奶",
       "leftPinyin": "niú",
@@ -1024,6 +1534,20 @@
     {
       "text": "面包",
       "pinyin": "miàn bāo",
+      "parts": [
+        {
+          "text": "面",
+          "pinyin": "miàn"
+        },
+        {
+          "text": "包",
+          "pinyin": "bāo"
+        }
+      ],
+      "partPinyins": [
+        "miàn",
+        "bāo"
+      ],
       "left": "面",
       "right": "包",
       "leftPinyin": "miàn",
@@ -1031,11 +1555,7 @@
       "emoji": "🍞",
       "meaning": "bread",
       "blockedRight": [
-        "临",
-        "前",
-        "对",
-        "条",
-        "积"
+        "条"
       ],
       "blockedLeft": [
         "书"
@@ -1044,6 +1564,20 @@
     {
       "text": "蛋糕",
       "pinyin": "dàn gāo",
+      "parts": [
+        {
+          "text": "蛋",
+          "pinyin": "dàn"
+        },
+        {
+          "text": "糕",
+          "pinyin": "gāo"
+        }
+      ],
+      "partPinyins": [
+        "dàn",
+        "gāo"
+      ],
       "left": "蛋",
       "right": "糕",
       "leftPinyin": "dàn",
@@ -1056,6 +1590,20 @@
     {
       "text": "饼干",
       "pinyin": "bǐng gān",
+      "parts": [
+        {
+          "text": "饼",
+          "pinyin": "bǐng"
+        },
+        {
+          "text": "干",
+          "pinyin": "gān"
+        }
+      ],
+      "partPinyins": [
+        "bǐng",
+        "gān"
+      ],
       "left": "饼",
       "right": "干",
       "leftPinyin": "bǐng",
@@ -1068,6 +1616,20 @@
     {
       "text": "糖果",
       "pinyin": "táng guǒ",
+      "parts": [
+        {
+          "text": "糖",
+          "pinyin": "táng"
+        },
+        {
+          "text": "果",
+          "pinyin": "guǒ"
+        }
+      ],
+      "partPinyins": [
+        "táng",
+        "guǒ"
+      ],
       "left": "糖",
       "right": "果",
       "leftPinyin": "táng",
@@ -1077,10 +1639,7 @@
       "blockedRight": [],
       "blockedLeft": [
         "如",
-        "成",
-        "效",
         "水",
-        "结",
         "苹"
       ]
     }

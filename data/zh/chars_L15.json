@@ -209,10 +209,6 @@
           "pinyin": "pú táo"
         },
         {
-          "text": "葡萄酒",
-          "pinyin": "pú táo jiǔ"
-        },
-        {
           "text": "葡萄糖",
           "pinyin": "pú táo táng"
         },
@@ -223,6 +219,10 @@
         {
           "text": "葡萄灰",
           "pinyin": "pú táo huī"
+        },
+        {
+          "text": "野葡萄",
+          "pinyin": "yě pú táo"
         }
       ]
     },
@@ -321,10 +321,6 @@
       "emoji": "",
       "words": [
         {
-          "text": "葱茏",
-          "pinyin": "cōng lóng"
-        },
-        {
           "text": "葱绿",
           "pinyin": "cōng lǜ"
         },
@@ -339,6 +335,10 @@
         {
           "text": "葱白",
           "pinyin": "cōng bái"
+        },
+        {
+          "text": "葱葱",
+          "pinyin": "cōng cōng"
         }
       ]
     },
@@ -379,10 +379,6 @@
       "emoji": "",
       "words": [
         {
-          "text": "烟蒂",
-          "pinyin": "yān dì"
-        },
-        {
           "text": "芥蒂",
           "pinyin": "jiè dì"
         },
@@ -397,6 +393,10 @@
         {
           "text": "瓜熟蒂落",
           "pinyin": "guā shú dì luò"
+        },
+        {
+          "text": "罗曼蒂克",
+          "pinyin": "luó màn dì kè"
         }
       ]
     },
@@ -462,16 +462,16 @@
           "pinyin": "suàn miáo"
         },
         {
-          "text": "蒜薹",
-          "pinyin": "suàn tái"
-        },
-        {
           "text": "蒜泥",
           "pinyin": "suàn ní"
         },
         {
           "text": "蒜黄",
           "pinyin": "suàn huáng"
+        },
+        {
+          "text": "大蒜",
+          "pinyin": "dà suàn"
         }
       ]
     },
@@ -572,10 +572,6 @@
         {
           "text": "芙蓉",
           "pinyin": "fú róng"
-        },
-        {
-          "text": "苁蓉",
-          "pinyin": "cōng róng"
         },
         {
           "text": "椰蓉",
@@ -763,10 +759,6 @@
         {
           "text": "打蔫儿",
           "pinyin": "dǎ niān ér"
-        },
-        {
-          "text": "蔫头耷脑",
-          "pinyin": "niān tóu dā nǎo"
         }
       ]
     },
@@ -788,10 +780,6 @@
         {
           "text": "时蔬",
           "pinyin": "shí shū"
-        },
-        {
-          "text": "无公害蔬菜",
-          "pinyin": "wú gōng hài shū cài"
         }
       ]
     },
@@ -801,20 +789,7 @@
       "pinyin": "ǎi",
       "meaning": "lush; friendly, affable",
       "emoji": "",
-      "words": [
-        {
-          "text": "和蔼",
-          "pinyin": "hé ǎi"
-        },
-        {
-          "text": "蔼然可亲",
-          "pinyin": "ǎi rán kě qīn"
-        },
-        {
-          "text": "蔼然仁者",
-          "pinyin": "ǎi rán rén zhě"
-        }
-      ]
+      "words": []
     },
     {
       "text": "蔽",
@@ -876,24 +851,7 @@
       "pinyin": "ruǐ",
       "meaning": "flower bud",
       "emoji": "",
-      "words": [
-        {
-          "text": "花蕊",
-          "pinyin": "huā ruǐ"
-        },
-        {
-          "text": "雄蕊",
-          "pinyin": "xióng ruǐ"
-        },
-        {
-          "text": "雌蕊",
-          "pinyin": "cí ruǐ"
-        },
-        {
-          "text": "石蕊",
-          "pinyin": "shí ruǐ"
-        }
-      ]
+      "words": []
     },
     {
       "text": "蕴",
@@ -915,12 +873,12 @@
           "pinyin": "yùn hán"
         },
         {
-          "text": "蕴藉",
-          "pinyin": "yùn jiè"
-        },
-        {
           "text": "蕴蓄",
           "pinyin": "yùn xù"
+        },
+        {
+          "text": "蕴意",
+          "pinyin": "yùn yì"
         }
       ]
     },
@@ -938,10 +896,6 @@
         {
           "text": "花蕾",
           "pinyin": "huā lěi"
-        },
-        {
-          "text": "蓓蕾",
-          "pinyin": "bèi lěi"
         },
         {
           "text": "味蕾",
@@ -990,16 +944,12 @@
       "emoji": "",
       "words": [
         {
-          "text": "蔷薇",
-          "pinyin": "qiáng wēi"
-        },
-        {
           "text": "紫薇",
           "pinyin": "zǐ wēi"
         },
         {
-          "text": "野蔷薇",
-          "pinyin": "yě qiáng wēi"
+          "text": "薇薇",
+          "pinyin": "wēi wēi"
         }
       ]
     },
@@ -1044,8 +994,8 @@
           "pinyin": "xīn zī"
         },
         {
-          "text": "薪俸",
-          "pinyin": "xīn fèng"
+          "text": "薪给",
+          "pinyin": "xīn gěi"
         }
       ]
     },
@@ -1288,28 +1238,7 @@
       "pinyin": "nüè",
       "meaning": "cruel, harsh, oppressive",
       "emoji": "",
-      "words": [
-        {
-          "text": "虐待",
-          "pinyin": "nüè dài"
-        },
-        {
-          "text": "虐杀",
-          "pinyin": "nüè shā"
-        },
-        {
-          "text": "肆虐",
-          "pinyin": "sì nüè"
-        },
-        {
-          "text": "暴虐",
-          "pinyin": "bào nüè"
-        },
-        {
-          "text": "受虐",
-          "pinyin": "shòu nüè"
-        }
-      ]
+      "words": []
     },
     {
       "text": "虑",
@@ -1410,12 +1339,8 @@
           "pinyin": "cháng hóng"
         },
         {
-          "text": "霓虹",
-          "pinyin": "ní hóng"
-        },
-        {
-          "text": "虹鳟鱼",
-          "pinyin": "hóng zūn yú"
+          "text": "气贯长虹",
+          "pinyin": "qì guàn cháng hóng"
         }
       ]
     },
@@ -1493,8 +1418,8 @@
           "pinyin": "gōng yǐ"
         },
         {
-          "text": "蝼蚁",
-          "pinyin": "lóu yǐ"
+          "text": "兵蚁",
+          "pinyin": "bīng yǐ"
         }
       ]
     },
@@ -1510,8 +1435,8 @@
           "pinyin": "mǎ yǐ"
         },
         {
-          "text": "蚂蟥",
-          "pinyin": "mǎ huáng"
+          "text": "蚂蚂",
+          "pinyin": "mǎ mǎ"
         }
       ]
     },
@@ -1991,8 +1916,8 @@
           "pinyin": "lè bù sī shǔ"
         },
         {
-          "text": "得陇望蜀",
-          "pinyin": "dé lǒng wàng shǔ"
+          "text": "巴山蜀水",
+          "pinyin": "bā shān shǔ shuǐ"
         }
       ]
     },
@@ -2050,12 +1975,12 @@
       "emoji": "",
       "words": [
         {
-          "text": "蜿蜒",
-          "pinyin": "wān yán"
+          "text": "蜒蜒",
+          "pinyin": "yán yán"
         },
         {
-          "text": "蚰蜒",
-          "pinyin": "yóu yán"
+          "text": "蜒的",
+          "pinyin": "yán de"
         }
       ]
     },
@@ -2159,16 +2084,16 @@
           "pinyin": "mì yuè"
         },
         {
-          "text": "蜜饯",
-          "pinyin": "mì jiàn"
-        },
-        {
           "text": "蜜桃",
           "pinyin": "mì táo"
         },
         {
           "text": "蜜糖",
           "pinyin": "mì táng"
+        },
+        {
+          "text": "蜜枣",
+          "pinyin": "mì zǎo"
         }
       ]
     },
@@ -2477,16 +2402,16 @@
           "pinyin": "luó sī"
         },
         {
-          "text": "螺蛳",
-          "pinyin": "luó sī"
-        },
-        {
           "text": "螺纹",
           "pinyin": "luó wén"
         },
         {
           "text": "螺栓",
           "pinyin": "luó shuān"
+        },
+        {
+          "text": "螺钉",
+          "pinyin": "luó dīng"
         }
       ]
     },
@@ -2601,28 +2526,7 @@
       "pinyin": "xuè",
       "meaning": "blood",
       "emoji": "",
-      "words": [
-        {
-          "text": "血液",
-          "pinyin": "xuè yè"
-        },
-        {
-          "text": "血肉",
-          "pinyin": "xuè ròu"
-        },
-        {
-          "text": "血管",
-          "pinyin": "xuè guǎn"
-        },
-        {
-          "text": "血压",
-          "pinyin": "xuè yā"
-        },
-        {
-          "text": "血脉",
-          "pinyin": "xuè mài"
-        }
-      ]
+      "words": []
     },
     {
       "text": "衅",
@@ -3428,28 +3332,7 @@
       "pinyin": "luǒ",
       "meaning": "bare, nude; to strip, to undress",
       "emoji": "",
-      "words": [
-        {
-          "text": "裸露",
-          "pinyin": "luǒ lù"
-        },
-        {
-          "text": "裸体",
-          "pinyin": "luǒ tǐ"
-        },
-        {
-          "text": "裸官",
-          "pinyin": "luǒ guān"
-        },
-        {
-          "text": "裸照",
-          "pinyin": "luǒ zhào"
-        },
-        {
-          "text": "裸婚",
-          "pinyin": "luǒ hūn"
-        }
-      ]
+      "words": []
     },
     {
       "text": "褂",
@@ -3716,12 +3599,12 @@
           "pinyin": "yóu lǎn"
         },
         {
-          "text": "浏览",
-          "pinyin": "liú lǎn"
-        },
-        {
           "text": "博览",
           "pinyin": "bó lǎn"
+        },
+        {
+          "text": "阅览",
+          "pinyin": "yuè lǎn"
         }
       ]
     },
@@ -3982,16 +3865,12 @@
           "pinyin": "jī xiào"
         },
         {
-          "text": "讥刺",
-          "pinyin": "jī cì"
-        },
-        {
-          "text": "讥诮",
-          "pinyin": "jī qiào"
-        },
-        {
           "text": "讥嘲",
           "pinyin": "jī cháo"
+        },
+        {
+          "text": "反唇相讥",
+          "pinyin": "fǎn chún xiāng jī"
         }
       ]
     },
@@ -4048,8 +3927,8 @@
           "pinyin": "xùn dǎo"
         },
         {
-          "text": "训诂",
-          "pinyin": "xùn gǔ"
+          "text": "训示",
+          "pinyin": "xùn shì"
         }
       ]
     },
@@ -4264,16 +4143,8 @@
       "emoji": "",
       "words": [
         {
-          "text": "讽刺",
-          "pinyin": "fěng cì"
-        },
-        {
           "text": "讽喻",
           "pinyin": "fěng yù"
-        },
-        {
-          "text": "讽谏",
-          "pinyin": "fěng jiàn"
         },
         {
           "text": "讽诵",
@@ -4282,6 +4153,14 @@
         {
           "text": "嘲讽",
           "pinyin": "cháo fěng"
+        },
+        {
+          "text": "讥讽",
+          "pinyin": "jī fěng"
+        },
+        {
+          "text": "冷嘲热讽",
+          "pinyin": "lěng cháo rè fěng"
         }
       ]
     },
@@ -4724,16 +4603,16 @@
           "pinyin": "guǐ jì"
         },
         {
-          "text": "诡谲",
-          "pinyin": "guǐ jué"
-        },
-        {
           "text": "诡辩",
           "pinyin": "guǐ biàn"
         },
         {
           "text": "诡异",
           "pinyin": "guǐ yì"
+        },
+        {
+          "text": "诡诈",
+          "pinyin": "guǐ zhà"
         }
       ]
     },

@@ -88,8 +88,8 @@
           "pinyin": "cǎi fá"
         },
         {
-          "text": "砍伐",
-          "pinyin": "kǎn fá"
+          "text": "北伐",
+          "pinyin": "běi fá"
         }
       ]
     },
@@ -366,20 +366,12 @@
           "pinyin": "líng lì"
         },
         {
-          "text": "伶仃",
-          "pinyin": "líng dīng"
-        },
-        {
           "text": "优伶",
           "pinyin": "yōu líng"
         },
         {
           "text": "伶牙俐齿",
           "pinyin": "líng yá lì chǐ"
-        },
-        {
-          "text": "孤苦伶仃",
-          "pinyin": "gū kǔ líng dīng"
         }
       ]
     },
@@ -735,8 +727,8 @@
           "pinyin": "pèi jiàn"
         },
         {
-          "text": "佩刀",
-          "pinyin": "pèi dāo"
+          "text": "佩饰",
+          "pinyin": "pèi shì"
         }
       ]
     },
@@ -951,8 +943,8 @@
           "pinyin": "jiǎo xìng"
         },
         {
-          "text": "侥倖",
-          "pinyin": "jiǎo xìng"
+          "text": "侥侥",
+          "pinyin": "jiǎo jiǎo"
         }
       ]
     },
@@ -980,8 +972,8 @@
           "pinyin": "zhēn tàn"
         },
         {
-          "text": "侦缉",
-          "pinyin": "zhēn jī"
+          "text": "侦办",
+          "pinyin": "zhēn bàn"
         }
       ]
     },
@@ -1109,10 +1101,6 @@
       "emoji": "",
       "words": [
         {
-          "text": "侵略",
-          "pinyin": "qīn lüè"
-        },
-        {
           "text": "侵犯",
           "pinyin": "qīn fàn"
         },
@@ -1127,6 +1115,10 @@
         {
           "text": "侵蚀",
           "pinyin": "qīn shí"
+        },
+        {
+          "text": "侵占",
+          "pinyin": "qīn zhàn"
         }
       ]
     },
@@ -1383,10 +1375,6 @@
           "pinyin": "fǔ shì"
         },
         {
-          "text": "俯瞰",
-          "pinyin": "fǔ kàn"
-        },
-        {
           "text": "俯身",
           "pinyin": "fǔ shēn"
         },
@@ -1397,6 +1385,10 @@
         {
           "text": "俯冲",
           "pinyin": "fǔ chōng"
+        },
+        {
+          "text": "俯伏",
+          "pinyin": "fǔ fú"
         }
       ]
     },
@@ -1856,12 +1848,12 @@
           "pinyin": "piān yuǎn"
         },
         {
-          "text": "偏僻",
-          "pinyin": "piān pì"
-        },
-        {
           "text": "偏差",
           "pinyin": "piān chā"
+        },
+        {
+          "text": "偏离",
+          "pinyin": "piān lí"
         }
       ]
     },
@@ -2089,10 +2081,6 @@
           "pinyin": "shǎ zǐ"
         },
         {
-          "text": "傻瓜",
-          "pinyin": "shǎ guā"
-        },
-        {
           "text": "傻笑",
           "pinyin": "shǎ xiào"
         },
@@ -2103,6 +2091,10 @@
         {
           "text": "傻气",
           "pinyin": "shǎ qì"
+        },
+        {
+          "text": "傻话",
+          "pinyin": "shǎ huà"
         }
       ]
     },
@@ -2246,8 +2238,8 @@
           "pinyin": "pì xiàng"
         },
         {
-          "text": "偏僻",
-          "pinyin": "piān pì"
+          "text": "孤僻",
+          "pinyin": "gū pì"
         }
       ]
     },
@@ -2595,14 +2587,6 @@
       "emoji": "",
       "words": [
         {
-          "text": "党员",
-          "pinyin": "dǎng yuán"
-        },
-        {
-          "text": "党委",
-          "pinyin": "dǎng wěi"
-        },
-        {
           "text": "党政",
           "pinyin": "dǎng zhèng"
         },
@@ -2613,6 +2597,14 @@
         {
           "text": "党风",
           "pinyin": "dǎng fēng"
+        },
+        {
+          "text": "党组",
+          "pinyin": "dǎng zǔ"
+        },
+        {
+          "text": "党校",
+          "pinyin": "dǎng xiào"
         }
       ]
     },
@@ -3130,16 +3122,16 @@
           "pinyin": "mào chōng"
         },
         {
-          "text": "冒烟",
-          "pinyin": "mào yān"
-        },
-        {
           "text": "冒失",
           "pinyin": "mào shi"
         },
         {
           "text": "冒昧",
           "pinyin": "mào mèi"
+        },
+        {
+          "text": "冒犯",
+          "pinyin": "mào fàn"
         }
       ]
     },
@@ -3383,8 +3375,8 @@
           "pinyin": "táo yě"
         },
         {
-          "text": "妖冶",
-          "pinyin": "yāo yě"
+          "text": "艳冶",
+          "pinyin": "yàn yě"
         }
       ]
     },
@@ -3429,10 +3421,6 @@
           "pinyin": "qī liáng"
         },
         {
-          "text": "凄惨",
-          "pinyin": "qī cǎn"
-        },
-        {
           "text": "凄然",
           "pinyin": "qī rán"
         },
@@ -3443,6 +3431,10 @@
         {
           "text": "凄楚",
           "pinyin": "qī chǔ"
+        },
+        {
+          "text": "凄凄",
+          "pinyin": "qī qī"
         }
       ]
     },
@@ -3570,10 +3562,6 @@
       "emoji": "",
       "words": [
         {
-          "text": "凛冽",
-          "pinyin": "lǐn liè"
-        },
-        {
           "text": "凛然",
           "pinyin": "lǐn rán"
         },
@@ -3588,6 +3576,10 @@
         {
           "text": "大义凛然",
           "pinyin": "dà yì lǐn rán"
+        },
+        {
+          "text": "正气凛然",
+          "pinyin": "zhèng qì lǐn rán"
         }
       ]
     },
@@ -3946,28 +3938,7 @@
       "pinyin": "dāo",
       "meaning": "knife; old coin; measure",
       "emoji": "",
-      "words": [
-        {
-          "text": "刀子",
-          "pinyin": "dāo zǐ"
-        },
-        {
-          "text": "刀枪",
-          "pinyin": "dāo qiāng"
-        },
-        {
-          "text": "刀刃",
-          "pinyin": "dāo rèn"
-        },
-        {
-          "text": "刀片",
-          "pinyin": "dāo piàn"
-        },
-        {
-          "text": "刀具",
-          "pinyin": "dāo jù"
-        }
-      ]
+      "words": []
     },
     {
       "text": "刁",
@@ -4010,10 +3981,6 @@
           "pinyin": "rèn kǒu"
         },
         {
-          "text": "刀刃",
-          "pinyin": "dāo rèn"
-        },
-        {
           "text": "利刃",
           "pinyin": "lì rèn"
         },
@@ -4024,6 +3991,10 @@
         {
           "text": "白刃",
           "pinyin": "bái rèn"
+        },
+        {
+          "text": "兵刃",
+          "pinyin": "bīng rèn"
         }
       ]
     },
@@ -4354,16 +4325,16 @@
           "pinyin": "guā liǎn"
         },
         {
-          "text": "刮痧",
-          "pinyin": "guā shā"
-        },
-        {
-          "text": "刮刀",
-          "pinyin": "guā dāo"
-        },
-        {
           "text": "刮宫",
           "pinyin": "guā gōng"
+        },
+        {
+          "text": "刮削",
+          "pinyin": "guā xiāo"
+        },
+        {
+          "text": "搜刮",
+          "pinyin": "sōu guā"
         }
       ]
     },
@@ -4489,28 +4460,7 @@
       "pinyin": "cì",
       "meaning": "to stab; to prick, to irritate; to prod",
       "emoji": "",
-      "words": [
-        {
-          "text": "刺激",
-          "pinyin": "cì jī"
-        },
-        {
-          "text": "刺刀",
-          "pinyin": "cì dāo"
-        },
-        {
-          "text": "刺耳",
-          "pinyin": "cì ěr"
-        },
-        {
-          "text": "刺绣",
-          "pinyin": "cì xiù"
-        },
-        {
-          "text": "刺客",
-          "pinyin": "cì kè"
-        }
-      ]
+      "words": []
     },
     {
       "text": "刻",
@@ -4599,16 +4549,8 @@
           "pinyin": "tì tóu"
         },
         {
-          "text": "剃刀",
-          "pinyin": "tì dāo"
-        },
-        {
           "text": "剃度",
           "pinyin": "tì dù"
-        },
-        {
-          "text": "剃须刀",
-          "pinyin": "tì xū dāo"
         },
         {
           "text": "剃光头",
@@ -4698,8 +4640,8 @@
           "pinyin": "jīng yíng tī tòu"
         },
         {
-          "text": "玲珑剔透",
-          "pinyin": "líng lóng tī tòu"
+          "text": "无可挑剔",
+          "pinyin": "wú kě tiāo tī"
         }
       ]
     },
@@ -4831,10 +4773,6 @@
           "pinyin": "jiǎn zhǐ"
         },
         {
-          "text": "剪刀",
-          "pinyin": "jiǎn dāo"
-        },
-        {
           "text": "剪彩",
           "pinyin": "jiǎn cǎi"
         },
@@ -4845,6 +4783,10 @@
         {
           "text": "剪裁",
           "pinyin": "jiǎn cái"
+        },
+        {
+          "text": "剪子",
+          "pinyin": "jiǎn zǐ"
         }
       ]
     },
@@ -5459,10 +5401,6 @@
         {
           "text": "请勿",
           "pinyin": "qǐng wù"
-        },
-        {
-          "text": "格杀勿论",
-          "pinyin": "gé shā wù lùn"
         }
       ]
     },
