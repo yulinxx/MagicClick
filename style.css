@@ -2881,6 +2881,20 @@ input:checked + .switch-slider:before {
     padding: 3px 6px;
 }
 
+/* 英文拼句（学口语 / 英文词语）：候选词卡字号向字母卡收敛。
+   原来的 0.36 倍 + 大内边距会让一个词就占掉半屏，一屏只放得下几个词；
+   收到 0.27 倍并收紧内边距后，整句 + 干扰词能在一屏内排完。
+   用 ID 提高优先级，压过 tap-compact / 小屏媒体查询里的内边距。 */
+#static-layer.order-en .static-token:not(.in-slot),
+#static-layer.order-en .tap-token:not(.in-slot) {
+    font-size: calc(var(--token-size, 60px) * 0.27 * var(--font-scale, 1) * var(--bubble-text-scale, 1) * var(--token-text-fit, 1));
+    padding: 4px 9px;
+    /* 词卡的最小高度是 JS 按旧字号写进内联样式的，这里用 !important 压掉，
+       否则字号小了卡片还是 62px 高，一屏照样放不下几个词 */
+    min-height: 44px !important;
+    border-radius: 14px;
+}
+
 /* 横屏/矮窗口：找一找题面压缩为一行，避免 80px 大字 + 说明 + 按钮
    占掉半个屏幕。平板横屏（如 1024×768）同样适用：展开态题面近 300px 高时
    会把泡泡飞行轨道压成一条线，导致所有泡泡落在同一高度互相遮挡。

@@ -230,7 +230,11 @@
             _orderCtx = null;
             _tapCtx = null;
             _findCtx = null;
-            if (_layer) _layer.innerHTML = '';
+            if (_layer) {
+                _layer.innerHTML = '';
+                // 英文拼句的词卡会收敛字号，换模式/换批时必须清掉，避免影响汉字拼句
+                _layer.classList.remove('order-en');
+            }
             clearStaticElements();
             if (_settleTimer) { clearTimeout(_settleTimer); _settleTimer = null; }
         }
@@ -625,6 +629,7 @@
 
             const expectedTexts = data.expected.map(t => String(t));
             const english = state.get('language') === 'en';
+            if (_layer) _layer.classList.toggle('order-en', english);
 
             // ---- token 层（先建 token，才能按真实文字宽度决定槽位大小）----
             const panel = document.createElement('div');
@@ -903,6 +908,7 @@
 
             const expectedTexts = data.expected.map(t => String(t));
             const english = state.get('language') === 'en';
+            if (_layer) _layer.classList.toggle('order-en', english);
             const stageRect = utils.$('stage').getBoundingClientRect();
             const narrow = stageRect.width <= 600;
 
