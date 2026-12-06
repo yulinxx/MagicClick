@@ -66,10 +66,20 @@
             return MODES['static-find'];
         }
 
+        /** 学词语按整词出卡（中文一行、整串拼音下一行）；学汉字/古诗仍按字拆 */
+        function isWordTopic() {
+            const t = state.get('currentTopic');
+            return !!(t && t.id === 'zh-words');
+        }
+        function wordPinyin(item) {
+            return [String((item && item.pinyin) || '').trim()];
+        }
+
         /** 按语言 / 空格把整条内容拆成 token */
         function splitTokens(text) {
             const raw = String(text || '').trim();
             if (!raw) return [];
+            if (isWordTopic()) return [raw];
             if (state.get('language') === 'en' || /\s/.test(raw)) {
                 return raw.split(/\s+/).filter(Boolean);
             }
@@ -97,9 +107,11 @@
             const text = String(targetText(target));
             const tokens = splitTokens(text);
             const modes = App.get('modes');
-            const pinyins = (modes && typeof modes.alignPinyins === 'function')
-                ? modes.alignPinyins(text, target && target.pinyin)
-                : tokens.map(() => '');
+            const pinyins = isWordTopic()
+                ? wordPinyin(target)
+                : ((modes && typeof modes.alignPinyins === 'function')
+                    ? modes.alignPinyins(text, target && target.pinyin)
+                    : tokens.map(() => ''));
 
             // 干扰 token 池：来自同主题其它内容，排除本条已含的 token
             const inTarget = new Set(tokens.map(t => String(t).toLowerCase()));
@@ -109,8 +121,10 @@
                 if (!it || it.text === (target && target.text)) return;
                 const dtext = targetText(it);
                 const ts = splitTokens(dtext);
-                const pys = (modes && typeof modes.alignPinyins === 'function')
-                    ? modes.alignPinyins(dtext, it.pinyin) : ts.map(() => '');
+                const pys = isWordTopic()
+                    ? wordPinyin(it)
+                    : ((modes && typeof modes.alignPinyins === 'function')
+                        ? modes.alignPinyins(dtext, it.pinyin) : ts.map(() => ''));
                 ts.forEach((c, i) => {
                     const key = String(c).toLowerCase();
                     if (inTarget.has(key) || seen.has(key)) return;
@@ -179,8 +193,10 @@
                 }
                 const dtext = targetText(it);
                 const ts = splitTokens(dtext);
-                const pys = (modes && typeof modes.alignPinyins === 'function')
-                    ? modes.alignPinyins(dtext, it.pinyin) : ts.map(() => '');
+                const pys = isWordTopic()
+                    ? wordPinyin(it)
+                    : ((modes && typeof modes.alignPinyins === 'function')
+                        ? modes.alignPinyins(dtext, it.pinyin) : ts.map(() => ''));
                 pushTokens(ts, pys);
             });
             utils.shuffle(pool);

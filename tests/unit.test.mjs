@@ -294,6 +294,26 @@ test('动态泡泡：竖屏垂直、横屏水平，且皮肤动画不能覆盖�
     assert.match(css, /\.flying-item\.flow-up\.creature-swim[\s\S]*?animation-name:\s*flyUp/);
 });
 
+test('英文口语三种呈现方式共用字号；中文泡泡拼音另起一行；成批出生分车道', () => {
+    const css = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf-8');
+    const renderSource = fs.readFileSync(path.join(ROOT, 'js', 'render.js'), 'utf-8');
+    const spawnSource = fs.readFileSync(path.join(ROOT, 'js', 'spawn.js'), 'utf-8');
+    const staticSource = fs.readFileSync(path.join(ROOT, 'js', 'static-layout.js'), 'utf-8');
+    // 动态 / 静态点击 / 静态拖拽 / 槽位共用同一个字号基线
+    assert.match(css, /--word-token-font:\s*clamp\(/);
+    assert.match(css, /\.flying-label\.phrase-single-char\.phrase-word-en[\s\S]*?--phrase-token-font:\s*var\(--word-token-font\)/);
+    assert.match(css, /#static-layer\.order-en \.static-token:not\(\.in-slot\)[\s\S]*?var\(--word-token-font\)/);
+    assert.ok(staticSource.includes("_layer.classList.toggle('order-en', english)"));
+    // 中文词泡泡：汉字横排一行、拼音下一行，不再按 <ruby> 竖着摞
+    assert.ok(renderSource.includes('exports.makeBubbleRuby'));
+    assert.match(renderSource, /bubble-ruby-chars[\s\S]*?bubble-ruby-pinyin/);
+    assert.ok(!renderSource.includes('return exports.makeRuby(displayText || item.text, item.pinyin)'));
+    // 同一批补发先分好互不相同的车道，避免多个泡泡从同一位置叠出来
+    assert.match(spawnSource, /function pickDistinctLaneYs\(/);
+    assert.ok(spawnSource.includes('const batchLanes = pickDistinctLaneYs'));
+    assert.ok(spawnSource.includes('englishBuild ? 12 : 55'));
+});
+
 test('题面弹窗不压缩飞行轨道：横竖屏泡泡按车道分散落点', () => {
     const spawnSource = fs.readFileSync(path.join(ROOT, 'js', 'spawn.js'), 'utf-8');
     // 瞬态题面（2 秒后自动收起）只按紧凑高度预留，常驻题面才按真实高度避让
@@ -301,8 +321,9 @@ test('题面弹窗不压缩飞行轨道：横竖屏泡泡按车道分散落点',
     assert.match(spawnSource, /const cap = isPersistentHint\(\)\s*\? Infinity[\s\S]*?Math\.min\(r\.bottom, cap\)/);
     // 落点由离散车道 + 最大最小间距决定，不能退回纯随机扎堆
     assert.ok(spawnSource.includes('function pickLaneY('));
-    assert.ok(spawnSource.includes('const y = pickLaneY(MIN_Y, MAX_Y, visualH, vertical)'));
-    assert.ok(spawnSource.includes('const bestY = pickLaneY(MIN_Y, MAX_Y, visualH, vertical)'));
+    assert.match(spawnSource, /const bestY = pickLaneY\(MIN_Y, MAX_Y, visualH, vertical\)/);
+    // 成批补发会预先分配不同车道，不再逐个随机撞同一条轨道
+    assert.ok(spawnSource.includes('const batchLanes = pickDistinctLaneYs'));
     // 静态点选同样不能按展开题面把泡泡整体下压
     const staticSource = fs.readFileSync(path.join(ROOT, 'js', 'static-layout.js'), 'utf-8');
     assert.match(staticSource, /const transientHint = state\.get\('currentMode'\) === 'static-find'/);
