@@ -311,7 +311,10 @@ test('英文口语三种呈现方式共用字号；中文泡泡拼音另起一�
     // 同一批补发先分好互不相同的车道，避免多个泡泡从同一位置叠出来
     assert.match(spawnSource, /function pickDistinctLaneYs\(/);
     assert.ok(spawnSource.includes('const batchLanes = pickDistinctLaneYs'));
-    assert.ok(spawnSource.includes('englishBuild ? 12 : 55'));
+    assert.ok(spawnSource.includes('englishBuild ? 12 : mathMode ? 0 : 55'));
+    // 数学答案是紧凑小牌：字号不乘 bubble-text-scale，且标签 top 锚定飞行物，避免横屏叠在一条轨道
+    assert.ok(spawnSource.includes('item && item._isMathChoice'));
+    assert.ok(spawnSource.includes("clamp(1.5rem,5vh,2rem) * var(--font-scale,1)"));
 });
 
 test('题面弹窗不压缩飞行轨道：横竖屏泡泡按车道分散落点', () => {

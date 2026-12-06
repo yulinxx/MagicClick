@@ -64,6 +64,18 @@
         };
 
         /**
+         * 该词条是否显示拼音注音。
+         * 「学数字」全是阿拉伯数字（0、1、2…），不需要再在下方标拼音；
+         * 朗读仍走 item.word（零/一/二），与本函数无关。
+         */
+        exports.displayPinyin = function (item) {
+            const state = App.get('state');
+            const topic = state && state.get('currentTopic');
+            if (topic && topic.id === 'zh-numbers') return '';
+            return (item && item.pinyin) || '';
+        };
+
+        /**
          * 泡泡/题面标签统一渲染（v3.0）：
          *  - 中文词条：受 showPinyin 控制是否显示拼音注音；
          *  - 英文词条：受 showWordZh 控制是否在下方显示中文释义。
@@ -74,10 +86,11 @@
             const state = App.get('state');
             const text = esc(displayText || item.text || '');
             const isZh = state && state.get('language') === 'zh';
+            const pinyin = exports.displayPinyin(item);
             // 中文拼音：可关闭。泡泡内用两行结构（汉字一行、拼音下一行），
             // 避免多个 <ruby> 被 .flying-label 的纵向 flex 排成一列。
-            if (isZh && item.pinyin && (!state || state.get('showPinyin') !== false)) {
-                return exports.makeBubbleRuby(displayText || item.text, item.pinyin);
+            if (isZh && pinyin && (!state || state.get('showPinyin') !== false)) {
+                return exports.makeBubbleRuby(displayText || item.text, pinyin);
             }
             // 英文单词中文释义：默认显示，可关闭
             const zh = (!isZh && item.zh && state && state.get('showWordZh') !== false)

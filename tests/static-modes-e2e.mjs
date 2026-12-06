@@ -615,6 +615,67 @@ async function main() {
             && mulInfo.choiceCount === 4,
             mulInfo);
 
+        // 乘法分级：初/中/高 + 随机；初级语音报答案，其它级不报
+        const mulTiers = await cdp.eval(`(async () => {
+          const topic = App.get('math').listTopics().find(t => t.id === 'zh-math-mul');
+          const out = { labels: [], cases: [] };
+          const levels = topic.mathLevels || [];
+          out.labels = levels.map(l => l.name || l.anchor);
+          // 随机档由 levelOptionsFor 自动追加，这里逐档验证题池与朗读
+          for (const lv of levels) {
+            await App.get('game').enterTopic(topic, { manifestLevel: lv.level, difficulty: lv.level, levelId: 'zh-math-mul-lv' + lv.level });
+            await new Promise(r => setTimeout(r, 420));
+            const st = App.get('state');
+            const pool = (st.get('currentTopic') || {}).items || [];
+            const q = pool[0] || {};
+            out.cases.push({
+              level: lv.level,
+              name: lv.name,
+              speakAnswer: !!q.speakAnswer,
+              promptSpeak: q.promptSpeak || '',
+              answer: q.answer,
+              maxFactor: Math.max(q.a || 0, q.b || 0),
+              poolSize: pool.length
+            });
+            App.get('game').exitGame();
+          }
+          return out;
+        })()`);
+        const mulCases = mulTiers.cases || [];
+        check('乘法初/中/高分级：因数范围递增，仅初级语音报答案',
+            JSON.stringify(mulTiers.labels) === JSON.stringify(['初级', '中级', '高级'])
+            && mulCases.length === 3
+            && mulCases[0].speakAnswer === true && /[得十]/.test(mulCases[0].promptSpeak)
+            && mulCases[1].speakAnswer === false && mulCases[2].speakAnswer === false
+            && mulCases[1].maxFactor <= 7 && mulCases[2].maxFactor <= 9
+            && mulCases.every(c => !c.promptSpeak.includes(String(c.answer)) || c.speakAnswer),
+            mulTiers);
+
+        // 学数字：阿拉伯数字不标拼音（朗读仍给中文读法）
+        const numbersNoPinyin = await cdp.eval(`(async () => {
+          App.get('state').savePref('playStyle', 'static');
+          App.get('state').savePref('orderedStyle', 'tap');
+          const entered = __ftest.enterByCard('math', '学数字');
+          await new Promise(r => setTimeout(r, 520));
+          const label = document.querySelector('#static-layer .static-bubble-text');
+          const target = document.getElementById('target-text');
+          return {
+            entered,
+            topicId: App.get('state').get('currentTopic')?.id,
+            bubbleHTML: label ? label.innerHTML : '',
+            bubbleText: label ? label.textContent.trim() : '',
+            targetHTML: target ? target.innerHTML : ''
+          };
+        })()`);
+        check('学数字：阿拉伯数字卡片与题面都不标拼音',
+            numbersNoPinyin.entered === true
+            && numbersNoPinyin.topicId === 'zh-numbers'
+            && /^\d+$/.test(numbersNoPinyin.bubbleText)
+            && !numbersNoPinyin.bubbleHTML.includes('hanzi-pinyin')
+            && !numbersNoPinyin.bubbleHTML.includes('bubble-ruby-pinyin')
+            && !numbersNoPinyin.targetHTML.includes('<rt>'),
+            numbersNoPinyin);
+
         // ---- 1. 模式解析 ----
         const ids = await cdp.eval('__ftest.resolveIds()');
         check('静态开关下：字母/汉字/英文单词 → static-find', ids.alphabet === 'static-find' && ids.chars === 'static-find' && ids.enWords === 'static-find', ids);

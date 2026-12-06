@@ -287,8 +287,16 @@
                 const meta = DL && typeof DL.getTopicMeta === 'function' ? DL.getTopicMeta(metaLang, metaKey) : null;
                 if (meta && meta.totalLevels) totalLevels = meta.totalLevels;
             } catch (e) {}
-            // 数学沿用「学数字」全部 5 级（P2 起开放乘除 / 负数小数 / 分数）
-            if (isMath) totalLevels = (topic.reviewMode || topic.dailyMode || topic.mulTableMode) ? 1 : Math.min(5, totalLevels || 5);
+            // 数学沿用「学数字」全部 5 级（P2 起开放乘除 / 负数小数 / 分数）；
+            // 乘法闯关单列「初/中/高」3 级（随机档由 levelOptionsFor 追加）。
+            if (isMath) {
+                if (topic.mulTableMode) {
+                    totalLevels = (Array.isArray(topic.mathLevels) && topic.mathLevels.length)
+                        ? topic.mathLevels.length : 3;
+                } else {
+                    totalLevels = (topic.reviewMode || topic.dailyMode) ? 1 : Math.min(5, totalLevels || 5);
+                }
+            }
             if (random) {
                 levelNum = 0; // 标记随机
             } else if (level) {
@@ -302,8 +310,9 @@
                 const gen = App.get('mathGen');
                 const prog = App.get('progress');
                 if (gen && topic.mulTableMode && typeof gen.buildMulTablePool === 'function') {
-                    // 九九乘法表：每局重新洗牌，随机抽 1–9 的口诀；多备几题作缓冲
-                    items = gen.buildMulTablePool(24);
+                    // 九九乘法表：初/中/高按因数范围出题，随机档(levelNum=0)用全表；
+                    // 每局重新洗牌，多备几题作缓冲。只有初级题目会语音报答案。
+                    items = gen.buildMulTablePool(24, random ? 0 : levelNum);
                 } else if (gen && topic.dailyMode && typeof gen.buildPool === 'function') {
                     const date = App.get('math')?.todayKey?.() || '';
                     let daily = prog?.getMathDaily?.(date);
@@ -1393,6 +1402,14 @@
         //  UI 辅助
         // ================================================================
 
+        /** 乘法题提示：初级语音报答案，其它档只报题面自己想 */
+        function mulHintText(item) {
+            const lv = state.get('currentTopic')?.level || 0;
+            const tier = lv === 1 ? '初级' : (lv === 2 ? '中级' : (lv === 3 ? '高级' : '随机'));
+            const speech = (item && item.speakAnswer) ? '语音报答案，跟着念' : '不报答案，自己想';
+            return `✖️ 乘法口诀 · ${tier}（${speech}）`;
+        }
+
         /** 更新目标大字 / 模式提示 */
         exports.updateTargetDisplay = function () {
             const render = App.get('render');
@@ -1405,14 +1422,18 @@
 
             // 顶部模式说明（始终跟随模式）
             const matchRel = state.get('pairRelation') === 'synonym' ? 'synonym' : 'antonym';
+            // 拼词语：出第一个选下一个 / 出第二个选第一个
+            const pwForward = state.get('pairWordDirection') !== 'backward';
+            const pwLabel = '🧩 拼词语 · ' + (pwForward ? '点出下一个，拼成词语：' : '点出第一个，拼成词语：');
             // 静态拼句的两种呈现文案：点选用「点一点」，拖拽用「拖一拖」
             const staticModes = App.get('staticModes');
             const tapStyle = !!(staticModes && typeof staticModes.isTapStyle === 'function' && staticModes.isTapStyle());
             if (labelEl) {
                 labelEl.textContent = mode === 'match'
                     ? (matchRel === 'synonym' ? '✨ 找同义词（意思相同）：' : '↔️ 找反义词（意思相反）：')
+                    : (mode === 'pair-word' ? pwLabel
                     : (mode === 'math'
-                        ? (item && item.mulTable ? '✖️ 九九乘法表 · 点出得数：'
+                        ? (item && item.mulTable ? mulHintText(item) + '：'
                             : (item && item.boss ? '👾 Boss 挑战 · 多步计算：'
                                 : (item && item.form === 'puzzle' ? '🧩 拼一拼，凑出目标：'
                                     : (item && item.form === 'pizza' ? '🍕 分饼实验室 · 选出正确的分数：'
@@ -1425,14 +1446,16 @@
                             build: '🧩 听一听，拼一拼：',
                             'static-find': '🫧 静态点选 · 找到：',
                             'static-order': tapStyle ? '👆 点一点，拼一拼：' : '🧩 拖一拖，排一排：'
-                        }[mode] || '🔍 听一听，找到：'));
+                        }[mode] || '🔍 听一听，找到：')));
             }
             const modeHint = utils.$('mode-hint');
             if (modeHint) {
                 modeHint.textContent = mode === 'match'
                     ? (matchRel === 'synonym' ? '✨ 同义词 · 点出意思相同的字' : '↔️ 反义词 · 点出意思相反的字')
-                    : (mode === 'math'
-                        ? (item && item.mulTable ? '✖️ 九九乘法表 · 随机抽题，点出正确的得数'
+                    : (mode === 'pair-word'
+                        ? '🧩 拼词语 · 选出能和题面组成词语的另一半'
+                        : (mode === 'math'
+                        ? (item && item.mulTable ? mulHintText(item) + '，点出正确的得数'
                             : (item && item.form === 'puzzle' ? '🧩 算式拼图 · 点数字和符号，拼出目标'
                                 : (item && item.boss ? '👾 Boss · 两个运算，先乘除后加减'
                                     : (item && item.form === 'pizza' ? '🍕 分饼实验室 · 先看图，再选分数'
@@ -1445,7 +1468,7 @@
                             build: '🧩 拼一拼 · 按顺序点出',
                             'static-find': '🫧 静态点选 · 点出听到的',
                             'static-order': tapStyle ? '👆 依次点泡泡 · 按顺序拼句' : '🧩 拖拽排序 · 按顺序拖进方框'
-                        }[mode] || '🔍 找一找'));
+                        }[mode] || '🔍 找一找')));
             }
 
             if (!item || !targetEl) return;
@@ -1488,6 +1511,17 @@
                 return;
             }
 
+            if (mode === 'pair-word') {
+                // 拼词语：题面是词语的一半，选出能正确组合成词语的另一半
+                const prompt = state.get('pairWordPrompt') || '';
+                const pinyin = state.get('pairWordPromptPinyin') || '';
+                targetEl.innerHTML = pinyin ? render.makeRuby(prompt, pinyin) : prompt;
+                targetEl.dataset.plainText = prompt;
+                targetEl.dataset.speakText = prompt;
+                fitTargetText(targetEl);
+                return;
+            }
+
             // 拼一拼 / 静态排序：默认纯语音出题，顶部不显示答案（槽位面板负责展示）；
             // 开启「题面常显」后必须给出可见题面，否则听障 / 看读儿童完全无法作答。
             if (mode === 'build' || mode === 'static-order') {
@@ -1519,8 +1553,10 @@
             // 显示形态统一由 modes.displayTextFor 决定：字母随机、单词全小写、中文按繁体
             let targetText = modes.displayTextFor(item);
 
-            if (item.pinyin) {
-                targetEl.innerHTML = render.makeRuby(targetText, item.pinyin);
+            const shownPinyin = render && typeof render.displayPinyin === 'function'
+                ? render.displayPinyin(item) : item.pinyin;
+            if (shownPinyin) {
+                targetEl.innerHTML = render.makeRuby(targetText, shownPinyin);
             } else {
                 targetEl.textContent = targetText;
             }

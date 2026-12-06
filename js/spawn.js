@@ -148,7 +148,10 @@
         function lanePositions(minY, maxY, visualH, vertical) {
             const sr = stageRect();
             const spanPx = Math.max(1, vertical ? sr.width : sr.height);
-            const lanePx = Math.max(48, visualH * 0.86);
+            // 数学答案卡是矮数字牌，不能沿用大字卡的 0.86 倍行距：
+            // 横屏可用高度有限时会把轨道算成 1 条，四个答案从同一位置叠着出来。
+            const isMath = state.get('currentMode') === 'math';
+            const lanePx = isMath ? Math.max(42, visualH * 0.55) : Math.max(48, visualH * 0.86);
             const range = Math.max(0, maxY - minY);
             const lanes = Math.max(1, Math.min(12, Math.floor(range / 100 * spanPx / lanePx)));
             const out = [];
@@ -475,10 +478,18 @@
                 // 英文按词拼句是紧凑横条（实测约 38px），不能沿用中文大字卡的
                 // 100~155px 估算；估太高会让轨道只剩 2 条，整批泡泡挤在同一位置。
                 const englishBuild = state.get('language') === 'en' && state.get('currentMode') === 'build';
+                const mathMode = state.get('currentMode') === 'math';
+                // 数学答案是紧凑小牌（spawnFlyingOne 里字号不乘 bubble-text-scale），估算必须
+                // 从第一批就是 50px 档；否则首批 visualH≈96 把横屏轨道算成 1 条，四张卡叠着出。
                 const baseVisualH = englishBuild
                     ? (narrow ? 46 : 52)
-                    : (narrow ? 80 : 100);
-                const visualH = laneVisualH(baseVisualH + (bubbleTextScale - 1) * (englishBuild ? 12 : 55));
+                    : mathMode
+                        ? (narrow ? 44 : 50)
+                        : (narrow ? 80 : 100);
+                const tierBump = englishBuild ? 12 : mathMode ? 0 : 55;
+                const visualH = mathMode
+                    ? baseVisualH
+                    : laneVisualH(baseVisualH + (bubbleTextScale - 1) * tierBump);
                 const track = trackRange(vertical, visualH);
                 const MIN_Y = track.minY;
                 const MAX_Y = Math.max(MIN_Y, track.maxY);
@@ -573,12 +584,18 @@
                 // 英文按词拼句的飞行卡很矮（约 38px），若按中文大字卡估算，
                 // 可用车道会被压成 1~2 条，所有词都从同一处出来。
                 const englishBuild = state.get('language') === 'en' && state.get('currentMode') === 'build';
+                const mathMode = state.get('currentMode') === 'math';
                 const baseVisualH = englishBuild
                     ? (narrow ? 46 : 52)
-                    : noEmojiMode
-                        ? (narrow ? 80 : 100)
-                        : (narrow ? 90 : 110);
-                const visualH = laneVisualH(baseVisualH + (bubbleTextScale - 1) * (englishBuild ? 12 : noEmojiMode ? 55 : 50));
+                    : mathMode
+                        ? (narrow ? 44 : 50)
+                        : noEmojiMode
+                            ? (narrow ? 80 : 100)
+                            : (narrow ? 90 : 110);
+                const tierBump = englishBuild ? 12 : mathMode ? 0 : noEmojiMode ? 55 : 50;
+                const visualH = mathMode
+                    ? baseVisualH
+                    : laneVisualH(baseVisualH + (bubbleTextScale - 1) * tierBump);
                 const track = trackRange(vertical, visualH);
                 const MIN_Y = track.minY;
                 const MAX_Y = Math.max(MIN_Y, track.maxY);
@@ -1080,7 +1097,17 @@
                 flying.innerHTML = '';
                 const label = document.createElement('div');
                 label.className = 'flying-label phrase-single-char';
-                label.style.cssText = 'position:absolute;bottom:var(--phrase-token-bottom,-30px);left:50%;transform:translateX(-50%);font-size:calc(var(--phrase-token-font,clamp(2.5rem,7vw,4rem)) * var(--font-scale) * var(--bubble-text-scale,1) * var(--phrase-text-fit,1));font-weight:800;color:#4B3B33;background:rgba(255,255,255,0.96);padding:4px 14px;border-radius:14px;border:3px solid #FFE6A6;box-shadow:0 5px 14px rgba(140,110,85,0.18);height:auto;min-height:1.6em;line-height:1.15;';
+                // 数学答案是矮数字牌：绝不能沿用中文大字卡的 clamp(2.5rem,7vw,4rem) × bubble-text-scale
+                // 内联字号（横屏实测 65~82px / 105~132px 高），否则横屏安全区只够 1 条轨道，
+                // 四个选项被 clampFlyingWithinViewport 全压到同一 top 互相遮挡。
+                // 用 vh 基准且不乘 bubble-text-scale，保证任何视口都是紧凑小牌。
+                if (item && item._isMathChoice) {
+                    // top 锚点对齐：label 顶部就是飞行物 top，避免 bottom:-16px 让 label
+                    // 悬在外层上方 20px，被 clampFlyingWithinViewport 统一夹到同一可见 top。
+                    label.style.cssText = 'position:absolute;top:0;bottom:auto;left:50%;transform:translateX(-50%);font-size:calc(clamp(1.5rem,5vh,2rem) * var(--font-scale,1));font-weight:800;color:#4B3B33;background:rgba(255,255,255,0.96);padding:3px 10px;border-radius:12px;border:2px solid #FFE6A6;box-shadow:0 5px 14px rgba(140,110,85,0.18);height:auto;min-height:36px;line-height:1.1;';
+                } else {
+                    label.style.cssText = 'position:absolute;bottom:var(--phrase-token-bottom,-30px);left:50%;transform:translateX(-50%);font-size:calc(var(--phrase-token-font,clamp(2.5rem,7vw,4rem)) * var(--font-scale) * var(--bubble-text-scale,1) * var(--phrase-text-fit,1));font-weight:800;color:#4B3B33;background:rgba(255,255,255,0.96);padding:4px 14px;border-radius:14px;border:3px solid #FFE6A6;box-shadow:0 5px 14px rgba(140,110,85,0.18);height:auto;min-height:1.6em;line-height:1.15;';
+                }
                 if (state.get('language') === 'en' && state.get('currentMode') === 'build') {
                     label.classList.add('phrase-word-en');
                 }
@@ -1089,7 +1116,10 @@
                     label.classList.add('math-frac-label');
                     label.innerHTML = render.mathFractionHTML(displayText);
                 } else {
-                    label.innerHTML = render.renderHanziWithPinyin(displayText, item.pinyin || '');
+                    // 学数字全是阿拉伯数字，不要标拼音（朗读仍由 item.word 给中文读法）
+                    const shownPinyin = render.displayPinyin
+                        ? render.displayPinyin(item) : (item.pinyin || '');
+                    label.innerHTML = render.renderHanziWithPinyin(displayText, shownPinyin);
                 }
                 flying.appendChild(label);
             } else {

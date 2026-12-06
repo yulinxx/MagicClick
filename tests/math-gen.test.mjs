@@ -192,6 +192,42 @@ test('数学题：九九乘法表随机抽题、1–9 口诀且选项唯一', ()
     assert.equal(gen.buildMulTablePool(50).length, 50);
 });
 
+test('数学题：乘法初/中/高分级，因数范围递增，仅初级语音报答案', () => {
+    const gen = loadMathGen();
+    const levels = gen.mulLevels();
+    assert.deepEqual(levels.map(l => l.level), [1, 2, 3]);
+    assert.deepEqual(levels.map(l => l.name), ['初级', '中级', '高级']);
+    assert.deepEqual(levels.map(l => l.maxFactor), [5, 7, 9]);
+    assert.deepEqual(levels.map(l => l.speakAnswer), [true, false, false]);
+
+    // 每档的因数不超出本级上限
+    for (const lv of levels) {
+        const pool = gen.buildMulTablePool(20, lv.level);
+        assert.equal(pool.length, 20);
+        pool.forEach(q => {
+            assert.ok(q.a >= 1 && q.a <= lv.maxFactor, `初级以外的因数不越级: ${q.a}`);
+            assert.ok(q.b >= 1 && q.b <= lv.maxFactor, `因数不越级: ${q.b}`);
+            assert.equal(q.speakAnswer, lv.speakAnswer);
+            if (lv.speakAnswer) {
+                // 初级：口诀式报出答案（含"得/十/二十"等答案字眼）
+                assert.ok(/[得十百]/.test(q.promptSpeak), `初级口诀应报答案: ${q.promptSpeak}`);
+            } else {
+                // 中/高：只读"二 乘 五"，不含答案数字或结果字眼
+                assert.ok(!q.promptSpeak.includes(String(q.answer)), `不应报答案: ${q.promptSpeak}`);
+                assert.ok(!/[得]/.test(q.promptSpeak), `口诀答案字眼不应出现: ${q.promptSpeak}`);
+            }
+        });
+    }
+
+    // 随机档（level=0）：全表 1–9 且不报答案
+    const randomPool = gen.buildMulTablePool(20, 0);
+    randomPool.forEach(q => {
+        assert.ok(q.a <= 9 && q.b <= 9);
+        assert.equal(q.speakAnswer, false);
+        assert.ok(!q.promptSpeak.includes(String(q.answer)));
+    });
+});
+
 test('数学题：小数与分数控制在小学/初中口算范围', () => {
     const gen = loadMathGen();
     const gcd = (a, b) => {

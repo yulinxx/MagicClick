@@ -3845,3 +3845,12 @@ body { min-height: 100dvh; }
     background: linear-gradient(135deg, #FF9AA6, #FFB07E);
     color: #fff;
 }
+
+/* 数学答案卡：矮数字牌，label 紧贴锚点下沿（真正的字号由 spawn.js 内联写入，
+   不走 --bubble-text-scale 的大字倍率），让横屏能分出多条轨道。 */
+.flying-item.math-choice .flying-label {
+    --phrase-token-bottom: -16px;
+}
+.flying-item.math-choice .flying-label.math-frac-label {
+    --phrase-token-bottom: -24px;
+}

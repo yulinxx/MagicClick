@@ -1,0 +1,424 @@
+{
+  "schema": "v1",
+  "language": "en",
+  "topic": "word-pairs",
+  "level": 4,
+  "label": "Word Combining · L4",
+  "playType": "word-pair",
+  "items": [
+    {
+      "text": "microscope",
+      "left": "micro",
+      "right": "scope",
+      "emoji": "🔬",
+      "difficulty": 2,
+      "blockedRight": [],
+      "blockedLeft": [
+        "tele"
+      ]
+    },
+    {
+      "text": "milkshake",
+      "left": "milk",
+      "right": "shake",
+      "emoji": "🥤",
+      "difficulty": 2,
+      "blockedRight": [],
+      "blockedLeft": []
+    },
+    {
+      "text": "moonbeam",
+      "left": "moon",
+      "right": "beam",
+      "emoji": "🌙",
+      "difficulty": 2,
+      "blockedRight": [
+        "light"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "orangejuice",
+      "left": "orange",
+      "right": "juice",
+      "emoji": "🧃",
+      "difficulty": 2,
+      "blockedRight": [],
+      "blockedLeft": [
+        "apple"
+      ]
+    },
+    {
+      "text": "paperback",
+      "left": "paper",
+      "right": "back",
+      "emoji": "📕",
+      "difficulty": 2,
+      "blockedRight": [],
+      "blockedLeft": []
+    },
+    {
+      "text": "pineapple",
+      "left": "pine",
+      "right": "apple",
+      "emoji": "🍍",
+      "difficulty": 2,
+      "blockedRight": [],
+      "blockedLeft": []
+    },
+    {
+      "text": "rainboot",
+      "left": "rain",
+      "right": "boot",
+      "emoji": "🌧️",
+      "difficulty": 2,
+      "blockedRight": [
+        "bow",
+        "coat",
+        "drop",
+        "fall",
+        "storm",
+        "water"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "raincoat",
+      "left": "rain",
+      "right": "coat",
+      "emoji": "🌧️",
+      "difficulty": 2,
+      "blockedRight": [
+        "boot",
+        "bow",
+        "drop",
+        "fall",
+        "storm",
+        "water"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "rainfall",
+      "left": "rain",
+      "right": "fall",
+      "emoji": "🌧️",
+      "difficulty": 2,
+      "blockedRight": [
+        "boot",
+        "bow",
+        "coat",
+        "drop",
+        "storm",
+        "water"
+      ],
+      "blockedLeft": [
+        "snow",
+        "water"
+      ]
+    },
+    {
+      "text": "rainstorm",
+      "left": "rain",
+      "right": "storm",
+      "emoji": "⛈️",
+      "difficulty": 2,
+      "blockedRight": [
+        "boot",
+        "bow",
+        "coat",
+        "drop",
+        "fall",
+        "water"
+      ],
+      "blockedLeft": [
+        "snow"
+      ]
+    },
+    {
+      "text": "raspberry",
+      "left": "rasp",
+      "right": "berry",
+      "emoji": "🍓",
+      "difficulty": 2,
+      "blockedRight": [],
+      "blockedLeft": [
+        "black",
+        "blue",
+        "straw"
+      ]
+    },
+    {
+      "text": "sandcastle",
+      "left": "sand",
+      "right": "castle",
+      "emoji": "🏰",
+      "difficulty": 2,
+      "blockedRight": [
+        "box",
+        "paper"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "sandpaper",
+      "left": "sand",
+      "right": "paper",
+      "emoji": "📄",
+      "difficulty": 2,
+      "blockedRight": [
+        "box",
+        "castle"
+      ],
+      "blockedLeft": [
+        "news"
+      ]
+    },
+    {
+      "text": "schoolbus",
+      "left": "school",
+      "right": "bus",
+      "emoji": "🚌",
+      "difficulty": 2,
+      "blockedRight": [
+        "child",
+        "teacher"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "schoolchild",
+      "left": "school",
+      "right": "child",
+      "emoji": "🧒",
+      "difficulty": 2,
+      "blockedRight": [
+        "bus",
+        "teacher"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "schoolteacher",
+      "left": "school",
+      "right": "teacher",
+      "emoji": "🧑‍🏫",
+      "difficulty": 2,
+      "blockedRight": [
+        "bus",
+        "child"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "seaside",
+      "left": "sea",
+      "right": "side",
+      "emoji": "🏖️",
+      "difficulty": 2,
+      "blockedRight": [
+        "food",
+        "horse",
+        "lion",
+        "shell",
+        "weed"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "shipwreck",
+      "left": "ship",
+      "right": "wreck",
+      "emoji": "🚢",
+      "difficulty": 2,
+      "blockedRight": [
+        "yard"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "shipyard",
+      "left": "ship",
+      "right": "yard",
+      "emoji": "🚢",
+      "difficulty": 2,
+      "blockedRight": [
+        "wreck"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "smartphone",
+      "left": "smart",
+      "right": "phone",
+      "emoji": "📱",
+      "difficulty": 2,
+      "blockedRight": [],
+      "blockedLeft": [
+        "ear",
+        "head",
+        "tele"
+      ]
+    },
+    {
+      "text": "snowboard",
+      "left": "snow",
+      "right": "board",
+      "emoji": "🏂",
+      "difficulty": 2,
+      "blockedRight": [
+        "ball",
+        "fall",
+        "flake",
+        "man",
+        "storm",
+        "suit"
+      ],
+      "blockedLeft": [
+        "black",
+        "key"
+      ]
+    },
+    {
+      "text": "snowfall",
+      "left": "snow",
+      "right": "fall",
+      "emoji": "🌨️",
+      "difficulty": 2,
+      "blockedRight": [
+        "ball",
+        "board",
+        "flake",
+        "man",
+        "storm",
+        "suit"
+      ],
+      "blockedLeft": [
+        "rain",
+        "water"
+      ]
+    },
+    {
+      "text": "snowstorm",
+      "left": "snow",
+      "right": "storm",
+      "emoji": "❄️",
+      "difficulty": 2,
+      "blockedRight": [
+        "ball",
+        "board",
+        "fall",
+        "flake",
+        "man",
+        "suit"
+      ],
+      "blockedLeft": [
+        "rain"
+      ]
+    },
+    {
+      "text": "snowsuit",
+      "left": "snow",
+      "right": "suit",
+      "emoji": "🧣",
+      "difficulty": 2,
+      "blockedRight": [
+        "ball",
+        "board",
+        "fall",
+        "flake",
+        "man",
+        "storm"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "softdrink",
+      "left": "soft",
+      "right": "drink",
+      "emoji": "🥤",
+      "difficulty": 2,
+      "blockedRight": [],
+      "blockedLeft": []
+    },
+    {
+      "text": "sportsday",
+      "left": "sports",
+      "right": "day",
+      "emoji": "🏃",
+      "difficulty": 2,
+      "blockedRight": [],
+      "blockedLeft": [
+        "birth"
+      ]
+    },
+    {
+      "text": "sunbath",
+      "left": "sun",
+      "right": "bath",
+      "emoji": "☀️",
+      "difficulty": 2,
+      "blockedRight": [
+        "burn",
+        "dial",
+        "flower",
+        "glasses",
+        "light",
+        "rise",
+        "screen",
+        "set",
+        "shine"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "sundial",
+      "left": "sun",
+      "right": "dial",
+      "emoji": "🕰️",
+      "difficulty": 2,
+      "blockedRight": [
+        "bath",
+        "burn",
+        "flower",
+        "glasses",
+        "light",
+        "rise",
+        "screen",
+        "set",
+        "shine"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "telephone",
+      "left": "tele",
+      "right": "phone",
+      "emoji": "📞",
+      "difficulty": 2,
+      "blockedRight": [
+        "scope",
+        "vision"
+      ],
+      "blockedLeft": [
+        "ear",
+        "head",
+        "smart"
+      ]
+    },
+    {
+      "text": "telescope",
+      "left": "tele",
+      "right": "scope",
+      "emoji": "🔭",
+      "difficulty": 2,
+      "blockedRight": [
+        "phone",
+        "vision"
+      ],
+      "blockedLeft": [
+        "micro"
+      ]
+    }
+  ]
+}

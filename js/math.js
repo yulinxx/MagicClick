@@ -195,6 +195,18 @@
                 mathLevels: levels,
                 items: []
             }];
+            let mulLevels = [];
+            try {
+                if (mathGen && typeof mathGen.mulLevels === 'function') mulLevels = mathGen.mulLevels();
+            } catch (e) { mulLevels = []; }
+            if (!mulLevels.length) {
+                mulLevels = [
+                    { level: 1, name: '初级', anchor: '1–5 口诀 · 语音报答案', count: 15 },
+                    { level: 2, name: '中级', anchor: '1–7 口诀 · 不报答案', count: 28 },
+                    { level: 3, name: '高级', anchor: '1–9 全表 · 不报答案', count: 45 }
+                ];
+            }
+            // 舞台档位直接给"初/中/高"，随机档由 levelOptionsFor 自动追加
             out.push({
                 id: 'zh-math-mul',
                 key: 'numbers',
@@ -206,10 +218,10 @@
                 playType: 'math',
                 generator: 'math',
                 mulTableMode: true,
-                badge: '1–9 随机抽题',
-                totalLevels: 1,
-                levels: [{ level: 1, name: '随机练习', anchor: '1–9 乘法口诀', count: 15 }],
-                mathLevels: [{ level: 1, name: '随机练习', anchor: '1–9 乘法口诀', count: 15 }],
+                badge: '初 / 中 / 高 · 语音分级',
+                totalLevels: mulLevels.length,
+                levels: mulLevels,
+                mathLevels: mulLevels,
                 items: []
             });
 
