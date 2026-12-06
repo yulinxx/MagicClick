@@ -970,6 +970,13 @@ function genPoems() {
     return { totalItems: unique.length, totalLevels: levels.length };
 }
 
+// ===== 拼词语 word-pairs：先从词语生成，再注册进 manifest =====
+try {
+    require('./gen-word-pairs.cjs').genWordPairs();
+} catch (e) {
+    console.warn('⚠️ word-pairs 生成失败', e && e.message);
+}
+
 // ===== 重建 manifest：count/totalLevels 以真实文件为准，补 id + pinyin/alphabet levels =====
 function canonicalId(lang, key) { return `${lang}-${key}`; }
 

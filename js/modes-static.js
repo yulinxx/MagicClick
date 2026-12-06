@@ -48,6 +48,8 @@
             if (!topic) return null;
             // 数学题由 math 内核处理，静态点选/排序不接管
             if (topic.generator === 'math' || topic.type === 'math' || topic.playType === 'math') return null;
+            // 拼词语专属内核，静态点选/排序不接管
+            if (topic.playType === 'word-pair' || topic.type === 'word-pair') return null;
             register();
             // 战斗机模式只走动态输入通道：静态玩法在此让位，
             // 避免开局后 fighterMode 被 pickNewTarget 静默关闭。

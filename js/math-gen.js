@@ -658,6 +658,18 @@
         const MUL_MAX = 9;
 
         /**
+         * 九九乘法表难度分级：初 / 中 / 高（随机档由游戏层自动追加）。
+         * 初级只用 1–5 的小口诀并且语音报答案（口诀本身即"二五一十"式的答案）；
+         * 中 / 高 / 随机只报"二乘五等于几"，不揭晓得数，逼孩子自己想。
+         */
+        const MUL_LEVELS = [
+            { level: 1, name: '初级', anchor: '1–5 口诀 · 语音报答案', maxFactor: 5, speakAnswer: true },
+            { level: 2, name: '中级', anchor: '1–7 口诀 · 不报答案', maxFactor: 7, speakAnswer: false },
+            { level: 3, name: '高级', anchor: '1–9 全表 · 不报答案', maxFactor: 9, speakAnswer: false }
+        ];
+        function mulLevels() { return MUL_LEVELS.map(l => ({ ...l })); }
+
+        /**
          * 九九乘法口诀 —— 按 a ≤ b 排序，共 45 句。
          * 小学口语化：1×1 念"一一得一"，1×2 念"一二得二"，1×5 念"一五得五"，
          * 2×5 念"二五一十"（不是"二五得十"），7×8 念"七八五十六"等。
@@ -679,24 +691,32 @@
             return MUL_KOUG[`${x},${y}`] || `${readZh(a)}乘${readZh(b)}`;
         }
 
-        /** 一道 1–9 乘法口诀题；语音报口诀式朗读，更贴合小学日常 */
-        function makeMulTableQuestion(a, b) {
+        /**
+         * 一道乘法口诀题。
+         * @param {boolean} opts.speakAnswer 初级=true：语音报出口诀答案（"二五一十"）；
+         *        中/高/随机=false：只读"二乘五等于几"，不揭晓得数。
+         */
+        function makeMulTableQuestion(a, b, opts) {
             const x = clamp(Number(a) || 1, 1, MUL_MAX);
             const y = clamp(Number(b) || 1, 1, MUL_MAX);
             const ans = x * y;
             const prompt = `${x} × ${y} = ?`;
+            const speakAnswer = !!(opts && opts.speakAnswer);
             return {
                 id: `math-mul-${x}x${y}-${Date.now()}-${randInt(1000, 9999)}`,
                 key: `mul:${x}x${y}`,
                 text: prompt,
                 prompt,
-                // 口语化口诀："一五得五" 而不是 "一乘五等于几"
-                promptSpeak: mulKougu(x, y),
+                // 初级口语化口诀直接报答案（"二五一十"）；其它级只报题面不给答案
+                promptSpeak: speakAnswer
+                    ? mulKougu(x, y)
+                    : speakExpression([readZh(x), speakOp('×'), readZh(y)]),
                 answer: String(ans),
                 answerValue: ans,
                 a: x, b: y, op: '×', ans, level: 1,
                 skill: 'mul',
                 mulTable: true,
+                speakAnswer,
                 hint: '想一想对应的乘法口诀',
                 explain: `${x} × ${y} = ${ans}`,
                 choices: buildNumericChoices(ans, { op: '×', a: x, b: y })
@@ -704,14 +724,17 @@
         }
 
         /**
-         * 九九乘法表随机题池：从 45 条口诀（a ≤ b，1–9）中洗牌抽取。
-         * 每局重新洗牌；题量超过 45 时循环复用，保证练习可继续。
+         * 乘法口诀题池：初 1–5 / 中 1–7 / 高 1–9，从对应因数范围的口诀（a ≤ b）中洗牌抽取。
+         * level=0（随机档）用全表 1–9 且不报答案。每局重新洗牌；题量超过口诀总数时循环复用。
          */
-        function buildMulTablePool(count) {
+        function buildMulTablePool(count, level) {
             const n = Math.max(1, Number(count) || 15);
+            const cfg = MUL_LEVELS.find(l => l.level === Number(level)) || null;
+            const maxFactor = cfg ? cfg.maxFactor : MUL_MAX;
+            const speakAnswer = !!(cfg && cfg.speakAnswer);
             const pairs = [];
-            for (let a = 1; a <= MUL_MAX; a++) {
-                for (let b = a; b <= MUL_MAX; b++) pairs.push([a, b]);
+            for (let a = 1; a <= maxFactor; a++) {
+                for (let b = a; b <= maxFactor; b++) pairs.push([a, b]);
             }
             shuffle(pairs);
             const out = [];
@@ -722,7 +745,7 @@
                     idx = 0;
                 }
                 const [a, b] = pairs[idx++];
-                out.push(makeMulTableQuestion(a, b));
+                out.push(makeMulTableQuestion(a, b, { speakAnswer }));
             }
             return out;
         }
@@ -769,6 +792,7 @@
         exports.makeQuestion = makeQuestion;
         exports.buildPool = buildPool;
         exports.buildMulTablePool = buildMulTablePool;
+        exports.mulLevels = mulLevels;
         exports.buildReviewPool = buildReviewPool;
         exports.isCorrect = isCorrect;
         exports.simplify = simplify;

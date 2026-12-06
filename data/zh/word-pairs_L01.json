@@ -1,0 +1,965 @@
+{
+  "schema": "v1",
+  "language": "zh",
+  "topic": "word-pairs",
+  "level": 1,
+  "label": "拼词语 · L1",
+  "playType": "word-pair",
+  "items": [
+    {
+      "text": "阿姨",
+      "pinyin": "ā yí",
+      "left": "阿",
+      "right": "姨",
+      "leftPinyin": "ā",
+      "rightPinyin": "yí",
+      "emoji": "👩",
+      "meaning": "aunt",
+      "blockedRight": [],
+      "blockedLeft": []
+    },
+    {
+      "text": "朋友",
+      "pinyin": "péng yǒu",
+      "left": "朋",
+      "right": "友",
+      "leftPinyin": "péng",
+      "rightPinyin": "yǒu",
+      "emoji": "🤝",
+      "meaning": "friend",
+      "blockedRight": [],
+      "blockedLeft": []
+    },
+    {
+      "text": "同学",
+      "pinyin": "tóng xué",
+      "left": "同",
+      "right": "学",
+      "leftPinyin": "tóng",
+      "rightPinyin": "xué",
+      "emoji": "🧑‍🎓",
+      "meaning": "classmate",
+      "blockedRight": [
+        "事",
+        "志",
+        "意",
+        "时",
+        "样"
+      ],
+      "blockedLeft": [
+        "中",
+        "哲",
+        "大",
+        "小",
+        "文",
+        "科"
+      ]
+    },
+    {
+      "text": "老师",
+      "pinyin": "lǎo shī",
+      "left": "老",
+      "right": "师",
+      "leftPinyin": "lǎo",
+      "rightPinyin": "shī",
+      "emoji": "👩‍🏫",
+      "meaning": "teacher",
+      "blockedRight": [
+        "人",
+        "板",
+        "虎"
+      ],
+      "blockedLeft": [
+        "厨",
+        "律",
+        "教"
+      ]
+    },
+    {
+      "text": "学生",
+      "pinyin": "xué shēng",
+      "left": "学",
+      "right": "生",
+      "leftPinyin": "xué",
+      "rightPinyin": "shēng",
+      "emoji": "🧑‍🎓",
+      "meaning": "student",
+      "blockedRight": [
+        "习",
+        "术",
+        "校",
+        "者"
+      ],
+      "blockedLeft": [
+        "一",
+        "产",
+        "人",
+        "先",
+        "医",
+        "卫",
+        "发"
+      ]
+    },
+    {
+      "text": "医生",
+      "pinyin": "yī shēng",
+      "left": "医",
+      "right": "生",
+      "leftPinyin": "yī",
+      "rightPinyin": "shēng",
+      "emoji": "👨‍⚕️",
+      "meaning": "doctor",
+      "blockedRight": [
+        "疗",
+        "院"
+      ],
+      "blockedLeft": [
+        "一",
+        "产",
+        "人",
+        "先",
+        "卫",
+        "发",
+        "学"
+      ]
+    },
+    {
+      "text": "护士",
+      "pinyin": "hù shì",
+      "left": "护",
+      "right": "士",
+      "leftPinyin": "hù",
+      "rightPinyin": "shì",
+      "emoji": "👩‍⚕️",
+      "meaning": "nurse",
+      "blockedRight": [],
+      "blockedLeft": [
+        "人",
+        "博",
+        "女",
+        "战"
+      ]
+    },
+    {
+      "text": "警察",
+      "pinyin": "jǐng chá",
+      "left": "警",
+      "right": "察",
+      "leftPinyin": "jǐng",
+      "rightPinyin": "chá",
+      "emoji": "👮",
+      "meaning": "police officer",
+      "blockedRight": [],
+      "blockedLeft": [
+        "考",
+        "观"
+      ]
+    },
+    {
+      "text": "司机",
+      "pinyin": "sī jī",
+      "left": "司",
+      "right": "机",
+      "leftPinyin": "sī",
+      "rightPinyin": "jī",
+      "emoji": "🚗",
+      "meaning": "driver",
+      "blockedRight": [],
+      "blockedLeft": [
+        "飞"
+      ]
+    },
+    {
+      "text": "厨师",
+      "pinyin": "chú shī",
+      "left": "厨",
+      "right": "师",
+      "leftPinyin": "chú",
+      "rightPinyin": "shī",
+      "emoji": "👨‍🍳",
+      "meaning": "cook",
+      "blockedRight": [],
+      "blockedLeft": [
+        "律",
+        "教",
+        "老"
+      ]
+    },
+    {
+      "text": "太阳",
+      "pinyin": "tài yáng",
+      "left": "太",
+      "right": "阳",
+      "leftPinyin": "tài",
+      "rightPinyin": "yáng",
+      "emoji": "☀️",
+      "meaning": "sun",
+      "blockedRight": [],
+      "blockedLeft": []
+    },
+    {
+      "text": "月亮",
+      "pinyin": "yuè liàng",
+      "left": "月",
+      "right": "亮",
+      "leftPinyin": "yuè",
+      "rightPinyin": "liàng",
+      "emoji": "🌙",
+      "meaning": "moon",
+      "blockedRight": [
+        "饼"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "白云",
+      "pinyin": "bái yún",
+      "left": "白",
+      "right": "云",
+      "leftPinyin": "bái",
+      "rightPinyin": "yún",
+      "emoji": "☁️",
+      "meaning": "white cloud",
+      "blockedRight": [
+        "色",
+        "菜",
+        "酒"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "雨水",
+      "pinyin": "yǔ shuǐ",
+      "left": "雨",
+      "right": "水",
+      "leftPinyin": "yǔ",
+      "rightPinyin": "shuǐ",
+      "emoji": "🌧️",
+      "meaning": "rainwater",
+      "blockedRight": [
+        "伞",
+        "天"
+      ],
+      "blockedLeft": [
+        "开",
+        "河"
+      ]
+    },
+    {
+      "text": "雪花",
+      "pinyin": "xuě huā",
+      "left": "雪",
+      "right": "花",
+      "leftPinyin": "xuě",
+      "rightPinyin": "huā",
+      "emoji": "❄️",
+      "meaning": "snowflake",
+      "blockedRight": [],
+      "blockedLeft": []
+    },
+    {
+      "text": "春风",
+      "pinyin": "chūn fēng",
+      "left": "春",
+      "right": "风",
+      "leftPinyin": "chūn",
+      "rightPinyin": "fēng",
+      "emoji": "🌬️",
+      "meaning": "spring breeze",
+      "blockedRight": [
+        "天"
+      ],
+      "blockedLeft": [
+        "作"
+      ]
+    },
+    {
+      "text": "花朵",
+      "pinyin": "huā duǒ",
+      "left": "花",
+      "right": "朵",
+      "leftPinyin": "huā",
+      "rightPinyin": "duǒ",
+      "emoji": "🌸",
+      "meaning": "flower",
+      "blockedRight": [],
+      "blockedLeft": [
+        "云",
+        "耳"
+      ]
+    },
+    {
+      "text": "草地",
+      "pinyin": "cǎo dì",
+      "left": "草",
+      "right": "地",
+      "leftPinyin": "cǎo",
+      "rightPinyin": "dì",
+      "emoji": "🌱",
+      "meaning": "grassland",
+      "blockedRight": [
+        "儿",
+        "莓"
+      ],
+      "blockedLeft": [
+        "各",
+        "土",
+        "基",
+        "大",
+        "当"
+      ]
+    },
+    {
+      "text": "树叶",
+      "pinyin": "shù yè",
+      "left": "树",
+      "right": "叶",
+      "leftPinyin": "shù",
+      "rightPinyin": "yè",
+      "emoji": "🍃",
+      "meaning": "tree leaf",
+      "blockedRight": [],
+      "blockedLeft": []
+    },
+    {
+      "text": "河水",
+      "pinyin": "hé shuǐ",
+      "left": "河",
+      "right": "水",
+      "leftPinyin": "hé",
+      "rightPinyin": "shuǐ",
+      "emoji": "🏞️",
+      "meaning": "river water",
+      "blockedRight": [
+        "南",
+        "狸"
+      ],
+      "blockedLeft": [
+        "开",
+        "雨"
+      ]
+    },
+    {
+      "text": "大海",
+      "pinyin": "dà hǎi",
+      "left": "大",
+      "right": "海",
+      "leftPinyin": "dà",
+      "rightPinyin": "hǎi",
+      "emoji": "🌊",
+      "meaning": "sea",
+      "blockedRight": [
+        "事",
+        "会",
+        "力",
+        "地",
+        "型",
+        "学",
+        "家",
+        "小",
+        "约",
+        "象",
+        "量",
+        "陆"
+      ],
+      "blockedLeft": [
+        "上"
+      ]
+    },
+    {
+      "text": "高山",
+      "pinyin": "gāo shān",
+      "left": "高",
+      "right": "山",
+      "leftPinyin": "gāo",
+      "rightPinyin": "shān",
+      "emoji": "⛰️",
+      "meaning": "high mountain",
+      "blockedRight": [
+        "兴",
+        "度",
+        "级"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "石头",
+      "pinyin": "shí tou",
+      "left": "石",
+      "right": "头",
+      "leftPinyin": "shí",
+      "rightPinyin": "tou",
+      "emoji": "🪨",
+      "meaning": "stone",
+      "blockedRight": [
+        "油"
+      ],
+      "blockedLeft": [
+        "馒"
+      ]
+    },
+    {
+      "text": "泥土",
+      "pinyin": "ní tǔ",
+      "left": "泥",
+      "right": "土",
+      "leftPinyin": "ní",
+      "rightPinyin": "tǔ",
+      "emoji": "🟫",
+      "meaning": "soil",
+      "blockedRight": [],
+      "blockedLeft": []
+    },
+    {
+      "text": "森林",
+      "pinyin": "sēn lín",
+      "left": "森",
+      "right": "林",
+      "leftPinyin": "sēn",
+      "rightPinyin": "lín",
+      "emoji": "🌲",
+      "meaning": "forest",
+      "blockedRight": [],
+      "blockedLeft": []
+    },
+    {
+      "text": "天空",
+      "pinyin": "tiān kōng",
+      "left": "天",
+      "right": "空",
+      "leftPinyin": "tiān",
+      "rightPinyin": "kōng",
+      "emoji": "🌤️",
+      "meaning": "sky",
+      "blockedRight": [
+        "下",
+        "气",
+        "津",
+        "鹅"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "彩虹",
+      "pinyin": "cǎi hóng",
+      "left": "彩",
+      "right": "虹",
+      "leftPinyin": "cǎi",
+      "rightPinyin": "hóng",
+      "emoji": "🌈",
+      "meaning": "rainbow",
+      "blockedRight": [],
+      "blockedLeft": []
+    },
+    {
+      "text": "晴天",
+      "pinyin": "qíng tiān",
+      "left": "晴",
+      "right": "天",
+      "leftPinyin": "qíng",
+      "rightPinyin": "tiān",
+      "emoji": "☀️",
+      "meaning": "sunny day",
+      "blockedRight": [],
+      "blockedLeft": [
+        "今",
+        "冬",
+        "夏",
+        "明",
+        "春",
+        "昨",
+        "秋",
+        "雨"
+      ]
+    },
+    {
+      "text": "雨天",
+      "pinyin": "yǔ tiān",
+      "left": "雨",
+      "right": "天",
+      "leftPinyin": "yǔ",
+      "rightPinyin": "tiān",
+      "emoji": "🌧️",
+      "meaning": "rainy day",
+      "blockedRight": [
+        "伞",
+        "水"
+      ],
+      "blockedLeft": [
+        "今",
+        "冬",
+        "夏",
+        "明",
+        "春",
+        "昨",
+        "晴",
+        "秋"
+      ]
+    },
+    {
+      "text": "小狗",
+      "pinyin": "xiǎo gǒu",
+      "left": "小",
+      "right": "狗",
+      "leftPinyin": "xiǎo",
+      "rightPinyin": "gǒu",
+      "emoji": "🐶",
+      "meaning": "puppy",
+      "blockedRight": [
+        "姐",
+        "学",
+        "时",
+        "猪",
+        "猫",
+        "组",
+        "说",
+        "鱼",
+        "鸟",
+        "鸡"
+      ],
+      "blockedLeft": [
+        "热"
+      ]
+    },
+    {
+      "text": "小猫",
+      "pinyin": "xiǎo māo",
+      "left": "小",
+      "right": "猫",
+      "leftPinyin": "xiǎo",
+      "rightPinyin": "māo",
+      "emoji": "🐱",
+      "meaning": "kitten",
+      "blockedRight": [
+        "姐",
+        "学",
+        "时",
+        "狗",
+        "猪",
+        "组",
+        "说",
+        "鱼",
+        "鸟",
+        "鸡"
+      ],
+      "blockedLeft": [
+        "熊"
+      ]
+    },
+    {
+      "text": "小鸟",
+      "pinyin": "xiǎo niǎo",
+      "left": "小",
+      "right": "鸟",
+      "leftPinyin": "xiǎo",
+      "rightPinyin": "niǎo",
+      "emoji": "🐦",
+      "meaning": "bird",
+      "blockedRight": [
+        "姐",
+        "学",
+        "时",
+        "狗",
+        "猪",
+        "猫",
+        "组",
+        "说",
+        "鱼",
+        "鸡"
+      ],
+      "blockedLeft": [
+        "蜂",
+        "鸵"
+      ]
+    },
+    {
+      "text": "小鱼",
+      "pinyin": "xiǎo yú",
+      "left": "小",
+      "right": "鱼",
+      "leftPinyin": "xiǎo",
+      "rightPinyin": "yú",
+      "emoji": "🐟",
+      "meaning": "small fish",
+      "blockedRight": [
+        "姐",
+        "学",
+        "时",
+        "狗",
+        "猪",
+        "猫",
+        "组",
+        "说",
+        "鸟",
+        "鸡"
+      ],
+      "blockedLeft": [
+        "章",
+        "鲨",
+        "鲸",
+        "鳄"
+      ]
+    },
+    {
+      "text": "兔子",
+      "pinyin": "tù zi",
+      "left": "兔",
+      "right": "子",
+      "leftPinyin": "tù",
+      "rightPinyin": "zi",
+      "emoji": "🐰",
+      "meaning": "rabbit",
+      "blockedRight": [],
+      "blockedLeft": [
+        "侄",
+        "儿",
+        "分",
+        "包",
+        "女",
+        "妻",
+        "孙",
+        "孩",
+        "尺",
+        "帽",
+        "房",
+        "日",
+        "样",
+        "桃",
+        "桌",
+        "梨",
+        "椅",
+        "橙",
+        "燕",
+        "狮",
+        "猴",
+        "王",
+        "电",
+        "男",
+        "粽",
+        "裤",
+        "鞋",
+        "饺",
+        "鸭",
+        "鸽",
+        "鼻"
+      ]
+    },
+    {
+      "text": "熊猫",
+      "pinyin": "xióng māo",
+      "left": "熊",
+      "right": "猫",
+      "leftPinyin": "xióng",
+      "rightPinyin": "māo",
+      "emoji": "🐼",
+      "meaning": "panda",
+      "blockedRight": [],
+      "blockedLeft": [
+        "小"
+      ]
+    },
+    {
+      "text": "老虎",
+      "pinyin": "lǎo hǔ",
+      "left": "老",
+      "right": "虎",
+      "leftPinyin": "lǎo",
+      "rightPinyin": "hǔ",
+      "emoji": "🐯",
+      "meaning": "tiger",
+      "blockedRight": [
+        "人",
+        "师",
+        "板"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "狮子",
+      "pinyin": "shī zi",
+      "left": "狮",
+      "right": "子",
+      "leftPinyin": "shī",
+      "rightPinyin": "zi",
+      "emoji": "🦁",
+      "meaning": "lion",
+      "blockedRight": [],
+      "blockedLeft": [
+        "侄",
+        "儿",
+        "兔",
+        "分",
+        "包",
+        "女",
+        "妻",
+        "孙",
+        "孩",
+        "尺",
+        "帽",
+        "房",
+        "日",
+        "样",
+        "桃",
+        "桌",
+        "梨",
+        "椅",
+        "橙",
+        "燕",
+        "猴",
+        "王",
+        "电",
+        "男",
+        "粽",
+        "裤",
+        "鞋",
+        "饺",
+        "鸭",
+        "鸽",
+        "鼻"
+      ]
+    },
+    {
+      "text": "大象",
+      "pinyin": "dà xiàng",
+      "left": "大",
+      "right": "象",
+      "leftPinyin": "dà",
+      "rightPinyin": "xiàng",
+      "emoji": "🐘",
+      "meaning": "elephant",
+      "blockedRight": [
+        "事",
+        "会",
+        "力",
+        "地",
+        "型",
+        "学",
+        "家",
+        "小",
+        "海",
+        "约",
+        "量",
+        "陆"
+      ],
+      "blockedLeft": [
+        "印",
+        "对",
+        "形",
+        "想",
+        "现"
+      ]
+    },
+    {
+      "text": "猴子",
+      "pinyin": "hóu zi",
+      "left": "猴",
+      "right": "子",
+      "leftPinyin": "hóu",
+      "rightPinyin": "zi",
+      "emoji": "🐵",
+      "meaning": "monkey",
+      "blockedRight": [],
+      "blockedLeft": [
+        "侄",
+        "儿",
+        "兔",
+        "分",
+        "包",
+        "女",
+        "妻",
+        "孙",
+        "孩",
+        "尺",
+        "帽",
+        "房",
+        "日",
+        "样",
+        "桃",
+        "桌",
+        "梨",
+        "椅",
+        "橙",
+        "燕",
+        "狮",
+        "王",
+        "电",
+        "男",
+        "粽",
+        "裤",
+        "鞋",
+        "饺",
+        "鸭",
+        "鸽",
+        "鼻"
+      ]
+    },
+    {
+      "text": "斑马",
+      "pinyin": "bān mǎ",
+      "left": "斑",
+      "right": "马",
+      "leftPinyin": "bān",
+      "rightPinyin": "mǎ",
+      "emoji": "🦓",
+      "meaning": "zebra",
+      "blockedRight": [],
+      "blockedLeft": []
+    },
+    {
+      "text": "奶牛",
+      "pinyin": "nǎi niú",
+      "left": "奶",
+      "right": "牛",
+      "leftPinyin": "nǎi",
+      "rightPinyin": "niú",
+      "emoji": "🐮",
+      "meaning": "cow",
+      "blockedRight": [
+        "茶"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "小猪",
+      "pinyin": "xiǎo zhū",
+      "left": "小",
+      "right": "猪",
+      "leftPinyin": "xiǎo",
+      "rightPinyin": "zhū",
+      "emoji": "🐷",
+      "meaning": "piglet",
+      "blockedRight": [
+        "姐",
+        "学",
+        "时",
+        "狗",
+        "猫",
+        "组",
+        "说",
+        "鱼",
+        "鸟",
+        "鸡"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "绵羊",
+      "pinyin": "mián yáng",
+      "left": "绵",
+      "right": "羊",
+      "leftPinyin": "mián",
+      "rightPinyin": "yáng",
+      "emoji": "🐑",
+      "meaning": "sheep",
+      "blockedRight": [],
+      "blockedLeft": []
+    },
+    {
+      "text": "小鸡",
+      "pinyin": "xiǎo jī",
+      "left": "小",
+      "right": "鸡",
+      "leftPinyin": "xiǎo",
+      "rightPinyin": "jī",
+      "emoji": "🐤",
+      "meaning": "chick",
+      "blockedRight": [
+        "姐",
+        "学",
+        "时",
+        "狗",
+        "猪",
+        "猫",
+        "组",
+        "说",
+        "鱼",
+        "鸟"
+      ],
+      "blockedLeft": [
+        "炸"
+      ]
+    },
+    {
+      "text": "鸭子",
+      "pinyin": "yā zi",
+      "left": "鸭",
+      "right": "子",
+      "leftPinyin": "yā",
+      "rightPinyin": "zi",
+      "emoji": "🦆",
+      "meaning": "duck",
+      "blockedRight": [],
+      "blockedLeft": [
+        "侄",
+        "儿",
+        "兔",
+        "分",
+        "包",
+        "女",
+        "妻",
+        "孙",
+        "孩",
+        "尺",
+        "帽",
+        "房",
+        "日",
+        "样",
+        "桃",
+        "桌",
+        "梨",
+        "椅",
+        "橙",
+        "燕",
+        "狮",
+        "猴",
+        "王",
+        "电",
+        "男",
+        "粽",
+        "裤",
+        "鞋",
+        "饺",
+        "鸽",
+        "鼻"
+      ]
+    },
+    {
+      "text": "青蛙",
+      "pinyin": "qīng wā",
+      "left": "青",
+      "right": "蛙",
+      "leftPinyin": "qīng",
+      "rightPinyin": "wā",
+      "emoji": "🐸",
+      "meaning": "frog",
+      "blockedRight": [
+        "年"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "蝴蝶",
+      "pinyin": "hú dié",
+      "left": "蝴",
+      "right": "蝶",
+      "leftPinyin": "hú",
+      "rightPinyin": "dié",
+      "emoji": "🦋",
+      "meaning": "butterfly",
+      "blockedRight": [],
+      "blockedLeft": []
+    },
+    {
+      "text": "蜜蜂",
+      "pinyin": "mì fēng",
+      "left": "蜜",
+      "right": "蜂",
+      "leftPinyin": "mì",
+      "rightPinyin": "fēng",
+      "emoji": "🐝",
+      "meaning": "bee",
+      "blockedRight": [],
+      "blockedLeft": []
+    }
+  ]
+}

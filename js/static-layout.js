@@ -319,7 +319,8 @@
             // v3.0：统一走 bubbleLabelHTML（英文单词带中文释义 / 中文拼音受设置控制）
             if (render.bubbleLabelHTML) {
                 label.innerHTML = render.bubbleLabelHTML(item, displayText);
-            } else if (state.get('language') === 'zh' && item.pinyin) {
+            } else if (state.get('language') === 'zh' && item.pinyin
+                && !(state.get('currentTopic') && state.get('currentTopic').id === 'zh-numbers')) {
                 label.innerHTML = render.renderHanziWithPinyin(displayText, item.pinyin);
             } else {
                 label.textContent = displayText;
