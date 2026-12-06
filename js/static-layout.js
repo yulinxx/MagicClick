@@ -230,7 +230,10 @@
             _orderCtx = null;
             _tapCtx = null;
             _findCtx = null;
-            if (_layer) _layer.innerHTML = '';
+            if (_layer) {
+                _layer.innerHTML = '';
+                _layer.classList.remove('order-en');
+            }
             clearStaticElements();
             if (_settleTimer) { clearTimeout(_settleTimer); _settleTimer = null; }
         }
@@ -625,6 +628,8 @@
 
             const expectedTexts = data.expected.map(t => String(t));
             const english = state.get('language') === 'en';
+            // 英文按词成句：候选词卡与动态飞行词共用同一字号基线
+            if (_layer) _layer.classList.toggle('order-en', english);
 
             // ---- token 层（先建 token，才能按真实文字宽度决定槽位大小）----
             const panel = document.createElement('div');
@@ -903,6 +908,8 @@
 
             const expectedTexts = data.expected.map(t => String(t));
             const english = state.get('language') === 'en';
+            // 英文按词成句：候选词卡与动态飞行词共用同一字号基线
+            if (_layer) _layer.classList.toggle('order-en', english);
             const stageRect = utils.$('stage').getBoundingClientRect();
             const narrow = stageRect.width <= 600;
 

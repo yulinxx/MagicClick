@@ -28,6 +28,27 @@
         };
 
         /**
+         * 泡泡里的中文词：汉字横排成一行，拼音整行放在下一行。
+         * 不能直接复用 makeRuby —— .flying-label 是纵向 flex，多个 <ruby>
+         * 会各自成为 flex item，把「广 播」竖着摞起来，拼音也被夹在字之间。
+         */
+        exports.makeBubbleRuby = function (text, pinyin) {
+            const chars = Array.from(String(text == null ? '' : text));
+            const pinyins = String(pinyin == null ? '' : pinyin).trim().split(/\s+/).filter(Boolean);
+            if (!chars.length) return '';
+            const charHTML = chars.map(c => `<span class="bubble-ruby-char">${esc(c)}</span>`).join('');
+            if (!pinyins.length) {
+                return `<span class="bubble-ruby"><span class="bubble-ruby-chars">${charHTML}</span></span>`;
+            }
+            // 逐字拼音数量匹配时每个拼音独立一格，和上方汉字一一对应；
+            // 否则整串拼音作为一行显示，不丢掉任何注音。
+            const pinyinHTML = (pinyins.length === chars.length ? pinyins : [pinyins.join(' ')])
+                .map(p => `<span class="bubble-ruby-pinyin-item">${esc(p)}</span>`).join('');
+            return `<span class="bubble-ruby"><span class="bubble-ruby-chars">${charHTML}</span>`
+                + `<span class="bubble-ruby-pinyin">${pinyinHTML}</span></span>`;
+        };
+
+        /**
          * 把 item 渲染成 label（目标大字 or 飞行物下方标签）
          * @param {object} item 数据项
          * @param {string} [displayText] 覆盖显示文字（如繁体转换后）
@@ -53,9 +74,10 @@
             const state = App.get('state');
             const text = esc(displayText || item.text || '');
             const isZh = state && state.get('language') === 'zh';
-            // 中文拼音：可关闭
+            // 中文拼音：可关闭。泡泡内用两行结构（汉字一行、拼音下一行），
+            // 避免多个 <ruby> 被 .flying-label 的纵向 flex 排成一列。
             if (isZh && item.pinyin && (!state || state.get('showPinyin') !== false)) {
-                return exports.makeRuby(displayText || item.text, item.pinyin);
+                return exports.makeBubbleRuby(displayText || item.text, item.pinyin);
             }
             // 英文单词中文释义：默认显示，可关闭
             const zh = (!isZh && item.zh && state && state.get('showWordZh') !== false)

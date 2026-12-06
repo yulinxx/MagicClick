@@ -133,39 +133,60 @@
          * 选间距最大的车道，并强制避开刚刚用过的那条。纯随机重试在窄轨道里
          * 会出现连续同点（横屏时一整排泡泡互相遮挡），这里用确定性分车道兜底。
          */
-        function pickLaneY(minY, maxY, visualH, vertical) {
-            const sr = stageRect();
-            const spanPx = Math.max(1, vertical ? sr.width : sr.height);
-            const lanePx = Math.max(48, visualH * 0.86);
-            const range = Math.max(0, maxY - minY);
-            const lanes = Math.max(1, Math.min(12, Math.floor(range / 100 * spanPx / lanePx)));
+        /** 当前屏上（以及最近出生）的轨道参考点，竖屏看 X、横屏看 Y */
+        function laneRefs(vertical) {
             const activeRefs = (state.all().flyingElements || [])
                 .filter(el => el && el.isConnected && !el.classList.contains('already-clicked')
                     && el.dataset && el.dataset.laneY != null
                     && el.dataset.verticalFlow === String(!!vertical))
                 .map(el => Number(el.dataset.laneY))
                 .filter(Number.isFinite);
-            // 最近出生 + 屏上仍在飞行的，都参与避让；不只看最近 8 个
-            const refs = _lastSpawnY.concat(activeRefs);
-            const laneY = i => minY + range * ((i + 0.5) / lanes);
+            return _lastSpawnY.concat(activeRefs);
+        }
+
+        /** 按可用轨道均分出全部车道位置（百分比坐标） */
+        function lanePositions(minY, maxY, visualH, vertical) {
+            const sr = stageRect();
+            const spanPx = Math.max(1, vertical ? sr.width : sr.height);
+            const lanePx = Math.max(48, visualH * 0.86);
+            const range = Math.max(0, maxY - minY);
+            const lanes = Math.max(1, Math.min(12, Math.floor(range / 100 * spanPx / lanePx)));
+            const out = [];
+            for (let i = 0; i < lanes; i++) {
+                out.push(minY + range * ((i + 0.5) / lanes));
+            }
+            return { positions: out, range, lanes, laneStepPct: lanePx / spanPx * 100 };
+        }
+
+        function pickLaneY(minY, maxY, visualH, vertical) {
+            const info = lanePositions(minY, maxY, visualH, vertical);
+            const positions = info.positions;
+            const range = info.range;
+            const lanes = info.lanes;
+            const refs = laneRefs(vertical);
             const gapOf = y => refs.length
                 ? Math.min.apply(null, refs.map(ly => Math.abs(ly - y)))
                 : Infinity;
 
+            if (lanes <= 1) {
+                _laneCursor = 0;
+                return minY + Math.random() * range;
+            }
+
             // 轮转 + 间距最大化：确定性错开，不重复随机命中同一车道
-            const start = lanes > 1 ? (_laneCursor % lanes) : 0;
+            const start = _laneCursor % lanes;
             _laneCursor = (start + 1) % lanes;
-            let best = lanes > 1 ? laneY(start) : (minY + Math.random() * range);
+            let best = positions[start];
             let bestGap = -Infinity;
             for (let tries = 0; tries < lanes * 2 + 1; tries++) {
-                const i = lanes > 1 ? ((start + tries) % lanes) : 0;
-                const y = lanes > 1 ? laneY(i) : (minY + Math.random() * range);
+                const i = (start + tries) % lanes;
+                const y = positions[i];
                 const gap = gapOf(y);
                 if (gap > bestGap) { bestGap = gap; best = y; }
-                if (gap >= lanePx / spanPx * 100) break;
+                if (gap >= info.laneStepPct) break;
             }
             // 相邻两次出生不落在同一车道；竖屏看 X，横屏看 Y
-            if (lanes > 1 && refs.length && range > 0) {
+            if (refs.length && range > 0) {
                 const lastRef = _lastSpawnY.length ? _lastSpawnY[_lastSpawnY.length - 1] : refs[refs.length - 1];
                 const lastLane = Math.max(0, Math.min(lanes - 1,
                     Math.round((lastRef - minY) / range * lanes - 0.5)));
@@ -174,7 +195,7 @@
                 for (let k = 0; k < lanes; k++) {
                     const i = (start + k) % lanes;
                     if (i === lastLane) continue;
-                    const y = laneY(i);
+                    const y = positions[i];
                     const gap = gapOf(y);
                     if (gap > altGap + 1e-9 || (Math.abs(gap - altGap) < 1e-9 && i === start)) {
                         altGap = gap; altBest = y;
@@ -183,6 +204,42 @@
                 if (altBest !== null) best = altBest;
             }
             return best;
+        }
+
+        /**
+         * 成批补发时预先给每个泡泡分配一条不同车道。
+         * 逐个调用 pickLaneY 仍可能在「已排队的泡泡还没出生」时重复选中同一条轨道，
+         * 导致同一批在差不多同一位置叠着出现；这里一次性选出 count 条互不相同的车道。
+         */
+        function pickDistinctLaneYs(count, minY, maxY, visualH, vertical) {
+            const info = lanePositions(minY, maxY, visualH, vertical);
+            const positions = info.positions;
+            const lanes = info.lanes;
+            const n = Math.max(1, count || 1);
+            if (lanes <= 1) {
+                return Array.from({ length: n }, () => minY + Math.random() * info.range);
+            }
+            const refs = laneRefs(vertical).slice();
+            const chosen = [];
+            const start = _laneCursor % lanes;
+            for (let pick = 0; pick < n; pick++) {
+                let best = null;
+                let bestGap = -Infinity;
+                for (let k = 0; k < lanes; k++) {
+                    const i = (start + pick + k) % lanes;
+                    const y = positions[i];
+                    if (chosen.some(c => Math.abs(c - y) < 1e-9)) continue;
+                    let gap = Infinity;
+                    for (const ref of refs) gap = Math.min(gap, Math.abs(ref - y));
+                    for (const ref of chosen) gap = Math.min(gap, Math.abs(ref - y));
+                    if (gap > bestGap + 1e-9) { bestGap = gap; best = y; }
+                }
+                const y = best == null ? positions[(start + pick) % lanes] : best;
+                chosen.push(y);
+                refs.push(y);
+            }
+            _laneCursor = (start + n) % lanes;
+            return chosen;
         }
 
         /** 相邻两个泡泡的出生间隔（毫秒）。大字卡模式留更宽间隔，横向拉开更明显 */
@@ -415,12 +472,21 @@
                     const raw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bubble-text-scale'));
                     return isFinite(raw) && raw > 0 ? raw : 1;
                 })();
-                const visualH = laneVisualH((narrow ? 80 : 100) + (bubbleTextScale - 1) * 55);
+                // 英文按词拼句是紧凑横条（实测约 38px），不能沿用中文大字卡的
+                // 100~155px 估算；估太高会让轨道只剩 2 条，整批泡泡挤在同一位置。
+                const englishBuild = state.get('language') === 'en' && state.get('currentMode') === 'build';
+                const baseVisualH = englishBuild
+                    ? (narrow ? 46 : 52)
+                    : (narrow ? 80 : 100);
+                const visualH = laneVisualH(baseVisualH + (bubbleTextScale - 1) * (englishBuild ? 12 : 55));
                 const track = trackRange(vertical, visualH);
                 const MIN_Y = track.minY;
                 const MAX_Y = Math.max(MIN_Y, track.maxY);
-                const emitters = batch.map(item => () => {
-                    const bestY = pickLaneY(MIN_Y, MAX_Y, visualH, vertical);
+                // 同一批先占好互不相同的车道，再逐拍发射；避免「先排队的泡泡还没出生，
+                // 后一个又选中同一条轨道」，结果几个泡泡从同一位置叠着出来。
+                const batchLanes = pickDistinctLaneYs(batch.length, MIN_Y, MAX_Y, visualH, vertical);
+                const emitters = batch.map((item, laneIdx) => () => {
+                    const bestY = batchLanes[laneIdx];
                     _lastSpawnY.push(bestY);
                     if (_lastSpawnY.length > 8) _lastSpawnY.shift();
                     // 出生进度随机（0~12%）：同批泡泡的进入位置不同，
@@ -504,18 +570,23 @@
                     const raw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bubble-text-scale'));
                     return isFinite(raw) && raw > 0 ? raw : 1;
                 })();
-                const baseVisualH = noEmojiMode
-                    ? (narrow ? 80 : 100)
-                    : (narrow ? 90 : 110);
-                const visualH = laneVisualH(baseVisualH + (bubbleTextScale - 1) * (noEmojiMode ? 55 : 50));
+                // 英文按词拼句的飞行卡很矮（约 38px），若按中文大字卡估算，
+                // 可用车道会被压成 1~2 条，所有词都从同一处出来。
+                const englishBuild = state.get('language') === 'en' && state.get('currentMode') === 'build';
+                const baseVisualH = englishBuild
+                    ? (narrow ? 46 : 52)
+                    : noEmojiMode
+                        ? (narrow ? 80 : 100)
+                        : (narrow ? 90 : 110);
+                const visualH = laneVisualH(baseVisualH + (bubbleTextScale - 1) * (englishBuild ? 12 : noEmojiMode ? 55 : 50));
                 const track = trackRange(vertical, visualH);
                 const MIN_Y = track.minY;
                 const MAX_Y = Math.max(MIN_Y, track.maxY);
-                const y = pickLaneY(MIN_Y, MAX_Y, visualH, vertical);
-                _lastSpawnY.push(y);
+                const bestY = pickLaneY(MIN_Y, MAX_Y, visualH, vertical);
+                _lastSpawnY.push(bestY);
                 if (_lastSpawnY.length > 8) _lastSpawnY.shift();
 
-                exports.spawnFlyingOne(item, duration, skin, y, visualH);
+                exports.spawnFlyingOne(item, duration, skin, bestY, visualH);
             };
 
             tickSpawn = tick;

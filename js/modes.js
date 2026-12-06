@@ -31,6 +31,12 @@
         // 静态拖拽排序需要把整句拼音对齐到 token（与拼一拼共用同一套规则）
         exports.alignPinyins = charPinyins;
 
+        /** 学词语整词出卡；其余中文主题（汉字/成语/古诗）仍按字拆 */
+        function isWordTopic() {
+            const t = state.get('currentTopic');
+            return !!(t && t.id === 'zh-words');
+        }
+
         /** 动态拼句切分：含空格按词切（英文句子），否则按字切（中文） */
         function splitBuildTokens(text) {
             const s = String(text == null ? '' : text).trim();
@@ -53,11 +59,13 @@
          */
         function buildLineDefs(target, display) {
             if (!(target && Array.isArray(target.lines) && target.lines.length)) {
-                const tokens = splitBuildTokens(display);
+                const tokens = isWordTopic() ? [String(display || '')] : splitBuildTokens(display);
                 return [{
                     text: String(display || ''),
                     tokens,
-                    pinyins: tokenPinyins(display, target && target.pinyin, tokens)
+                    pinyins: isWordTopic()
+                        ? [String((target && target.pinyin) || '').trim()]
+                        : tokenPinyins(display, target && target.pinyin, tokens)
                 }];
             }
             const parts = String(display || '').split(/[。！？\n]+/).map(s => s.trim()).filter(Boolean);
@@ -312,7 +320,9 @@
                 // 英文：单词整词点击（find），句子按词拆开拼（动态呈现方式）
                 if (state.get('language') === 'en') return topic.type === 'sentence';
                 if (topic.type === 'phrase') return true;
-                if (topic.type === 'word' && topic.items && topic.items[0] && topic.items[0].text.length >= 2) return true;
+                // 年级词池按难度排序后首词可能是单字；批内有多字词就按拼句处理
+                if (topic.type === 'word' && topic.items && Array.isArray(topic.items)
+                    && topic.items.some(it => String(it.text || '').length >= 2)) return true;
                 return false;
             },
             init(target, topic) {
@@ -332,8 +342,10 @@
                 ((topic && topic.items) || state.get('currentTopic').items || []).forEach(it => {
                     if (it.text === target.text) return;
                     const dtext = displayTextFor(it);
-                    const ts = splitBuildTokens(dtext);
-                    const pys = tokenPinyins(dtext, it.pinyin, ts);
+                    const ts = isWordTopic() ? [dtext] : splitBuildTokens(dtext);
+                    const pys = isWordTopic()
+                        ? [String(it.pinyin || '').trim()]
+                        : tokenPinyins(dtext, it.pinyin, ts);
                     ts.forEach((c, i) => {
                         if (inPhrase.has(c)) return;     // 本句已有的字不作干扰
                         if (!map.has(c)) map.set(c, pys[i] || '');

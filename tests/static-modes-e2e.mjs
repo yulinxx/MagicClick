@@ -793,7 +793,8 @@ async function main() {
             { clicked: tapWrongClicked, end: tapEnd });
 
         // ---- 8. 回归：静态拖拽拼句错序计入准确率 ----
-        await cdp.eval(`App.get('state').savePref('playStyle','static'); App.get('state').savePref('orderedStyle','drag'); __ftest.enterDistinct('zh','zh-words');`);
+        // 用古诗（多字槽）验证错序计分：学词语现在整词一张卡，只有 1 个槽无法构造错序
+        await cdp.eval(`App.get('state').savePref('playStyle','static'); App.get('state').savePref('orderedStyle','drag'); __ftest.enterDistinct('zh','zh-poems');`);
         await sleep(400);
         const reversedPlaced = await cdp.eval('__ftest.placeReversed()');
         await sleep(250);
@@ -1337,7 +1338,9 @@ async function main() {
                 });
                 await cdp.eval(`__ftest.enterLongWords(${JSON.stringify(style)})`);
                 if (style === 'dynamic') {
-                    await cdp.waitFor(`[...document.querySelectorAll('#flying-items .flying-item')].some(el => el.dataset.itemText === 'grandmother')`, 5000, 'grandmother spawned');
+                    // 4 个长词靠随机补发，低速/窄视口下 5s 偶尔还轮不到 grandmother；
+                    // 给足两三个生成周期，避免把随机节奏误判成布局失败。
+                    await cdp.waitFor(`[...document.querySelectorAll('#flying-items .flying-item')].some(el => el.dataset.itemText === 'grandmother')`, 9000, 'grandmother spawned');
                     await sleep(700);
                 } else {
                     await sleep(850);
@@ -1678,6 +1681,34 @@ async function main() {
                 && JSON.stringify(x.labels.slice(0, 10)) === JSON.stringify(grades)
                 && x.labels[10] === '🎲 随机'), gradePicker);
 
+        // 学词语：整词一行、整串拼音下一行（学汉字等仍按字拆）
+        const wordCard = await cdp.eval(`(async () => {
+          App.get('state').savePref('playStyle', 'static');
+          App.get('state').savePref('orderedStyle', 'tap');
+          const topic = window.topicsByLanguage.zh.find(t => t.id === 'zh-words');
+          await App.get('game').enterTopic(topic, { manifestLevel: 10, difficulty: 10, levelId: 'zh-words-lv10' });
+          let target = '';
+          for (let i = 0; i < 40; i++) {
+            target = (App.get('state').get('currentTarget') || {}).text || '';
+            if (Array.from(target).length >= 2) break;
+            App.get('game').skipCurrentTarget();
+            await new Promise(r => setTimeout(r, 120));
+          }
+          await new Promise(r => setTimeout(r, 220));
+          const card = document.querySelector('#static-layer .static-token[data-answer="1"]');
+          return {
+            target,
+            text: card ? (card.querySelector('.token-text') || {}).textContent || '' : '',
+            pinyin: card ? (card.querySelector('.token-pinyin') || {}).textContent || '' : '',
+            slots: document.querySelectorAll('.static-slot').length
+          };
+        })()`);
+        check('学词语：整词在一行、整串拼音在下一行',
+            Array.from(wordCard.target).length >= 2
+            && wordCard.text === wordCard.target
+            && /\s/.test(wordCard.pinyin)
+            && wordCard.slots === 1, wordCard);
+
         // 底部两个浮钮并排：玩法按钮点开后列出点击/拖拽/动态
         const switchBar = await cdp.eval(`(async () => {
           App.get('state').savePref('orderedStyle', 'tap');
@@ -1702,6 +1733,7 @@ async function main() {
         // 限时冲刺进度条：不与返回/暂停按钮及题面重叠
         // 认读类主题（字母/单词/拼音/数字）已禁用变体，这里用汉字主题验证冲刺玩法
         const rushBar = await cdp.eval(`(async () => {
+          App.get('state').savePref('playStyle', 'dynamic');
           App.get('state').savePref('playVariant', 'rush');
           App.get('ui').showLanguageMenu('zh');
           await App.get('game').enterTopic(window.topicsByLanguage.zh.find(t => t.id === 'zh-chars'));

@@ -12,6 +12,10 @@
     /* 统一的泡泡文字倍率：动态飞行物 / 静态泡泡 / 拖拽 token 共用；
        家长侧「文字大小」仍通过 --font-scale 在此基线之上继续相乘 */
     --bubble-text-scale: 2;
+    /* 英文按词卡片（日常口语等）的统一字号基线：
+       动态拼句、静态点击、静态拖拽、已填入槽位都从这里取同一个值，
+       只由视口决定；再乘 --bubble-text-scale / --font-scale。 */
+    --word-token-font: clamp(0.65rem, 1.1vw, 0.8rem);
     /* 载体图形 / 文字字号比例：动态卡片与静态泡泡共用同一个系数，
        改这一处即可整体调整「图 : 文」比例（默认 1.4 ≈ 文字行高） */
     --carrier-ratio: 1.4;
@@ -1286,6 +1290,44 @@ input:checked + .switch-slider:before {
     visibility: visible;
 }
 
+/* ====== 泡泡里的中文词：汉字一行、拼音下一行 ======
+   .flying-label 是纵向 flex，若直接放多个 <ruby>，每个字都会成为一个
+   flex item，词语被竖排。这里用一个两行容器包住整词，横排由内部 flex 负责。 */
+.bubble-ruby {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    line-height: 1.05;
+    white-space: nowrap;
+}
+.bubble-ruby-chars {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.04em;
+    line-height: 1.05;
+}
+.bubble-ruby-char {
+    display: block;
+    font-weight: 800;
+    line-height: 1.05;
+}
+.bubble-ruby-pinyin {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.28em;
+    font-size: 0.5em;
+    font-weight: normal;
+    color: #2E9FD8;
+    line-height: 1.1;
+    white-space: nowrap;
+    font-family: 'Andika', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+.bubble-ruby-pinyin-item { display: inline-block; }
+
 /* ====== v2.6：汉字两行渲染（上=汉字，下=拼音）====== */
 .hanzi-cell {
     display: flex;
@@ -1331,10 +1373,9 @@ input:checked + .switch-slider:before {
 /* 英文按词拼句：没有拼音行，使用紧凑的横向词卡。
    原中文 40–64px 大字 + -30px 底部偏移会让长词占据半个屏幕并压到底部开关。 */
 .flying-label.phrase-single-char.phrase-word-en {
-    /* 这个值还会再乘 --bubble-text-scale（动态档位通常为 2）。
-       原先 2.15rem 上限 ×2 = 68.8px，一个词就占掉小半屏；
-       收到 0.8rem 上限 ×2 ≈ 25px，一屏能同时看到多个飞行词。 */
-    --phrase-token-font: clamp(0.65rem, 1.1vw, 0.8rem);
+    /* 与静态点击 / 拖拽 / 槽位共用 --word-token-font，保证三种呈现方式字号一致。
+       这个值还会再乘 --bubble-text-scale（动态档位通常为 2）。 */
+    --phrase-token-font: var(--word-token-font);
     --phrase-token-bottom: -18px;
     min-height: 44px;
     display: flex;
@@ -1353,15 +1394,15 @@ input:checked + .switch-slider:before {
     line-height: 1.08;
 }
 @media (max-width: 600px) {
+    :root { --word-token-font: clamp(0.65rem, 3.1vw, 0.8rem); }
     .flying-label.phrase-single-char.phrase-word-en {
-        --phrase-token-font: clamp(0.65rem, 3.1vw, 0.8rem);
         --phrase-token-bottom: -14px;
         padding: 4px 10px;
     }
 }
 @media (max-height: 520px) {
+    :root { --word-token-font: clamp(0.6rem, 2.4vh, 0.75rem); }
     .flying-label.phrase-single-char.phrase-word-en {
-        --phrase-token-font: clamp(0.6rem, 2.4vh, 0.75rem);
         --phrase-token-bottom: -12px;
         min-height: 40px;
         padding: 3px 9px;
@@ -2811,12 +2852,21 @@ input:checked + .switch-slider:before {
     -webkit-tap-highlight-color: transparent;
     z-index: 11;
 }
+/* 词卡底色恒为浅色（#FFFCF1），文字必须固定深色；部分皮肤把 --ink 设成浅色
+   （像素/森林/银河等），沿用 var(--ink) 会白字白底、孩子看不清候选词。 */
+.static-token {
+    color: #4B3B33;
+}
 .static-token .token-pinyin {
     font-size: 0.5em;
     font-weight: normal;
     color: #1976D2;
     line-height: 1;
     margin-top: 1px;
+}
+/* 已填入正确槽位时，气泡底色变绿，文字需要回白 */
+.static-slot.correct .static-token {
+    color: #fff;
 }
 .static-token.selected {
     outline: 3px solid #FFB03A;
@@ -2877,6 +2927,13 @@ input:checked + .switch-slider:before {
     pointer-events: auto;
 }
 .tap-board .tap-token.used { pointer-events: none; }
+
+/* 英文按词成句（日常口语 / 英文词语）：静态点击与拖拽的候选词卡
+   和动态飞行词共用 --word-token-font，不再按 --token-size 放大。
+   长词仍由 JS 写入 --token-text-fit 继续收缩。 */
+#static-layer.order-en .static-token:not(.in-slot) {
+    font-size: calc(var(--word-token-font) * var(--font-scale, 1) * var(--bubble-text-scale, 1) * var(--token-text-fit, 1));
+}
 /* 七言诗等长句：候选区同步压缩间距/高度，给底部操作栏留出空间 */
 .tap-board.tap-compact { gap: 7px 8px; }
 .tap-board.tap-compact .tap-token:not(.in-slot) {
