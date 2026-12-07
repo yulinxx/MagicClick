@@ -325,10 +325,10 @@ const PAGE_HELPERS = `window.__ftest = {
     st.savePref('showHintAlways', true);
     App.get('ui').showLanguageMenu('en');
     const base = window.topicsByLanguage.en.find(t => t.id === 'en-sentences');
-    // 用最高年级（完整词池）取 fixture：低年级只含累计前缀，不保证有这两句
-    const data = await DataLoader.loadLevel('en', 'sentences', 10);
+    // 日常口语按年级独立分文件（不是累计前缀），跨年级合并取 fixture。
+    const allItems = await DataLoader.loadRange('en', 'sentences', 1, 10);
     const wanted = ['Where is the bathroom', 'She has three brothers'];
-    const items = wanted.map(text => data.items.find(it => it.text === text)).filter(Boolean);
+    const items = wanted.map(text => allItems.find(it => it.text === text)).filter(Boolean);
     if (items.length !== wanted.length) throw new Error('English sentence fixtures missing');
     await App.get('game').enterTopic(Object.assign({}, base, { items }));
     await new Promise(r => setTimeout(r, 350));
