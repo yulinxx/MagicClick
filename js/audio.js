@@ -393,11 +393,17 @@
                 scheduleSpeech(() => run(voice, false), when, gen);
             };
 
+            // 全部朗读结束（且没有被新朗读打断）后通知调用方，
+            // 让换题等后续动作等到念完，而不是固定延时把整首/整句掐断。
+            const done = () => {
+                if (gen !== _speechGeneration) return;
+                if (typeof o.onDone === 'function') { try { o.onDone(); } catch (e) {} }
+            };
             if (o.twice === false) {
-                speakOne(1, 80);
+                speakOne(1, 80, done);
             } else {
                 // **第一遍慢 → 停顿 → 第二遍正常语速**（原生 TTS 也按此顺序，不是反过来）
-                speakOne(firstRateMul, 80, () => speakOne(1, gap));
+                speakOne(firstRateMul, 80, () => speakOne(1, gap, done));
             }
             return true;
         }
@@ -445,6 +451,8 @@
                     if (copies > 0) {
                         const id = setTimeout(playOne, gap);
                         _speechTimers.add(id);
+                    } else if (typeof o.onDone === 'function') {
+                        try { o.onDone(); } catch (e) {}
                     }
                 };
                 audio.onplaying = () => { started = true; };
@@ -532,10 +540,10 @@
         }
 
     /** v2.6：成语纯语音 — 整条成语播放一次（方案 B：浏览器 TTS，开发期兜底） */
-    function speakIdiom(text, lang) {
+    function speakIdiom(text, lang, opts) {
         const isEnglishSentence = langPrefixOf(lang) === 'en'
             && String(text || '').trim().split(/\s+/).length >= 2;
-        speak(text, lang, isEnglishSentence ? { kind: 'sentence' } : undefined);
+        speak(text, lang, Object.assign(isEnglishSentence ? { kind: 'sentence' } : {}, opts || {}));
     }
 
     /** v2.6：成语重听 */
