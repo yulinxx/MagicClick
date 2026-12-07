@@ -59,13 +59,18 @@
             if (!td) return;
             if (state.get('currentMode') !== 'build' || !state.get('showHintAlways') || !panel) {
                 td.style.top = '';
+                td.style.removeProperty('--build-hint-top');
                 return;
             }
             const stage = utils.$('stage') || document.body;
             const stageRect = stage.getBoundingClientRect();
             const panelRect = panel.getBoundingClientRect();
             if (panelRect.height > 0) {
-                td.style.top = Math.max(56, Math.round(panelRect.bottom - stageRect.top + 8)) + 'px';
+                const top = Math.max(56, Math.round(panelRect.bottom - stageRect.top + 8)) + 'px';
+                // 皮肤（style-fairytale.css）用 !important 固定题面 top，
+                // 普通 inline top 会被压掉；通过自定义属性让皮肤也采用实测位置。
+                td.style.setProperty('--build-hint-top', top);
+                td.style.top = top;
             }
             // 题面可能因英文长句换行而变高；位置确定后立刻把已在场的卡片移出新增的遮挡区。
             App.get('spawn')?.reflowVisible?.();
