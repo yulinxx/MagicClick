@@ -106,11 +106,18 @@
                 const levelCount = topicLevels.length || (topic.totalLevels || 1);
                 const card = document.createElement('div');
                 card.className = 'topic-card';
-                // 有多级时提示“N 级”，但不拆成多张卡
+                // 有多级时提示级数；年级词池直接显示「幼儿园→初三」，一眼能看到各级都在
+                const manifestLevels = Array.isArray(topic.levels) ? topic.levels : [];
+                const isGraded = manifestLevels.length > 1 && manifestLevels.some(l => l && l.sliceTo != null);
+                const firstName = isGraded ? String(manifestLevels[0].name || manifestLevels[0].anchor || '').trim() : '';
+                const lastName = isGraded ? String(manifestLevels[manifestLevels.length - 1].name || manifestLevels[manifestLevels.length - 1].anchor || '').trim() : '';
+                const levelBadge = (isGraded && firstName && lastName)
+                    ? `${firstName}→${lastName}`
+                    : `${levelCount} 级`;
                 const badge = topic.badge
                     ? `<span class="topic-level" style="display:block;font-size:.72em;color:#FF7043;margin-top:3px;">${topic.badge}</span>`
                     : (levelCount > 1
-                        ? `<span class="topic-level" style="display:block;font-size:.72em;color:#FF7043;margin-top:3px;">${levelCount} 级</span>`
+                        ? `<span class="topic-level" style="display:block;font-size:.72em;color:#FF7043;margin-top:3px;">${levelBadge}</span>`
                         : '');
                 card.innerHTML = `<span class="topic-icon">${topic.icon}</span><span class="topic-name">${topic.name}${badge}</span>`;
                 card.addEventListener('click', () => {
@@ -195,69 +202,20 @@
                 });
             }
 
-            // 底部模式/速度按钮区域
+            // 底部动态 / 静态开关（唯一入口；玩法与级数由 game.js 的浮钮负责）
             const modeBar = document.getElementById('mode-speed-bar');
-            const modePanel = document.getElementById('mode-panel');
-            const speedPanel = document.getElementById('speed-panel');
             const modeBtns = modeBar ? modeBar.querySelectorAll('.btn') : [];
-            const modeOpts = modePanel ? modePanel.querySelectorAll('.mode-option') : [];
-            const speedOpts = speedPanel ? speedPanel.querySelectorAll('.speed-option') : [];
 
-            // 模式按钮：切换动态/静态并显示面板
             if (modeBtns.length > 0) {
                 modeBtns.forEach(btn => {
                     btn.addEventListener('click', () => {
-                        // 更新按钮选中状态
-                        modeBtns.forEach(b => b.classList.remove('selected'));
-                        btn.classList.add('selected');
                         const mode = btn.getAttribute('data-mode');
-                        // 保存偏好并同步游戏内模式
-                        try { state.savePref('playStyle', mode === 'dynamic' ? 'dynamic' : 'static'); } catch (err) { console.error(err); }
-                        // 更新游戏内模式标识
-                        if (App.get('game') && typeof App.get('game').setCurrentMode === 'function') {
-                            App.get('game').setCurrentMode(mode);
+                        const game = App.get('game');
+                        if (game && typeof game.setCurrentMode === 'function') {
+                            game.setCurrentMode(mode);
+                        } else {
+                            try { state.savePref('playStyle', mode === 'dynamic' ? 'dynamic' : 'static'); } catch (err) { console.error(err); }
                         }
-                        // 切换显示的面板
-                        const targetPanel = modePanel; // mode-panel always shows mode options
-                        const speedTargetPanel = speedPanel;
-                        // 隐藏速度面板（仅在点速度按钮时显示）
-                        if (speedTargetPanel) speedTargetPanel.classList.remove('show');
-                        // 显示模式面板
-                        if (targetPanel) targetPanel.classList.add('show');
-                    });
-                });
-            }
-
-            // 模式面板选项：选择具体的玩法
-            if (modeOpts.length > 0) {
-                modeOpts.forEach(opt => {
-                    opt.addEventListener('click', () => {
-                        modeOpts.forEach(o => o.classList.remove('selected'));
-                        opt.classList.add('selected');
-                        const target = opt.getAttribute('data-target');
-                        // 关闭模式面板
-                        if (modePanel) modePanel.classList.remove('show');
-                        // 这里可以根据 target 触发相应的游戏模式切换
-                        // 暂时只记录选择，实际玩法切换由 game.js 处理
-                        console.log('Selected mode:', target);
-                    });
-                });
-            }
-
-            // 速度按钮：选择等级
-            if (speedOpts.length > 0) {
-                speedOpts.forEach(opt => {
-                    opt.addEventListener('click', () => {
-                        speedOpts.forEach(o => o.classList.remove('selected'));
-                        opt.classList.add('selected');
-                        const level = opt.getAttribute('data-level');
-                        // 关闭速度面板
-                        if (speedPanel) speedPanel.classList.remove('show');
-                        // 保存速度级别偏好
-                        try { state.savePref('speedLevel', Number(level)); } catch (err) { console.error(err); }
-                        // 更新速度面板显示
-                        if (speedOpts[0]) speedOpts[0].textContent = level + ' 级';
-                        console.log('Selected speed level:', level);
                     });
                 });
             }

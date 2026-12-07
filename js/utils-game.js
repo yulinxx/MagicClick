@@ -35,6 +35,8 @@
             if (state.get('streak') >= 3) {
                 audio.playSound('combo');
             }
+            // 分数 / 进度条即时刷新（单个字答对也要走这里，不能等下一题）
+            try { App.get('ui')?.updateGameDisplay?.(); } catch (e) {}
             return { coins, correctOnce: state.get('correctOnce'), streak: state.get('streak') };
         };
 
@@ -162,6 +164,10 @@
             // 古诗等长内容：一句拼完换下一句，不推进"答对一题"的进度
             const lines = state.get('buildLines') || [];
             const lineIdx = state.get('buildLineIdx') || 0;
+            // 真正的古诗 = 当前题本身带 lines（多句）；普通成语/词语只有一句，
+            // 不能因为 buildLines 非空就当成古诗，否则整词完成的朗读也会被 1.5s 掐断。
+            const currentTarget = state.get('currentTarget');
+            const poemTarget = !!(currentTarget && Array.isArray(currentTarget.lines) && currentTarget.lines.length > 1);
             let advancedLine = null;
             if (next >= chars.length && lines.length > 1 && lineIdx < lines.length - 1) {
                 advancedLine = lines[lineIdx + 1];
@@ -173,63 +179,54 @@
             // 下一个词可能已作为干扰词在屏上；立即更新它的“当前答案”身份和回收保护。
             App.get('spawn')?.promoteCurrentNeed?.();
             if (game && typeof game.updatePhraseHints === 'function') game.updatePhraseHints();
-            if (advancedLine && state.get('showHintAlways') && typeof game?.updateTargetDisplay === 'function') {
+            if (advancedLine && game && typeof game.updateTargetDisplay === 'function') {
                 game.updateTargetDisplay();
             }
 
             if (advancedLine) {
-                // 换句不清零整题进度：锁定上一句、展示下一句；只报当前目标，不报其它
+                // 换句不清零整题进度：锁定上一句、展示并念出下一句；只报当前目标
                 App.get('spawn')?.requestRefill?.();
+                const nextLineText = String(advancedLine.text || (advancedLine.tokens || []).join('')).trim();
+                if (nextLineText) audio.speakIdiom(nextLineText, lang());
                 events.emit('answer:correct', { mode: 'build', lineComplete: true });
             } else if (next >= chars.length) {
                 // 整句完成 → 计一次目标
                 exports.awardCorrect(state.get('streak'));
                 audio.playSound('success');
-                const spoken = state.get('language') === 'en' ? chars.join(' ') : chars.join('');
-                audio.speakTwice(spoken, lang(), state.get('language') === 'en' ? { kind: 'sentence' } : undefined);
                 // 锁定，等待下一题，防止完成瞬间重复点击
-                const g = App.get('game');
-                if (g && typeof g.lockCurrentTarget === 'function') g.lockCurrentTarget();
+                if (game && typeof game.lockCurrentTarget === 'function') game.lockCurrentTarget();
                 // 不清屏：本句已点走的字由命中反馈收走，其余泡泡继续自然飞走
                 events.emit('answer:correct', { mode: 'build', phraseComplete: true });
-                // 判断是否为古诗且刚好完成了最后一句
-                const buildLines = state.get('buildLines') || [];
-                const buildLineIdx = state.get('buildLineIdx') || 0;
-                const isPoem = buildLines && buildLines.length > 0 && buildLines.some(l => l.tokens && l.tokens.length > 0);
-                if (isPoem && buildLineIdx >= buildLines.length - 1) {
-                    // 古诗全句完成：延后若干毫秒后显示并朗读全诗
-                    const fullPoemText = buildLines.map(l => l.text || '').join('');
-                    // 简单去除首尾空白
-                    const trimmed = fullPoemText.replace(/^(\s*|\n)+|(\s*|\n)+$/g, '');
-                    // 调用游戏内的全诗显示与朗读接口
-                    if (game && typeof game.showFullPoem === 'function') {
-                        game.showFullPoem(trimmed);
-                    } else {
-                        // 兜底：直接设置目标文本并朗读
-                        const targetEl = utils.$('target-text');
-                        if (targetEl) {
-                            targetEl.textContent = trimmed;
-                            targetEl.dataset.plainText = trimmed;
-                            fitTargetText(targetEl);
-                        }
-                    }
-                    // 延后 1.2s 后换题，避免与上一句朗读重叠
-                    const g2 = App.get('game');
-                    const schedule = (g2 && typeof g2.runWhenActive === 'function')
-                        ? (fn, ms) => g2.runWhenActive(fn, ms)
-                        : (fn, ms) => setTimeout(fn, ms);
-                    schedule(() => {
-                        if (g2 && typeof g2.pickNewTarget === 'function') g2.pickNewTarget();
-                    }, 1200);
+
+                if (poemTarget) {
+                    // 古诗：最后一句完成后，直接整首显示 + 整首朗读；
+                    // 何时换下一首由 showFullPoem 根据朗读是否结束决定。
+                    const fullPoemText = lines.map(l => String(l.text || '').trim()).filter(Boolean).join('。') + '。';
+                    const runShow = () => {
+                        if (game && typeof game.showFullPoem === 'function') game.showFullPoem(fullPoemText);
+                    };
+                    if (game && typeof game.runWhenActive === 'function') game.runWhenActive(runShow, 500);
+                    else setTimeout(runShow, 500);
                 } else {
-                    // 常规换题流程
-                    const g2 = App.get('game');
-                    const schedule = (g2 && typeof g2.runWhenActive === 'function')
-                        ? (fn, ms) => g2.runWhenActive(fn, ms)
-                        : (fn, ms) => setTimeout(fn, ms);
-                    schedule(() => {
-                        if (g2 && typeof g2.pickNewTarget === 'function') g2.pickNewTarget();
-                    }, 1000);
+                    // 普通词语/成语/句子：朗读两遍，念完再换题
+                    const spoken = state.get('language') === 'en' ? chars.join(' ') : chars.join('');
+                    const schedule = (fn, ms) => (game && game.runWhenActive)
+                        ? game.runWhenActive(fn, ms) : setTimeout(fn, ms);
+                    let advancedNext = false;
+                    const finishAndNext = (delay) => {
+                        if (advancedNext) return;
+                        advancedNext = true;
+                        schedule(() => { if (game && game.pickNewTarget) game.pickNewTarget(); }, delay);
+                    };
+                    audio.speakTwice(spoken, lang(), Object.assign(
+                        state.get('language') === 'en' ? { kind: 'sentence' } : {},
+                        { onDone: () => finishAndNext(700) }
+                    ));
+                    // 兜底：TTS 不可用 / 没有触发 onend 时，按字数估算两遍朗读时长
+                    const units = state.get('language') === 'en'
+                        ? spoken.split(/\s+/).filter(Boolean).length
+                        : spoken.replace(/\s/g, '').length;
+                    finishAndNext(Math.min(20000, 1200 + units * (state.get('language') === 'en' ? 900 : 650)));
                 }
             } else {
                 // 继续下一个字：不额外朗读下一个字/提示，补发走随机延迟的成批补发

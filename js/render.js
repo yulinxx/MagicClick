@@ -36,16 +36,16 @@
             const chars = Array.from(String(text == null ? '' : text));
             const pinyins = String(pinyin == null ? '' : pinyin).trim().split(/\s+/).filter(Boolean);
             if (!chars.length) return '';
-            const charHTML = chars.map(c => `<span class="bubble-ruby-char">${esc(c)}</span>`).join('');
+            const charHTML = chars.map(c => `<span class="bubble-ruby-char">${esc(c)}</span>`).join(' ');
             if (!pinyins.length) {
-                return `<span class="bubble-ruby"><span class="bubble-ruby-chars">${charHTML}</span></span>`;
+                return `<span class="bubble-ruby">${charHTML}</span>`;
             }
+            // 单行模式：汉字和拼音在同一行，中间用空格分隔
             // 逐字拼音数量匹配时每个拼音独立一格，和上方汉字一一对应；
             // 否则整串拼音作为一行显示，不丢掉任何注音。
             const pinyinHTML = (pinyins.length === chars.length ? pinyins : [pinyins.join(' ')])
-                .map(p => `<span class="bubble-ruby-pinyin-item">${esc(p)}</span>`).join('');
-            return `<span class="bubble-ruby"><span class="bubble-ruby-chars">${charHTML}</span>`
-                + `<span class="bubble-ruby-pinyin">${pinyinHTML}</span></span>`;
+                .map(p => `<span class="bubble-ruby-pinyin-item">${esc(p)}</span>`).join(' ');
+            return `<span class="bubble-ruby">${charHTML} ${pinyinHTML}</span>`;
         };
 
         /**
