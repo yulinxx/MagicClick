@@ -269,10 +269,12 @@ test('英语发音：单词、常用词和口语全部有有效本地音频，�
     const utilsSource = fs.readFileSync(path.join(ROOT, 'js', 'utils-game.js'), 'utf-8');
     assert.ok(utilsSource.includes("? chars.join(' ') : chars.join('')"));
     const viteSource = fs.readFileSync(path.join(ROOT, 'vite.config.ts'), 'utf-8');
-    assert.ok(viteSource.includes('WORD_AUDIO_DIR'));
-    assert.ok(viteSource.includes('SENTENCE_AUDIO_DIR'));
-    assert.ok(viteSource.includes('cpSync(WORD_AUDIO_DIR, DIST_WORD_AUDIO_DIR'));
-    assert.ok(viteSource.includes('cpSync(SENTENCE_AUDIO_DIR, DIST_SENTENCE_AUDIO_DIR'));
+    // 发音目录整体随构建复制；目标目录必须取实际 outDir（否则 --outDir 时音频/图标会漏拷）
+    assert.ok(viteSource.includes('AUDIO_DIR'));
+    assert.ok(viteSource.includes('config.build.outDir'));
+    assert.ok(viteSource.includes("path.join(outDir, 'assets', 'audio')"));
+    assert.ok(viteSource.includes("path.join(outDir, 'data')"));
+    assert.ok(viteSource.includes("path.join(outDir, 'assets', 'twemoji')"));
 });
 
 test('动态泡泡：竖屏垂直、横屏水平，且皮肤动画不能覆盖上升方向', () => {
@@ -294,7 +296,7 @@ test('动态泡泡：竖屏垂直、横屏水平，且皮肤动画不能覆盖�
     assert.match(css, /\.flying-item\.flow-up\.creature-swim[\s\S]*?animation-name:\s*flyUp/);
 });
 
-test('英文口语三种呈现方式共用字号；中文泡泡拼音另起一行；成批出生分车道', () => {
+test('英文口语三种呈现方式共用字号；中文泡泡汉字与拼音同行；成批出生分车道', () => {
     const css = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf-8');
     const renderSource = fs.readFileSync(path.join(ROOT, 'js', 'render.js'), 'utf-8');
     const spawnSource = fs.readFileSync(path.join(ROOT, 'js', 'spawn.js'), 'utf-8');
@@ -304,9 +306,9 @@ test('英文口语三种呈现方式共用字号；中文泡泡拼音另起一�
     assert.match(css, /\.flying-label\.phrase-single-char\.phrase-word-en[\s\S]*?--phrase-token-font:\s*var\(--word-token-font\)/);
     assert.match(css, /#static-layer\.order-en \.static-token:not\(\.in-slot\)[\s\S]*?var\(--word-token-font\)/);
     assert.ok(staticSource.includes("_layer.classList.toggle('order-en', english)"));
-    // 中文词泡泡：汉字横排一行、拼音下一行，不再按 <ruby> 竖着摞
+    // 中文词泡泡：汉字与拼音都在同一标签里（单行紧凑），不再按 <ruby> 竖着摞
     assert.ok(renderSource.includes('exports.makeBubbleRuby'));
-    assert.match(renderSource, /bubble-ruby-chars[\s\S]*?bubble-ruby-pinyin/);
+    assert.match(renderSource, /bubble-ruby-char[\s\S]*?bubble-ruby-pinyin-item/);
     assert.ok(!renderSource.includes('return exports.makeRuby(displayText || item.text, item.pinyin)'));
     // 同一批补发先分好互不相同的车道，避免多个泡泡从同一位置叠出来
     assert.match(spawnSource, /function pickDistinctLaneYs\(/);
