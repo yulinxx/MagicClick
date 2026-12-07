@@ -1634,6 +1634,16 @@ input:checked + .switch-slider:before {
     margin: 20px 0;
 }
 
+/* 结算星级：由 game.js 创建，样式集中在这里，避免 JS 内联 cssText */
+.end-stars {
+    font-size: 2rem;
+    letter-spacing: 0.18em;
+    line-height: 1;
+    color: var(--sun-deep);
+    text-align: center;
+    margin: 2px 0 8px;
+}
+
 .stat-item {
     display: flex;
     flex-direction: column;
@@ -3105,13 +3115,21 @@ input:checked + .switch-slider:before {
     .static-order-panel.short-screen .static-slot { min-height: 44px; }
     .mode-hint { display: none; }
     #level-switch {
-        width: 42px;
+        width: auto;
         height: 38px;
         min-width: 0;
-        padding: 4px !important;
+        padding: 3px !important;
         font-size: 0.78rem !important;
         bottom: 6px !important;
     }
+    #level-switch button {
+        padding: 5px 8px !important;
+        font-size: 0.8rem !important;
+        max-width: none;
+        overflow: visible;
+    }
+    /* 短横屏空间有限：隐藏当前档位，保留「🎚️ 级数」，仍然一眼能看出是级别入口 */
+    #level-switch .level-current-label { display: none; }
     #order-style-switch {
         bottom: 48px !important;
         padding: 2px !important;
@@ -3802,9 +3820,14 @@ body { min-height: 100dvh; }
     .math-lab .ml-num-btn { font-size: 1rem; padding: 9px 2px; }
 }
 
-/* 底部两个游戏内开关：级数 / 玩法，并排同一行。
-   两个旧开关各自带 fixed + 媒体查询里的 !important，这里统一收进一个 fixed 容器，
-   内部改用 relative，避免互相压在对方上面。 */
+/* 游戏内底部只保留「动态/静态」与「级数」两个入口：
+   长条模式提示、呈现方式浮钮、旧玩法/速度面板全部下线，避免底部堆一排大按钮。 */
+#mode-hint,
+#order-style-switch {
+    display: none !important;
+}
+
+/* 底部游戏内开关容器：级数靠右。 */
 #game-switches {
     position: fixed;
     right: calc(env(safe-area-inset-right, 0px) + 10px);
@@ -3865,113 +3888,52 @@ body { min-height: 100dvh; }
     --phrase-token-bottom: -24px;
 }
 
-/* ====== 底部模式/速度按钮区（横屏/竖屏共用，文字大小通过 --word-token-font 统一） ====== */
+/* ====== 底部动态/静态切换（左侧）与级数（右侧）同一行 ====== */
 .mode-speed-bar {
     position: absolute;
-    bottom: 16px;
-    left: 0;
-    right: 0;
-    display: flex;
-    justify-content: space-between;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+    left: calc(env(safe-area-inset-left, 0px) + 10px);
+    right: auto;
+    display: inline-flex;
+    justify-content: flex-start;
     align-items: center;
-    padding: 0 12px;
-    gap: 8px;
-    z-index: 80;
+    padding: 0;
+    gap: 6px;
+    z-index: 171;
 }
 .mode-speed-bar .btn {
-    flex: 1;
-    min-width: 80px;
-    padding: 6px 12px;
-    border-radius: 20px;
-    background: rgba(255, 255, 255, 0.9);
-    border: 2px solid #FFE6A6;
-    font-size: calc(var(--word-token-font) * var(--font-scale, 1) * var(--bubble-text-scale, 1));
+    flex: 0 0 auto;
+    min-width: 0;
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 2px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 6px 16px rgba(140, 110, 85, 0.18);
+    font-size: calc(0.95rem * var(--font-scale, 1));
     color: var(--ink, #4B3B33);
     font-weight: 800;
+    line-height: 1.1;
     cursor: pointer;
-    transition: background 0.15s, transform 0.12s;
+    transition: background 0.15s, transform 0.12s, color 0.15s;
     white-space: nowrap;
 }
 .mode-speed-bar .btn:hover { background: #FFF8EF; }
 .mode-speed-bar .btn:active { transform: scale(0.97); }
-.mode-speed-bar .btn.selected { background: #FFFCF1; border-color: #7ADFD2; }
+.mode-speed-bar .btn.selected {
+    background: linear-gradient(135deg, #7ED8C3, #63CDBE);
+    border-color: #fff;
+    color: #fff;
+}
 .mode-speed-bar .btn .label { display: block; margin-bottom: 2px; font-size: 0.85em; }
 .mode-speed-bar .btn .value { display: block; font-size: 0.7em; color: #666; }
-/* 模式面板：动态/静态选择 */
-#mode-panel {
-    position: absolute;
-    bottom: 48px;
-    left: 50%;
-    transform: translateX(-50%) translateY(8px);
-    z-index: 90;
-    min-width: 160px;
-    padding: 8px 12px;
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.98);
-    border: 2px solid #7ADFD2;
-    box-shadow: 0 8px 20px rgba(140, 110, 85, 0.2);
-    font-size: calc(var(--word-token-font) * var(--font-scale, 1));
-    backdrop-filter: blur(4px);
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
+/* 窄屏：两个切换按钮再紧凑一点，并隐藏级数的当前档位，保留「🎚️ 级数」 */
+@media (max-width: 380px) {
+    .mode-speed-bar .btn {
+        padding: 6px 11px;
+        font-size: calc(0.86rem * var(--font-scale, 1));
+    }
+    #level-switch .level-current-label { display: none; }
 }
-#mode-panel.show { display: flex; }
-#mode-panel .mode-option {
-    width: 100%;
-    padding: 6px 12px;
-    border-radius: 8px;
-    background: transparent;
-    border: none;
-    font-size: calc(var(--word-token-font) * var(--font-scale, 1));
-    color: var(--ink, #4B3B33);
-    font-weight: 700;
-    cursor: pointer;
-    text-align: center;
-    white-space: nowrap;
-    transition: background 0.15s;
-}
-#mode-panel .mode-option:hover,
-#mode-panel .mode-option.selected { background: #FFFCF1; }
-/* 速度面板：等级选择 */
-#speed-panel {
-    position: absolute;
-    bottom: 48px;
-    left: 50%;
-    transform: translateX(-50%) translateY(8px);
-    z-index: 90;
-    min-width: 160px;
-    padding: 8px 12px;
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.98);
-    border: 2px solid #7ADFD2;
-    box-shadow: 0 8px 20px rgba(140, 110, 85, 0.2);
-    font-size: calc(var(--word-token-font) * var(--font-scale, 1));
-    backdrop-filter: blur(4px);
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-}
-#speed-panel.show { display: flex; }
-#speed-panel .speed-option {
-    width: 100%;
-    padding: 6px 12px;
-    border-radius: 8px;
-    background: transparent;
-    border: none;
-    font-size: calc(var(--word-token-font) * var(--font-scale, 1));
-    color: var(--ink, #4B3B33);
-    font-weight: 700;
-    cursor: pointer;
-    text-align: center;
-    white-space: nowrap;
-    transition: background 0.15s;
-}
-#speed-panel .speed-option:hover,
-#speed-panel .speed-option.selected { background: #FFFCF1; }
-
 
 /* 英语日常口语完全答对后：中文意思提示，单独一行 */
 .sentence-zh-break { display: block; width: 100%; }
@@ -3988,7 +3950,26 @@ body { min-height: 100dvh; }
 
 /* 进度条（单个字也显示） */
 .game-progress {
-    display: inline-block; width: 48px; height: 6px; border-radius: 999px;
-    background: rgba(0,0,0,.12); overflow: hidden; vertical-align: middle; margin-left: 6px;
+    display: inline-block; width: 56px; height: 10px; border-radius: 999px;
+    background: rgba(255,255,255,.9); border: 2px solid #FFE6A6;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,.16); overflow: hidden; vertical-align: middle; margin-left: 6px;
+    flex-shrink: 0;   /* 顶栏再窄也不能把进度条挤成 0 宽 */
+    min-width: 32px;
 }
-.game-progress-fill { display: block; height: 100%; width: 0%; background: linear-gradient(90deg,#4CAF50,#8BC34A); transition: width .2s; }
+.game-progress-fill { display: block; height: 100%; width: 0%; border-radius: inherit; background: linear-gradient(90deg,#4CAF50,#8BC34A); transition: width .25s ease; }
+
+/* 窄屏顶栏：给进度条留出空间，长词/大字号下也不越界 */
+@media (max-width: 430px) {
+    .game-header { padding: 8px 10px; gap: 6px; }
+    .game-header .back-btn.small-back { padding: 7px 9px; font-size: .85rem; }
+    .game-header .settings-btn { width: 44px; height: 44px; font-size: 1.35rem; }
+    .game-info { gap: 5px; }
+    .game-info .score-display { font-size: .92rem; padding: 4px 8px; border-width: 2px; }
+    .game-info .coin-display.small { padding: 4px 8px; font-size: .85rem; }
+    .game-progress { width: 34px; min-width: 24px; margin-left: 3px; }
+}
+@media (max-width: 350px) {
+    /* 极窄屏（如 320px）：金币在菜单里仍可见，游戏顶栏让位给分数和进度条 */
+    .game-header .coin-display.small { display: none; }
+    .game-progress { width: 30px; }
+}
