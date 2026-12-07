@@ -1,0 +1,71 @@
+{
+  "schema": "v1",
+  "language": "en",
+  "topic": "sentences",
+  "level": 10,
+  "label": "日常口语 · 初三",
+  "playType": "sentence",
+  "playMode": "static-order",
+  "items": [
+    {
+      "text": "As far as I am concerned the most important thing is to keep trying",
+      "zh": "在我看来最重要的是不断尝试",
+      "emoji": "🎯"
+    },
+    {
+      "text": "It was not until he lost his health that he realized its value",
+      "zh": "直到失去健康他才意识到它的价值",
+      "emoji": "❤️"
+    },
+    {
+      "text": "The government has taken measures to reduce air pollution",
+      "zh": "政府已采取措施减少空气污染",
+      "emoji": "🌤️"
+    },
+    {
+      "text": "Whatever difficulties we may face we should never give up hope",
+      "zh": "无论遇到什么困难都不应放弃希望",
+      "emoji": "🌟"
+    },
+    {
+      "text": "The film was so touching that many people could not hold back their tears",
+      "zh": "电影太感人许多人忍不住流泪",
+      "emoji": "🎬"
+    },
+    {
+      "text": "Compared with traditional classrooms online learning has both advantages and disadvantages",
+      "zh": "与传统课堂相比在线学习有利有弊",
+      "emoji": "💻"
+    },
+    {
+      "text": "Only by working together can we overcome the challenges ahead",
+      "zh": "只有合作才能克服前方的挑战",
+      "emoji": "🤝"
+    },
+    {
+      "text": "The scientist devoted all his life to finding a cure for the disease",
+      "zh": "科学家毕生致力于寻找治疗方法",
+      "emoji": "🔬"
+    },
+    {
+      "text": "We are supposed to make full use of every opportunity to improve ourselves",
+      "zh": "我们应充分利用每个机会提升自己",
+      "emoji": "📈"
+    },
+    {
+      "text": "No matter how busy you are you should spare some time for reading",
+      "zh": "无论多忙都应抽时间阅读",
+      "emoji": "📖"
+    },
+    {
+      "text": "It is universally acknowledged that education plays a key role in personal development",
+      "zh": "众所周知教育在个人发展中起关键作用",
+      "emoji": "🎓"
+    },
+    {
+      "text": "The experience taught me that failure is the mother of success",
+      "zh": "这段经历让我明白失败是成功之母",
+      "emoji": "🏆"
+    }
+  ]
+}

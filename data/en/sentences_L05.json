@@ -1,0 +1,71 @@
+{
+  "schema": "v1",
+  "language": "en",
+  "topic": "sentences",
+  "level": 5,
+  "label": "日常口语 · 四年级",
+  "playType": "sentence",
+  "playMode": "static-order",
+  "items": [
+    {
+      "text": "I usually get up at seven",
+      "zh": "我通常七点起床",
+      "emoji": "⏰"
+    },
+    {
+      "text": "My mother cooks breakfast for us",
+      "zh": "妈妈给我们做早餐",
+      "emoji": "🍳"
+    },
+    {
+      "text": "We have four classes in the morning",
+      "zh": "我们上午有四节课",
+      "emoji": "📚"
+    },
+    {
+      "text": "The library is next to the playground",
+      "zh": "图书馆在操场旁边",
+      "emoji": "🏫"
+    },
+    {
+      "text": "She is good at playing the piano",
+      "zh": "她钢琴弹得好",
+      "emoji": "🎹"
+    },
+    {
+      "text": "I would like a glass of milk",
+      "zh": "我想要一杯牛奶",
+      "emoji": "🥛"
+    },
+    {
+      "text": "They are going to the zoo tomorrow",
+      "zh": "他们明天去动物园",
+      "emoji": "🐼"
+    },
+    {
+      "text": "He does his homework after dinner",
+      "zh": "他晚饭后做作业",
+      "emoji": "📝"
+    },
+    {
+      "text": "The teacher asks us to read aloud",
+      "zh": "老师让我们大声朗读",
+      "emoji": "🗣️"
+    },
+    {
+      "text": "We should keep our classroom clean",
+      "zh": "我们要保持教室干净",
+      "emoji": "🧹"
+    },
+    {
+      "text": "I am looking for my English book",
+      "zh": "我在找英语书",
+      "emoji": "📖"
+    },
+    {
+      "text": "My favorite subject is science",
+      "zh": "我最喜欢科学",
+      "emoji": "🔬"
+    }
+  ]
+}

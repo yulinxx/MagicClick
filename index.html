@@ -11,7 +11,8 @@
 
     <title>趣味学习乐园 🎈</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎈</text></svg>">
-    <link rel="stylesheet" href="style.css?v=1796698710">
+    <link rel="stylesheet" href="style.css?v=20261207-settings">
+    <link rel="stylesheet" href="style-fairytale.css?v=20261207-fairytale">
 </head>
 <body>
     <!-- 背景装饰层（纯装饰，不拦截点击） -->
@@ -36,14 +37,14 @@
             <p class="subtitle">小朋友，我们一起来学知识吧！</p>
             <div class="main-menu">
                 <button id="btn-en" class="big-btn english-btn">
-                    <span class="btn-emoji">🇬🇧</span>
+                    <span class="btn-emoji">🔤</span>
                     <span class="btn-text">
                         <span class="btn-main">English 英语</span>
                         <span class="btn-pinyin">Yīngyǔ</span>
                     </span>
                 </button>
                 <button id="btn-zh" class="big-btn chinese-btn">
-                    <span class="btn-emoji">🇨🇳</span>
+                    <span class="btn-emoji">🏮</span>
                     <span class="btn-text">
                         <span class="btn-main">中文</span>
                         <span class="btn-pinyin">Zhōngwén</span>
@@ -115,109 +116,9 @@
         <div class="settings-content">
             <button class="settings-close-btn" id="btn-close-settings" type="button" aria-label="关闭设置">✕</button>
             <h3>⚙️ 游戏设置</h3>
-            <div class="setting-row">
-                <label>
-                    <span class="label-main">飞行物数量:</span>
-                    <span class="label-pinyin">Fēixíngwù Shùliàng</span>
-                    <span id="count-value">3</span>
-                </label>
-                <input type="range" id="count-slider" min="1" max="20" value="3">
-            </div>
-            <div class="setting-row">
-                <label>
-                    <span class="label-main">飞行速度:</span>
-                    <span class="label-pinyin">Fēixíng Sùdù</span>
-                    <span id="speed-value">中</span>
-                </label>
-                <input type="range" id="speed-slider" min="1" max="5" value="3">
-            </div>
-            <div class="setting-row">
-                <label>
-                    <span class="label-main">文字大小:</span>
-                    <span class="label-pinyin">Wénzì Dàxiǎo</span>
-                    <span id="font-value">大</span>
-                </label>
-                <input type="range" id="font-slider" min="6" max="14" value="9">
-            </div>
-            <div class="setting-row">
-                <label>
-                    <span class="label-main">飞行物大小:</span>
-                    <span class="label-pinyin">Fēixíngwù Dàxiǎo</span>
-                    <span id="emoji-value">很大</span>
-                </label>
-                <input type="range" id="emoji-slider" min="8" max="30" value="20">
-            </div>
-            <div class="setting-row">
-                <label>
-                    <span class="label-main">🔊 中文声音:</span>
-                    <span class="label-pinyin">Zhōngwén Shēngyīn</span>
-                </label>
-                <select id="voice-select" class="voice-select"></select>
-                <button type="button" id="voice-test-btn" class="voice-test-btn">
-                    <span class="btn-main">🔈 试听</span>
-                    <span class="btn-pinyin">Shìtīng</span>
-                </button>
-            </div>
-            <div class="setting-row">
-                <label>
-                    <span class="label-main">🔊 英文声音:</span>
-                    <span class="label-pinyin">Yīngwén Shēngyīn</span>
-                </label>
-                <select id="voice-en-select" class="voice-select"></select>
-                <button type="button" id="voice-en-test-btn" class="voice-test-btn">
-                    <span class="btn-main">🔈 试听</span>
-                    <span class="btn-pinyin">Shìtīng</span>
-                </button>
-            </div>
-            <p class="asset-credit" style="margin:2px 0 10px;font-size:12px;line-height:1.5;color:#8a8a8a;text-align:center">
-                英语单词、数字星期月份和日常口语优先播放本地发音；字母、中文及其它内容使用设备 / 浏览器语音。选项少时，可在系统设置中安装更多语音包后刷新。
-            </p>
-            <div class="setting-row setting-row-toggle" title="开启后，高等级题目也会一直显示文字，方便看读学习或听障儿童">
-                <label for="hint-toggle">
-                    <span class="label-main">📖 题面常显:</span>
-                    <span class="label-pinyin">Tímiàn Chángxiǎn</span>
-                </label>
-                <label class="mini-switch">
-                    <input type="checkbox" id="hint-toggle">
-                    <span class="mini-slider"></span>
-                </label>
-            </div>
-            <div class="setting-row" title="每局随机一种玩法；也可锁定为某一种。数学与拼句主题使用各自专用玩法">
-                <label for="variant-select">
-                    <span class="label-main">🎲 玩法:</span>
-                    <span class="label-pinyin">Wánfǎ</span>
-                </label>
-                <select id="variant-select" class="voice-select">
-                    <option value="random">🎲 每局随机</option>
-                    <option value="find">🔍 经典找一找</option>
-                    <option value="memory">🧠 记忆翻翻</option>
-                    <option value="odd">👀 火眼金睛</option>
-                    <option value="rush">⚡ 限时冲刺</option>
-                    <option value="off">🚫 仅经典玩法</option>
-                </select>
-            </div>
-            <div class="setting-row setting-row-toggle" title="学单词时，在泡泡里显示对应的中文释义">
-                <label for="word-zh-toggle">
-                    <span class="label-main">🈯 单词显示中文:</span>
-                    <span class="label-pinyin">Dāncí Xiǎnshì Zhōngwén</span>
-                </label>
-                <label class="mini-switch">
-                    <input type="checkbox" id="word-zh-toggle">
-                    <span class="mini-slider"></span>
-                </label>
-            </div>
-            <div class="setting-row setting-row-toggle" title="中文词条泡泡上是否显示拼音注音">
-                <label for="pinyin-toggle">
-                    <span class="label-main">🔤 显示拼音:</span>
-                    <span class="label-pinyin">Xiǎnshì Pīnyīn</span>
-                </label>
-                <label class="mini-switch">
-                    <input type="checkbox" id="pinyin-toggle">
-                    <span class="mini-slider"></span>
-                </label>
-            </div>
-            <p class="asset-credit" style="margin:2px 0 10px;font-size:12px;line-height:1.5;color:#8a8a8a;text-align:center">
-                图形素材来自 <a href="https://github.com/jdecked/twemoji" target="_blank" rel="noopener" style="color:#4aa3df">Twemoji</a>，许可 CC BY 4.0
+            <div id="settings-mount" class="settings-mount"></div>
+            <p class="asset-credit settings-credit">
+                图形素材来自 <a href="https://github.com/jdecked/twemoji" target="_blank" rel="noopener">Twemoji</a>，许可 CC BY 4.0
             </p>
             <button class="start-btn" id="btn-start-from-settings">
                 <span class="btn-main">🚀 开始游戏</span>
@@ -272,32 +173,9 @@
 
     <!-- 暂停界面（含实时设置） -->
     <div id="pause-screen" class="overlay hidden">
-        <div class="pause-content" style="min-width: 320px;">
+        <div class="pause-content pause-content--settings">
             <h2>⏸️ 游戏暂停</h2>
-            <div class="setting-row" style="width:100%;">
-                <label>飞行物数量: <span id="pause-count-value">3</span></label>
-                <input type="range" id="pause-count-slider" min="1" max="20" value="3" style="width:100%;">
-            </div>
-            <div class="setting-row" style="width:100%;">
-                <label>飞行速度: <span id="pause-speed-value">中</span></label>
-                <input type="range" id="pause-speed-slider" min="1" max="5" value="3" style="width:100%;">
-            </div>
-            <div class="setting-row" style="width:100%;">
-                <label>文字大小: <span id="pause-font-value">大</span></label>
-                <input type="range" id="pause-font-slider" min="6" max="14" value="9" style="width:100%;">
-            </div>
-            <div class="setting-row" style="width:100%;">
-                <label>飞行物大小: <span id="pause-emoji-value">很大</span></label>
-                <input type="range" id="pause-emoji-slider" min="8" max="30" value="20" style="width:100%;">
-            </div>
-            <div class="setting-row" style="width:100%;">
-                <label>🔊 中文声音:</label>
-                <select id="pause-voice-select" class="voice-select" style="width:100%;"></select>
-            </div>
-            <div class="setting-row" style="width:100%;">
-                <label>🔊 英文声音:</label>
-                <select id="pause-voice-en-select" class="voice-select" style="width:100%;"></select>
-            </div>
+            <div id="pause-settings-mount" class="settings-mount pause-settings"></div>
             <button class="big-btn" id="btn-resume-game">▶️ 继续游戏</button>
             <button class="big-btn" id="btn-start-in-pause">🔄 重开本关</button>
             <button class="big-btn red" id="btn-exit-game-2">🏠 返回菜单</button>

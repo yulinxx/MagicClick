@@ -1,0 +1,71 @@
+{
+  "schema": "v1",
+  "language": "en",
+  "topic": "sentences",
+  "level": 6,
+  "label": "日常口语 · 五年级",
+  "playType": "sentence",
+  "playMode": "static-order",
+  "items": [
+    {
+      "text": "I have learned English for three years",
+      "zh": "我学英语三年了",
+      "emoji": "📖"
+    },
+    {
+      "text": "There are many books on the shelf",
+      "zh": "书架上有很多书",
+      "emoji": "📚"
+    },
+    {
+      "text": "We should help our parents at home",
+      "zh": "我们在家要帮父母",
+      "emoji": "🏠"
+    },
+    {
+      "text": "The train will arrive in ten minutes",
+      "zh": "火车十分钟后到",
+      "emoji": "🚂"
+    },
+    {
+      "text": "She wants to be a doctor when she grows up",
+      "zh": "她长大后想当医生",
+      "emoji": "👩‍⚕️"
+    },
+    {
+      "text": "If it rains tomorrow we will stay at home",
+      "zh": "如果明天下雨我们就待在家",
+      "emoji": "🌧️"
+    },
+    {
+      "text": "My brother is taller than me",
+      "zh": "我哥哥比我高",
+      "emoji": "📏"
+    },
+    {
+      "text": "I think this book is very interesting",
+      "zh": "我觉得这本书很有趣",
+      "emoji": "📖"
+    },
+    {
+      "text": "We visited the museum last weekend",
+      "zh": "上周末我们参观了博物馆",
+      "emoji": "🏛️"
+    },
+    {
+      "text": "He was late because the bus was slow",
+      "zh": "他迟到了因为公交车慢",
+      "emoji": "🚌"
+    },
+    {
+      "text": "Please tell me how to get to the station",
+      "zh": "请告诉我怎么去车站",
+      "emoji": "🚉"
+    },
+    {
+      "text": "I am excited about the school trip",
+      "zh": "我对学校旅行很兴奋",
+      "emoji": "🚌"
+    }
+  ]
+}

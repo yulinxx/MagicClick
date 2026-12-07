@@ -1,0 +1,190 @@
+{
+  "schema": "v1",
+  "language": "en",
+  "topic": "words",
+  "level": 10,
+  "label": "学单词 · 初三",
+  "playType": "word",
+  "items": [
+    {
+      "text": "absolute",
+      "zh": "绝对的",
+      "emoji": "💯"
+    },
+    {
+      "text": "accurate",
+      "zh": "准确的",
+      "emoji": "🎯"
+    },
+    {
+      "text": "actual",
+      "zh": "实际的",
+      "emoji": "✔️"
+    },
+    {
+      "text": "ancient",
+      "zh": "古代的",
+      "emoji": "🏛️"
+    },
+    {
+      "text": "appropriate",
+      "zh": "适当的",
+      "emoji": "👍"
+    },
+    {
+      "text": "available",
+      "zh": "可获得的",
+      "emoji": "📦"
+    },
+    {
+      "text": "basic",
+      "zh": "基本的",
+      "emoji": "🔹"
+    },
+    {
+      "text": "complex",
+      "zh": "复杂的",
+      "emoji": "🧩"
+    },
+    {
+      "text": "confident",
+      "zh": "自信的",
+      "emoji": "💪"
+    },
+    {
+      "text": "convenient",
+      "zh": "方便的",
+      "emoji": "🚀"
+    },
+    {
+      "text": "creative",
+      "zh": "有创造力的",
+      "emoji": "🎨"
+    },
+    {
+      "text": "cultural",
+      "zh": "文化的",
+      "emoji": "🏮"
+    },
+    {
+      "text": "difficult",
+      "zh": "困难的",
+      "emoji": "⛰️"
+    },
+    {
+      "text": "effective",
+      "zh": "有效的",
+      "emoji": "✅"
+    },
+    {
+      "text": "efficient",
+      "zh": "高效的",
+      "emoji": "⚡"
+    },
+    {
+      "text": "essential",
+      "zh": "必要的",
+      "emoji": "🔑"
+    },
+    {
+      "text": "familiar",
+      "zh": "熟悉的",
+      "emoji": "🏠"
+    },
+    {
+      "text": "foreign",
+      "zh": "外国的",
+      "emoji": "🌍"
+    },
+    {
+      "text": "frequent",
+      "zh": "频繁的",
+      "emoji": "🔁"
+    },
+    {
+      "text": "independent",
+      "zh": "独立的",
+      "emoji": "🕊️"
+    },
+    {
+      "text": "intelligent",
+      "zh": "聪明的",
+      "emoji": "🧠"
+    },
+    {
+      "text": "natural",
+      "zh": "自然的",
+      "emoji": "🌿"
+    },
+    {
+      "text": "necessary",
+      "zh": "必要的",
+      "emoji": "📌"
+    },
+    {
+      "text": "obvious",
+      "zh": "明显的",
+      "emoji": "👀"
+    },
+    {
+      "text": "personal",
+      "zh": "个人的",
+      "emoji": "👤"
+    },
+    {
+      "text": "popular",
+      "zh": "受欢迎的",
+      "emoji": "⭐"
+    },
+    {
+      "text": "practical",
+      "zh": "实用的",
+      "emoji": "🛠️"
+    },
+    {
+      "text": "professional",
+      "zh": "专业的",
+      "emoji": "👔"
+    },
+    {
+      "text": "serious",
+      "zh": "严重的",
+      "emoji": "⚠️"
+    },
+    {
+      "text": "similar",
+      "zh": "相似的",
+      "emoji": "🔁"
+    },
+    {
+      "text": "special",
+      "zh": "特别的",
+      "emoji": "🎁"
+    },
+    {
+      "text": "successful",
+      "zh": "成功的",
+      "emoji": "🏆"
+    },
+    {
+      "text": "traditional",
+      "zh": "传统的",
+      "emoji": "🏮"
+    },
+    {
+      "text": "useful",
+      "zh": "有用的",
+      "emoji": "🛠️"
+    },
+    {
+      "text": "valuable",
+      "zh": "宝贵的",
+      "emoji": "💎"
+    },
+    {
+      "text": "wonderful",
+      "zh": "精彩的",
+      "emoji": "🌟"
+    }
+  ]
+}

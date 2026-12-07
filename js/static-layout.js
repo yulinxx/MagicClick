@@ -54,8 +54,8 @@
 
         /** 统一读取泡泡文字倍率（CSS :root 的 --bubble-text-scale），供布局估算使用 */
         function bubbleTextScale() {
-            const raw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bubble-text-scale'));
-            return isFinite(raw) && raw > 0 ? raw : 1;
+            const metrics = App.get('bubbleMetrics');
+            return metrics ? metrics.textScale() : 1;
         }
 
         function isVisible(el) {
@@ -125,16 +125,16 @@
             return Math.min(1, Math.max(0.6, availW / estimate));
         }
 
-        /** 统一档位表来自 spawn.js（x2 → 1.8 → 1.6 → 1.4），不要在布局里散落魔法数 */
+        /** 统一档位表来自 bubble-metrics（x2 → 1.8 → 1.6 → 1.4），不要在布局里散落魔法数 */
         function textTiers() {
-            const spawn = App.get('spawn');
-            const tiers = spawn && spawn.BUBBLE_TEXT_TIERS;
+            const metrics = App.get('bubbleMetrics');
+            const tiers = metrics && metrics.TEXT_TIERS;
             return Array.isArray(tiers) && tiers.length ? tiers : [2, 1.8, 1.6, 1.4];
         }
 
         function minTouchTarget() {
-            const spawn = App.get('spawn');
-            return (spawn && spawn.MIN_TOUCH_TARGET) || 44;
+            const metrics = App.get('bubbleMetrics');
+            return (metrics && metrics.MIN_TOUCH_TARGET) || 44;
         }
 
         function isShortViewport() {

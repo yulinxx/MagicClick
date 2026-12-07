@@ -1,0 +1,190 @@
+{
+  "schema": "v1",
+  "language": "en",
+  "topic": "words",
+  "level": 8,
+  "label": "学单词 · 初一",
+  "playType": "word",
+  "items": [
+    {
+      "text": "ability",
+      "zh": "能力",
+      "emoji": "💪"
+    },
+    {
+      "text": "activity",
+      "zh": "活动",
+      "emoji": "🏃"
+    },
+    {
+      "text": "advice",
+      "zh": "建议",
+      "emoji": "💡"
+    },
+    {
+      "text": "agreement",
+      "zh": "协议",
+      "emoji": "🤝"
+    },
+    {
+      "text": "attention",
+      "zh": "注意力",
+      "emoji": "👀"
+    },
+    {
+      "text": "audience",
+      "zh": "观众",
+      "emoji": "👥"
+    },
+    {
+      "text": "balance",
+      "zh": "平衡",
+      "emoji": "⚖️"
+    },
+    {
+      "text": "behavior",
+      "zh": "行为",
+      "emoji": "🙂"
+    },
+    {
+      "text": "benefit",
+      "zh": "好处",
+      "emoji": "🎁"
+    },
+    {
+      "text": "challenge",
+      "zh": "挑战",
+      "emoji": "🧗"
+    },
+    {
+      "text": "choice",
+      "zh": "选择",
+      "emoji": "✅"
+    },
+    {
+      "text": "community",
+      "zh": "社区",
+      "emoji": "🏘️"
+    },
+    {
+      "text": "communication",
+      "zh": "交流",
+      "emoji": "💬"
+    },
+    {
+      "text": "competition",
+      "zh": "竞赛",
+      "emoji": "🏆"
+    },
+    {
+      "text": "confidence",
+      "zh": "信心",
+      "emoji": "💪"
+    },
+    {
+      "text": "culture",
+      "zh": "文化",
+      "emoji": "🏮"
+    },
+    {
+      "text": "decision",
+      "zh": "决定",
+      "emoji": "🎯"
+    },
+    {
+      "text": "development",
+      "zh": "发展",
+      "emoji": "📈"
+    },
+    {
+      "text": "difference",
+      "zh": "差异",
+      "emoji": "↔️"
+    },
+    {
+      "text": "education",
+      "zh": "教育",
+      "emoji": "🎓"
+    },
+    {
+      "text": "effort",
+      "zh": "努力",
+      "emoji": "💪"
+    },
+    {
+      "text": "energy",
+      "zh": "能量",
+      "emoji": "⚡"
+    },
+    {
+      "text": "environment",
+      "zh": "环境",
+      "emoji": "🌍"
+    },
+    {
+      "text": "experience",
+      "zh": "经验",
+      "emoji": "🧠"
+    },
+    {
+      "text": "experiment",
+      "zh": "实验",
+      "emoji": "🧪"
+    },
+    {
+      "text": "future",
+      "zh": "未来",
+      "emoji": "🔮"
+    },
+    {
+      "text": "health",
+      "zh": "健康",
+      "emoji": "❤️"
+    },
+    {
+      "text": "information",
+      "zh": "信息",
+      "emoji": "ℹ️"
+    },
+    {
+      "text": "interest",
+      "zh": "兴趣",
+      "emoji": "🌟"
+    },
+    {
+      "text": "knowledge",
+      "zh": "知识",
+      "emoji": "📚"
+    },
+    {
+      "text": "memory",
+      "zh": "记忆",
+      "emoji": "🧠"
+    },
+    {
+      "text": "message",
+      "zh": "消息",
+      "emoji": "💬"
+    },
+    {
+      "text": "opinion",
+      "zh": "观点",
+      "emoji": "💭"
+    },
+    {
+      "text": "problem",
+      "zh": "问题",
+      "emoji": "❓"
+    },
+    {
+      "text": "progress",
+      "zh": "进步",
+      "emoji": "📈"
+    },
+    {
+      "text": "purpose",
+      "zh": "目的",
+      "emoji": "🎯"
+    }
+  ]
+}

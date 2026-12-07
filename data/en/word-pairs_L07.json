@@ -1,0 +1,212 @@
+{
+  "schema": "v1",
+  "language": "en",
+  "topic": "word-pairs",
+  "level": 7,
+  "label": "Word Combining · 六年级",
+  "playType": "word-pair",
+  "items": [
+    {
+      "text": "raincoat",
+      "left": "rain",
+      "right": "coat",
+      "emoji": "🌧️",
+      "difficulty": 2,
+      "blockedRight": [
+        "boot",
+        "bow",
+        "drop",
+        "fall",
+        "storm",
+        "water"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "rainfall",
+      "left": "rain",
+      "right": "fall",
+      "emoji": "🌧️",
+      "difficulty": 2,
+      "blockedRight": [
+        "boot",
+        "bow",
+        "coat",
+        "drop",
+        "storm",
+        "water"
+      ],
+      "blockedLeft": [
+        "snow",
+        "water"
+      ]
+    },
+    {
+      "text": "shipyard",
+      "left": "ship",
+      "right": "yard",
+      "emoji": "🚢",
+      "difficulty": 2,
+      "blockedRight": [
+        "wreck"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "snowfall",
+      "left": "snow",
+      "right": "fall",
+      "emoji": "🌨️",
+      "difficulty": 2,
+      "blockedRight": [
+        "ball",
+        "board",
+        "flake",
+        "man",
+        "storm",
+        "suit"
+      ],
+      "blockedLeft": [
+        "rain",
+        "water"
+      ]
+    },
+    {
+      "text": "snowsuit",
+      "left": "snow",
+      "right": "suit",
+      "emoji": "🧣",
+      "difficulty": 2,
+      "blockedRight": [
+        "ball",
+        "board",
+        "fall",
+        "flake",
+        "man",
+        "storm"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "windmill",
+      "left": "wind",
+      "right": "mill",
+      "emoji": "🌬️",
+      "difficulty": 2,
+      "blockedRight": [
+        "screen"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "blueberry",
+      "left": "blue",
+      "right": "berry",
+      "emoji": "🫐",
+      "difficulty": 2,
+      "blockedRight": [
+        "bird"
+      ],
+      "blockedLeft": [
+        "black",
+        "rasp",
+        "straw"
+      ]
+    },
+    {
+      "text": "bookstore",
+      "left": "book",
+      "right": "store",
+      "emoji": "📚",
+      "difficulty": 2,
+      "blockedRight": [
+        "case",
+        "keeper",
+        "mark",
+        "shelf"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "fireplace",
+      "left": "fire",
+      "right": "place",
+      "emoji": "🔥",
+      "difficulty": 2,
+      "blockedRight": [
+        "engine",
+        "fly",
+        "man",
+        "truck",
+        "work"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "firetruck",
+      "left": "fire",
+      "right": "truck",
+      "emoji": "🚒",
+      "difficulty": 2,
+      "blockedRight": [
+        "engine",
+        "fly",
+        "man",
+        "place",
+        "work"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "headphone",
+      "left": "head",
+      "right": "phone",
+      "emoji": "🎧",
+      "difficulty": 2,
+      "blockedRight": [
+        "ache"
+      ],
+      "blockedLeft": [
+        "ear",
+        "smart",
+        "tele"
+      ]
+    },
+    {
+      "text": "milkshake",
+      "left": "milk",
+      "right": "shake",
+      "emoji": "🥤",
+      "difficulty": 2,
+      "blockedRight": [],
+      "blockedLeft": []
+    },
+    {
+      "text": "pineapple",
+      "left": "pine",
+      "right": "apple",
+      "emoji": "🍍",
+      "difficulty": 2,
+      "blockedRight": [],
+      "blockedLeft": []
+    },
+    {
+      "text": "rainstorm",
+      "left": "rain",
+      "right": "storm",
+      "emoji": "⛈️",
+      "difficulty": 2,
+      "blockedRight": [
+        "boot",
+        "bow",
+        "coat",
+        "drop",
+        "fall",
+        "water"
+      ],
+      "blockedLeft": [
+        "snow"
+      ]
+    }
+  ]
+}

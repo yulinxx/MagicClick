@@ -96,33 +96,19 @@
             mathDaily: { type: 'object', default: {} }
         };
 
-        /** 设置项取值范围 — 与 index.html 滑块 min/max 保持一致，供档位文案统一换算 */
-        const SETTING_RANGES = {
-            itemCount: { min: 1, max: 20 },
-            speedLevel: { min: 1, max: 5 },
-            fontScaleValue: { min: 6, max: 14 },
-            emojiScaleValue: { min: 8, max: 30 }
-        };
+        // 设置项描述（范围 / 档位文案）集中在 settings-schema.js：
+        // 面板渲染与持久化换算共用同一份定义。
+        const settingsSchema = App.get('settingsSchema');
 
         // 飞行物大小从旧刻度 7~14 迁到新刻度 8~30；只允许迁移一次，避免每次 loadPrefs 重复翻倍
         const EMOJI_SCALE_MIGRATION_KEY = 'funnytype_emoji_scale_v2';
 
-        const SCALE_LABELS = ['极小', '小', '中', '大', '很大', '巨大'];
-        const SPEED_LABELS = ['很慢', '慢', '中', '快', '很快'];
-
         /** 统一的设置项档位文案 — 主菜单面板与暂停面板共用，避免同一数值显示不同档位 */
         exports.getSettingLabel = function (key, value) {
-            const v = Number(value);
-            if (!isFinite(v)) return String(value);
-            if (key === 'speedLevel') {
-                return SPEED_LABELS[Math.max(0, Math.min(4, Math.round(v) - 1))];
+            if (settingsSchema && typeof settingsSchema.getLabel === 'function') {
+                return settingsSchema.getLabel(key, value);
             }
-            const range = SETTING_RANGES[key];
-            if (!range) return String(value);
-            if (key === 'itemCount') return String(v);
-            const idx = Math.max(0, Math.min(5,
-                Math.round((v - range.min) / (range.max - range.min) * 5)));
-            return SCALE_LABELS[idx];
+            return String(value);
         };
 
         // 私有单例状态 — 必须用 freshState() 取 default 值，

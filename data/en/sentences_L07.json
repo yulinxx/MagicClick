@@ -1,0 +1,71 @@
+{
+  "schema": "v1",
+  "language": "en",
+  "topic": "sentences",
+  "level": 7,
+  "label": "日常口语 · 六年级",
+  "playType": "sentence",
+  "playMode": "static-order",
+  "items": [
+    {
+      "text": "Learning a new language takes time and practice",
+      "zh": "学一门新语言需要时间和练习",
+      "emoji": "💬"
+    },
+    {
+      "text": "My hometown has changed a lot in recent years",
+      "zh": "我的家乡近年变化很大",
+      "emoji": "🏘️"
+    },
+    {
+      "text": "We should protect the environment for future generations",
+      "zh": "我们应为后代保护环境",
+      "emoji": "🌍"
+    },
+    {
+      "text": "The students are discussing the problem in groups",
+      "zh": "学生们在分组讨论问题",
+      "emoji": "💬"
+    },
+    {
+      "text": "I was doing my homework when the phone rang",
+      "zh": "电话响时我在做作业",
+      "emoji": "📞"
+    },
+    {
+      "text": "She has already finished reading the novel",
+      "zh": "她已经读完那本小说",
+      "emoji": "📖"
+    },
+    {
+      "text": "If you work hard you will make progress",
+      "zh": "努力就会进步",
+      "emoji": "📈"
+    },
+    {
+      "text": "The Great Wall is one of the wonders of the world",
+      "zh": "长城是世界奇迹之一",
+      "emoji": "🧱"
+    },
+    {
+      "text": "We are supposed to hand in our reports on Friday",
+      "zh": "我们周五要交报告",
+      "emoji": "📝"
+    },
+    {
+      "text": "He did not go to bed until he finished the book",
+      "zh": "他直到看完书才睡",
+      "emoji": "📖"
+    },
+    {
+      "text": "Could you tell me where the nearest bank is",
+      "zh": "你能告诉我最近的银行在哪吗",
+      "emoji": "🏦"
+    },
+    {
+      "text": "I prefer reading books to watching television",
+      "zh": "我更喜欢读书而不是看电视",
+      "emoji": "📚"
+    }
+  ]
+}

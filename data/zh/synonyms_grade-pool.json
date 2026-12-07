@@ -2,8 +2,10 @@
   "schema": "v1",
   "language": "zh",
   "topic": "synonyms",
-  "label": "学同义词 · 年级词池",
+  "label": "学同义词 · 年级词库",
   "playType": "pair",
+  "mode": "synonym",
+  "pairMode": "synonym",
   "items": [
     {
       "left": "大",
@@ -34,25 +36,18 @@
       "emoji": "😍"
     },
     {
-      "left": "快",
-      "leftPinyin": "kuài",
-      "right": "速",
-      "rightPinyin": "sù",
-      "emoji": "⚡"
+      "left": "爱",
+      "leftPinyin": "ài",
+      "right": "喜",
+      "rightPinyin": "xǐ",
+      "emoji": "❤️"
     },
     {
-      "left": "走",
-      "leftPinyin": "zǒu",
-      "right": "行",
-      "rightPinyin": "xíng",
-      "emoji": "🚶"
-    },
-    {
-      "left": "看",
-      "leftPinyin": "kàn",
-      "right": "望",
-      "rightPinyin": "wàng",
-      "emoji": "👀"
+      "left": "学",
+      "leftPinyin": "xué",
+      "right": "习",
+      "rightPinyin": "xí",
+      "emoji": "📚"
     },
     {
       "left": "说",
@@ -76,263 +71,18 @@
       "emoji": "🥤"
     },
     {
-      "left": "学",
-      "leftPinyin": "xué",
-      "right": "习",
-      "rightPinyin": "xí",
-      "emoji": "📚"
-    },
-    {
-      "left": "做",
-      "leftPinyin": "zuò",
-      "right": "干",
-      "rightPinyin": "gān",
-      "emoji": "🛠️"
-    },
-    {
-      "left": "买",
-      "leftPinyin": "mǎi",
-      "right": "购",
-      "rightPinyin": "gòu",
-      "emoji": "💰"
-    },
-    {
-      "left": "卖",
-      "leftPinyin": "mài",
-      "right": "售",
-      "rightPinyin": "shòu",
-      "emoji": "🛍️"
-    },
-    {
-      "left": "住",
-      "leftPinyin": "zhù",
-      "right": "居",
-      "rightPinyin": "jū",
-      "emoji": "🏠"
-    },
-    {
-      "left": "爱",
-      "leftPinyin": "ài",
-      "right": "喜",
-      "rightPinyin": "xǐ",
-      "emoji": "❤️"
-    },
-    {
-      "left": "怕",
-      "leftPinyin": "pà",
-      "right": "惧",
-      "rightPinyin": "jù",
-      "emoji": "😱"
-    },
-    {
-      "left": "选",
-      "leftPinyin": "xuǎn",
-      "right": "择",
-      "rightPinyin": "zé",
-      "emoji": "✅"
-    },
-    {
-      "left": "送",
-      "leftPinyin": "sòng",
-      "right": "赠",
-      "rightPinyin": "zèng",
-      "emoji": "🎁"
-    },
-    {
-      "left": "帮",
-      "leftPinyin": "bāng",
-      "right": "助",
-      "rightPinyin": "zhù",
-      "emoji": "🤝"
-    },
-    {
-      "left": "高兴",
-      "leftPinyin": "gāo xìng",
-      "right": "快乐",
-      "rightPinyin": "kuài lè",
-      "emoji": "😄"
-    },
-    {
-      "left": "美丽",
-      "leftPinyin": "měi lì",
-      "right": "漂亮",
-      "rightPinyin": "piào liang",
-      "emoji": "🌸"
-    },
-    {
-      "left": "快速",
-      "leftPinyin": "kuài sù",
-      "right": "迅速",
-      "rightPinyin": "xùn sù",
-      "emoji": "⚡"
-    },
-    {
-      "left": "害怕",
-      "leftPinyin": "hài pà",
-      "right": "恐惧",
-      "rightPinyin": "kǒng jù",
-      "emoji": "😱"
-    },
-    {
-      "left": "安静",
-      "leftPinyin": "ān jìng",
-      "right": "宁静",
-      "rightPinyin": "níng jìng",
-      "emoji": "🤫"
-    },
-    {
-      "left": "巨大",
-      "leftPinyin": "jù dà",
-      "right": "庞大",
-      "rightPinyin": "páng dà",
-      "emoji": "🐘"
-    },
-    {
-      "left": "聪明",
-      "leftPinyin": "cōng ming",
-      "right": "机智",
-      "rightPinyin": "jī zhì",
-      "emoji": "💡"
-    },
-    {
-      "left": "著名",
-      "leftPinyin": "zhù míng",
-      "right": "有名",
-      "rightPinyin": "yǒu míng",
-      "emoji": "⭐"
-    },
-    {
-      "left": "开始",
-      "leftPinyin": "kāi shǐ",
-      "right": "启动",
-      "rightPinyin": "qǐ dòng",
-      "emoji": "▶️"
-    },
-    {
-      "left": "结束",
-      "leftPinyin": "jié shù",
-      "right": "终止",
-      "rightPinyin": "zhōng zhǐ",
-      "emoji": "⏹️"
-    },
-    {
-      "left": "思考",
-      "leftPinyin": "sī kǎo",
-      "right": "思索",
-      "rightPinyin": "sī suǒ",
-      "emoji": "🤔"
-    },
-    {
-      "left": "观察",
-      "leftPinyin": "guān chá",
-      "right": "查看",
-      "rightPinyin": "chá kàn",
+      "left": "看",
+      "leftPinyin": "kàn",
+      "right": "望",
+      "rightPinyin": "wàng",
       "emoji": "👀"
     },
     {
-      "left": "建造",
-      "leftPinyin": "jiàn zào",
-      "right": "修建",
-      "rightPinyin": "xiū jiàn",
-      "emoji": "🏗️"
-    },
-    {
-      "left": "破坏",
-      "leftPinyin": "pò huài",
-      "right": "毁坏",
-      "rightPinyin": "huǐ huài",
-      "emoji": "💥"
-    },
-    {
-      "left": "保护",
-      "leftPinyin": "bǎo hù",
-      "right": "守护",
-      "rightPinyin": "shǒu hù",
-      "emoji": "🛡️"
-    },
-    {
-      "left": "得到",
-      "leftPinyin": "dé dào",
-      "right": "获得",
-      "rightPinyin": "huò dé",
-      "emoji": "🎁"
-    },
-    {
-      "left": "失去",
-      "leftPinyin": "shī qù",
-      "right": "丢失",
-      "rightPinyin": "diū shī",
-      "emoji": "💔"
-    },
-    {
-      "left": "帮助",
-      "leftPinyin": "bāng zhù",
-      "right": "协助",
-      "rightPinyin": "xié zhù",
-      "emoji": "🤝"
-    },
-    {
-      "left": "喜欢",
-      "leftPinyin": "xǐ huan",
-      "right": "爱好",
-      "rightPinyin": "ài hào",
-      "emoji": "😍"
-    },
-    {
-      "left": "讨厌",
-      "leftPinyin": "tǎo yàn",
-      "right": "厌恶",
-      "rightPinyin": "yàn wù",
-      "emoji": "😒"
-    },
-    {
-      "left": "同意",
-      "leftPinyin": "tóng yì",
-      "right": "赞成",
-      "rightPinyin": "zàn chéng",
-      "emoji": "👍"
-    },
-    {
-      "left": "反对",
-      "leftPinyin": "fǎn duì",
-      "right": "抵制",
-      "rightPinyin": "dǐ zhì",
-      "emoji": "👎"
-    },
-    {
-      "left": "支持",
-      "leftPinyin": "zhī chí",
-      "right": "拥护",
-      "rightPinyin": "yōng hù",
-      "emoji": "✊"
-    },
-    {
-      "left": "打击",
-      "leftPinyin": "dǎ jī",
-      "right": "攻击",
-      "rightPinyin": "gōng jī",
-      "emoji": "🥊"
-    },
-    {
-      "left": "温暖",
-      "leftPinyin": "wēn nuǎn",
-      "right": "暖和",
-      "rightPinyin": "nuǎn huo",
-      "emoji": "🌞"
-    },
-    {
-      "left": "寒冷",
-      "leftPinyin": "hán lěng",
-      "right": "冰凉",
-      "rightPinyin": "bīng liáng",
-      "emoji": "❄️"
-    },
-    {
-      "left": "明亮",
-      "leftPinyin": "míng liàng",
-      "right": "光亮",
-      "rightPinyin": "guāng liàng",
-      "emoji": "💡"
+      "left": "走",
+      "leftPinyin": "zǒu",
+      "right": "行",
+      "rightPinyin": "xíng",
+      "emoji": "🚶"
     },
     {
       "left": "黑暗",
@@ -342,11 +92,214 @@
       "emoji": "🌑"
     },
     {
-      "left": "沉重",
-      "leftPinyin": "chén zhòng",
-      "right": "繁重",
-      "rightPinyin": "fán zhòng",
-      "emoji": "⚖️"
+      "left": "聪明",
+      "leftPinyin": "cōng ming",
+      "right": "机智",
+      "rightPinyin": "jī zhì",
+      "emoji": "💡"
+    },
+    {
+      "left": "观察",
+      "leftPinyin": "guān chá",
+      "right": "查看",
+      "rightPinyin": "chá kàn",
+      "emoji": "👀"
+    },
+    {
+      "left": "高兴",
+      "leftPinyin": "gāo xìng",
+      "right": "快乐",
+      "rightPinyin": "kuài lè",
+      "emoji": "😄"
+    },
+    {
+      "left": "怕",
+      "leftPinyin": "pà",
+      "right": "惧",
+      "rightPinyin": "jù",
+      "emoji": "😱"
+    },
+    {
+      "left": "害怕",
+      "leftPinyin": "hài pà",
+      "right": "恐惧",
+      "rightPinyin": "kǒng jù",
+      "emoji": "😱"
+    },
+    {
+      "left": "讨厌",
+      "leftPinyin": "tǎo yàn",
+      "right": "厌恶",
+      "rightPinyin": "yàn wù",
+      "emoji": "😒"
+    },
+    {
+      "left": "喜欢",
+      "leftPinyin": "xǐ huan",
+      "right": "爱好",
+      "rightPinyin": "ài hào",
+      "emoji": "😍"
+    },
+    {
+      "left": "同意",
+      "leftPinyin": "tóng yì",
+      "right": "赞成",
+      "rightPinyin": "zàn chéng",
+      "emoji": "👍"
+    },
+    {
+      "left": "美丽",
+      "leftPinyin": "měi lì",
+      "right": "漂亮",
+      "rightPinyin": "piào liang",
+      "emoji": "🌸"
+    },
+    {
+      "left": "失去",
+      "leftPinyin": "shī qù",
+      "right": "丢失",
+      "rightPinyin": "diū shī",
+      "emoji": "💔"
+    },
+    {
+      "left": "快",
+      "leftPinyin": "kuài",
+      "right": "速",
+      "rightPinyin": "sù",
+      "emoji": "⚡"
+    },
+    {
+      "left": "破坏",
+      "leftPinyin": "pò huài",
+      "right": "毁坏",
+      "rightPinyin": "huǐ huài",
+      "emoji": "💥"
+    },
+    {
+      "left": "建造",
+      "leftPinyin": "jiàn zào",
+      "right": "修建",
+      "rightPinyin": "xiū jiàn",
+      "emoji": "🏗️"
+    },
+    {
+      "left": "支持",
+      "leftPinyin": "zhī chí",
+      "right": "拥护",
+      "rightPinyin": "yōng hù",
+      "emoji": "✊"
+    },
+    {
+      "left": "反对",
+      "leftPinyin": "fǎn duì",
+      "right": "抵制",
+      "rightPinyin": "dǐ zhì",
+      "emoji": "👎"
+    },
+    {
+      "left": "安静",
+      "leftPinyin": "ān jìng",
+      "right": "宁静",
+      "rightPinyin": "níng jìng",
+      "emoji": "🤫"
+    },
+    {
+      "left": "买",
+      "leftPinyin": "mǎi",
+      "right": "购",
+      "rightPinyin": "gòu",
+      "emoji": "💰"
+    },
+    {
+      "left": "明亮",
+      "leftPinyin": "míng liàng",
+      "right": "光亮",
+      "rightPinyin": "guāng liàng",
+      "emoji": "💡"
+    },
+    {
+      "left": "住",
+      "leftPinyin": "zhù",
+      "right": "居",
+      "rightPinyin": "jū",
+      "emoji": "🏠"
+    },
+    {
+      "left": "做",
+      "leftPinyin": "zuò",
+      "right": "干",
+      "rightPinyin": "gān",
+      "emoji": "🛠️"
+    },
+    {
+      "left": "打击",
+      "leftPinyin": "dǎ jī",
+      "right": "攻击",
+      "rightPinyin": "gōng jī",
+      "emoji": "🥊"
+    },
+    {
+      "left": "卖",
+      "leftPinyin": "mài",
+      "right": "售",
+      "rightPinyin": "shòu",
+      "emoji": "🛍️"
+    },
+    {
+      "left": "开始",
+      "leftPinyin": "kāi shǐ",
+      "right": "启动",
+      "rightPinyin": "qǐ dòng",
+      "emoji": "▶️"
+    },
+    {
+      "left": "寒冷",
+      "leftPinyin": "hán lěng",
+      "right": "冰凉",
+      "rightPinyin": "bīng liáng",
+      "emoji": "❄️"
+    },
+    {
+      "left": "巨大",
+      "leftPinyin": "jù dà",
+      "right": "庞大",
+      "rightPinyin": "páng dà",
+      "emoji": "🐘"
+    },
+    {
+      "left": "帮",
+      "leftPinyin": "bāng",
+      "right": "助",
+      "rightPinyin": "zhù",
+      "emoji": "🤝"
+    },
+    {
+      "left": "帮助",
+      "leftPinyin": "bāng zhù",
+      "right": "协助",
+      "rightPinyin": "xié zhù",
+      "emoji": "🤝"
+    },
+    {
+      "left": "得到",
+      "leftPinyin": "dé dào",
+      "right": "获得",
+      "rightPinyin": "huò dé",
+      "emoji": "🎁"
+    },
+    {
+      "left": "温暖",
+      "leftPinyin": "wēn nuǎn",
+      "right": "暖和",
+      "rightPinyin": "nuǎn huo",
+      "emoji": "🌞"
+    },
+    {
+      "left": "结束",
+      "leftPinyin": "jié shù",
+      "right": "终止",
+      "rightPinyin": "zhōng zhǐ",
+      "emoji": "⏹️"
     },
     {
       "left": "轻松",
@@ -354,6 +307,55 @@
       "right": "轻快",
       "rightPinyin": "qīng kuài",
       "emoji": "🪶"
+    },
+    {
+      "left": "保护",
+      "leftPinyin": "bǎo hù",
+      "right": "守护",
+      "rightPinyin": "shǒu hù",
+      "emoji": "🛡️"
+    },
+    {
+      "left": "思考",
+      "leftPinyin": "sī kǎo",
+      "right": "思索",
+      "rightPinyin": "sī suǒ",
+      "emoji": "🤔"
+    },
+    {
+      "left": "著名",
+      "leftPinyin": "zhù míng",
+      "right": "有名",
+      "rightPinyin": "yǒu míng",
+      "emoji": "⭐"
+    },
+    {
+      "left": "送",
+      "leftPinyin": "sòng",
+      "right": "赠",
+      "rightPinyin": "zèng",
+      "emoji": "🎁"
+    },
+    {
+      "left": "选",
+      "leftPinyin": "xuǎn",
+      "right": "择",
+      "rightPinyin": "zé",
+      "emoji": "✅"
+    },
+    {
+      "left": "快速",
+      "leftPinyin": "kuài sù",
+      "right": "迅速",
+      "rightPinyin": "xùn sù",
+      "emoji": "⚡"
+    },
+    {
+      "left": "沉重",
+      "leftPinyin": "chén zhòng",
+      "right": "繁重",
+      "rightPinyin": "fán zhòng",
+      "emoji": "⚖️"
     }
   ]
 }

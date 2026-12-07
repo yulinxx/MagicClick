@@ -1,0 +1,91 @@
+{
+  "schema": "v1",
+  "language": "en",
+  "topic": "sentences",
+  "level": 2,
+  "label": "日常口语 · 一年级",
+  "playType": "sentence",
+  "playMode": "static-order",
+  "items": [
+    {
+      "text": "How are you",
+      "zh": "你好吗",
+      "emoji": "🙋"
+    },
+    {
+      "text": "My name is Tom",
+      "zh": "我叫汤姆",
+      "emoji": "🙋"
+    },
+    {
+      "text": "I am a student",
+      "zh": "我是学生",
+      "emoji": "🎒"
+    },
+    {
+      "text": "I want water",
+      "zh": "我想要水",
+      "emoji": "💧"
+    },
+    {
+      "text": "She wants milk",
+      "zh": "她想要牛奶",
+      "emoji": "🥛"
+    },
+    {
+      "text": "We have a house",
+      "zh": "我们有一栋房子",
+      "emoji": "🏠"
+    },
+    {
+      "text": "There is a cat",
+      "zh": "有一只猫",
+      "emoji": "🐱"
+    },
+    {
+      "text": "I have a sister",
+      "zh": "我有一个妹妹",
+      "emoji": "👧"
+    },
+    {
+      "text": "Nice to meet you",
+      "zh": "很高兴认识你",
+      "emoji": "🤝"
+    },
+    {
+      "text": "Have a nice day",
+      "zh": "祝你愉快",
+      "emoji": "🌞"
+    },
+    {
+      "text": "What time is it",
+      "zh": "几点了",
+      "emoji": "⏰"
+    },
+    {
+      "text": "I am from China",
+      "zh": "我来自中国",
+      "emoji": "🇨🇳"
+    },
+    {
+      "text": "Do you like apples",
+      "zh": "你喜欢苹果吗",
+      "emoji": "🍎"
+    },
+    {
+      "text": "She likes dogs",
+      "zh": "她喜欢狗",
+      "emoji": "🐶"
+    },
+    {
+      "text": "He does not like fish",
+      "zh": "他不喜欢鱼",
+      "emoji": "🐟"
+    },
+    {
+      "text": "They want cookies",
+      "zh": "他们想要饼干",
+      "emoji": "🍪"
+    }
+  ]
+}

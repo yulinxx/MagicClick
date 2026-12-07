@@ -1,0 +1,91 @@
+{
+  "schema": "v1",
+  "language": "en",
+  "topic": "sentences",
+  "level": 3,
+  "label": "日常口语 · 二年级",
+  "playType": "sentence",
+  "playMode": "static-order",
+  "items": [
+    {
+      "text": "Please give me a book",
+      "zh": "请给我一本书",
+      "emoji": "📚"
+    },
+    {
+      "text": "Can you help me",
+      "zh": "能帮我吗",
+      "emoji": "🤝"
+    },
+    {
+      "text": "There are two dogs",
+      "zh": "有两只狗",
+      "emoji": "🐶"
+    },
+    {
+      "text": "She has three brothers",
+      "zh": "她有三个弟弟",
+      "emoji": "👦"
+    },
+    {
+      "text": "Do you have a car",
+      "zh": "你有车吗",
+      "emoji": "🚗"
+    },
+    {
+      "text": "Yes I have",
+      "zh": "是的我有",
+      "emoji": "👍"
+    },
+    {
+      "text": "Can I have some juice",
+      "zh": "能给我点果汁吗",
+      "emoji": "🧃"
+    },
+    {
+      "text": "They do not have pets",
+      "zh": "他们没有宠物",
+      "emoji": "🐾"
+    },
+    {
+      "text": "I do not understand",
+      "zh": "我不明白",
+      "emoji": "🤔"
+    },
+    {
+      "text": "Where is the bathroom",
+      "zh": "洗手间在哪",
+      "emoji": "🚪"
+    },
+    {
+      "text": "How much is this",
+      "zh": "这个多少钱",
+      "emoji": "💰"
+    },
+    {
+      "text": "What do you want",
+      "zh": "你想要什么",
+      "emoji": "🤔"
+    },
+    {
+      "text": "Where are you from",
+      "zh": "你从哪来",
+      "emoji": "🗺️"
+    },
+    {
+      "text": "I am sorry",
+      "zh": "对不起",
+      "emoji": "😔"
+    },
+    {
+      "text": "The cat is on the bed",
+      "zh": "猫在床上",
+      "emoji": "🛏️"
+    },
+    {
+      "text": "My mother is a teacher",
+      "zh": "我妈妈是老师",
+      "emoji": "👩‍🏫"
+    }
+  ]
+}

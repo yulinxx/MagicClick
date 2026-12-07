@@ -1,0 +1,71 @@
+{
+  "schema": "v1",
+  "language": "en",
+  "topic": "sentences",
+  "level": 4,
+  "label": "日常口语 · 三年级",
+  "playType": "sentence",
+  "playMode": "static-order",
+  "items": [
+    {
+      "text": "I go to school by bus",
+      "zh": "我坐公交车上学",
+      "emoji": "🚌"
+    },
+    {
+      "text": "My father works in a hospital",
+      "zh": "我爸爸在医院工作",
+      "emoji": "🏥"
+    },
+    {
+      "text": "We play football after school",
+      "zh": "放学后我们踢足球",
+      "emoji": "⚽"
+    },
+    {
+      "text": "She reads a book every day",
+      "zh": "她每天读一本书",
+      "emoji": "📖"
+    },
+    {
+      "text": "There is a park near my home",
+      "zh": "我家附近有个公园",
+      "emoji": "🌳"
+    },
+    {
+      "text": "I have two apples in my bag",
+      "zh": "我包里有俩苹果",
+      "emoji": "🍎"
+    },
+    {
+      "text": "The weather is sunny today",
+      "zh": "今天天气晴朗",
+      "emoji": "☀️"
+    },
+    {
+      "text": "He likes to draw pictures",
+      "zh": "他喜欢画画",
+      "emoji": "🎨"
+    },
+    {
+      "text": "Can you open the window please",
+      "zh": "请打开窗户好吗",
+      "emoji": "🪟"
+    },
+    {
+      "text": "I want to buy a new pen",
+      "zh": "我想买支新笔",
+      "emoji": "🖊️"
+    },
+    {
+      "text": "My sister is younger than me",
+      "zh": "我妹妹比我小",
+      "emoji": "👧"
+    },
+    {
+      "text": "We are good friends",
+      "zh": "我们是好朋友",
+      "emoji": "🤝"
+    }
+  ]
+}

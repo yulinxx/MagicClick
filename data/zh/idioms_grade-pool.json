@@ -2,7 +2,7 @@
   "schema": "v1",
   "language": "zh",
   "topic": "idioms",
-  "label": "学成语 · 年级词池",
+  "label": "学成语 · 年级词库",
   "playType": "word",
   "items": [
     {
@@ -24,22 +24,16 @@
       "emoji": "🌈"
     },
     {
-      "text": "万事如意",
-      "pinyin": "wàn shì rú yì",
-      "meaning": "什么都顺利",
-      "emoji": "🎊"
+      "text": "粗心大意",
+      "pinyin": "cū xīn dà yi",
+      "meaning": "不仔细",
+      "emoji": "😬"
     },
     {
       "text": "步步高升",
       "pinyin": "bù bù gāo shēng",
       "meaning": "一步比一步好",
       "emoji": "🪜"
-    },
-    {
-      "text": "粗心大意",
-      "pinyin": "cū xīn dà yi",
-      "meaning": "不仔细",
-      "emoji": "😬"
     },
     {
       "text": "马到成功",
@@ -52,12 +46,6 @@
       "pinyin": "diū sān là sì",
       "meaning": "容易忘",
       "emoji": "🧩"
-    },
-    {
-      "text": "见义勇为",
-      "pinyin": "jiàn yì yǒng wéi",
-      "meaning": "看到不对就敢挺身而出",
-      "emoji": "🦸"
     },
     {
       "text": "乐于助人",
@@ -84,22 +72,10 @@
       "emoji": "⛵"
     },
     {
-      "text": "持之以恒",
-      "pinyin": "chí zhī yǐ héng",
-      "meaning": "坚持不放弃",
-      "emoji": "🌱"
-    },
-    {
       "text": "废寝忘食",
       "pinyin": "fèi qǐn wàng shí",
       "meaning": "努力到忘了吃睡",
       "emoji": "⏰"
-    },
-    {
-      "text": "心想事成",
-      "pinyin": "xīn xiǎng shì chéng",
-      "meaning": "想的都成功",
-      "emoji": "💫"
     },
     {
       "text": "背水一战",
@@ -108,10 +84,10 @@
       "emoji": "🌊"
     },
     {
-      "text": "拾金不昧",
-      "pinyin": "shí jīn bú mèi",
-      "meaning": "捡到钱不侵占",
-      "emoji": "💰"
+      "text": "望梅止渴",
+      "pinyin": "wàng méi zhǐ kě",
+      "meaning": "未来鼓励现在",
+      "emoji": "🍉"
     },
     {
       "text": "九牛一毛",
@@ -120,10 +96,34 @@
       "emoji": "🐂"
     },
     {
-      "text": "望梅止渴",
-      "pinyin": "wàng méi zhǐ kě",
-      "meaning": "未来鼓励现在",
-      "emoji": "🍉"
+      "text": "拾金不昧",
+      "pinyin": "shí jīn bú mèi",
+      "meaning": "捡到钱不侵占",
+      "emoji": "💰"
+    },
+    {
+      "text": "见义勇为",
+      "pinyin": "jiàn yì yǒng wéi",
+      "meaning": "看到不对就敢挺身而出",
+      "emoji": "🦸"
+    },
+    {
+      "text": "持之以恒",
+      "pinyin": "chí zhī yǐ héng",
+      "meaning": "坚持不放弃",
+      "emoji": "🌱"
+    },
+    {
+      "text": "心想事成",
+      "pinyin": "xīn xiǎng shì chéng",
+      "meaning": "想的都成功",
+      "emoji": "💫"
+    },
+    {
+      "text": "万事如意",
+      "pinyin": "wàn shì rú yì",
+      "meaning": "什么都顺利",
+      "emoji": "🎊"
     },
     {
       "text": "聚精会神",
@@ -138,16 +138,16 @@
       "emoji": "✍️"
     },
     {
-      "text": "一丝不苟",
-      "pinyin": "yì sī bù gǒu",
-      "meaning": "非常认真",
-      "emoji": "🎯"
-    },
-    {
       "text": "舍己为人",
       "pinyin": "shě jǐ wèi rén",
       "meaning": "愿意牺牲自己帮别人",
       "emoji": "🤝"
+    },
+    {
+      "text": "一丝不苟",
+      "pinyin": "yì sī bù gǒu",
+      "meaning": "非常认真",
+      "emoji": "🎯"
     },
     {
       "text": "纸上谈兵",
@@ -168,34 +168,10 @@
       "emoji": "🏠"
     },
     {
-      "text": "一鸣惊人",
-      "pinyin": "yì míng jīng rén",
-      "meaning": "突然表现出众",
-      "emoji": "🦅"
-    },
-    {
-      "text": "画龙点睛",
-      "pinyin": "huà lóng diǎn jīng",
-      "meaning": "关键一笔让事物生动",
-      "emoji": "🐉"
-    },
-    {
-      "text": "指鹿为马",
-      "pinyin": "zhǐ lù wéi mǎ",
-      "meaning": "颠倒黑白",
-      "emoji": "🦌"
-    },
-    {
-      "text": "鹤立鸡群",
-      "pinyin": "hè lì jī qún",
-      "meaning": "和别人不一样更出众",
-      "emoji": "🦩"
-    },
-    {
-      "text": "龙腾虎跃",
-      "pinyin": "lóng téng hǔ yuè",
-      "meaning": "活泼热烈",
-      "emoji": "🐯"
+      "text": "画饼充饥",
+      "pinyin": "huà bǐng chōng jī",
+      "meaning": "空想不解决问题",
+      "emoji": "🥞"
     },
     {
       "text": "鸡飞狗跳",
@@ -204,10 +180,34 @@
       "emoji": "🐔"
     },
     {
-      "text": "画饼充饥",
-      "pinyin": "huà bǐng chōng jī",
-      "meaning": "空想不解决问题",
-      "emoji": "🥞"
+      "text": "一鸣惊人",
+      "pinyin": "yì míng jīng rén",
+      "meaning": "突然表现出众",
+      "emoji": "🦅"
+    },
+    {
+      "text": "鹤立鸡群",
+      "pinyin": "hè lì jī qún",
+      "meaning": "和别人不一样更出众",
+      "emoji": "🦩"
+    },
+    {
+      "text": "指鹿为马",
+      "pinyin": "zhǐ lù wéi mǎ",
+      "meaning": "颠倒黑白",
+      "emoji": "🦌"
+    },
+    {
+      "text": "画龙点睛",
+      "pinyin": "huà lóng diǎn jīng",
+      "meaning": "关键一笔让事物生动",
+      "emoji": "🐉"
+    },
+    {
+      "text": "龙腾虎跃",
+      "pinyin": "lóng téng hǔ yuè",
+      "meaning": "活泼热烈",
+      "emoji": "🐯"
     },
     {
       "text": "画蛇添足",

@@ -154,13 +154,14 @@ const PAGE_HELPERS = `window.__ftest = {
   placeReversed() {
     const exp = App.get('staticModes').getOrderData().expected.slice();
     const n = exp.length;
+    let placed = 0;
     for (let i = 0; i < n; i++) {
       const text = exp[n - 1 - i];
       const t = [...document.querySelectorAll('.static-token')].find(x => x.dataset.text === text && !x.classList.contains('in-slot'));
       const s = document.querySelectorAll('.static-slot')[i];
-      if (t && s) { this.tap(t); s.click(); }
+      if (t && s) { this.tap(t); s.click(); placed++; }
     }
-    return true;
+    return n > 0 && placed === n;
   },
   ejectAll() {
     document.querySelectorAll('.static-slot').forEach(s => s.click());
@@ -250,7 +251,18 @@ const PAGE_HELPERS = `window.__ftest = {
   enterDistinct(lang, topicId) {
     App.get('ui').showLanguageMenu(lang);
     const topic = window.topicsByLanguage[lang].find(t => t.id === topicId);
-    const items = topic.items.filter(it => new Set(String(it.text)).size === String(it.text).length);
+    let items = topic.items || [];
+    if (topicId === 'zh-poems') {
+      // 错序测试需要当前行 ≥2 个互不相同的字；单字诗行无法构造“错序”。
+      items = items.filter(it => {
+        const firstLine = String(((it.lines || [])[0]) || it.text || '').replace(/[，。！？；：、,.!?;:\s]/g, '');
+        const chars = Array.from(firstLine);
+        return chars.length > 1 && new Set(chars).size === chars.length
+            && chars.slice().reverse().join('') !== chars.join('');
+      });
+    } else {
+      items = items.filter(it => new Set(String(it.text)).size === String(it.text).length);
+    }
     App.get('game').enterTopic(Object.assign({}, topic, { items }));
     return items.length;
   },
@@ -623,7 +635,7 @@ async function main() {
           const out = { labels: [], cases: [] };
           const levels = topic.mathLevels || [];
           out.labels = levels.map(l => l.name || l.anchor);
-          // 随机档由 levelOptionsFor 自动追加，这里逐档验证题池与朗读
+          // 随机档由 levels.optionsFor 自动追加，这里逐档验证题池与朗读
           for (const lv of levels) {
             await App.get('game').enterTopic(topic, { manifestLevel: lv.level, difficulty: lv.level, levelId: 'zh-math-mul-lv' + lv.level });
             await new Promise(r => setTimeout(r, 420));

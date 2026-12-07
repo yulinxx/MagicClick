@@ -1,0 +1,213 @@
+{
+  "schema": "v1",
+  "language": "en",
+  "topic": "word-pairs",
+  "level": 6,
+  "label": "Word Combining · 五年级",
+  "playType": "word-pair",
+  "items": [
+    {
+      "text": "earring",
+      "left": "ear",
+      "right": "ring",
+      "emoji": "💍",
+      "difficulty": 2,
+      "blockedRight": [
+        "phone"
+      ],
+      "blockedLeft": [
+        "key"
+      ]
+    },
+    {
+      "text": "keyring",
+      "left": "key",
+      "right": "ring",
+      "emoji": "🔑",
+      "difficulty": 2,
+      "blockedRight": [
+        "board"
+      ],
+      "blockedLeft": [
+        "ear"
+      ]
+    },
+    {
+      "text": "seaside",
+      "left": "sea",
+      "right": "side",
+      "emoji": "🏖️",
+      "difficulty": 2,
+      "blockedRight": [
+        "food",
+        "horse",
+        "lion",
+        "shell",
+        "weed"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "sunbath",
+      "left": "sun",
+      "right": "bath",
+      "emoji": "☀️",
+      "difficulty": 2,
+      "blockedRight": [
+        "burn",
+        "dial",
+        "flower",
+        "glasses",
+        "light",
+        "rise",
+        "screen",
+        "set",
+        "shine"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "sundial",
+      "left": "sun",
+      "right": "dial",
+      "emoji": "🕰️",
+      "difficulty": 2,
+      "blockedRight": [
+        "bath",
+        "burn",
+        "flower",
+        "glasses",
+        "light",
+        "rise",
+        "screen",
+        "set",
+        "shine"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "fireman",
+      "left": "fire",
+      "right": "man",
+      "emoji": "🧑‍🚒",
+      "difficulty": 2,
+      "blockedRight": [
+        "engine",
+        "fly",
+        "place",
+        "truck",
+        "work"
+      ],
+      "blockedLeft": [
+        "snow"
+      ]
+    },
+    {
+      "text": "aircraft",
+      "left": "air",
+      "right": "craft",
+      "emoji": "✈️",
+      "difficulty": 2,
+      "blockedRight": [
+        "line",
+        "plane",
+        "port"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "airplane",
+      "left": "air",
+      "right": "plane",
+      "emoji": "✈️",
+      "difficulty": 2,
+      "blockedRight": [
+        "craft",
+        "line",
+        "port"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "earphone",
+      "left": "ear",
+      "right": "phone",
+      "emoji": "🎧",
+      "difficulty": 2,
+      "blockedRight": [
+        "ring"
+      ],
+      "blockedLeft": [
+        "head",
+        "smart",
+        "tele"
+      ]
+    },
+    {
+      "text": "doorbell",
+      "left": "door",
+      "right": "bell",
+      "emoji": "🚪",
+      "difficulty": 2,
+      "blockedRight": [
+        "knob"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "doorknob",
+      "left": "door",
+      "right": "knob",
+      "emoji": "🚪",
+      "difficulty": 2,
+      "blockedRight": [
+        "bell"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "firework",
+      "left": "fire",
+      "right": "work",
+      "emoji": "🎆",
+      "difficulty": 2,
+      "blockedRight": [
+        "engine",
+        "fly",
+        "man",
+        "place",
+        "truck"
+      ],
+      "blockedLeft": [
+        "home"
+      ]
+    },
+    {
+      "text": "moonbeam",
+      "left": "moon",
+      "right": "beam",
+      "emoji": "🌙",
+      "difficulty": 2,
+      "blockedRight": [
+        "light"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "rainboot",
+      "left": "rain",
+      "right": "boot",
+      "emoji": "🌧️",
+      "difficulty": 2,
+      "blockedRight": [
+        "bow",
+        "coat",
+        "drop",
+        "fall",
+        "storm",
+        "water"
+      ],
+      "blockedLeft": []
+    }
+  ]
+}

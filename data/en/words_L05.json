@@ -1,0 +1,190 @@
+{
+  "schema": "v1",
+  "language": "en",
+  "topic": "words",
+  "level": 5,
+  "label": "学单词 · 四年级",
+  "playType": "word",
+  "items": [
+    {
+      "text": "school",
+      "zh": "学校",
+      "emoji": "🏫"
+    },
+    {
+      "text": "classroom",
+      "zh": "教室",
+      "emoji": "🏫"
+    },
+    {
+      "text": "student",
+      "zh": "学生",
+      "emoji": "🧑‍🎓"
+    },
+    {
+      "text": "desk",
+      "zh": "书桌",
+      "emoji": "🪑"
+    },
+    {
+      "text": "chair",
+      "zh": "椅子",
+      "emoji": "🪑"
+    },
+    {
+      "text": "blackboard",
+      "zh": "黑板",
+      "emoji": "📋"
+    },
+    {
+      "text": "homework",
+      "zh": "作业",
+      "emoji": "📝"
+    },
+    {
+      "text": "lesson",
+      "zh": "课",
+      "emoji": "📖"
+    },
+    {
+      "text": "library",
+      "zh": "图书馆",
+      "emoji": "📚"
+    },
+    {
+      "text": "playground",
+      "zh": "操场",
+      "emoji": "🏟️"
+    },
+    {
+      "text": "pencil",
+      "zh": "铅笔",
+      "emoji": "✏️"
+    },
+    {
+      "text": "ruler",
+      "zh": "尺子",
+      "emoji": "📏"
+    },
+    {
+      "text": "eraser",
+      "zh": "橡皮",
+      "emoji": "🧽"
+    },
+    {
+      "text": "notebook",
+      "zh": "笔记本",
+      "emoji": "📓"
+    },
+    {
+      "text": "computer",
+      "zh": "电脑",
+      "emoji": "💻"
+    },
+    {
+      "text": "clock",
+      "zh": "时钟",
+      "emoji": "🕐"
+    },
+    {
+      "text": "window",
+      "zh": "窗户",
+      "emoji": "🪟"
+    },
+    {
+      "text": "door",
+      "zh": "门",
+      "emoji": "🚪"
+    },
+    {
+      "text": "floor",
+      "zh": "地板",
+      "emoji": "🪜"
+    },
+    {
+      "text": "wall",
+      "zh": "墙",
+      "emoji": "🧱"
+    },
+    {
+      "text": "garden",
+      "zh": "花园",
+      "emoji": "🌻"
+    },
+    {
+      "text": "kitchen",
+      "zh": "厨房",
+      "emoji": "🍳"
+    },
+    {
+      "text": "bedroom",
+      "zh": "卧室",
+      "emoji": "🛏️"
+    },
+    {
+      "text": "bathroom",
+      "zh": "浴室",
+      "emoji": "🚿"
+    },
+    {
+      "text": "morning",
+      "zh": "早上",
+      "emoji": "🌅"
+    },
+    {
+      "text": "afternoon",
+      "zh": "下午",
+      "emoji": "🌤️"
+    },
+    {
+      "text": "evening",
+      "zh": "傍晚",
+      "emoji": "🌆"
+    },
+    {
+      "text": "night",
+      "zh": "夜晚",
+      "emoji": "🌙"
+    },
+    {
+      "text": "today",
+      "zh": "今天",
+      "emoji": "📅"
+    },
+    {
+      "text": "tomorrow",
+      "zh": "明天",
+      "emoji": "📆"
+    },
+    {
+      "text": "yesterday",
+      "zh": "昨天",
+      "emoji": "🗓️"
+    },
+    {
+      "text": "week",
+      "zh": "星期",
+      "emoji": "📅"
+    },
+    {
+      "text": "month",
+      "zh": "月份",
+      "emoji": "🗓️"
+    },
+    {
+      "text": "year",
+      "zh": "年",
+      "emoji": "🎊"
+    },
+    {
+      "text": "hour",
+      "zh": "小时",
+      "emoji": "⏰"
+    },
+    {
+      "text": "minute",
+      "zh": "分钟",
+      "emoji": "⏱️"
+    }
+  ]
+}

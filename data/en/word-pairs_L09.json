@@ -1,0 +1,182 @@
+{
+  "schema": "v1",
+  "language": "en",
+  "topic": "word-pairs",
+  "level": 9,
+  "label": "Word Combining · 初二",
+  "playType": "word-pair",
+  "items": [
+    {
+      "text": "fireengine",
+      "left": "fire",
+      "right": "engine",
+      "emoji": "🚒",
+      "difficulty": 2,
+      "blockedRight": [
+        "fly",
+        "man",
+        "place",
+        "truck",
+        "work"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "sandcastle",
+      "left": "sand",
+      "right": "castle",
+      "emoji": "🏰",
+      "difficulty": 2,
+      "blockedRight": [
+        "box",
+        "paper"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "television",
+      "left": "tele",
+      "right": "vision",
+      "emoji": "📺",
+      "difficulty": 2,
+      "blockedRight": [
+        "phone",
+        "scope"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "windscreen",
+      "left": "wind",
+      "right": "screen",
+      "emoji": "🚗",
+      "difficulty": 2,
+      "blockedRight": [
+        "mill"
+      ],
+      "blockedLeft": [
+        "sun"
+      ]
+    },
+    {
+      "text": "applejuice",
+      "left": "apple",
+      "right": "juice",
+      "emoji": "🧃",
+      "difficulty": 2,
+      "blockedRight": [
+        "pie"
+      ],
+      "blockedLeft": [
+        "orange"
+      ]
+    },
+    {
+      "text": "blackberry",
+      "left": "black",
+      "right": "berry",
+      "emoji": "🫐",
+      "difficulty": 2,
+      "blockedRight": [
+        "bird",
+        "board"
+      ],
+      "blockedLeft": [
+        "blue",
+        "rasp",
+        "straw"
+      ]
+    },
+    {
+      "text": "grapefruit",
+      "left": "grape",
+      "right": "fruit",
+      "emoji": "🍇",
+      "difficulty": 2,
+      "blockedRight": [],
+      "blockedLeft": []
+    },
+    {
+      "text": "microscope",
+      "left": "micro",
+      "right": "scope",
+      "emoji": "🔬",
+      "difficulty": 2,
+      "blockedRight": [],
+      "blockedLeft": [
+        "tele"
+      ]
+    },
+    {
+      "text": "smartphone",
+      "left": "smart",
+      "right": "phone",
+      "emoji": "📱",
+      "difficulty": 2,
+      "blockedRight": [],
+      "blockedLeft": [
+        "ear",
+        "head",
+        "tele"
+      ]
+    },
+    {
+      "text": "windowsill",
+      "left": "window",
+      "right": "sill",
+      "emoji": "🪟",
+      "difficulty": 2,
+      "blockedRight": [],
+      "blockedLeft": []
+    },
+    {
+      "text": "orangejuice",
+      "left": "orange",
+      "right": "juice",
+      "emoji": "🧃",
+      "difficulty": 2,
+      "blockedRight": [],
+      "blockedLeft": [
+        "apple"
+      ]
+    },
+    {
+      "text": "schoolchild",
+      "left": "school",
+      "right": "child",
+      "emoji": "🧒",
+      "difficulty": 2,
+      "blockedRight": [
+        "bus",
+        "teacher"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "schoolteacher",
+      "left": "school",
+      "right": "teacher",
+      "emoji": "🧑‍🏫",
+      "difficulty": 2,
+      "blockedRight": [
+        "bus",
+        "child"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "daytime",
+      "left": "day",
+      "right": "time",
+      "emoji": "☀️",
+      "difficulty": 3,
+      "blockedRight": [
+        "dream",
+        "light"
+      ],
+      "blockedLeft": [
+        "night"
+      ]
+    }
+  ]
+}

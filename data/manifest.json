@@ -1,7 +1,7 @@
 {
   "schema": "manifest-v1",
   "version": 2,
-  "generatedAt": "2026-12-04",
+  "generatedAt": "2026-12-07",
   "description": "趣味学习乐园 主题 × 等级 数据索引。每个主题分 10 级，逐级递进。单文件控制在 200-400 条，便于按需加载。",
   "languages": {
     "zh": {
@@ -14,115 +14,97 @@
           "emoji": "⛵",
           "playType": "single",
           "totalItems": 3488,
-          "totalLevels": 18,
+          "totalLevels": 10,
           "levels": [
             {
               "level": 1,
-              "file": "zh/chars_L01.json",
+              "file": "zh/chars_grade-pool.json",
+              "sliceTo": 154,
               "count": 154,
-              "anchor": "象形启蒙 · 生活最常见"
+              "anchor": "幼儿园",
+              "name": "幼儿园",
+              "grade": "幼儿园"
             },
             {
               "level": 2,
-              "file": "zh/chars_L02.json",
-              "count": 200,
-              "anchor": "人教版一年级 · 上"
+              "file": "zh/chars_grade-pool.json",
+              "sliceTo": 554,
+              "count": 554,
+              "anchor": "一年级",
+              "name": "一年级",
+              "grade": "一年级"
             },
             {
               "level": 3,
-              "file": "zh/chars_L03.json",
-              "count": 200,
-              "anchor": "人教版一年级 · 下"
+              "file": "zh/chars_grade-pool.json",
+              "sliceTo": 954,
+              "count": 954,
+              "anchor": "二年级",
+              "name": "二年级",
+              "grade": "二年级"
             },
             {
               "level": 4,
-              "file": "zh/chars_L04.json",
-              "count": 200,
-              "anchor": "人教版二年级 · 上"
+              "file": "zh/chars_grade-pool.json",
+              "sliceTo": 1154,
+              "count": 1154,
+              "anchor": "三年级",
+              "name": "三年级",
+              "grade": "三年级"
             },
             {
               "level": 5,
-              "file": "zh/chars_L05.json",
-              "count": 200,
-              "anchor": "人教版二年级 · 下"
+              "file": "zh/chars_grade-pool.json",
+              "sliceTo": 1354,
+              "count": 1354,
+              "anchor": "四年级",
+              "name": "四年级",
+              "grade": "四年级"
             },
             {
               "level": 6,
-              "file": "zh/chars_L06.json",
-              "count": 200,
-              "anchor": "人教版三年级"
+              "file": "zh/chars_grade-pool.json",
+              "sliceTo": 1554,
+              "count": 1554,
+              "anchor": "五年级",
+              "name": "五年级",
+              "grade": "五年级"
             },
             {
               "level": 7,
-              "file": "zh/chars_L07.json",
-              "count": 200,
-              "anchor": "人教版四年级 · 常用字扩展"
+              "file": "zh/chars_grade-pool.json",
+              "sliceTo": 1754,
+              "count": 1754,
+              "anchor": "六年级",
+              "name": "六年级",
+              "grade": "六年级"
             },
             {
               "level": 8,
-              "file": "zh/chars_L08.json",
-              "count": 200,
-              "anchor": "人教版五年级 · 通用字表"
+              "file": "zh/chars_grade-pool.json",
+              "sliceTo": 2200,
+              "count": 2200,
+              "anchor": "初一",
+              "name": "初一",
+              "grade": "初一"
             },
             {
               "level": 9,
-              "file": "zh/chars_L09.json",
-              "count": 200,
-              "anchor": "人教版六年级 · 通用字表二级"
+              "file": "zh/chars_grade-pool.json",
+              "sliceTo": 3000,
+              "count": 3000,
+              "anchor": "初二",
+              "name": "初二",
+              "grade": "初二"
             },
             {
               "level": 10,
-              "file": "zh/chars_L10.json",
-              "count": 200,
-              "anchor": "初中常用 + 文言入门"
-            },
-            {
-              "level": 11,
-              "file": "zh/chars_L11.json",
-              "count": 246,
-              "anchor": "L11"
-            },
-            {
-              "level": 12,
-              "file": "zh/chars_L12.json",
-              "count": 200,
-              "anchor": "L12"
-            },
-            {
-              "level": 13,
-              "file": "zh/chars_L13.json",
-              "count": 200,
-              "anchor": "L13"
-            },
-            {
-              "level": 14,
-              "file": "zh/chars_L14.json",
-              "count": 200,
-              "anchor": "L14"
-            },
-            {
-              "level": 15,
-              "file": "zh/chars_L15.json",
-              "count": 200,
-              "anchor": "L15"
-            },
-            {
-              "level": 16,
-              "file": "zh/chars_L16.json",
-              "count": 200,
-              "anchor": "L16"
-            },
-            {
-              "level": 17,
-              "file": "zh/chars_L17.json",
-              "count": 200,
-              "anchor": "L17"
-            },
-            {
-              "level": 18,
-              "file": "zh/chars_L18.json",
-              "count": 88,
-              "anchor": "L18"
+              "file": "zh/chars_grade-pool.json",
+              "sliceTo": 3488,
+              "count": 3488,
+              "anchor": "初三",
+              "name": "初三",
+              "grade": "初三"
             }
           ],
           "id": "zh-chars"
@@ -132,7 +114,7 @@
           "icon": "📖",
           "emoji": "🛳️",
           "playType": "word",
-          "totalItems": 1519,
+          "totalItems": 1510,
           "totalLevels": 10,
           "levels": [
             {
@@ -141,7 +123,8 @@
               "sliceTo": 200,
               "count": 200,
               "anchor": "幼儿园",
-              "name": "幼儿园"
+              "name": "幼儿园",
+              "grade": "幼儿园"
             },
             {
               "level": 2,
@@ -149,7 +132,8 @@
               "sliceTo": 400,
               "count": 400,
               "anchor": "一年级",
-              "name": "一年级"
+              "name": "一年级",
+              "grade": "一年级"
             },
             {
               "level": 3,
@@ -157,7 +141,8 @@
               "sliceTo": 560,
               "count": 560,
               "anchor": "二年级",
-              "name": "二年级"
+              "name": "二年级",
+              "grade": "二年级"
             },
             {
               "level": 4,
@@ -165,7 +150,8 @@
               "sliceTo": 720,
               "count": 720,
               "anchor": "三年级",
-              "name": "三年级"
+              "name": "三年级",
+              "grade": "三年级"
             },
             {
               "level": 5,
@@ -173,7 +159,8 @@
               "sliceTo": 880,
               "count": 880,
               "anchor": "四年级",
-              "name": "四年级"
+              "name": "四年级",
+              "grade": "四年级"
             },
             {
               "level": 6,
@@ -181,7 +168,8 @@
               "sliceTo": 1040,
               "count": 1040,
               "anchor": "五年级",
-              "name": "五年级"
+              "name": "五年级",
+              "grade": "五年级"
             },
             {
               "level": 7,
@@ -189,7 +177,8 @@
               "sliceTo": 1180,
               "count": 1180,
               "anchor": "六年级",
-              "name": "六年级"
+              "name": "六年级",
+              "grade": "六年级"
             },
             {
               "level": 8,
@@ -197,7 +186,8 @@
               "sliceTo": 1320,
               "count": 1320,
               "anchor": "初一",
-              "name": "初一"
+              "name": "初一",
+              "grade": "初一"
             },
             {
               "level": 9,
@@ -205,15 +195,17 @@
               "sliceTo": 1430,
               "count": 1430,
               "anchor": "初二",
-              "name": "初二"
+              "name": "初二",
+              "grade": "初二"
             },
             {
               "level": 10,
               "file": "zh/words_grade-pool.json",
-              "sliceTo": 1519,
-              "count": 1519,
+              "sliceTo": 1510,
+              "count": 1510,
               "anchor": "初三",
-              "name": "初三"
+              "name": "初三",
+              "grade": "初三"
             }
           ],
           "id": "zh-words"
@@ -233,7 +225,8 @@
               "sliceTo": 22,
               "count": 22,
               "anchor": "幼儿园",
-              "name": "幼儿园"
+              "name": "幼儿园",
+              "grade": "幼儿园"
             },
             {
               "level": 2,
@@ -241,7 +234,8 @@
               "sliceTo": 27,
               "count": 27,
               "anchor": "一年级",
-              "name": "一年级"
+              "name": "一年级",
+              "grade": "一年级"
             },
             {
               "level": 3,
@@ -249,7 +243,8 @@
               "sliceTo": 32,
               "count": 32,
               "anchor": "二年级",
-              "name": "二年级"
+              "name": "二年级",
+              "grade": "二年级"
             },
             {
               "level": 4,
@@ -257,7 +252,8 @@
               "sliceTo": 36,
               "count": 36,
               "anchor": "三年级",
-              "name": "三年级"
+              "name": "三年级",
+              "grade": "三年级"
             },
             {
               "level": 5,
@@ -265,7 +261,8 @@
               "sliceTo": 41,
               "count": 41,
               "anchor": "四年级",
-              "name": "四年级"
+              "name": "四年级",
+              "grade": "四年级"
             },
             {
               "level": 6,
@@ -273,7 +270,8 @@
               "sliceTo": 45,
               "count": 45,
               "anchor": "五年级",
-              "name": "五年级"
+              "name": "五年级",
+              "grade": "五年级"
             },
             {
               "level": 7,
@@ -281,7 +279,8 @@
               "sliceTo": 50,
               "count": 50,
               "anchor": "六年级",
-              "name": "六年级"
+              "name": "六年级",
+              "grade": "六年级"
             },
             {
               "level": 8,
@@ -289,7 +288,8 @@
               "sliceTo": 55,
               "count": 55,
               "anchor": "初一",
-              "name": "初一"
+              "name": "初一",
+              "grade": "初一"
             },
             {
               "level": 9,
@@ -297,7 +297,8 @@
               "sliceTo": 59,
               "count": 59,
               "anchor": "初二",
-              "name": "初二"
+              "name": "初二",
+              "grade": "初二"
             },
             {
               "level": 10,
@@ -305,7 +306,8 @@
               "sliceTo": 64,
               "count": 64,
               "anchor": "初三",
-              "name": "初三"
+              "name": "初三",
+              "grade": "初三"
             }
           ],
           "id": "zh-antonyms"
@@ -325,7 +327,8 @@
               "sliceTo": 18,
               "count": 18,
               "anchor": "幼儿园",
-              "name": "幼儿园"
+              "name": "幼儿园",
+              "grade": "幼儿园"
             },
             {
               "level": 2,
@@ -333,7 +336,8 @@
               "sliceTo": 21,
               "count": 21,
               "anchor": "一年级",
-              "name": "一年级"
+              "name": "一年级",
+              "grade": "一年级"
             },
             {
               "level": 3,
@@ -341,7 +345,8 @@
               "sliceTo": 25,
               "count": 25,
               "anchor": "二年级",
-              "name": "二年级"
+              "name": "二年级",
+              "grade": "二年级"
             },
             {
               "level": 4,
@@ -349,7 +354,8 @@
               "sliceTo": 28,
               "count": 28,
               "anchor": "三年级",
-              "name": "三年级"
+              "name": "三年级",
+              "grade": "三年级"
             },
             {
               "level": 5,
@@ -357,7 +363,8 @@
               "sliceTo": 32,
               "count": 32,
               "anchor": "四年级",
-              "name": "四年级"
+              "name": "四年级",
+              "grade": "四年级"
             },
             {
               "level": 6,
@@ -365,7 +372,8 @@
               "sliceTo": 36,
               "count": 36,
               "anchor": "五年级",
-              "name": "五年级"
+              "name": "五年级",
+              "grade": "五年级"
             },
             {
               "level": 7,
@@ -373,7 +381,8 @@
               "sliceTo": 39,
               "count": 39,
               "anchor": "六年级",
-              "name": "六年级"
+              "name": "六年级",
+              "grade": "六年级"
             },
             {
               "level": 8,
@@ -381,7 +390,8 @@
               "sliceTo": 43,
               "count": 43,
               "anchor": "初一",
-              "name": "初一"
+              "name": "初一",
+              "grade": "初一"
             },
             {
               "level": 9,
@@ -389,7 +399,8 @@
               "sliceTo": 46,
               "count": 46,
               "anchor": "初二",
-              "name": "初二"
+              "name": "初二",
+              "grade": "初二"
             },
             {
               "level": 10,
@@ -397,7 +408,8 @@
               "sliceTo": 50,
               "count": 50,
               "anchor": "初三",
-              "name": "初三"
+              "name": "初三",
+              "grade": "初三"
             }
           ],
           "id": "zh-synonyms"
@@ -416,7 +428,8 @@
               "sliceTo": 3,
               "count": 3,
               "anchor": "幼儿园",
-              "name": "幼儿园"
+              "name": "幼儿园",
+              "grade": "幼儿园"
             },
             {
               "level": 2,
@@ -424,7 +437,8 @@
               "sliceTo": 6,
               "count": 6,
               "anchor": "一年级",
-              "name": "一年级"
+              "name": "一年级",
+              "grade": "一年级"
             },
             {
               "level": 3,
@@ -432,7 +446,8 @@
               "sliceTo": 10,
               "count": 10,
               "anchor": "二年级",
-              "name": "二年级"
+              "name": "二年级",
+              "grade": "二年级"
             },
             {
               "level": 4,
@@ -440,7 +455,8 @@
               "sliceTo": 14,
               "count": 14,
               "anchor": "三年级",
-              "name": "三年级"
+              "name": "三年级",
+              "grade": "三年级"
             },
             {
               "level": 5,
@@ -448,7 +464,8 @@
               "sliceTo": 18,
               "count": 18,
               "anchor": "四年级",
-              "name": "四年级"
+              "name": "四年级",
+              "grade": "四年级"
             },
             {
               "level": 6,
@@ -456,7 +473,8 @@
               "sliceTo": 23,
               "count": 23,
               "anchor": "五年级",
-              "name": "五年级"
+              "name": "五年级",
+              "grade": "五年级"
             },
             {
               "level": 7,
@@ -464,7 +482,8 @@
               "sliceTo": 28,
               "count": 28,
               "anchor": "六年级",
-              "name": "六年级"
+              "name": "六年级",
+              "grade": "六年级"
             },
             {
               "level": 8,
@@ -472,7 +491,8 @@
               "sliceTo": 33,
               "count": 33,
               "anchor": "初一",
-              "name": "初一"
+              "name": "初一",
+              "grade": "初一"
             },
             {
               "level": 9,
@@ -480,7 +500,8 @@
               "sliceTo": 40,
               "count": 40,
               "anchor": "初二",
-              "name": "初二"
+              "name": "初二",
+              "grade": "初二"
             },
             {
               "level": 10,
@@ -488,7 +509,8 @@
               "sliceTo": 47,
               "count": 47,
               "anchor": "初三",
-              "name": "初三"
+              "name": "初三",
+              "grade": "初三"
             }
           ],
           "id": "zh-idioms"
@@ -498,7 +520,7 @@
           "icon": "💝",
           "emoji": "🎁",
           "playType": "phrase",
-          "totalItems": 24,
+          "totalItems": 52,
           "totalLevels": 10,
           "levels": [
             {
@@ -507,79 +529,89 @@
               "sliceTo": 12,
               "count": 12,
               "anchor": "幼儿园",
-              "name": "幼儿园"
+              "name": "幼儿园",
+              "grade": "幼儿园"
             },
             {
               "level": 2,
               "file": "zh/phrases_grade-pool.json",
-              "sliceTo": 12,
-              "count": 12,
+              "sliceTo": 23,
+              "count": 23,
               "anchor": "一年级",
-              "name": "一年级"
+              "name": "一年级",
+              "grade": "一年级"
             },
             {
               "level": 3,
               "file": "zh/phrases_grade-pool.json",
-              "sliceTo": 12,
-              "count": 12,
+              "sliceTo": 30,
+              "count": 30,
               "anchor": "二年级",
-              "name": "二年级"
+              "name": "二年级",
+              "grade": "二年级"
             },
             {
               "level": 4,
               "file": "zh/phrases_grade-pool.json",
-              "sliceTo": 14,
-              "count": 14,
+              "sliceTo": 34,
+              "count": 34,
               "anchor": "三年级",
-              "name": "三年级"
+              "name": "三年级",
+              "grade": "三年级"
             },
             {
               "level": 5,
               "file": "zh/phrases_grade-pool.json",
-              "sliceTo": 15,
-              "count": 15,
+              "sliceTo": 37,
+              "count": 37,
               "anchor": "四年级",
-              "name": "四年级"
+              "name": "四年级",
+              "grade": "四年级"
             },
             {
               "level": 6,
               "file": "zh/phrases_grade-pool.json",
-              "sliceTo": 17,
-              "count": 17,
+              "sliceTo": 40,
+              "count": 40,
               "anchor": "五年级",
-              "name": "五年级"
+              "name": "五年级",
+              "grade": "五年级"
             },
             {
               "level": 7,
               "file": "zh/phrases_grade-pool.json",
-              "sliceTo": 19,
-              "count": 19,
+              "sliceTo": 43,
+              "count": 43,
               "anchor": "六年级",
-              "name": "六年级"
+              "name": "六年级",
+              "grade": "六年级"
             },
             {
               "level": 8,
               "file": "zh/phrases_grade-pool.json",
-              "sliceTo": 20,
-              "count": 20,
+              "sliceTo": 46,
+              "count": 46,
               "anchor": "初一",
-              "name": "初一"
+              "name": "初一",
+              "grade": "初一"
             },
             {
               "level": 9,
               "file": "zh/phrases_grade-pool.json",
-              "sliceTo": 22,
-              "count": 22,
+              "sliceTo": 49,
+              "count": 49,
               "anchor": "初二",
-              "name": "初二"
+              "name": "初二",
+              "grade": "初二"
             },
             {
               "level": 10,
               "file": "zh/phrases_grade-pool.json",
-              "sliceTo": 24,
-              "count": 24,
+              "sliceTo": 52,
+              "count": 52,
               "anchor": "初三",
-              "name": "初三"
+              "name": "初三",
+              "grade": "初三"
             }
           ],
           "id": "zh-phrases"
@@ -599,7 +631,8 @@
               "sliceTo": 8,
               "count": 8,
               "anchor": "幼儿园",
-              "name": "幼儿园"
+              "name": "幼儿园",
+              "grade": "幼儿园"
             },
             {
               "level": 2,
@@ -607,7 +640,8 @@
               "sliceTo": 10,
               "count": 10,
               "anchor": "一年级",
-              "name": "一年级"
+              "name": "一年级",
+              "grade": "一年级"
             },
             {
               "level": 3,
@@ -615,7 +649,8 @@
               "sliceTo": 12,
               "count": 12,
               "anchor": "二年级",
-              "name": "二年级"
+              "name": "二年级",
+              "grade": "二年级"
             },
             {
               "level": 4,
@@ -623,7 +658,8 @@
               "sliceTo": 13,
               "count": 13,
               "anchor": "三年级",
-              "name": "三年级"
+              "name": "三年级",
+              "grade": "三年级"
             },
             {
               "level": 5,
@@ -631,7 +667,8 @@
               "sliceTo": 14,
               "count": 14,
               "anchor": "四年级",
-              "name": "四年级"
+              "name": "四年级",
+              "grade": "四年级"
             },
             {
               "level": 6,
@@ -639,7 +676,8 @@
               "sliceTo": 15,
               "count": 15,
               "anchor": "五年级",
-              "name": "五年级"
+              "name": "五年级",
+              "grade": "五年级"
             },
             {
               "level": 7,
@@ -647,7 +685,8 @@
               "sliceTo": 16,
               "count": 16,
               "anchor": "六年级",
-              "name": "六年级"
+              "name": "六年级",
+              "grade": "六年级"
             },
             {
               "level": 8,
@@ -655,7 +694,8 @@
               "sliceTo": 17,
               "count": 17,
               "anchor": "初一",
-              "name": "初一"
+              "name": "初一",
+              "grade": "初一"
             },
             {
               "level": 9,
@@ -663,7 +703,8 @@
               "sliceTo": 18,
               "count": 18,
               "anchor": "初二",
-              "name": "初二"
+              "name": "初二",
+              "grade": "初二"
             },
             {
               "level": 10,
@@ -671,7 +712,8 @@
               "sliceTo": 18,
               "count": 18,
               "anchor": "初三",
-              "name": "初三"
+              "name": "初三",
+              "grade": "初三"
             }
           ],
           "id": "zh-poems"
@@ -689,19 +731,25 @@
               "level": 1,
               "file": "zh/pinyin_L01.json",
               "count": 27,
-              "anchor": "声母与单韵母"
+              "anchor": "幼儿园 · 声母与单韵母",
+              "grade": "幼儿园",
+              "name": "幼儿园 · 声母与单韵母"
             },
             {
               "level": 2,
               "file": "zh/pinyin_L02.json",
               "count": 14,
-              "anchor": "复韵母与前鼻韵母"
+              "anchor": "一年级 · 复韵母与前鼻韵母",
+              "grade": "一年级",
+              "name": "一年级 · 复韵母与前鼻韵母"
             },
             {
               "level": 3,
               "file": "zh/pinyin_L03.json",
               "count": 20,
-              "anchor": "后鼻韵母与整体认读音节"
+              "anchor": "二年级 · 后鼻韵母与整体认读音节",
+              "grade": "二年级",
+              "name": "二年级 · 后鼻韵母与整体认读音节"
             }
           ]
         },
@@ -718,36 +766,41 @@
               "level": 1,
               "file": "zh/numbers_L01.json",
               "count": 10,
-              "anchor": "阿拉伯数字 0–9",
-              "name": "初级"
+              "anchor": "幼儿园 · 阿拉伯数字 0–9",
+              "name": "幼儿园 · 阿拉伯数字 0–9",
+              "grade": "幼儿园"
             },
             {
               "level": 2,
               "file": "zh/numbers_L02.json",
               "count": 101,
-              "anchor": "一百以内的整数",
-              "name": "一级"
+              "anchor": "一年级 · 一百以内的整数",
+              "name": "一年级 · 一百以内的整数",
+              "grade": "一年级"
             },
             {
               "level": 3,
               "file": "zh/numbers_L03.json",
               "count": 1001,
-              "anchor": "一千以内的整数",
-              "name": "二级"
+              "anchor": "二年级 · 一千以内的整数",
+              "name": "二年级 · 一千以内的整数",
+              "grade": "二年级"
             },
             {
               "level": 4,
               "file": "zh/numbers_L04.json",
               "count": 297,
-              "anchor": "负十万到十万 · 含正负小数",
-              "name": "三级"
+              "anchor": "三年级 · 大数 · 负数 · 小数",
+              "name": "三年级 · 大数 · 负数 · 小数",
+              "grade": "三年级"
             },
             {
               "level": 5,
               "file": "zh/numbers_L05.json",
               "count": 90,
-              "anchor": "分数与百分数",
-              "name": "四级"
+              "anchor": "四年级 · 分数与百分数",
+              "name": "四年级 · 分数与百分数",
+              "grade": "四年级"
             }
           ],
           "id": "zh-numbers"
@@ -758,68 +811,88 @@
           "icon": "🧩",
           "emoji": "🔤",
           "playType": "word-pair",
-          "totalItems": 480,
+          "totalItems": 467,
           "totalLevels": 10,
           "levels": [
             {
               "level": 1,
               "file": "zh/word-pairs_L01.json",
               "count": 48,
-              "anchor": "L1"
+              "anchor": "幼儿园",
+              "grade": "幼儿园",
+              "name": "幼儿园"
             },
             {
               "level": 2,
               "file": "zh/word-pairs_L02.json",
               "count": 48,
-              "anchor": "L2"
+              "anchor": "一年级",
+              "grade": "一年级",
+              "name": "一年级"
             },
             {
               "level": 3,
               "file": "zh/word-pairs_L03.json",
               "count": 48,
-              "anchor": "L3"
+              "anchor": "二年级",
+              "grade": "二年级",
+              "name": "二年级"
             },
             {
               "level": 4,
               "file": "zh/word-pairs_L04.json",
               "count": 48,
-              "anchor": "L4"
+              "anchor": "三年级",
+              "grade": "三年级",
+              "name": "三年级"
             },
             {
               "level": 5,
               "file": "zh/word-pairs_L05.json",
-              "count": 48,
-              "anchor": "L5"
+              "count": 37,
+              "anchor": "四年级",
+              "grade": "四年级",
+              "name": "四年级"
             },
             {
               "level": 6,
               "file": "zh/word-pairs_L06.json",
               "count": 48,
-              "anchor": "L6"
+              "anchor": "五年级",
+              "grade": "五年级",
+              "name": "五年级"
             },
             {
               "level": 7,
               "file": "zh/word-pairs_L07.json",
               "count": 48,
-              "anchor": "L7"
+              "anchor": "六年级",
+              "grade": "六年级",
+              "name": "六年级"
             },
             {
               "level": 8,
               "file": "zh/word-pairs_L08.json",
               "count": 48,
-              "anchor": "L8"
+              "anchor": "初一",
+              "grade": "初一",
+              "name": "初一"
             },
             {
               "level": 9,
               "file": "zh/word-pairs_L09.json",
-              "count": 48,
-              "anchor": "L9"
+              "count": 47,
+              "anchor": "初二",
+              "grade": "初二",
+              "name": "初二"
             },
             {
               "level": 10,
               "file": "zh/word-pairs_L10.json",
-              "count": 48,
-              "anchor": "L10"
+              "count": 47,
+              "anchor": "初三",
+              "grade": "初三",
+              "name": "初三"
             }
           ]
         }
@@ -842,22 +915,25 @@
               "level": 1,
               "file": "en/alphabet_L01.json",
               "count": 26,
-              "anchor": "小写",
-              "name": "小写"
+              "anchor": "幼儿园 · 小写",
+              "name": "幼儿园 · 小写",
+              "grade": "幼儿园"
             },
             {
               "level": 2,
               "file": "en/alphabet_L02.json",
               "count": 26,
-              "anchor": "大写",
-              "name": "大写"
+              "anchor": "一年级 · 大写",
+              "name": "一年级 · 大写",
+              "grade": "一年级"
             },
             {
               "level": 3,
               "file": "en/alphabet_L03.json",
               "count": 26,
-              "anchor": "随机",
-              "name": "随机"
+              "anchor": "二年级 · 随机",
+              "name": "二年级 · 随机",
+              "grade": "二年级"
             }
           ],
           "noAppRandom": true
@@ -867,32 +943,88 @@
           "icon": "📝",
           "emoji": "🚀",
           "playType": "word",
-          "totalItems": 144,
-          "totalLevels": 4,
+          "totalItems": 360,
+          "totalLevels": 10,
           "levels": [
             {
               "level": 1,
               "file": "en/words_L01.json",
               "count": 36,
-              "anchor": "学单词 · L1"
+              "anchor": "幼儿园",
+              "name": "幼儿园",
+              "grade": "幼儿园"
             },
             {
               "level": 2,
               "file": "en/words_L02.json",
               "count": 36,
-              "anchor": "学单词 · L2"
+              "anchor": "一年级",
+              "name": "一年级",
+              "grade": "一年级"
             },
             {
               "level": 3,
               "file": "en/words_L03.json",
               "count": 36,
-              "anchor": "学单词 · L3"
+              "anchor": "二年级",
+              "name": "二年级",
+              "grade": "二年级"
             },
             {
               "level": 4,
               "file": "en/words_L04.json",
               "count": 36,
-              "anchor": "学单词 · L4"
+              "anchor": "三年级",
+              "name": "三年级",
+              "grade": "三年级"
+            },
+            {
+              "level": 5,
+              "file": "en/words_L05.json",
+              "count": 36,
+              "anchor": "四年级",
+              "name": "四年级",
+              "grade": "四年级"
+            },
+            {
+              "level": 6,
+              "file": "en/words_L06.json",
+              "count": 36,
+              "anchor": "五年级",
+              "name": "五年级",
+              "grade": "五年级"
+            },
+            {
+              "level": 7,
+              "file": "en/words_L07.json",
+              "count": 36,
+              "anchor": "六年级",
+              "name": "六年级",
+              "grade": "六年级"
+            },
+            {
+              "level": 8,
+              "file": "en/words_L08.json",
+              "count": 36,
+              "anchor": "初一",
+              "name": "初一",
+              "grade": "初一"
+            },
+            {
+              "level": 9,
+              "file": "en/words_L09.json",
+              "count": 36,
+              "anchor": "初二",
+              "name": "初二",
+              "grade": "初二"
+            },
+            {
+              "level": 10,
+              "file": "en/words_L10.json",
+              "count": 36,
+              "anchor": "初三",
+              "name": "初三",
+              "grade": "初三"
             }
           ],
           "id": "en-words"
@@ -902,14 +1034,98 @@
           "icon": "🔢",
           "emoji": "📅",
           "playType": "word",
-          "totalItems": 36,
-          "totalLevels": 1,
+          "totalItems": 169,
+          "totalLevels": 10,
           "levels": [
             {
               "level": 1,
-              "file": "en/common_L01.json",
+              "file": "en/common_grade-pool.json",
+              "sliceTo": 36,
               "count": 36,
-              "anchor": "数字 0–12 + 星期 + 月份"
+              "anchor": "幼儿园",
+              "name": "幼儿园",
+              "grade": "幼儿园"
+            },
+            {
+              "level": 2,
+              "file": "en/common_grade-pool.json",
+              "sliceTo": 52,
+              "count": 52,
+              "anchor": "一年级",
+              "name": "一年级",
+              "grade": "一年级"
+            },
+            {
+              "level": 3,
+              "file": "en/common_grade-pool.json",
+              "sliceTo": 70,
+              "count": 70,
+              "anchor": "二年级",
+              "name": "二年级",
+              "grade": "二年级"
+            },
+            {
+              "level": 4,
+              "file": "en/common_grade-pool.json",
+              "sliceTo": 88,
+              "count": 88,
+              "anchor": "三年级",
+              "name": "三年级",
+              "grade": "三年级"
+            },
+            {
+              "level": 5,
+              "file": "en/common_grade-pool.json",
+              "sliceTo": 106,
+              "count": 106,
+              "anchor": "四年级",
+              "name": "四年级",
+              "grade": "四年级"
+            },
+            {
+              "level": 6,
+              "file": "en/common_grade-pool.json",
+              "sliceTo": 124,
+              "count": 124,
+              "anchor": "五年级",
+              "name": "五年级",
+              "grade": "五年级"
+            },
+            {
+              "level": 7,
+              "file": "en/common_grade-pool.json",
+              "sliceTo": 137,
+              "count": 137,
+              "anchor": "六年级",
+              "name": "六年级",
+              "grade": "六年级"
+            },
+            {
+              "level": 8,
+              "file": "en/common_grade-pool.json",
+              "sliceTo": 147,
+              "count": 147,
+              "anchor": "初一",
+              "name": "初一",
+              "grade": "初一"
+            },
+            {
+              "level": 9,
+              "file": "en/common_grade-pool.json",
+              "sliceTo": 157,
+              "count": 157,
+              "anchor": "初二",
+              "name": "初二",
+              "grade": "初二"
+            },
+            {
+              "level": 10,
+              "file": "en/common_grade-pool.json",
+              "sliceTo": 169,
+              "count": 169,
+              "anchor": "初三",
+              "name": "初三",
+              "grade": "初三"
             }
           ],
           "id": "en-common"
@@ -920,88 +1136,88 @@
           "emoji": "💬",
           "playType": "sentence",
           "playMode": "static-order",
-          "totalItems": 44,
+          "totalItems": 132,
           "totalLevels": 10,
           "levels": [
             {
               "level": 1,
-              "file": "en/sentences_grade-pool.json",
-              "sliceTo": 15,
-              "count": 15,
+              "file": "en/sentences_L01.json",
+              "count": 16,
               "anchor": "幼儿园",
-              "name": "幼儿园"
+              "name": "幼儿园",
+              "grade": "幼儿园"
             },
             {
               "level": 2,
-              "file": "en/sentences_grade-pool.json",
-              "sliceTo": 19,
-              "count": 19,
+              "file": "en/sentences_L02.json",
+              "count": 16,
               "anchor": "一年级",
-              "name": "一年级"
+              "name": "一年级",
+              "grade": "一年级"
             },
             {
               "level": 3,
-              "file": "en/sentences_grade-pool.json",
-              "sliceTo": 22,
-              "count": 22,
+              "file": "en/sentences_L03.json",
+              "count": 16,
               "anchor": "二年级",
-              "name": "二年级"
+              "name": "二年级",
+              "grade": "二年级"
             },
             {
               "level": 4,
-              "file": "en/sentences_grade-pool.json",
-              "sliceTo": 25,
-              "count": 25,
+              "file": "en/sentences_L04.json",
+              "count": 12,
               "anchor": "三年级",
-              "name": "三年级"
+              "name": "三年级",
+              "grade": "三年级"
             },
             {
               "level": 5,
-              "file": "en/sentences_grade-pool.json",
-              "sliceTo": 28,
-              "count": 28,
+              "file": "en/sentences_L05.json",
+              "count": 12,
               "anchor": "四年级",
-              "name": "四年级"
+              "name": "四年级",
+              "grade": "四年级"
             },
             {
               "level": 6,
-              "file": "en/sentences_grade-pool.json",
-              "sliceTo": 31,
-              "count": 31,
+              "file": "en/sentences_L06.json",
+              "count": 12,
               "anchor": "五年级",
-              "name": "五年级"
+              "name": "五年级",
+              "grade": "五年级"
             },
             {
               "level": 7,
-              "file": "en/sentences_grade-pool.json",
-              "sliceTo": 34,
-              "count": 34,
+              "file": "en/sentences_L07.json",
+              "count": 12,
               "anchor": "六年级",
-              "name": "六年级"
+              "name": "六年级",
+              "grade": "六年级"
             },
             {
               "level": 8,
-              "file": "en/sentences_grade-pool.json",
-              "sliceTo": 38,
-              "count": 38,
+              "file": "en/sentences_L08.json",
+              "count": 12,
               "anchor": "初一",
-              "name": "初一"
+              "name": "初一",
+              "grade": "初一"
             },
             {
               "level": 9,
-              "file": "en/sentences_grade-pool.json",
-              "sliceTo": 41,
-              "count": 41,
+              "file": "en/sentences_L09.json",
+              "count": 12,
               "anchor": "初二",
-              "name": "初二"
+              "name": "初二",
+              "grade": "初二"
             },
             {
               "level": 10,
-              "file": "en/sentences_grade-pool.json",
-              "sliceTo": 44,
-              "count": 44,
+              "file": "en/sentences_L10.json",
+              "count": 12,
               "anchor": "初三",
-              "name": "初三"
+              "name": "初三",
+              "grade": "初三"
             }
           ],
           "id": "en-sentences"
@@ -1013,37 +1229,87 @@
           "emoji": "🔤",
           "playType": "word-pair",
           "totalItems": 138,
-          "totalLevels": 5,
+          "totalLevels": 10,
           "levels": [
             {
               "level": 1,
               "file": "en/word-pairs_L01.json",
-              "count": 30,
-              "anchor": "L1"
+              "count": 14,
+              "anchor": "幼儿园",
+              "name": "幼儿园",
+              "grade": "幼儿园"
             },
             {
               "level": 2,
               "file": "en/word-pairs_L02.json",
-              "count": 30,
-              "anchor": "L2"
+              "count": 14,
+              "anchor": "一年级",
+              "name": "一年级",
+              "grade": "一年级"
             },
             {
               "level": 3,
               "file": "en/word-pairs_L03.json",
-              "count": 30,
-              "anchor": "L3"
+              "count": 14,
+              "anchor": "二年级",
+              "name": "二年级",
+              "grade": "二年级"
             },
             {
               "level": 4,
               "file": "en/word-pairs_L04.json",
-              "count": 30,
-              "anchor": "L4"
+              "count": 14,
+              "anchor": "三年级",
+              "name": "三年级",
+              "grade": "三年级"
             },
             {
               "level": 5,
               "file": "en/word-pairs_L05.json",
-              "count": 18,
-              "anchor": "L5"
+              "count": 14,
+              "anchor": "四年级",
+              "name": "四年级",
+              "grade": "四年级"
+            },
+            {
+              "level": 6,
+              "file": "en/word-pairs_L06.json",
+              "count": 14,
+              "anchor": "五年级",
+              "name": "五年级",
+              "grade": "五年级"
+            },
+            {
+              "level": 7,
+              "file": "en/word-pairs_L07.json",
+              "count": 14,
+              "anchor": "六年级",
+              "name": "六年级",
+              "grade": "六年级"
+            },
+            {
+              "level": 8,
+              "file": "en/word-pairs_L08.json",
+              "count": 14,
+              "anchor": "初一",
+              "name": "初一",
+              "grade": "初一"
+            },
+            {
+              "level": 9,
+              "file": "en/word-pairs_L09.json",
+              "count": 14,
+              "anchor": "初二",
+              "name": "初二",
+              "grade": "初二"
+            },
+            {
+              "level": 10,
+              "file": "en/word-pairs_L10.json",
+              "count": 12,
+              "anchor": "初三",
+              "name": "初三",
+              "grade": "初三"
             }
           ]
         }

@@ -1,0 +1,188 @@
+{
+  "schema": "v1",
+  "language": "en",
+  "topic": "word-pairs",
+  "level": 10,
+  "label": "Word Combining · 初三",
+  "playType": "word-pair",
+  "items": [
+    {
+      "text": "sunburn",
+      "left": "sun",
+      "right": "burn",
+      "emoji": "🧴",
+      "difficulty": 3,
+      "blockedRight": [
+        "bath",
+        "dial",
+        "flower",
+        "glasses",
+        "light",
+        "rise",
+        "screen",
+        "set",
+        "shine"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "daydream",
+      "left": "day",
+      "right": "dream",
+      "emoji": "💭",
+      "difficulty": 3,
+      "blockedRight": [
+        "light",
+        "time"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "daylight",
+      "left": "day",
+      "right": "light",
+      "emoji": "☀️",
+      "difficulty": 3,
+      "blockedRight": [
+        "dream",
+        "time"
+      ],
+      "blockedLeft": [
+        "moon",
+        "night",
+        "star",
+        "sun"
+      ]
+    },
+    {
+      "text": "bookcase",
+      "left": "book",
+      "right": "case",
+      "emoji": "📚",
+      "difficulty": 3,
+      "blockedRight": [
+        "keeper",
+        "mark",
+        "shelf",
+        "store"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "sunscreen",
+      "left": "sun",
+      "right": "screen",
+      "emoji": "🧴",
+      "difficulty": 3,
+      "blockedRight": [
+        "bath",
+        "burn",
+        "dial",
+        "flower",
+        "glasses",
+        "light",
+        "rise",
+        "set",
+        "shine"
+      ],
+      "blockedLeft": [
+        "wind"
+      ]
+    },
+    {
+      "text": "bookshelf",
+      "left": "book",
+      "right": "shelf",
+      "emoji": "📚",
+      "difficulty": 3,
+      "blockedRight": [
+        "case",
+        "keeper",
+        "mark",
+        "store"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "newspaper",
+      "left": "news",
+      "right": "paper",
+      "emoji": "📰",
+      "difficulty": 3,
+      "blockedRight": [],
+      "blockedLeft": [
+        "sand"
+      ]
+    },
+    {
+      "text": "rainwater",
+      "left": "rain",
+      "right": "water",
+      "emoji": "🌧️",
+      "difficulty": 3,
+      "blockedRight": [
+        "boot",
+        "bow",
+        "coat",
+        "drop",
+        "fall",
+        "storm"
+      ],
+      "blockedLeft": [
+        "ground"
+      ]
+    },
+    {
+      "text": "nighttime",
+      "left": "night",
+      "right": "time",
+      "emoji": "🌙",
+      "difficulty": 3,
+      "blockedRight": [
+        "light"
+      ],
+      "blockedLeft": [
+        "day"
+      ]
+    },
+    {
+      "text": "nightlight",
+      "left": "night",
+      "right": "light",
+      "emoji": "🌙",
+      "difficulty": 3,
+      "blockedRight": [
+        "time"
+      ],
+      "blockedLeft": [
+        "day",
+        "moon",
+        "star",
+        "sun"
+      ]
+    },
+    {
+      "text": "groundwater",
+      "left": "ground",
+      "right": "water",
+      "emoji": "🌊",
+      "difficulty": 3,
+      "blockedRight": [],
+      "blockedLeft": [
+        "rain"
+      ]
+    },
+    {
+      "text": "waterfountain",
+      "left": "water",
+      "right": "fountain",
+      "emoji": "⛲",
+      "difficulty": 3,
+      "blockedRight": [
+        "fall",
+        "melon"
+      ],
+      "blockedLeft": []
+    }
+  ]
+}

@@ -1,0 +1,190 @@
+{
+  "schema": "v1",
+  "language": "en",
+  "topic": "words",
+  "level": 6,
+  "label": "学单词 · 五年级",
+  "playType": "word",
+  "items": [
+    {
+      "text": "spring",
+      "zh": "春天",
+      "emoji": "🌱"
+    },
+    {
+      "text": "summer",
+      "zh": "夏天",
+      "emoji": "🌞"
+    },
+    {
+      "text": "autumn",
+      "zh": "秋天",
+      "emoji": "🍂"
+    },
+    {
+      "text": "winter",
+      "zh": "冬天",
+      "emoji": "⛄"
+    },
+    {
+      "text": "weather",
+      "zh": "天气",
+      "emoji": "🌦️"
+    },
+    {
+      "text": "sunny",
+      "zh": "晴朗的",
+      "emoji": "☀️"
+    },
+    {
+      "text": "rainy",
+      "zh": "下雨的",
+      "emoji": "🌧️"
+    },
+    {
+      "text": "cloudy",
+      "zh": "多云的",
+      "emoji": "☁️"
+    },
+    {
+      "text": "windy",
+      "zh": "有风的",
+      "emoji": "🌬️"
+    },
+    {
+      "text": "snowy",
+      "zh": "下雪的",
+      "emoji": "🌨️"
+    },
+    {
+      "text": "warm",
+      "zh": "温暖的",
+      "emoji": "🌞"
+    },
+    {
+      "text": "cool",
+      "zh": "凉爽的",
+      "emoji": "🧊"
+    },
+    {
+      "text": "holiday",
+      "zh": "假日",
+      "emoji": "🏖️"
+    },
+    {
+      "text": "birthday",
+      "zh": "生日",
+      "emoji": "🎂"
+    },
+    {
+      "text": "party",
+      "zh": "聚会",
+      "emoji": "🎉"
+    },
+    {
+      "text": "gift",
+      "zh": "礼物",
+      "emoji": "🎁"
+    },
+    {
+      "text": "letter",
+      "zh": "信",
+      "emoji": "✉️"
+    },
+    {
+      "text": "story",
+      "zh": "故事",
+      "emoji": "📖"
+    },
+    {
+      "text": "movie",
+      "zh": "电影",
+      "emoji": "🎬"
+    },
+    {
+      "text": "music",
+      "zh": "音乐",
+      "emoji": "🎵"
+    },
+    {
+      "text": "art",
+      "zh": "美术",
+      "emoji": "🎨"
+    },
+    {
+      "text": "math",
+      "zh": "数学",
+      "emoji": "🔢"
+    },
+    {
+      "text": "science",
+      "zh": "科学",
+      "emoji": "🔬"
+    },
+    {
+      "text": "history",
+      "zh": "历史",
+      "emoji": "📜"
+    },
+    {
+      "text": "language",
+      "zh": "语言",
+      "emoji": "💬"
+    },
+    {
+      "text": "sport",
+      "zh": "运动",
+      "emoji": "⚽"
+    },
+    {
+      "text": "village",
+      "zh": "村庄",
+      "emoji": "🏘️"
+    },
+    {
+      "text": "city",
+      "zh": "城市",
+      "emoji": "🏙️"
+    },
+    {
+      "text": "town",
+      "zh": "城镇",
+      "emoji": "🏘️"
+    },
+    {
+      "text": "country",
+      "zh": "国家",
+      "emoji": "🌍"
+    },
+    {
+      "text": "world",
+      "zh": "世界",
+      "emoji": "🌏"
+    },
+    {
+      "text": "river",
+      "zh": "河流",
+      "emoji": "🏞️"
+    },
+    {
+      "text": "mountain",
+      "zh": "山",
+      "emoji": "⛰️"
+    },
+    {
+      "text": "forest",
+      "zh": "森林",
+      "emoji": "🌲"
+    },
+    {
+      "text": "island",
+      "zh": "岛屿",
+      "emoji": "🏝️"
+    },
+    {
+      "text": "beach",
+      "zh": "海滩",
+      "emoji": "🏖️"
+    }
+  ]
+}

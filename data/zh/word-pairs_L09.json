@@ -244,7 +244,6 @@
       "rightPinyin": "zhì",
       "emoji": "",
       "blockedRight": [
-        "事",
         "学",
         "时"
       ],
@@ -545,7 +544,6 @@
       "rightPinyin": "sī",
       "emoji": "",
       "blockedRight": [
-        "主",
         "园",
         "车"
       ],
@@ -1062,8 +1060,7 @@
       "rightPinyin": "yù",
       "emoji": "",
       "blockedRight": [
-        "授",
-        "练"
+        "授"
       ],
       "blockedLeft": []
     },
@@ -1269,7 +1266,6 @@
       "mid": "交",
       "midPinyin": "jiāo",
       "blockedRight": [
-        "主",
         "司",
         "园"
       ],
