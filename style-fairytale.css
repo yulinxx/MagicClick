@@ -1529,7 +1529,8 @@ input:checked + .switch-slider {
     top: 88px !important;
 }
 #game-screen.phrase-mode.order-hint-visible .target-display {
-    top: 150px !important;
+    /* JS 按实测槽位面板位置写入 --build-hint-top，避免短屏换行后互相遮挡 */
+    top: var(--build-hint-top, 150px) !important;
 }
 #phrase-slot-panel {
     top: 88px;
@@ -1551,7 +1552,7 @@ input:checked + .switch-slider {
         top: 74px !important;
     }
     #game-screen.phrase-mode.order-hint-visible .target-display {
-        top: 148px !important;
+        top: var(--build-hint-top, 148px) !important;
     }
 }
 @media (max-width: 430px) {
@@ -1580,7 +1581,7 @@ input:checked + .switch-slider {
         top: 66px !important;
     }
     #game-screen.phrase-mode.order-hint-visible .target-display {
-        top: 116px !important;
+        top: var(--build-hint-top, 116px) !important;
     }
 }
 @media (max-height: 430px) {
@@ -1596,7 +1597,7 @@ input:checked + .switch-slider {
         top: 60px !important;
     }
     #game-screen.phrase-mode.order-hint-visible .target-display {
-        top: 88px !important;
+        top: var(--build-hint-top, 88px) !important;
     }
 }
 
