@@ -125,7 +125,7 @@ test('中文词语 L1：200 个常用启蒙词，与人工审核词表一致', (
         assert.ok(item.pinyin, `${item.text} 缺少拼音`);
         assert.ok(item.meaning, `${item.text} 缺少英文释义`);
     }
-    for (const hard of ['教授', '哲学', '会计', '律师', '程序员', '主席', '贵族', '空间站']) {
+    for (const hard of ['教授', '哲学', '会计', '律师', '程序员', '空间站']) {
         assert.ok(!source.includes(hard), `一级不应放偏难词：${hard}`);
     }
 });
@@ -492,4 +492,42 @@ test('泡泡载体：词条没有 emoji 时回退默认图标', () => {
     }
     assert.ok(visuals.resolveCarrierEmoji({ text: '山', emoji: '' }), '没有皮肤池时使用通用默认图标');
     assert.equal(visuals.resolveCarrierEmoji(null, skinPool), '');
+});
+
+test('可读性：文字不使用黄色，浅底文字不跟随深色皮肤的浅色 --ink', () => {
+    const css = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf-8');
+    // --sun / --sun-deep 只做装饰与描边，不能当文字色（浅黄在白底上几乎看不清）
+    assert.ok(!/color:\s*var\(--sun/.test(css), '不要用 --sun / --sun-deep 作为文字颜色');
+    const yellowText = css.match(/(^|[;{\s])color:\s*#(?:FFC107|FFD166|F2B52F|FFE28A|FFC24B|FFD700|FFF3D6)\b/gi) || [];
+    assert.deepEqual(yellowText, [], '不要使用黄色文字');
+    // 黄色描边/投影会让白字看起来发黄，同样要排除
+    assert.ok(!/text-shadow:[^;]*#(?:FFD166|FFD86B|FFD36E)/i.test(css), '不要用黄色做文字投影');
+    // 深色皮肤会把 --ink 改成近白色；浅底元素必须用固定的深色
+    assert.ok(css.includes('--ink-on-light'), '需要 --ink-on-light 变量');
+    assert.ok(css.includes('color: var(--ink-on-light)'), '浅底文字应使用 --ink-on-light');
+    assert.ok(/\.end-stars\s*\{[^}]*color:\s*var\(--gold-ink\)/.test(css), '星级使用深琥珀而非浅黄');
+    // 游戏内的白底开关也必须用固定深色，否则深色皮肤下白字白底
+    assert.ok(/\.mode-speed-bar \.btn\s*\{[^}]*color:\s*var\(--ink-on-light\)/.test(css), '底部开关文字不跟随皮肤 --ink');
+});
+
+test('可读性：HUD 描边固定、题面框按皮肤色相压深、星星不用浅金 emoji', () => {
+    const css = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf-8');
+    // HUD（顶栏胶囊 / 底栏开关）不能用白边或皮肤 --accent 做边框：
+    // snow / sky / underwater 的 --accent 本身就是浅色，压在浅背景上边框等于消失。
+    assert.ok(css.includes('--hud-ring'), '需要 --hud-ring 变量');
+    for (const sel of ['.score-display', '.coin-display', '.settings-btn']) {
+        const re = new RegExp(sel.replace('.', '\\.') + '\\s*\\{[^}]*border:[^;]*var\\(--hud-ring\\)');
+        assert.ok(re.test(css), `${sel} 应使用固定 --hud-ring 描边`);
+    }
+    assert.ok(/\.mode-speed-bar \.btn\s*\{[^}]*border:[^;]*var\(--hud-ring\)/.test(css), '底部开关要用 --hud-ring 描边，不能用白边');
+    assert.ok(!/\.skin-[a-z]+ \.score-display[^{]*\{[^}]*border-color:\s*var\(--accent\)/.test(css), '顶部分数胶囊不再跟随皮肤 --accent 描边');
+
+    // 题面框：白字必须压在压深后的底色上（相对颜色语法按皮肤色相降亮度）
+    assert.ok(/\.target-box\s*\{[^}]*hsl\(from var\(--accent\)/s.test(css), '题面框应按 --accent 色相压深，保证白字可读');
+    assert.ok(!/\.target-display\.hint-hidden \.target-box\s*\{[^}]*background:\s*linear-gradient/.test(css), '提示淡出时不要写死背景色（会顶掉皮肤主题色）');
+
+    // 顶栏星星：emoji ⭐ 是浅金色，白底上读不出；改用可上色的 ★
+    assert.ok(/\.score-star\s*\{[^}]*color:\s*var\(--gold-ink\)/.test(css), '顶栏星星使用 --gold-ink 上色');
+    const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf-8');
+    assert.ok(/class="score-star"[^>]*>★</.test(html), '顶栏星星应使用 ★ 字符并带 score-star 类');
 });

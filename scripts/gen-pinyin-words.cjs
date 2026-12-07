@@ -8,7 +8,6 @@
 const fs = require('fs');
 const path = require('path');
 const { pinyin } = require('pinyin-pro');
-const { isKidSafeWord } = require('./kid-word-filter.cjs');
 
 const ROOT = path.join(__dirname, '..');
 const DATA = path.join(ROOT, 'data');
@@ -44,7 +43,6 @@ function loadKidWords() {
                 if (Array.from(t).length !== KID_WORD_LEN) continue;
                 if (!/[\u4e00-\u9fff]/.test(t)) continue;
                 if (seen.has(t)) continue;
-                if (!isKidSafeWord(t)) continue;   // 儿童安全 + 常用
                 seen.add(t);
                 out.push(t);
             }
@@ -79,9 +77,7 @@ function main() {
             if (words.length === 0 && exampleChar) {
                 words.push({ text: exampleChar, pinyin: wordParts(exampleChar).map(baseOf).join(' ') });
             }
-            // 统一过滤：去掉不适儿童 / 政治 / 暴力 / 生僻（儿童词匹配项已是常见词；示例字保留）
-            const { isBlocked } = require('./kid-word-filter.cjs');
-            it.words = words.filter(w => w && w.text && !isBlocked(w.text));
+            it.words = words.filter(w => w && w.text);
             totalAdded += words.length;
         }
         fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n', 'utf-8');

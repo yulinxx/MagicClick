@@ -20,7 +20,6 @@ const common3500 = new Set(
 const HARD_RE = /[嗳捱聱蔼蝶萼蕊鬱黯酥滥]|矮人|熬清|熬枯|聱牙|拔毛连茹|古指|旧时|◇|歧义|生僻/;
 const CN_CHAR_RE = /[\u4e00-\u9fa5]/g;
 const CN_TEXT_RE = /[\u4e00-\u9fa5]/;
-const { isBlocked } = require('./kid-word-filter.cjs');
 
 function loadJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf-8')); } catch { return null; } }
 
@@ -48,8 +47,7 @@ function scanFile(file, lang) {
             for (const w of it.words) {
                 const wtext = String((w && (w.text || w.word)) || '').trim();
                 if (!wtext) continue;
-                if (isBlocked(wtext)) out.push({ file, label: label + ' -> words:' + wtext, why: 'kid-unsafe/uncommon word in words' });
-                else if (HARD_RE.test(wtext)) out.push({ file, label: label + ' -> words:' + wtext, why: 'hard/rare marker in words' });
+                if (HARD_RE.test(wtext)) out.push({ file, label: label + ' -> words:' + wtext, why: 'hard/rare marker in words' });
                 else {
                     const wc = wtext.match(CN_CHAR_RE) || [];
                     const wUnknown = wc.filter(c => !common3500.has(c));

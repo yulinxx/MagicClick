@@ -281,33 +281,6 @@
       "blockedLeft": []
     },
     {
-      "text": "日本",
-      "pinyin": "rì běn",
-      "parts": [
-        {
-          "text": "日",
-          "pinyin": "rì"
-        },
-        {
-          "text": "本",
-          "pinyin": "běn"
-        }
-      ],
-      "partPinyins": [
-        "rì",
-        "běn"
-      ],
-      "left": "日",
-      "right": "本",
-      "leftPinyin": "rì",
-      "rightPinyin": "běn",
-      "emoji": "",
-      "blockedRight": [],
-      "blockedLeft": [
-        "书"
-      ]
-    },
-    {
       "text": "因此",
       "pinyin": "yīn cǐ",
       "parts": [

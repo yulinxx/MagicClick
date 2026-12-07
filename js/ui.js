@@ -345,6 +345,41 @@
             };
         }
 
+        /** 菜单设置 / 暂停设置共用滑块绑定：取值、档位文案、持久化、即时生效。 */
+        exports.bindSettingSlider = function (slider, key, labelId, applyScales, listen) {
+            if (!slider) return;
+            slider.value = state.get(key);
+            const label = utils.$(labelId);
+            const renderLabel = value => {
+                if (label) label.textContent = state.getSettingLabel(key, value);
+            };
+            renderLabel(state.get(key));
+            const handler = e => {
+                const v = parseInt(e.target.value, 10);
+                if (!isFinite(v)) return;
+                try {
+                    state.savePref(key, v);
+                } catch (err) {
+                    console.error(err);
+                    return;
+                }
+                if (applyScales) state.applyScales();
+                renderLabel(v);
+            };
+            if (listen) slider.addEventListener('input', handler);
+            else slider.oninput = handler;
+        };
+
+        /** 菜单 / 暂停共用音色下拉：填充、保留当前值、保存、试听。 */
+        exports.bindVoicePreferenceSelect = function (selectEl, langPrefix, prefKey, previewLang) {
+            if (!selectEl) return;
+            populateVoiceSelect(selectEl, langPrefix, state.get(prefKey), value => {
+                try { state.savePref(prefKey, value); } catch (err) { console.error(err); return; }
+                const audio = App.get('audio');
+                if (audio) audio.previewVoice(previewLang, value);
+            });
+        };
+
         /** 打开设置面板（菜单里的那个 settings-panel）— 进入即暂停 */
         exports.openSettingsPanel = function () {
             const panel = utils.$('settings-panel');
@@ -356,21 +391,7 @@
             _settingsPausedGame = shouldPause;
 
             const bindSlider = (slider, key, labelId, applyScales) => {
-                if (!slider) return;
-                slider.value = state.get(key);
-                const label = utils.$(labelId);
-                if (label) label.textContent = state.getSettingLabel(key, state.get(key));
-                slider.oninput = e => {
-                    const v = parseInt(e.target.value, 10);
-                    try {
-                        state.savePref(key, v);
-                    } catch (err) {
-                        console.error(err);
-                        return;
-                    }
-                    if (applyScales) state.applyScales();
-                    if (label) label.textContent = state.getSettingLabel(key, v);
-                };
+                exports.bindSettingSlider(slider, key, labelId, applyScales, false);
             };
             bindSlider(utils.$('count-slider'), 'itemCount', 'count-value', false);
             bindSlider(utils.$('speed-slider'), 'speedLevel', 'speed-value', false);
@@ -380,14 +401,8 @@
             // 真实系统音色：中文 / 英文分开选择；空值 = 自动（推荐）
             const audio = App.get('audio');
             const populateVoices = () => {
-                populateVoiceSelect(utils.$('voice-select'), 'zh', state.get('voiceZhName'), value => {
-                    try { state.savePref('voiceZhName', value); } catch (err) { console.error(err); return; }
-                    if (audio) audio.previewVoice('zh-CN', value);
-                });
-                populateVoiceSelect(utils.$('voice-en-select'), 'en', state.get('voiceEnName'), value => {
-                    try { state.savePref('voiceEnName', value); } catch (err) { console.error(err); return; }
-                    if (audio) audio.previewVoice('en-US', value);
-                });
+                exports.bindVoicePreferenceSelect(utils.$('voice-select'), 'zh', 'voiceZhName', 'zh-CN');
+                exports.bindVoicePreferenceSelect(utils.$('voice-en-select'), 'en', 'voiceEnName', 'en-US');
             };
             if (audio) {
                 if (_voiceUnsub) { _voiceUnsub(); _voiceUnsub = null; }
@@ -456,14 +471,8 @@
             // 暂停面板同样使用真实系统音色（中文 / 英文分开）
             const audio = App.get('audio');
             const populatePauseVoices = () => {
-                populateVoiceSelect(utils.$('pause-voice-select'), 'zh', state.get('voiceZhName'), value => {
-                    try { state.savePref('voiceZhName', value); } catch (err) { console.error(err); return; }
-                    if (audio) audio.previewVoice('zh-CN', value);
-                });
-                populateVoiceSelect(utils.$('pause-voice-en-select'), 'en', state.get('voiceEnName'), value => {
-                    try { state.savePref('voiceEnName', value); } catch (err) { console.error(err); return; }
-                    if (audio) audio.previewVoice('en-US', value);
-                });
+                exports.bindVoicePreferenceSelect(utils.$('pause-voice-select'), 'zh', 'voiceZhName', 'zh-CN');
+                exports.bindVoicePreferenceSelect(utils.$('pause-voice-en-select'), 'en', 'voiceEnName', 'en-US');
             };
             if (audio) {
                 if (_pauseVoiceUnsub) { _pauseVoiceUnsub(); _pauseVoiceUnsub = null; }

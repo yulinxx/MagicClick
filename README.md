@@ -343,7 +343,7 @@ npm.cmd run preview   # 等价于启动 vite preview，默认 http://127.0.0.1:4
 |----------|--------|
 | 加内容主题 | `data/manifest.json` + `scripts/generate-data.cjs` 的数据映射；主题卡由 manifest 自动生成 |
 | 加本地发音 | 把 mp3 放进 `assets/audio/<kind>/` 并更新该目录的 `manifest.json`；缺失的条目自动回退系统 TTS |
-| 加皮肤 | `js/skins/` 新建并注册，`style.css` 补动画/配色（只改装饰层，不要改控件尺寸与字族） |
+| 加皮肤 | `js/skins/` 新建并注册，`style.css` 补动画/配色（只改装饰层，不要改控件尺寸与字族）。皮肤只需给 `--accent` / `--accent2` / `--ink`：HUD 描边（`--hud-ring`）固定，题面框底色按色相自动压深，都不用逐个皮肤写 |
 | 调过关标准 | 关卡 `targetTotal` / `passRate`；星级阈值在 `config.STAR_RULES` |
 | 调飞行速度 | `config.SPEED_MAP`、`config.BUBBLE_SPEED` |
 | 调不重叠 / 减速 | `js/spawn.js`、`config.PROXIMITY_ASSIST` |
