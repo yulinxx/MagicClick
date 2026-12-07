@@ -8,6 +8,7 @@
         const state = App.get('state');
         const game = App.get('game');   // 通过 facade 访问（避免循环依赖）
         const modes = App.get('modes');
+        const bubbleMetrics = App.get('bubbleMetrics');
 
         let _spawnTimer = null;
         let tickSpawn = null;
@@ -298,20 +299,15 @@
         let _proxLastFrame = 0;
         const _pointer = { x: 0, y: 0, active: false, touch: false };
 
-        // 泡泡文字统一倍率：优先 x2，空间不足时按固定档位降档（静态布局复用同一份档位表）
-        const BUBBLE_TEXT_TIERS = [2, 1.8, 1.6, 1.4];
-        const MIN_TOUCH_TARGET = 44;
+        // 泡泡文字统一倍率：档位表与触控下限来自 bubble-metrics，
+        // 静态布局复用同一份定义，不再反向依赖 spawn。
+        const BUBBLE_TEXT_TIERS = bubbleMetrics.TEXT_TIERS;
+        const MIN_TOUCH_TARGET = bubbleMetrics.MIN_TOUCH_TARGET;
         exports.BUBBLE_TEXT_TIERS = BUBBLE_TEXT_TIERS;
         exports.MIN_TOUCH_TARGET = MIN_TOUCH_TARGET;
 
         /** 动态模式按视口选档：横屏矮视口最容易压字，优先降档；其余保持 x2 */
-        exports.dynamicBubbleTier = function () {
-            const w = window.innerWidth;
-            const h = window.innerHeight;
-            if (h <= 430) return 1.4;
-            if (w <= 350) return 1.6;
-            return 2;
-        };
+        exports.dynamicBubbleTier = bubbleMetrics.dynamicTier;
 
         exports.applyDynamicBubbleScale = function () {
             const gs = utils.$('game-screen');
@@ -463,10 +459,7 @@
                 // 纵向模式：轨道沿水平方向排布，可用跨度是宽度而非高度，
                 // 因此安全边距与轨道间距要按 X 计算，复用同一套避让逻辑。
                 const vertical = isVerticalFlow();
-                const bubbleTextScale = (() => {
-                    const raw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bubble-text-scale'));
-                    return isFinite(raw) && raw > 0 ? raw : 1;
-                })();
+                const bubbleTextScale = bubbleMetrics.textScale();
                 // 英文按词拼句是紧凑横条（实测约 38px），不能沿用中文大字卡的
                 // 100~155px 估算；估太高会让轨道只剩 2 条，整批泡泡挤在同一位置。
                 const englishBuild = state.get('language') === 'en' && state.get('currentMode') === 'build';
@@ -577,10 +570,7 @@
                     || state.get('currentMode') === 'math';
                 // 视觉高度估算（v2.8：泡泡文字统一倍率 ×2，按倍率增加轨道间距防压字）；
                 // 有实测卡片高度时以实测为准，避免估算过大把轨道算窄。
-                const bubbleTextScale = (() => {
-                    const raw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bubble-text-scale'));
-                    return isFinite(raw) && raw > 0 ? raw : 1;
-                })();
+                const bubbleTextScale = bubbleMetrics.textScale();
                 // 英文按词拼句的飞行卡很矮（约 38px），若按中文大字卡估算，
                 // 可用车道会被压成 1~2 条，所有词都从同一处出来。
                 const englishBuild = state.get('language') === 'en' && state.get('currentMode') === 'build';

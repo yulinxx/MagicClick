@@ -1,0 +1,190 @@
+{
+  "schema": "v1",
+  "language": "en",
+  "topic": "words",
+  "level": 9,
+  "label": "学单词 · 初二",
+  "playType": "word",
+  "items": [
+    {
+      "text": "achieve",
+      "zh": "实现",
+      "emoji": "🏅"
+    },
+    {
+      "text": "admire",
+      "zh": "钦佩",
+      "emoji": "👏"
+    },
+    {
+      "text": "afford",
+      "zh": "负担得起",
+      "emoji": "💰"
+    },
+    {
+      "text": "attempt",
+      "zh": "尝试",
+      "emoji": "🎯"
+    },
+    {
+      "text": "avoid",
+      "zh": "避免",
+      "emoji": "🚫"
+    },
+    {
+      "text": "celebrate",
+      "zh": "庆祝",
+      "emoji": "🎉"
+    },
+    {
+      "text": "compare",
+      "zh": "比较",
+      "emoji": "⚖️"
+    },
+    {
+      "text": "complete",
+      "zh": "完成",
+      "emoji": "✅"
+    },
+    {
+      "text": "consider",
+      "zh": "考虑",
+      "emoji": "🤔"
+    },
+    {
+      "text": "continue",
+      "zh": "继续",
+      "emoji": "➡️"
+    },
+    {
+      "text": "create",
+      "zh": "创造",
+      "emoji": "🎨"
+    },
+    {
+      "text": "describe",
+      "zh": "描述",
+      "emoji": "🗣️"
+    },
+    {
+      "text": "discover",
+      "zh": "发现",
+      "emoji": "🔍"
+    },
+    {
+      "text": "discuss",
+      "zh": "讨论",
+      "emoji": "💬"
+    },
+    {
+      "text": "encourage",
+      "zh": "鼓励",
+      "emoji": "👍"
+    },
+    {
+      "text": "explain",
+      "zh": "解释",
+      "emoji": "📖"
+    },
+    {
+      "text": "express",
+      "zh": "表达",
+      "emoji": "💬"
+    },
+    {
+      "text": "improve",
+      "zh": "改善",
+      "emoji": "📈"
+    },
+    {
+      "text": "include",
+      "zh": "包括",
+      "emoji": "➕"
+    },
+    {
+      "text": "introduce",
+      "zh": "介绍",
+      "emoji": "🤝"
+    },
+    {
+      "text": "manage",
+      "zh": "管理",
+      "emoji": "🗂️"
+    },
+    {
+      "text": "prepare",
+      "zh": "准备",
+      "emoji": "🎒"
+    },
+    {
+      "text": "prevent",
+      "zh": "阻止",
+      "emoji": "🛡️"
+    },
+    {
+      "text": "produce",
+      "zh": "生产",
+      "emoji": "🏭"
+    },
+    {
+      "text": "protect",
+      "zh": "保护",
+      "emoji": "🛡️"
+    },
+    {
+      "text": "provide",
+      "zh": "提供",
+      "emoji": "🎁"
+    },
+    {
+      "text": "realize",
+      "zh": "意识到",
+      "emoji": "💡"
+    },
+    {
+      "text": "receive",
+      "zh": "收到",
+      "emoji": "📬"
+    },
+    {
+      "text": "reduce",
+      "zh": "减少",
+      "emoji": "📉"
+    },
+    {
+      "text": "respect",
+      "zh": "尊重",
+      "emoji": "🙏"
+    },
+    {
+      "text": "accept",
+      "zh": "接受",
+      "emoji": "🤲"
+    },
+    {
+      "text": "believe",
+      "zh": "相信",
+      "emoji": "💭"
+    },
+    {
+      "text": "choose",
+      "zh": "选择",
+      "emoji": "✅"
+    },
+    {
+      "text": "decide",
+      "zh": "决定",
+      "emoji": "🎯"
+    },
+    {
+      "text": "happen",
+      "zh": "发生",
+      "emoji": "⚡"
+    },
+    {
+      "text": "imagine",
+      "zh": "想象",
+      "emoji": "💭"
+    }
+  ]
+}

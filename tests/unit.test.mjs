@@ -44,34 +44,92 @@ test('manifest: count/totalItems 与文件一致', () => {
     }
 });
 
-test('年级级数：日常口语与中文成语/词语等均为幼儿园→初三 10 档 + 随机', () => {
+test('年级级数：词汇/句子/词组/汉字等均为幼儿园→初三 10 档 + 随机', () => {
     const grades = ['幼儿园', '一年级', '二年级', '三年级', '四年级', '五年级', '六年级', '初一', '初二', '初三'];
     const targetKeys = [
+        ['en', 'words', 'en-words'],
+        ['en', 'common', 'en-common'],
         ['en', 'sentences', 'en-sentences'],
+        ['en', 'word-pairs', 'en-word-pairs'],
+        ['zh', 'chars', 'zh-chars'],
         ['zh', 'idioms', 'zh-idioms'],
         ['zh', 'words', 'zh-words'],
         ['zh', 'phrases', 'zh-phrases'],
         ['zh', 'poems', 'zh-poems'],
         ['zh', 'antonyms', 'zh-antonyms'],
-        ['zh', 'synonyms', 'zh-synonyms']
+        ['zh', 'synonyms', 'zh-synonyms'],
+        ['zh', 'word-pairs', 'zh-word-pairs']
     ];
     for (const [lang, key, id] of targetKeys) {
         const topic = manifest.languages[lang].topics[key];
         assert.equal(topic.id, id);
         assert.equal(topic.totalLevels, 10, `${id} 应有 10 档`);
+        assert.equal(topic.levels.length, 10, `${id} levels 应有 10 档`);
         assert.deepEqual(topic.levels.map(l => l.anchor), grades, `${id} 年级标签不对`);
-        assert.ok(topic.levels.every(l => l.sliceTo > 0), `${id} 缺少累计词池切片`);
-        for (let i = 1; i < topic.levels.length; i++) {
-            assert.ok(topic.levels[i].sliceTo >= topic.levels[i - 1].sliceTo, `${id} 年级词池必须逐级不减`);
-        }
+        assert.deepEqual(topic.levels.map(l => l.grade), grades, `${id} grade 标签不对`);
+        assert.ok(topic.levels.every(l => l.count > 0), `${id} 每档应有内容`);
         assert.ok(!topic.noAppRandom, `${id} 必须显示随机档`);
+
+        if (topic.levels.every(l => l.sliceTo != null)) {
+            // 累计词池：每级取「最简单到本年级」的前缀，逐级不减；最高级覆盖全部。
+            assert.ok(topic.levels.every(l => l.sliceTo > 0), `${id} 缺少累计词池切片`);
+            for (let i = 1; i < topic.levels.length; i++) {
+                assert.ok(topic.levels[i].sliceTo >= topic.levels[i - 1].sliceTo, `${id} 年级词池必须逐级不减`);
+            }
+            assert.equal(topic.levels[topic.levels.length - 1].sliceTo, topic.totalItems, `${id} 最高年级应覆盖全部词条`);
+        } else {
+            // 独立分级：每年级一个文件，跨级不重复，不是同一份词表切片。
+            assert.ok(topic.levels.every(l => !l.sliceTo), `${id} 独立分级不应混入 sliceTo`);
+            assert.equal(new Set(topic.levels.map(l => l.file)).size, 10, `${id} 每档应有独立文件`);
+        }
     }
     // DataLoader 必须按 sliceTo 截取；随机档 loadRange 必须去重
     const loaderSrc = fs.readFileSync(path.join(ROOT, 'js', 'data-loader.js'), 'utf-8');
     assert.ok(loaderSrc.includes('data.items.slice(0, lvEntry.sliceTo)'));
     assert.ok(loaderSrc.includes('跨级合并会重复'));
-    const gameSrc = fs.readFileSync(path.join(ROOT, 'js', 'game.js'), 'utf-8');
-    assert.ok(gameSrc.includes("src.some(l => l.sliceTo != null)"), '年级级数须以 manifest 为准');
+    const levelsSrc = fs.readFileSync(path.join(ROOT, 'js', 'levels.js'), 'utf-8');
+    assert.ok(levelsSrc.includes("src.some(l => l.sliceTo != null || l.grade)"), '年级级数须以 manifest 为准');
+});
+
+test('年级级数：英语句子每个年级独立出题，高年级句子不再是低年级重复，平均长度逐级提升', () => {
+    const topic = manifest.languages.en.topics.sentences;
+    const seen = new Set();
+    const avgLengths = [];
+    for (const lv of topic.levels) {
+        const data = JSON.parse(fs.readFileSync(path.join(DATA, lv.file), 'utf-8'));
+        const words = data.items.map(it => String(it.text).trim().split(/\s+/).filter(Boolean).length);
+        assert.ok(words.length > 0);
+        avgLengths.push(words.reduce((a, b) => a + b, 0) / words.length);
+        assert.ok(Math.max(...words) > Math.min(...words), `${lv.grade} 应有长度变化`);
+        for (const it of data.items) {
+            const key = it.text.trim().toLowerCase();
+            assert.ok(!seen.has(key), `跨级重复句子: ${it.text}`);
+            seen.add(key);
+        }
+    }
+    for (let i = 1; i < avgLengths.length; i++) {
+        assert.ok(avgLengths[i] >= avgLengths[i - 1], `${topic.levels[i].grade} 平均句长不应低于上一年级: ${avgLengths}`);
+    }
+    assert.ok(avgLengths[avgLengths.length - 1] >= avgLengths[0] * 4, `高年级句子应明显变长: ${avgLengths}`);
+});
+
+test('年级级数：技能阶梯也补年级标签（字母 / 拼音 / 数字 / 已有分段）', () => {
+    const grades = ['幼儿园', '一年级', '二年级', '三年级', '四年级', '五年级', '六年级', '初一', '初二', '初三'];
+    for (const [lang, key, id] of [
+        ['en', 'alphabet', 'en-alphabet'],
+        ['zh', 'pinyin', 'zh-pinyin'],
+        ['zh', 'numbers', 'zh-numbers']
+    ]) {
+        const topic = manifest.languages[lang].topics[key];
+        assert.equal(topic.id, id);
+        assert.ok(topic.levels.length >= 1, `${id} 需要真实 levels`);
+        assert.equal(topic.totalLevels, topic.levels.length);
+        assert.ok(topic.levels[0].grade === grades[0], `${id} 应从幼儿园开始`);
+        assert.ok(grades.includes(topic.levels[topic.levels.length - 1].grade), `${id} 最高档应带年级标签`);
+        for (let i = 1; i < topic.levels.length; i++) {
+            assert.ok(grades.indexOf(topic.levels[i].grade) >= grades.indexOf(topic.levels[i - 1].grade), `${id} 年级顺序不对`);
+        }
+    }
 });
 
 test('数据质量: 拼音无 "*", 不重复填充', () => {
@@ -200,13 +258,18 @@ test('英语录音：单词/常用词/口语一套音色一个格式，不再混
         assert.ok(fs.existsSync(path.join(wordDir, file)), `缺少音频：${file}`);
     }
 
-    // 口语：文件名 = 文本把空格换成连字符 + .mp3
+    // 口语：文件名 = 文本把空格换成连字符 + .mp3。
+    // 已录制的历史句子要与题库对应；新增年级句子可缺失本地录音，运行时回退系统 TTS。
     const sentDir = path.join(ROOT, 'assets', 'audio', 'en-sentences');
     const sentences = JSON.parse(fs.readFileSync(path.join(sentDir, 'manifest.json'), 'utf-8')).sentences;
     const expectSent = new Set();
-    JSON.parse(fs.readFileSync(path.join(DATA, 'en', 'sentences_L01.json'), 'utf-8')).items
-        .forEach(it => expectSent.add(it.text.trim().toLowerCase()));
-    assert.deepEqual(new Set(Object.keys(sentences)), expectSent);
+    for (let level = 1; level <= 10; level++) {
+        const file = `sentences_L${String(level).padStart(2, '0')}.json`;
+        JSON.parse(fs.readFileSync(path.join(DATA, 'en', file), 'utf-8')).items
+            .forEach(it => expectSent.add(it.text.trim().toLowerCase()));
+    }
+    assert.ok(Object.keys(sentences).length > 0);
+    assert.ok(Object.keys(sentences).every(key => expectSent.has(key)), '录音清单不能含题库外的句子');
     for (const [key, file] of Object.entries(sentences)) {
         assert.equal(file, key.replace(/ /g, '-') + '.mp3', `${key} 应使用同名 mp3（同一音色）`);
         assert.ok(fs.existsSync(path.join(sentDir, file)), `缺少音频：${file}`);
@@ -230,35 +293,66 @@ test('英语录音：单词/常用词/口语一套音色一个格式，不再混
     assert.deepEqual(letterStray, [], 'en-alphabet 里不应有其它格式的发音');
 });
 
-test('英语发音：单词、常用词和口语全部有有效本地音频，并随发布目录复制', () => {
-    const cases = [
-        { dataFile: 'words_L01.json', dir: 'en-words', key: 'words', count: 36, minBytes: 1500 },
-        { dataFile: 'common_L01.json', dir: 'en-words', key: 'words', count: 36, minBytes: 1500 },
-        { dataFile: 'sentences_L01.json', dir: 'en-sentences', key: 'sentences', count: 44, minBytes: 3000 }
-    ];
+test('英语发音：已有本地音频有效，新增词条回退 TTS，并随发布目录复制', () => {
     const audioRoot = path.join(ROOT, 'assets', 'audio');
     const checked = new Set();
-    for (const c of cases) {
-        const data = JSON.parse(fs.readFileSync(path.join(DATA, 'en', c.dataFile), 'utf-8'));
-        const audioDir = path.join(audioRoot, c.dir);
-        const audioManifest = JSON.parse(fs.readFileSync(path.join(audioDir, 'manifest.json'), 'utf-8'));
-        assert.equal(data.items.length, c.count);
-        for (const item of data.items) {
-            const speechKey = item.text.trim().replace(/\s+/g, ' ').toLowerCase();
-            const file = audioManifest[c.key][speechKey];
-            assert.ok(file, `缺少发音映射：${item.text}`);
-            assert.match(file, /\.(mp3|m4a)$/);
-            const abs = path.join(audioDir, file);
-            assert.ok(fs.existsSync(abs), `缺少音频文件：${item.text} → ${file}`);
-            if (checked.has(abs)) continue;
-            checked.add(abs);
-            const buf = fs.readFileSync(abs);
-            assert.ok(buf.length > c.minBytes, `音频过小：${file}`);
-            const isMp3 = buf.subarray(0, 3).toString('ascii') === 'ID3' || buf[0] === 0xff;
-            const isM4a = buf.subarray(4, 8).toString('ascii') === 'ftyp';
-            assert.ok(isMp3 || isM4a, `音频格式无效：${file}`);
-        }
+
+    function readEn(file) {
+        return JSON.parse(fs.readFileSync(path.join(DATA, 'en', file), 'utf-8'));
     }
+    function speechKey(item) {
+        return item.text.trim().replace(/\s+/g, ' ').toLowerCase();
+    }
+    function checkValidRecordedAsset(audioDir, file, minBytes, label) {
+        assert.ok(file, `缺少发音映射：${label}`);
+        assert.match(file, /\.(mp3|m4a)$/);
+        const abs = path.join(audioDir, file);
+        assert.ok(fs.existsSync(abs), `缺少音频文件：${label} → ${file}`);
+        if (checked.has(abs)) return;
+        checked.add(abs);
+        const buf = fs.readFileSync(abs);
+        assert.ok(buf.length > minBytes, `音频过小：${file}`);
+        const isMp3 = buf.subarray(0, 3).toString('ascii') === 'ID3' || buf[0] === 0xff;
+        const isM4a = buf.subarray(4, 8).toString('ascii') === 'ftyp';
+        assert.ok(isMp3 || isM4a, `音频格式无效：${file}`);
+    }
+
+    // 单词/常用词：全部“已录制”词条必须真实存在、能取到文件且音频有效；新增年级词条缺映射时由 TTS 兜底。
+    const wordDir = path.join(audioRoot, 'en-words');
+    const wordManifest = JSON.parse(fs.readFileSync(path.join(wordDir, 'manifest.json'), 'utf-8'));
+    const actualWordKeys = new Set();
+    for (let level = 1; level <= 10; level++) {
+        readEn(`words_L${String(level).padStart(2, '0')}.json`).items.forEach(it => actualWordKeys.add(speechKey(it)));
+    }
+    JSON.parse(fs.readFileSync(path.join(wordDir, 'manifest.json'), 'utf-8')); // 读取失败则直接失败
+    const commonPoolFile = 'common_grade-pool.json';
+    if (fs.existsSync(path.join(DATA, 'en', commonPoolFile))) {
+        readEn(commonPoolFile).items.forEach(it => actualWordKeys.add(speechKey(it)));
+    } else {
+        readEn('common_L01.json').items.forEach(it => actualWordKeys.add(speechKey(it)));
+    }
+    for (const [key, file] of Object.entries(wordManifest.words)) {
+        assert.ok(actualWordKeys.has(key), `录音清单含题库外单词: ${key}`);
+        checkValidRecordedAsset(wordDir, file, 1500, key);
+    }
+    // 历史词表（幼儿园→三年级 + 常用词）不能因为扩充年级而丢掉录音。
+    for (const f of ['words_L01.json', 'words_L02.json', 'words_L03.json', 'words_L04.json', 'common_L01.json']) {
+        for (const item of readEn(f).items) checkValidRecordedAsset(wordDir, wordManifest.words[speechKey(item)], 1500, item.text);
+    }
+
+    // 口语：已录制句子保持有效；每个年级新增句子若没有本地录音则回退 speakSystemText。
+    const sentDir = path.join(audioRoot, 'en-sentences');
+    const sentManifest = JSON.parse(fs.readFileSync(path.join(sentDir, 'manifest.json'), 'utf-8'));
+    const actualSentenceKeys = new Set();
+    for (let level = 1; level <= 10; level++) {
+        readEn(`sentences_L${String(level).padStart(2, '0')}.json`).items.forEach(it => actualSentenceKeys.add(speechKey(it)));
+    }
+    for (const [key, file] of Object.entries(sentManifest.sentences)) {
+        assert.ok(actualSentenceKeys.has(key), `录音清单含题库外句子: ${key}`);
+        checkValidRecordedAsset(sentDir, file, 3000, key);
+    }
+    assert.ok(Object.keys(sentManifest.sentences).length >= 1);
+
     const audioSource = fs.readFileSync(path.join(ROOT, 'js', 'audio.js'), 'utf-8');
     assert.ok(audioSource.includes("recordedKind === 'sentence'"));
     assert.ok(audioSource.includes("source: 'local-audio'"));
@@ -512,6 +606,7 @@ test('可读性：文字不使用黄色，浅底文字不跟随深色皮肤的�
 
 test('可读性：HUD 描边固定、题面框按皮肤色相压深、星星不用浅金 emoji', () => {
     const css = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf-8');
+    const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf-8');
     // HUD（顶栏胶囊 / 底栏开关）不能用白边或皮肤 --accent 做边框：
     // snow / sky / underwater 的 --accent 本身就是浅色，压在浅背景上边框等于消失。
     assert.ok(css.includes('--hud-ring'), '需要 --hud-ring 变量');
@@ -519,7 +614,9 @@ test('可读性：HUD 描边固定、题面框按皮肤色相压深、星星不�
         const re = new RegExp(sel.replace('.', '\\.') + '\\s*\\{[^}]*border:[^;]*var\\(--hud-ring\\)');
         assert.ok(re.test(css), `${sel} 应使用固定 --hud-ring 描边`);
     }
-    assert.ok(/\.mode-speed-bar \.btn\s*\{[^}]*border:[^;]*var\(--hud-ring\)/.test(css), '底部开关要用 --hud-ring 描边，不能用白边');
+    // 底栏开关复合 .hud-pill：描边来自 .hud-pill 的 border（不能改回白边），且 HTML 确实挂了该类
+    assert.ok(/\.hud-pill\s*\{[^}]*border:\s*[^;]*var\(--hud-ring\)/.test(css), '底部开关要用 --hud-ring 描边，不能用白边');
+    assert.ok(/id="mode-speed-bar"[\s\S]*?class="btn hud-pill"/.test(html), '底部开关应复合 hud-pill（提供 --hud-ring 描边）');
     assert.ok(!/\.skin-[a-z]+ \.score-display[^{]*\{[^}]*border-color:\s*var\(--accent\)/.test(css), '顶部分数胶囊不再跟随皮肤 --accent 描边');
 
     // 题面框：白字必须压在压深后的底色上（相对颜色语法按皮肤色相降亮度）
@@ -528,6 +625,5 @@ test('可读性：HUD 描边固定、题面框按皮肤色相压深、星星不�
 
     // 顶栏星星：emoji ⭐ 是浅金色，白底上读不出；改用可上色的 ★
     assert.ok(/\.score-star\s*\{[^}]*color:\s*var\(--gold-ink\)/.test(css), '顶栏星星使用 --gold-ink 上色');
-    const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf-8');
     assert.ok(/class="score-star"[^>]*>★</.test(html), '顶栏星星应使用 ★ 字符并带 score-star 类');
 });

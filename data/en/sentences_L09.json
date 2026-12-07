@@ -1,0 +1,71 @@
+{
+  "schema": "v1",
+  "language": "en",
+  "topic": "sentences",
+  "level": 9,
+  "label": "日常口语 · 初二",
+  "playType": "sentence",
+  "playMode": "static-order",
+  "items": [
+    {
+      "text": "With the development of technology our life has become more convenient",
+      "zh": "随着科技发展我们的生活更方便了",
+      "emoji": "🚀"
+    },
+    {
+      "text": "It is important for us to develop good habits when we are young",
+      "zh": "从小养成好习惯很重要",
+      "emoji": "🌱"
+    },
+    {
+      "text": "The book which I borrowed from the library is very interesting",
+      "zh": "我从图书馆借的书很有趣",
+      "emoji": "📖"
+    },
+    {
+      "text": "If everyone makes a small effort the world will become a better place",
+      "zh": "人人尽力世界会更美好",
+      "emoji": "🌍"
+    },
+    {
+      "text": "Not only does exercise keep us healthy but it also makes us happy",
+      "zh": "运动不仅让我们健康也让我们快乐",
+      "emoji": "🏃"
+    },
+    {
+      "text": "The more you practice the more confident you will become",
+      "zh": "练习越多你就越自信",
+      "emoji": "💪"
+    },
+    {
+      "text": "We were deeply moved by the story of the brave young man",
+      "zh": "勇敢青年的故事深深打动了我们",
+      "emoji": "🦸"
+    },
+    {
+      "text": "It is said that the new library will open next month",
+      "zh": "据说新图书馆下月开放",
+      "emoji": "📚"
+    },
+    {
+      "text": "She asked me whether I had finished my homework",
+      "zh": "她问我是否完成作业",
+      "emoji": "📝"
+    },
+    {
+      "text": "The problem is so difficult that nobody can solve it alone",
+      "zh": "这个问题太难没人能独自解决",
+      "emoji": "🧩"
+    },
+    {
+      "text": "We should learn to deal with stress in a positive way",
+      "zh": "我们应学会积极应对压力",
+      "emoji": "🌈"
+    },
+    {
+      "text": "Traveling to different places helps us understand other cultures",
+      "zh": "去不同地方旅行帮助我们了解其他文化",
+      "emoji": "🌍"
+    }
+  ]
+}

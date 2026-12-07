@@ -213,7 +213,6 @@
         "燕",
         "狮",
         "猴",
-        "王",
         "粽",
         "裤",
         "鞋",
@@ -264,7 +263,6 @@
         "燕",
         "狮",
         "猴",
-        "王",
         "粽",
         "裤",
         "鞋",
@@ -341,7 +339,6 @@
         "燕",
         "狮",
         "猴",
-        "王",
         "粽",
         "裤",
         "鞋",
@@ -457,9 +454,7 @@
       "emoji": "👨‍🏫",
       "meaning": "principal",
       "blockedRight": [],
-      "blockedLeft": [
-        "市"
-      ]
+      "blockedLeft": []
     },
     {
       "text": "教授",
@@ -485,7 +480,6 @@
       "emoji": "🧑‍🏫",
       "meaning": "professor",
       "blockedRight": [
-        "练",
         "育"
       ],
       "blockedLeft": []
@@ -611,7 +605,6 @@
       "blockedRight": [],
       "blockedLeft": [
         "人",
-        "平",
         "渔"
       ]
     },
@@ -641,8 +634,7 @@
       "blockedRight": [],
       "blockedLeft": [
         "人",
-        "农",
-        "平"
+        "农"
       ]
     },
     {

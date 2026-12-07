@@ -935,7 +935,6 @@
       "rightPinyin": "shí",
       "emoji": "",
       "blockedRight": [
-        "事",
         "学",
         "志"
       ],
@@ -1077,7 +1076,6 @@
       ],
       "blockedLeft": [
         "农",
-        "平",
         "渔"
       ]
     },

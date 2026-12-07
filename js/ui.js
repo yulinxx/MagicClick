@@ -7,6 +7,7 @@
         const state = App.get('state');
         const config = App.get('config');
         const events = App.get('events');
+        const levelService = App.get('levels');
 
         /** 屏幕切换 */
         exports.showScreen = function (id) {
@@ -26,12 +27,6 @@
         };
 
         /** 选择语言后显示主题菜单 */
-        const LEVEL_LABELS = ['入门', '进阶', '挑战', '高手', '大师'];
-        function levelLabel(difficulty) {
-            const idx = Math.max(0, Math.min(LEVEL_LABELS.length - 1, (Number(difficulty) || 1) - 1));
-            return LEVEL_LABELS[idx];
-        }
-
         exports.showLanguageMenu = function (lang) {
             state.set('language', lang);
             const title = utils.$('language-title');
@@ -42,13 +37,13 @@
             topicGrid.innerHTML = '';
 
             if (lang === 'en') {
-                title.textContent = '🇬🇧 Choose a Topic';
+                title.textContent = '🔤 Choose a Topic';
                 tradSwitch.classList.add('hidden');
             } else if (lang === 'math') {
                 title.textContent = '🧮 选择数学关卡';
                 tradSwitch.classList.add('hidden');
             } else {
-                title.textContent = '🇨🇳 选择学习内容';
+                title.textContent = '🏮 选择学习内容';
                 tradSwitch.classList.remove('hidden');
                 utils.$('trad-toggle').checked = state.get('tradMode');
                 const tradLabel = utils.$('trad-label');
@@ -98,19 +93,22 @@
                 }
             }
 
-            const levels = config.LEVELS || [];
             // 组合成一个：每个主题一张卡；进游戏后用糖葫芦「🎚️级数」选择级别
             topics.forEach(topic => {
-                const topicLevels = levels.filter(l => l.categoryId === topic.id);
-                const entryLevel = topicLevels.find(l => (Number(l.difficulty) || 1) === 1) || topicLevels[0] || null;
-                const levelCount = topicLevels.length || (topic.totalLevels || 1);
+                const levelOptions = levelService.optionsFor(topic);
+                const entryLevel = levelService.entryLevelFor(topic);
+                const levelCount = levelOptions.filter(o => !o.random).length || (topic.totalLevels || 1);
                 const card = document.createElement('div');
                 card.className = 'topic-card';
                 // 有多级时提示级数；年级词池直接显示「幼儿园→初三」，一眼能看到各级都在
                 const manifestLevels = Array.isArray(topic.levels) ? topic.levels : [];
-                const isGraded = manifestLevels.length > 1 && manifestLevels.some(l => l && l.sliceTo != null);
-                const firstName = isGraded ? String(manifestLevels[0].name || manifestLevels[0].anchor || '').trim() : '';
-                const lastName = isGraded ? String(manifestLevels[manifestLevels.length - 1].name || manifestLevels[manifestLevels.length - 1].anchor || '').trim() : '';
+                // 年级范围：词池用 sliceTo，单词/句子/拼词语用独立年级文件；
+                // 字母/拼音/数字这类技能阶梯也会带 grade 标签。
+                const isGraded = manifestLevels.length > 1
+                    && manifestLevels.some(l => l && (l.sliceTo != null || l.grade));
+                const gradeOf = lv => String(lv && (lv.grade || lv.name || lv.anchor) || '').trim();
+                const firstName = isGraded ? gradeOf(manifestLevels[0]) : '';
+                const lastName = isGraded ? gradeOf(manifestLevels[manifestLevels.length - 1]) : '';
                 const levelBadge = (isGraded && firstName && lastName)
                     ? `${firstName}→${lastName}`
                     : `${levelCount} 级`;
@@ -186,21 +184,8 @@
             const btnWelcomeSettings = document.getElementById('btn-settings-from-welcome');
             if (btnWelcomeSettings) btnWelcomeSettings.addEventListener('click', () => exports.openSettingsPanel());
 
-            // 题面常显开关
-            const hintToggle = document.getElementById('hint-toggle');
-            if (hintToggle) {
-                hintToggle.addEventListener('change', e => {
-                    try {
-                        state.savePref('showHintAlways', e.target.checked);
-                        const game = App.get('game');
-                        if (state.get('gameActive') && ['static-order', 'build'].includes(state.get('currentMode'))) {
-                            game?.updateTargetDisplay?.();
-                            if (e.target.checked) game?.showHint?.();
-                            else game?.hideHint?.();
-                        }
-                    } catch (err) { console.error(err); }
-                });
-            }
+            // 题面常显 / 辅助显示 / 玩法选择等设置项由 settings-ui.js 统一绑定，
+            // 这里只保留菜单自身的导航与游戏内模式条。
 
             // 底部动态 / 静态开关（唯一入口；玩法与级数由 game.js 的浮钮负责）
             const modeBar = document.getElementById('mode-speed-bar');
@@ -219,30 +204,6 @@
                     });
                 });
             }
-
-            // 辅助显示开关：学单词中文释义 / 中文拼音
-            const bindAuxToggle = (id, key) => {
-                const el = document.getElementById(id);
-                if (el) el.addEventListener('change', e => {
-                    try { state.savePref(key, e.target.checked); } catch (err) { console.error(err); }
-                    // 已开局时立即刷新场上泡泡的标签，无需重开
-                    if (state.get('gameActive')) {
-                        App.get('game')?.refreshAuxLabels?.();
-                    }
-                });
-            };
-            bindAuxToggle('word-zh-toggle', 'showWordZh');
-            bindAuxToggle('pinyin-toggle', 'showPinyin');
-
-            // 玩法选择（随机 / 锁定某玩法 / 仅经典）
-            const variantSelect = document.getElementById('variant-select');
-            if (variantSelect) {
-                variantSelect.addEventListener('change', e => {
-                    try { state.savePref('playVariant', e.target.value); } catch (err) { console.error(err); }
-                });
-            }
-
-            // 静态拼句操作方式已移到游戏内右下角的「呈现方式」控件
 
             // 设置面板关闭按钮 → 按来源恢复（游戏中被设置暂停的，关闭后继续）
             const btnCloseSettings = document.getElementById('btn-close-settings');
@@ -286,99 +247,11 @@
             events.on('coins:change', exports.updateCoinDisplay);
 
             state.applyScales();
-            App.get('audio').loadVoices();
+            App.get('settingsUI').init();
         };
 
         /** 标记本次设置面板是否由「游戏中打开」触发暂停，关闭时据此恢复 */
         let _settingsPausedGame = false;
-        let _voiceUnsub = null;
-        let _pauseVoiceUnsub = null;
-
-        /**
-         * 用真实系统音色填充下拉框：自动（推荐） + 该语言下浏览器实际暴露的 voice。
-         * 只有 1 个音色时也如实显示，不再用「老师/妈妈/爷爷」等实际上同音色的假选项。
-         */
-        function populateVoiceSelect(selectEl, langPrefix, current, onChange) {
-            if (!selectEl) return;
-            const audio = App.get('audio');
-            const options = (audio && typeof audio.getVoiceOptions === 'function')
-                ? (audio.getVoiceOptions(langPrefix) || []) : [];
-
-            selectEl.innerHTML = '';
-            const auto = document.createElement('option');
-            auto.value = '';
-            auto.textContent = options.length
-                ? `自动（推荐：${options[0].name}）`
-                : '自动（系统默认）';
-            selectEl.appendChild(auto);
-
-            if (options.length === 0) {
-                const loading = document.createElement('option');
-                loading.value = '__loading__';
-                loading.textContent = '系统音色加载中…';
-                loading.disabled = true;
-                selectEl.appendChild(loading);
-            } else {
-                const seen = new Set();
-                options.forEach(v => {
-                    if (!v || !v.name || seen.has(v.name)) return;
-                    seen.add(v.name);
-                    const opt = document.createElement('option');
-                    opt.value = v.name;
-                    opt.textContent = v.name;
-                    selectEl.appendChild(opt);
-                });
-            }
-
-            // 已保存但列表里暂时没有（音色未加载 / 已卸载）：保留当前值，避免被重置
-            if (current && !options.some(v => v && v.name === current)) {
-                const opt = document.createElement('option');
-                opt.value = current;
-                opt.textContent = `${current}（当前）`;
-                selectEl.appendChild(opt);
-            }
-
-            selectEl.value = current || '';
-            selectEl.onchange = () => {
-                const value = selectEl.value === '__loading__' ? '' : selectEl.value;
-                try { onChange(value); } catch (err) { console.error(err); }
-            };
-        }
-
-        /** 菜单设置 / 暂停设置共用滑块绑定：取值、档位文案、持久化、即时生效。 */
-        exports.bindSettingSlider = function (slider, key, labelId, applyScales, listen) {
-            if (!slider) return;
-            slider.value = state.get(key);
-            const label = utils.$(labelId);
-            const renderLabel = value => {
-                if (label) label.textContent = state.getSettingLabel(key, value);
-            };
-            renderLabel(state.get(key));
-            const handler = e => {
-                const v = parseInt(e.target.value, 10);
-                if (!isFinite(v)) return;
-                try {
-                    state.savePref(key, v);
-                } catch (err) {
-                    console.error(err);
-                    return;
-                }
-                if (applyScales) state.applyScales();
-                renderLabel(v);
-            };
-            if (listen) slider.addEventListener('input', handler);
-            else slider.oninput = handler;
-        };
-
-        /** 菜单 / 暂停共用音色下拉：填充、保留当前值、保存、试听。 */
-        exports.bindVoicePreferenceSelect = function (selectEl, langPrefix, prefKey, previewLang) {
-            if (!selectEl) return;
-            populateVoiceSelect(selectEl, langPrefix, state.get(prefKey), value => {
-                try { state.savePref(prefKey, value); } catch (err) { console.error(err); return; }
-                const audio = App.get('audio');
-                if (audio) audio.previewVoice(previewLang, value);
-            });
-        };
 
         /** 打开设置面板（菜单里的那个 settings-panel）— 进入即暂停 */
         exports.openSettingsPanel = function () {
@@ -390,40 +263,8 @@
             if (shouldPause && game && game.pauseForSettings) game.pauseForSettings();
             _settingsPausedGame = shouldPause;
 
-            const bindSlider = (slider, key, labelId, applyScales) => {
-                exports.bindSettingSlider(slider, key, labelId, applyScales, false);
-            };
-            bindSlider(utils.$('count-slider'), 'itemCount', 'count-value', false);
-            bindSlider(utils.$('speed-slider'), 'speedLevel', 'speed-value', false);
-            bindSlider(utils.$('font-slider'), 'fontScaleValue', 'font-value', true);
-            bindSlider(utils.$('emoji-slider'), 'emojiScaleValue', 'emoji-value', true);
-
-            // 真实系统音色：中文 / 英文分开选择；空值 = 自动（推荐）
-            const audio = App.get('audio');
-            const populateVoices = () => {
-                exports.bindVoicePreferenceSelect(utils.$('voice-select'), 'zh', 'voiceZhName', 'zh-CN');
-                exports.bindVoicePreferenceSelect(utils.$('voice-en-select'), 'en', 'voiceEnName', 'en-US');
-            };
-            if (audio) {
-                if (_voiceUnsub) { _voiceUnsub(); _voiceUnsub = null; }
-                audio.loadVoices();
-                populateVoices();
-                _voiceUnsub = audio.onVoicesChanged(populateVoices) || null;
-            }
-
-            // 同步题面常显开关
-            const hintToggle = utils.$('hint-toggle');
-            if (hintToggle) hintToggle.checked = !!state.get('showHintAlways');
-
-            // 同步玩法选择
-            const variantSelect = utils.$('variant-select');
-            if (variantSelect) variantSelect.value = state.get('playVariant') || 'random';
-
-            // 同步辅助显示开关
-            const wordZhToggle = utils.$('word-zh-toggle');
-            if (wordZhToggle) wordZhToggle.checked = state.get('showWordZh') !== false;
-            const pinyinToggle = utils.$('pinyin-toggle');
-            if (pinyinToggle) pinyinToggle.checked = state.get('showPinyin') !== false;
+            // 与暂停面板共用 settings-ui：事件在初始化时只绑定一次，这里仅同步 state 值
+            App.get('settingsUI').sync('');
 
             // 只有已经选好主题（currentTopic 有 items）时「开始游戏」才有意义；
             // 从欢迎页打开设置时隐藏它，避免无 topic 时误点跳回英文菜单。
@@ -439,7 +280,6 @@
 
         /** 关闭设置面板 — 若是设置触发的暂停，关闭后恢复；否则只隐藏 */
         exports.closeSettingsPanel = function () {
-            if (_voiceUnsub) { _voiceUnsub(); _voiceUnsub = null; }
             utils.$('settings-panel')?.classList.add('hidden');
             if (_settingsPausedGame) {
                 const game = App.get('game');
@@ -453,33 +293,9 @@
             _settingsPausedGame = false;
         };
 
-        /** 暂停面板里的实时设置 — 同步 state 值；不打开通用 settings-panel */
+        /** 暂停面板里的实时设置 — 与主设置面板共用 settings-ui，只换实例前缀 */
         exports.openGameSettings = function () {
-            const pairs = [
-                ['pause-count-slider', 'itemCount', 'pause-count-value'],
-                ['pause-speed-slider', 'speedLevel', 'pause-speed-value'],
-                ['pause-font-slider', 'fontScaleValue', 'pause-font-value'],
-                ['pause-emoji-slider', 'emojiScaleValue', 'pause-emoji-value']
-            ];
-            pairs.forEach(([sliderId, key, labelId]) => {
-                const slider = utils.$(sliderId);
-                if (slider) slider.value = state.get(key);
-                const label = utils.$(labelId);
-                if (label) label.textContent = state.getSettingLabel(key, state.get(key));
-            });
-
-            // 暂停面板同样使用真实系统音色（中文 / 英文分开）
-            const audio = App.get('audio');
-            const populatePauseVoices = () => {
-                exports.bindVoicePreferenceSelect(utils.$('pause-voice-select'), 'zh', 'voiceZhName', 'zh-CN');
-                exports.bindVoicePreferenceSelect(utils.$('pause-voice-en-select'), 'en', 'voiceEnName', 'en-US');
-            };
-            if (audio) {
-                if (_pauseVoiceUnsub) { _pauseVoiceUnsub(); _pauseVoiceUnsub = null; }
-                audio.loadVoices();
-                populatePauseVoices();
-                _pauseVoiceUnsub = audio.onVoicesChanged(populatePauseVoices) || null;
-            }
+            App.get('settingsUI').sync('pause-');
         };
 
         // 兼容旧全局 — 原代码有引用 goHome / showLanguageMenu / openSettingsPanel

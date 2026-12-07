@@ -1,0 +1,190 @@
+{
+  "schema": "v1",
+  "language": "en",
+  "topic": "words",
+  "level": 7,
+  "label": "学单词 · 六年级",
+  "playType": "word",
+  "items": [
+    {
+      "text": "desert",
+      "zh": "沙漠",
+      "emoji": "🏜️"
+    },
+    {
+      "text": "field",
+      "zh": "田野",
+      "emoji": "🌾"
+    },
+    {
+      "text": "bridge",
+      "zh": "桥",
+      "emoji": "🌉"
+    },
+    {
+      "text": "road",
+      "zh": "道路",
+      "emoji": "🛣️"
+    },
+    {
+      "text": "station",
+      "zh": "车站",
+      "emoji": "🚏"
+    },
+    {
+      "text": "airport",
+      "zh": "机场",
+      "emoji": "✈️"
+    },
+    {
+      "text": "hospital",
+      "zh": "医院",
+      "emoji": "🏥"
+    },
+    {
+      "text": "museum",
+      "zh": "博物馆",
+      "emoji": "🏛️"
+    },
+    {
+      "text": "restaurant",
+      "zh": "餐馆",
+      "emoji": "🍽️"
+    },
+    {
+      "text": "supermarket",
+      "zh": "超市",
+      "emoji": "🛒"
+    },
+    {
+      "text": "bank",
+      "zh": "银行",
+      "emoji": "🏦"
+    },
+    {
+      "text": "hotel",
+      "zh": "宾馆",
+      "emoji": "🏨"
+    },
+    {
+      "text": "park",
+      "zh": "公园",
+      "emoji": "🌳"
+    },
+    {
+      "text": "farm",
+      "zh": "农场",
+      "emoji": "🚜"
+    },
+    {
+      "text": "factory",
+      "zh": "工厂",
+      "emoji": "🏭"
+    },
+    {
+      "text": "office",
+      "zh": "办公室",
+      "emoji": "🏢"
+    },
+    {
+      "text": "map",
+      "zh": "地图",
+      "emoji": "🗺️"
+    },
+    {
+      "text": "ticket",
+      "zh": "票",
+      "emoji": "🎫"
+    },
+    {
+      "text": "journey",
+      "zh": "旅程",
+      "emoji": "🧳"
+    },
+    {
+      "text": "traffic",
+      "zh": "交通",
+      "emoji": "🚦"
+    },
+    {
+      "text": "train",
+      "zh": "火车",
+      "emoji": "🚂"
+    },
+    {
+      "text": "bus",
+      "zh": "公交车",
+      "emoji": "🚌"
+    },
+    {
+      "text": "plane",
+      "zh": "飞机",
+      "emoji": "✈️"
+    },
+    {
+      "text": "ship",
+      "zh": "轮船",
+      "emoji": "🚢"
+    },
+    {
+      "text": "bike",
+      "zh": "自行车",
+      "emoji": "🚲"
+    },
+    {
+      "text": "taxi",
+      "zh": "出租车",
+      "emoji": "🚕"
+    },
+    {
+      "text": "subway",
+      "zh": "地铁",
+      "emoji": "🚇"
+    },
+    {
+      "text": "harbor",
+      "zh": "港口",
+      "emoji": "⚓"
+    },
+    {
+      "text": "lake",
+      "zh": "湖",
+      "emoji": "💧"
+    },
+    {
+      "text": "sea",
+      "zh": "大海",
+      "emoji": "🌊"
+    },
+    {
+      "text": "sky",
+      "zh": "天空",
+      "emoji": "🌌"
+    },
+    {
+      "text": "cloud",
+      "zh": "云",
+      "emoji": "☁️"
+    },
+    {
+      "text": "rain",
+      "zh": "雨",
+      "emoji": "🌧️"
+    },
+    {
+      "text": "snow",
+      "zh": "雪",
+      "emoji": "❄️"
+    },
+    {
+      "text": "wind",
+      "zh": "风",
+      "emoji": "🌬️"
+    },
+    {
+      "text": "sunshine",
+      "zh": "阳光",
+      "emoji": "☀️"
+    }
+  ]
+}

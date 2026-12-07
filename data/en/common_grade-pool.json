@@ -1,0 +1,854 @@
+{
+  "schema": "v1",
+  "language": "en",
+  "topic": "common",
+  "label": "数字·时间·常用词 · 年级词库",
+  "playType": "word",
+  "items": [
+    {
+      "text": "zero",
+      "zh": "零",
+      "emoji": "0️⃣"
+    },
+    {
+      "text": "one",
+      "zh": "一",
+      "emoji": "1️⃣"
+    },
+    {
+      "text": "two",
+      "zh": "二",
+      "emoji": "2️⃣"
+    },
+    {
+      "text": "three",
+      "zh": "三",
+      "emoji": "3️⃣"
+    },
+    {
+      "text": "four",
+      "zh": "四",
+      "emoji": "4️⃣"
+    },
+    {
+      "text": "five",
+      "zh": "五",
+      "emoji": "5️⃣"
+    },
+    {
+      "text": "six",
+      "zh": "六",
+      "emoji": "6️⃣"
+    },
+    {
+      "text": "seven",
+      "zh": "七",
+      "emoji": "7️⃣"
+    },
+    {
+      "text": "eight",
+      "zh": "八",
+      "emoji": "8️⃣"
+    },
+    {
+      "text": "nine",
+      "zh": "九",
+      "emoji": "9️⃣"
+    },
+    {
+      "text": "ten",
+      "zh": "十",
+      "emoji": "🔟"
+    },
+    {
+      "text": "eleven",
+      "zh": "十一",
+      "emoji": "🔢"
+    },
+    {
+      "text": "twelve",
+      "zh": "十二",
+      "emoji": "🕛"
+    },
+    {
+      "text": "Monday",
+      "zh": "星期一",
+      "emoji": "📅"
+    },
+    {
+      "text": "Tuesday",
+      "zh": "星期二",
+      "emoji": "📅"
+    },
+    {
+      "text": "Wednesday",
+      "zh": "星期三",
+      "emoji": "📅"
+    },
+    {
+      "text": "Thursday",
+      "zh": "星期四",
+      "emoji": "📅"
+    },
+    {
+      "text": "Friday",
+      "zh": "星期五",
+      "emoji": "📅"
+    },
+    {
+      "text": "Saturday",
+      "zh": "星期六",
+      "emoji": "📅"
+    },
+    {
+      "text": "Sunday",
+      "zh": "星期日",
+      "emoji": "📅"
+    },
+    {
+      "text": "January",
+      "zh": "一月",
+      "emoji": "🗓️"
+    },
+    {
+      "text": "February",
+      "zh": "二月",
+      "emoji": "🗓️"
+    },
+    {
+      "text": "March",
+      "zh": "三月",
+      "emoji": "🗓️"
+    },
+    {
+      "text": "April",
+      "zh": "四月",
+      "emoji": "🗓️"
+    },
+    {
+      "text": "May",
+      "zh": "五月",
+      "emoji": "🗓️"
+    },
+    {
+      "text": "June",
+      "zh": "六月",
+      "emoji": "🗓️"
+    },
+    {
+      "text": "July",
+      "zh": "七月",
+      "emoji": "🗓️"
+    },
+    {
+      "text": "August",
+      "zh": "八月",
+      "emoji": "🗓️"
+    },
+    {
+      "text": "September",
+      "zh": "九月",
+      "emoji": "🗓️"
+    },
+    {
+      "text": "October",
+      "zh": "十月",
+      "emoji": "🗓️"
+    },
+    {
+      "text": "November",
+      "zh": "十一月",
+      "emoji": "🗓️"
+    },
+    {
+      "text": "December",
+      "zh": "十二月",
+      "emoji": "🗓️"
+    },
+    {
+      "text": "day",
+      "zh": "天",
+      "emoji": "📆"
+    },
+    {
+      "text": "week",
+      "zh": "星期",
+      "emoji": "📅"
+    },
+    {
+      "text": "month",
+      "zh": "月",
+      "emoji": "🗓️"
+    },
+    {
+      "text": "year",
+      "zh": "年",
+      "emoji": "🎊"
+    },
+    {
+      "text": "thirteen",
+      "zh": "十三",
+      "emoji": ""
+    },
+    {
+      "text": "fourteen",
+      "zh": "十四",
+      "emoji": ""
+    },
+    {
+      "text": "fifteen",
+      "zh": "十五",
+      "emoji": ""
+    },
+    {
+      "text": "sixteen",
+      "zh": "十六",
+      "emoji": ""
+    },
+    {
+      "text": "seventeen",
+      "zh": "十七",
+      "emoji": ""
+    },
+    {
+      "text": "eighteen",
+      "zh": "十八",
+      "emoji": ""
+    },
+    {
+      "text": "nineteen",
+      "zh": "十九",
+      "emoji": ""
+    },
+    {
+      "text": "twenty",
+      "zh": "二十",
+      "emoji": ""
+    },
+    {
+      "text": "thirty",
+      "zh": "三十",
+      "emoji": ""
+    },
+    {
+      "text": "forty",
+      "zh": "四十",
+      "emoji": ""
+    },
+    {
+      "text": "fifty",
+      "zh": "五十",
+      "emoji": ""
+    },
+    {
+      "text": "sixty",
+      "zh": "六十",
+      "emoji": ""
+    },
+    {
+      "text": "seventy",
+      "zh": "七十",
+      "emoji": ""
+    },
+    {
+      "text": "eighty",
+      "zh": "八十",
+      "emoji": ""
+    },
+    {
+      "text": "ninety",
+      "zh": "九十",
+      "emoji": ""
+    },
+    {
+      "text": "one hundred",
+      "zh": "一百",
+      "emoji": ""
+    },
+    {
+      "text": "twenty-one",
+      "zh": "二十一",
+      "emoji": ""
+    },
+    {
+      "text": "twenty-two",
+      "zh": "二十二",
+      "emoji": ""
+    },
+    {
+      "text": "twenty-three",
+      "zh": "二十三",
+      "emoji": ""
+    },
+    {
+      "text": "twenty-four",
+      "zh": "二十四",
+      "emoji": ""
+    },
+    {
+      "text": "twenty-five",
+      "zh": "二十五",
+      "emoji": ""
+    },
+    {
+      "text": "twenty-six",
+      "zh": "二十六",
+      "emoji": ""
+    },
+    {
+      "text": "twenty-seven",
+      "zh": "二十七",
+      "emoji": ""
+    },
+    {
+      "text": "twenty-eight",
+      "zh": "二十八",
+      "emoji": ""
+    },
+    {
+      "text": "twenty-nine",
+      "zh": "二十九",
+      "emoji": ""
+    },
+    {
+      "text": "thirty-one",
+      "zh": "三十一",
+      "emoji": ""
+    },
+    {
+      "text": "thirty-two",
+      "zh": "三十二",
+      "emoji": ""
+    },
+    {
+      "text": "thirty-three",
+      "zh": "三十三",
+      "emoji": ""
+    },
+    {
+      "text": "thirty-four",
+      "zh": "三十四",
+      "emoji": ""
+    },
+    {
+      "text": "thirty-five",
+      "zh": "三十五",
+      "emoji": ""
+    },
+    {
+      "text": "thirty-six",
+      "zh": "三十六",
+      "emoji": ""
+    },
+    {
+      "text": "thirty-seven",
+      "zh": "三十七",
+      "emoji": ""
+    },
+    {
+      "text": "thirty-eight",
+      "zh": "三十八",
+      "emoji": ""
+    },
+    {
+      "text": "thirty-nine",
+      "zh": "三十九",
+      "emoji": ""
+    },
+    {
+      "text": "forty-one",
+      "zh": "四十一",
+      "emoji": ""
+    },
+    {
+      "text": "forty-two",
+      "zh": "四十二",
+      "emoji": ""
+    },
+    {
+      "text": "forty-three",
+      "zh": "四十三",
+      "emoji": ""
+    },
+    {
+      "text": "forty-four",
+      "zh": "四十四",
+      "emoji": ""
+    },
+    {
+      "text": "forty-five",
+      "zh": "四十五",
+      "emoji": ""
+    },
+    {
+      "text": "forty-six",
+      "zh": "四十六",
+      "emoji": ""
+    },
+    {
+      "text": "forty-seven",
+      "zh": "四十七",
+      "emoji": ""
+    },
+    {
+      "text": "forty-eight",
+      "zh": "四十八",
+      "emoji": ""
+    },
+    {
+      "text": "forty-nine",
+      "zh": "四十九",
+      "emoji": ""
+    },
+    {
+      "text": "fifty-one",
+      "zh": "五十一",
+      "emoji": ""
+    },
+    {
+      "text": "fifty-two",
+      "zh": "五十二",
+      "emoji": ""
+    },
+    {
+      "text": "fifty-three",
+      "zh": "五十三",
+      "emoji": ""
+    },
+    {
+      "text": "fifty-four",
+      "zh": "五十四",
+      "emoji": ""
+    },
+    {
+      "text": "fifty-five",
+      "zh": "五十五",
+      "emoji": ""
+    },
+    {
+      "text": "fifty-six",
+      "zh": "五十六",
+      "emoji": ""
+    },
+    {
+      "text": "fifty-seven",
+      "zh": "五十七",
+      "emoji": ""
+    },
+    {
+      "text": "fifty-eight",
+      "zh": "五十八",
+      "emoji": ""
+    },
+    {
+      "text": "fifty-nine",
+      "zh": "五十九",
+      "emoji": ""
+    },
+    {
+      "text": "sixty-one",
+      "zh": "六十一",
+      "emoji": ""
+    },
+    {
+      "text": "sixty-two",
+      "zh": "六十二",
+      "emoji": ""
+    },
+    {
+      "text": "sixty-three",
+      "zh": "六十三",
+      "emoji": ""
+    },
+    {
+      "text": "sixty-four",
+      "zh": "六十四",
+      "emoji": ""
+    },
+    {
+      "text": "sixty-five",
+      "zh": "六十五",
+      "emoji": ""
+    },
+    {
+      "text": "sixty-six",
+      "zh": "六十六",
+      "emoji": ""
+    },
+    {
+      "text": "sixty-seven",
+      "zh": "六十七",
+      "emoji": ""
+    },
+    {
+      "text": "sixty-eight",
+      "zh": "六十八",
+      "emoji": ""
+    },
+    {
+      "text": "sixty-nine",
+      "zh": "六十九",
+      "emoji": ""
+    },
+    {
+      "text": "seventy-one",
+      "zh": "七十一",
+      "emoji": ""
+    },
+    {
+      "text": "seventy-two",
+      "zh": "七十二",
+      "emoji": ""
+    },
+    {
+      "text": "seventy-three",
+      "zh": "七十三",
+      "emoji": ""
+    },
+    {
+      "text": "seventy-four",
+      "zh": "七十四",
+      "emoji": ""
+    },
+    {
+      "text": "seventy-five",
+      "zh": "七十五",
+      "emoji": ""
+    },
+    {
+      "text": "seventy-six",
+      "zh": "七十六",
+      "emoji": ""
+    },
+    {
+      "text": "seventy-seven",
+      "zh": "七十七",
+      "emoji": ""
+    },
+    {
+      "text": "seventy-eight",
+      "zh": "七十八",
+      "emoji": ""
+    },
+    {
+      "text": "seventy-nine",
+      "zh": "七十九",
+      "emoji": ""
+    },
+    {
+      "text": "eighty-one",
+      "zh": "八十一",
+      "emoji": ""
+    },
+    {
+      "text": "eighty-two",
+      "zh": "八十二",
+      "emoji": ""
+    },
+    {
+      "text": "eighty-three",
+      "zh": "八十三",
+      "emoji": ""
+    },
+    {
+      "text": "eighty-four",
+      "zh": "八十四",
+      "emoji": ""
+    },
+    {
+      "text": "eighty-five",
+      "zh": "八十五",
+      "emoji": ""
+    },
+    {
+      "text": "eighty-six",
+      "zh": "八十六",
+      "emoji": ""
+    },
+    {
+      "text": "eighty-seven",
+      "zh": "八十七",
+      "emoji": ""
+    },
+    {
+      "text": "eighty-eight",
+      "zh": "八十八",
+      "emoji": ""
+    },
+    {
+      "text": "eighty-nine",
+      "zh": "八十九",
+      "emoji": ""
+    },
+    {
+      "text": "ninety-one",
+      "zh": "九十一",
+      "emoji": ""
+    },
+    {
+      "text": "ninety-two",
+      "zh": "九十二",
+      "emoji": ""
+    },
+    {
+      "text": "ninety-three",
+      "zh": "九十三",
+      "emoji": ""
+    },
+    {
+      "text": "ninety-four",
+      "zh": "九十四",
+      "emoji": ""
+    },
+    {
+      "text": "ninety-five",
+      "zh": "九十五",
+      "emoji": ""
+    },
+    {
+      "text": "ninety-six",
+      "zh": "九十六",
+      "emoji": ""
+    },
+    {
+      "text": "ninety-seven",
+      "zh": "九十七",
+      "emoji": ""
+    },
+    {
+      "text": "ninety-eight",
+      "zh": "九十八",
+      "emoji": ""
+    },
+    {
+      "text": "ninety-nine",
+      "zh": "九十九",
+      "emoji": ""
+    },
+    {
+      "text": "season",
+      "zh": "季节",
+      "emoji": "🍂"
+    },
+    {
+      "text": "spring",
+      "zh": "春天",
+      "emoji": "🌱"
+    },
+    {
+      "text": "summer",
+      "zh": "夏天",
+      "emoji": "🌞"
+    },
+    {
+      "text": "autumn",
+      "zh": "秋天",
+      "emoji": "🍂"
+    },
+    {
+      "text": "winter",
+      "zh": "冬天",
+      "emoji": "⛄"
+    },
+    {
+      "text": "weather",
+      "zh": "天气",
+      "emoji": "🌦️"
+    },
+    {
+      "text": "sunny",
+      "zh": "晴朗的",
+      "emoji": "☀️"
+    },
+    {
+      "text": "rainy",
+      "zh": "下雨的",
+      "emoji": "🌧️"
+    },
+    {
+      "text": "cloudy",
+      "zh": "多云的",
+      "emoji": "☁️"
+    },
+    {
+      "text": "windy",
+      "zh": "有风的",
+      "emoji": "🌬️"
+    },
+    {
+      "text": "snowy",
+      "zh": "下雪的",
+      "emoji": "🌨️"
+    },
+    {
+      "text": "warm",
+      "zh": "温暖的",
+      "emoji": "🌞"
+    },
+    {
+      "text": "cool",
+      "zh": "凉爽的",
+      "emoji": "🧊"
+    },
+    {
+      "text": "first",
+      "zh": "第一",
+      "emoji": ""
+    },
+    {
+      "text": "second",
+      "zh": "第二",
+      "emoji": ""
+    },
+    {
+      "text": "third",
+      "zh": "第三",
+      "emoji": ""
+    },
+    {
+      "text": "fourth",
+      "zh": "第四",
+      "emoji": ""
+    },
+    {
+      "text": "fifth",
+      "zh": "第五",
+      "emoji": ""
+    },
+    {
+      "text": "sixth",
+      "zh": "第六",
+      "emoji": ""
+    },
+    {
+      "text": "seventh",
+      "zh": "第七",
+      "emoji": ""
+    },
+    {
+      "text": "eighth",
+      "zh": "第八",
+      "emoji": ""
+    },
+    {
+      "text": "ninth",
+      "zh": "第九",
+      "emoji": ""
+    },
+    {
+      "text": "tenth",
+      "zh": "第十",
+      "emoji": ""
+    },
+    {
+      "text": "north",
+      "zh": "北",
+      "emoji": "🧭"
+    },
+    {
+      "text": "south",
+      "zh": "南",
+      "emoji": "🧭"
+    },
+    {
+      "text": "east",
+      "zh": "东",
+      "emoji": "🧭"
+    },
+    {
+      "text": "west",
+      "zh": "西",
+      "emoji": "🧭"
+    },
+    {
+      "text": "meter",
+      "zh": "米",
+      "emoji": "📏"
+    },
+    {
+      "text": "kilometer",
+      "zh": "千米",
+      "emoji": "📏"
+    },
+    {
+      "text": "gram",
+      "zh": "克",
+      "emoji": "⚖️"
+    },
+    {
+      "text": "kilogram",
+      "zh": "千克",
+      "emoji": "⚖️"
+    },
+    {
+      "text": "liter",
+      "zh": "升",
+      "emoji": "🧪"
+    },
+    {
+      "text": "half",
+      "zh": "一半",
+      "emoji": "➗"
+    },
+    {
+      "text": "date",
+      "zh": "日期",
+      "emoji": "📅"
+    },
+    {
+      "text": "calendar",
+      "zh": "日历",
+      "emoji": "🗓️"
+    },
+    {
+      "text": "weekday",
+      "zh": "工作日",
+      "emoji": "📅"
+    },
+    {
+      "text": "weekend",
+      "zh": "周末",
+      "emoji": "🏖️"
+    },
+    {
+      "text": "moment",
+      "zh": "片刻",
+      "emoji": "⏳"
+    },
+    {
+      "text": "period",
+      "zh": "时期",
+      "emoji": "📆"
+    },
+    {
+      "text": "century",
+      "zh": "世纪",
+      "emoji": "🏛️"
+    },
+    {
+      "text": "decade",
+      "zh": "十年",
+      "emoji": "📆"
+    },
+    {
+      "text": "future",
+      "zh": "未来",
+      "emoji": "🔮"
+    },
+    {
+      "text": "past",
+      "zh": "过去",
+      "emoji": "⏮️"
+    },
+    {
+      "text": "quarter",
+      "zh": "四分之一",
+      "emoji": "🕒"
+    },
+    {
+      "text": "schedule",
+      "zh": "日程",
+      "emoji": "📋"
+    }
+  ]
+}

@@ -3,10 +3,15 @@
   "language": "en",
   "topic": "sentences",
   "level": 1,
-  "label": "日常口语 · L1",
+  "label": "日常口语 · 幼儿园",
   "playType": "sentence",
   "playMode": "static-order",
   "items": [
+    {
+      "text": "Hello",
+      "zh": "你好",
+      "emoji": "👋"
+    },
     {
       "text": "Good morning",
       "zh": "早上好",
@@ -18,19 +23,9 @@
       "emoji": "🌙"
     },
     {
-      "text": "How are you",
-      "zh": "你好吗",
-      "emoji": "🙋"
-    },
-    {
       "text": "Thank you",
       "zh": "谢谢你",
       "emoji": "🙏"
-    },
-    {
-      "text": "See you later",
-      "zh": "回头见",
-      "emoji": "👋"
     },
     {
       "text": "I love you",
@@ -38,14 +33,9 @@
       "emoji": "❤️"
     },
     {
-      "text": "Nice to meet you",
-      "zh": "很高兴认识你",
-      "emoji": "🤝"
-    },
-    {
-      "text": "Let us play",
-      "zh": "我们一起玩",
-      "emoji": "⚽"
+      "text": "I am happy",
+      "zh": "我很开心",
+      "emoji": "😄"
     },
     {
       "text": "I am hungry",
@@ -53,84 +43,9 @@
       "emoji": "🍎"
     },
     {
-      "text": "I am happy",
-      "zh": "我很开心",
-      "emoji": "😄"
-    },
-    {
-      "text": "My name is Tom",
-      "zh": "我叫汤姆",
-      "emoji": "🙋"
-    },
-    {
-      "text": "I am a student",
-      "zh": "我是学生",
-      "emoji": "🎒"
-    },
-    {
-      "text": "Where is the bathroom",
-      "zh": "洗手间在哪",
-      "emoji": "🚪"
-    },
-    {
-      "text": "How much is this",
-      "zh": "这个多少钱",
-      "emoji": "💰"
-    },
-    {
-      "text": "I do not understand",
-      "zh": "我不明白",
-      "emoji": "🤔"
-    },
-    {
-      "text": "Can you help me",
-      "zh": "能帮我吗",
-      "emoji": "🤝"
-    },
-    {
-      "text": "Please wait",
-      "zh": "请等一下",
-      "emoji": "⏰"
-    },
-    {
-      "text": "I am sorry",
-      "zh": "对不起",
-      "emoji": "😔"
-    },
-    {
-      "text": "Excuse me",
-      "zh": "打扰一下",
-      "emoji": "🙇"
-    },
-    {
-      "text": "No problem",
-      "zh": "没问题",
-      "emoji": "👍"
-    },
-    {
-      "text": "Have a nice day",
-      "zh": "祝你愉快",
-      "emoji": "🌞"
-    },
-    {
-      "text": "What time is it",
-      "zh": "几点了",
-      "emoji": "⏰"
-    },
-    {
-      "text": "Where are you from",
-      "zh": "你从哪来",
-      "emoji": "🗺️"
-    },
-    {
-      "text": "I am from China",
-      "zh": "我来自中国",
-      "emoji": "🇨🇳"
-    },
-    {
-      "text": "Do you like apples",
-      "zh": "你喜欢苹果吗",
-      "emoji": "🍎"
+      "text": "Let us play",
+      "zh": "我们一起玩",
+      "emoji": "⚽"
     },
     {
       "text": "Yes I do",
@@ -148,84 +63,29 @@
       "emoji": "🐱"
     },
     {
-      "text": "She likes dogs",
-      "zh": "她喜欢狗",
-      "emoji": "🐶"
+      "text": "See you later",
+      "zh": "回头见",
+      "emoji": "👋"
     },
     {
-      "text": "He does not like fish",
-      "zh": "他不喜欢鱼",
-      "emoji": "🐟"
+      "text": "Goodbye",
+      "zh": "再见",
+      "emoji": "👋"
     },
     {
-      "text": "What do you want",
-      "zh": "你想要什么",
-      "emoji": "🤔"
+      "text": "Excuse me",
+      "zh": "打扰一下",
+      "emoji": "🙇"
     },
     {
-      "text": "I want water",
-      "zh": "我想要水",
-      "emoji": "💧"
-    },
-    {
-      "text": "She wants milk",
-      "zh": "她想要牛奶",
-      "emoji": "🥛"
-    },
-    {
-      "text": "They want cookies",
-      "zh": "他们想要饼干",
-      "emoji": "🍪"
-    },
-    {
-      "text": "Please give me a book",
-      "zh": "请给我一本书",
-      "emoji": "📚"
-    },
-    {
-      "text": "Can I have some juice",
-      "zh": "能给我点果汁吗",
-      "emoji": "🧃"
-    },
-    {
-      "text": "There is a cat",
-      "zh": "有一只猫",
-      "emoji": "🐱"
-    },
-    {
-      "text": "There are two dogs",
-      "zh": "有两只狗",
-      "emoji": "🐶"
-    },
-    {
-      "text": "I have a sister",
-      "zh": "我有一个妹妹",
-      "emoji": "👧"
-    },
-    {
-      "text": "She has three brothers",
-      "zh": "她有三个弟弟",
-      "emoji": "👦"
-    },
-    {
-      "text": "Do you have a car",
-      "zh": "你有车吗",
-      "emoji": "🚗"
-    },
-    {
-      "text": "Yes I have",
-      "zh": "是的我有",
+      "text": "No problem",
+      "zh": "没问题",
       "emoji": "👍"
     },
     {
-      "text": "We have a house",
-      "zh": "我们有一栋房子",
-      "emoji": "🏠"
-    },
-    {
-      "text": "They do not have pets",
-      "zh": "他们没有宠物",
-      "emoji": "🐾"
+      "text": "Please wait",
+      "zh": "请等一下",
+      "emoji": "⏰"
     }
   ]
 }

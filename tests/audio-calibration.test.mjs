@@ -125,3 +125,34 @@ test('源码不再保留中文“先慢后快”双遍', () => {
     assert.ok(audioSource.includes('const CHINESE_SPEECH_RATE = 0.92'));
     assert.ok(audioSource.includes('const chineseCalm = chineseCalmDefaults(lang, o, profile);'));
 });
+
+test('voice settings collapse recommendations without hiding the saved voice', async () => {
+    const App = makeApp();
+    const spoken = installBrowser(App);
+    window.speechSynthesis.voices = [
+        { name: 'Best Neural', lang: 'zh-CN', localService: true },
+        { name: 'Second Enhanced', lang: 'zh-CN', localService: true },
+        { name: 'Third Premium', lang: 'zh-CN', localService: true },
+        { name: 'Fourth Local', lang: 'zh-CN', localService: true },
+        { name: 'Low Ranked', lang: 'zh-CN', localService: true }
+    ];
+    const audio = App.get('audio');
+
+    const collapsed = audio.getVoiceChoices('zh', 'Low Ranked', false);
+    assert.equal(collapsed.total, 5);
+    assert.equal(collapsed.recommendedCount, 3);
+    assert.deepEqual(collapsed.options.map(v => v.name), [
+        'Best Neural', 'Second Enhanced', 'Third Premium', 'Low Ranked'
+    ]);
+
+    const expanded = audio.getVoiceChoices('zh', 'Low Ranked', true);
+    assert.equal(expanded.options.length, 5);
+    assert.equal(audio.getVoiceOptions('zh').length, 5, 'playback must retain the full voice list');
+
+    audio.previewVoice('zh-CN', 'Low Ranked');
+    await sleep(180);
+    assert.equal(spoken.length, 1);
+    assert.equal(spoken[0].voice.name, 'Low Ranked', 'a saved non-recommended voice must remain usable');
+    spoken[0].onend();
+    audio.forceStop();
+});

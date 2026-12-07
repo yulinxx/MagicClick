@@ -3,9 +3,37 @@
   "language": "en",
   "topic": "word-pairs",
   "level": 1,
-  "label": "Word Combining · L1",
+  "label": "Word Combining · 幼儿园",
   "playType": "word-pair",
   "items": [
+    {
+      "text": "hotdog",
+      "left": "hot",
+      "right": "dog",
+      "emoji": "🌭",
+      "difficulty": 1,
+      "blockedRight": [],
+      "blockedLeft": []
+    },
+    {
+      "text": "sunset",
+      "left": "sun",
+      "right": "set",
+      "emoji": "🌇",
+      "difficulty": 1,
+      "blockedRight": [
+        "bath",
+        "burn",
+        "dial",
+        "flower",
+        "glasses",
+        "light",
+        "rise",
+        "screen",
+        "shine"
+      ],
+      "blockedLeft": []
+    },
     {
       "text": "anthill",
       "left": "ant",
@@ -14,67 +42,6 @@
       "difficulty": 1,
       "blockedRight": [],
       "blockedLeft": []
-    },
-    {
-      "text": "applepie",
-      "left": "apple",
-      "right": "pie",
-      "emoji": "🥧",
-      "difficulty": 1,
-      "blockedRight": [
-        "juice"
-      ],
-      "blockedLeft": []
-    },
-    {
-      "text": "backpack",
-      "left": "back",
-      "right": "pack",
-      "emoji": "🎒",
-      "difficulty": 1,
-      "blockedRight": [],
-      "blockedLeft": []
-    },
-    {
-      "text": "baseball",
-      "left": "base",
-      "right": "ball",
-      "emoji": "⚾",
-      "difficulty": 1,
-      "blockedRight": [],
-      "blockedLeft": [
-        "basket",
-        "beach",
-        "foot",
-        "snow"
-      ]
-    },
-    {
-      "text": "basketball",
-      "left": "basket",
-      "right": "ball",
-      "emoji": "🏀",
-      "difficulty": 1,
-      "blockedRight": [],
-      "blockedLeft": [
-        "base",
-        "beach",
-        "foot",
-        "snow"
-      ]
-    },
-    {
-      "text": "bathroom",
-      "left": "bath",
-      "right": "room",
-      "emoji": "🚽",
-      "difficulty": 1,
-      "blockedRight": [],
-      "blockedLeft": [
-        "bed",
-        "class",
-        "play"
-      ]
     },
     {
       "text": "bedroom",
@@ -99,98 +66,6 @@
       "blockedLeft": []
     },
     {
-      "text": "birthday",
-      "left": "birth",
-      "right": "day",
-      "emoji": "🎂",
-      "difficulty": 1,
-      "blockedRight": [],
-      "blockedLeft": [
-        "sports"
-      ]
-    },
-    {
-      "text": "blackbird",
-      "left": "black",
-      "right": "bird",
-      "emoji": "🐦",
-      "difficulty": 1,
-      "blockedRight": [
-        "berry",
-        "board"
-      ],
-      "blockedLeft": [
-        "blue"
-      ]
-    },
-    {
-      "text": "blackboard",
-      "left": "black",
-      "right": "board",
-      "emoji": "🖼️",
-      "difficulty": 1,
-      "blockedRight": [
-        "berry",
-        "bird"
-      ],
-      "blockedLeft": [
-        "key",
-        "snow"
-      ]
-    },
-    {
-      "text": "bluebird",
-      "left": "blue",
-      "right": "bird",
-      "emoji": "🐦",
-      "difficulty": 1,
-      "blockedRight": [
-        "berry"
-      ],
-      "blockedLeft": [
-        "black"
-      ]
-    },
-    {
-      "text": "bookmark",
-      "left": "book",
-      "right": "mark",
-      "emoji": "🔖",
-      "difficulty": 1,
-      "blockedRight": [
-        "case",
-        "keeper",
-        "shelf",
-        "store"
-      ],
-      "blockedLeft": []
-    },
-    {
-      "text": "butterfly",
-      "left": "butter",
-      "right": "fly",
-      "emoji": "🦋",
-      "difficulty": 1,
-      "blockedRight": [],
-      "blockedLeft": [
-        "dragon",
-        "fire"
-      ]
-    },
-    {
-      "text": "classroom",
-      "left": "class",
-      "right": "room",
-      "emoji": "🏫",
-      "difficulty": 1,
-      "blockedRight": [],
-      "blockedLeft": [
-        "bath",
-        "bed",
-        "play"
-      ]
-    },
-    {
       "text": "cupcake",
       "left": "cup",
       "right": "cake",
@@ -202,16 +77,88 @@
       ]
     },
     {
-      "text": "dragonfly",
-      "left": "dragon",
-      "right": "fly",
-      "emoji": "🪰",
+      "text": "pancake",
+      "left": "pan",
+      "right": "cake",
+      "emoji": "🥞",
       "difficulty": 1,
       "blockedRight": [],
       "blockedLeft": [
-        "butter",
-        "fire"
+        "cup"
       ]
+    },
+    {
+      "text": "popcorn",
+      "left": "pop",
+      "right": "corn",
+      "emoji": "🍿",
+      "difficulty": 1,
+      "blockedRight": [],
+      "blockedLeft": []
+    },
+    {
+      "text": "seafood",
+      "left": "sea",
+      "right": "food",
+      "emoji": "🍤",
+      "difficulty": 1,
+      "blockedRight": [
+        "horse",
+        "lion",
+        "shell",
+        "side",
+        "weed"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "sealion",
+      "left": "sea",
+      "right": "lion",
+      "emoji": "🦭",
+      "difficulty": 1,
+      "blockedRight": [
+        "food",
+        "horse",
+        "shell",
+        "side",
+        "weed"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "seaweed",
+      "left": "sea",
+      "right": "weed",
+      "emoji": "🌊",
+      "difficulty": 1,
+      "blockedRight": [
+        "food",
+        "horse",
+        "lion",
+        "shell",
+        "side"
+      ],
+      "blockedLeft": []
+    },
+    {
+      "text": "sunrise",
+      "left": "sun",
+      "right": "rise",
+      "emoji": "🌅",
+      "difficulty": 1,
+      "blockedRight": [
+        "bath",
+        "burn",
+        "dial",
+        "flower",
+        "glasses",
+        "light",
+        "screen",
+        "set",
+        "shine"
+      ],
+      "blockedLeft": []
     },
     {
       "text": "firefly",
@@ -232,135 +179,13 @@
       ]
     },
     {
-      "text": "football",
-      "left": "foot",
-      "right": "ball",
-      "emoji": "⚽",
-      "difficulty": 1,
-      "blockedRight": [],
-      "blockedLeft": [
-        "base",
-        "basket",
-        "beach",
-        "snow"
-      ]
-    },
-    {
-      "text": "friendship",
-      "left": "friend",
-      "right": "ship",
-      "emoji": "🤝",
+      "text": "ladybug",
+      "left": "lady",
+      "right": "bug",
+      "emoji": "🐞",
       "difficulty": 1,
       "blockedRight": [],
       "blockedLeft": []
-    },
-    {
-      "text": "goldfish",
-      "left": "gold",
-      "right": "fish",
-      "emoji": "🐟",
-      "difficulty": 1,
-      "blockedRight": [],
-      "blockedLeft": [
-        "jelly",
-        "star"
-      ]
-    },
-    {
-      "text": "grasshopper",
-      "left": "grass",
-      "right": "hopper",
-      "emoji": "🦗",
-      "difficulty": 1,
-      "blockedRight": [],
-      "blockedLeft": []
-    },
-    {
-      "text": "headache",
-      "left": "head",
-      "right": "ache",
-      "emoji": "🤕",
-      "difficulty": 1,
-      "blockedRight": [
-        "phone"
-      ],
-      "blockedLeft": [
-        "stomach",
-        "tooth"
-      ]
-    },
-    {
-      "text": "homework",
-      "left": "home",
-      "right": "work",
-      "emoji": "📝",
-      "difficulty": 1,
-      "blockedRight": [],
-      "blockedLeft": [
-        "fire"
-      ]
-    },
-    {
-      "text": "honeybee",
-      "left": "honey",
-      "right": "bee",
-      "emoji": "🐝",
-      "difficulty": 1,
-      "blockedRight": [],
-      "blockedLeft": []
-    },
-    {
-      "text": "horseshoe",
-      "left": "horse",
-      "right": "shoe",
-      "emoji": "🐎",
-      "difficulty": 1,
-      "blockedRight": [],
-      "blockedLeft": []
-    },
-    {
-      "text": "hotdog",
-      "left": "hot",
-      "right": "dog",
-      "emoji": "🌭",
-      "difficulty": 1,
-      "blockedRight": [],
-      "blockedLeft": []
-    },
-    {
-      "text": "icecream",
-      "left": "ice",
-      "right": "cream",
-      "emoji": "🍦",
-      "difficulty": 1,
-      "blockedRight": [],
-      "blockedLeft": []
-    },
-    {
-      "text": "jellyfish",
-      "left": "jelly",
-      "right": "fish",
-      "emoji": "🪼",
-      "difficulty": 1,
-      "blockedRight": [],
-      "blockedLeft": [
-        "gold",
-        "star"
-      ]
-    },
-    {
-      "text": "keyboard",
-      "left": "key",
-      "right": "board",
-      "emoji": "⌨️",
-      "difficulty": 1,
-      "blockedRight": [
-        "ring"
-      ],
-      "blockedLeft": [
-        "black",
-        "snow"
-      ]
     }
   ]
 }

@@ -206,7 +206,7 @@
                     { level: 3, name: '高级', anchor: '1–9 全表 · 不报答案', count: 45 }
                 ];
             }
-            // 舞台档位直接给"初/中/高"，随机档由 levelOptionsFor 自动追加
+            // 舞台档位直接给"初/中/高"，随机档由 levels.optionsFor 自动追加
             out.push({
                 id: 'zh-math-mul',
                 key: 'numbers',

@@ -167,6 +167,9 @@
             return voiceLangScore(voice, prefix) * 10 + voiceQualityScore(voice, prefix);
         }
 
+        // 设置页默认只展示少量高分音色，完整列表仅在用户主动展开时显示
+        const RECOMMENDED_VOICE_LIMIT = 3;
+
         /** 某语言下真实可用的系统音色（去重、按推荐度排序） */
         function getVoiceOptionsFor(prefix) {
             const all = getVoiceList();
@@ -183,6 +186,15 @@
             });
             out.sort((a, b) => voiceScore(b, prefix) - voiceScore(a, prefix));
             return out;
+        }
+
+        /** 设置页音色列表：默认折叠低分音色，当前已选音色即使不在推荐区也保留 */
+        function getVoiceChoices(prefix, currentName, showAll) {
+            const all = getVoiceOptionsFor(prefix);
+            const recommended = showAll ? all : all.slice(0, RECOMMENDED_VOICE_LIMIT);
+            const selected = currentName ? all.find(v => v.name === currentName) : null;
+            if (selected && !recommended.some(v => v.name === selected.name)) recommended.push(selected);
+            return { options: recommended, total: all.length, recommendedCount: Math.min(RECOMMENDED_VOICE_LIMIT, all.length) };
         }
 
         /** 当前语言下用户显式选择的音色名（空 = 自动） */
@@ -725,6 +737,7 @@
         exports.onVoicesChanged = onVoicesChanged;
         exports.getVoiceList = getVoiceList;
         exports.getVoiceOptions = getVoiceOptionsFor;
+        exports.getVoiceChoices = getVoiceChoices;
         exports.selectedVoiceName = selectedVoiceName;
         exports.previewVoice = previewVoice;
         exports.forceStop = forceStopSpeaking;

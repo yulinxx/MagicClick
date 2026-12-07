@@ -17,6 +17,7 @@
         const modes = App.get('modes');
         const utilsGame = App.get('utilsGame');
         const fighter = App.get('fighter');   // 🆕 补加载
+        const levelService = App.get('levels');
 
         let _currentTarget = null;
         let _hintTimer = null;
@@ -284,7 +285,7 @@
                 if (meta && meta.totalLevels) totalLevels = meta.totalLevels;
             } catch (e) {}
             // 数学沿用「学数字」全部 5 级（P2 起开放乘除 / 负数小数 / 分数）；
-            // 乘法闯关单列「初/中/高」3 级（随机档由 levelOptionsFor 追加）。
+            // 乘法闯关单列「初/中/高」3 级（随机档由 levels.optionsFor 追加）。
             if (isMath) {
                 if (topic.mulTableMode) {
                     totalLevels = (Array.isArray(topic.mathLevels) && topic.mathLevels.length)
@@ -379,91 +380,7 @@
         let _levelSwitchEl = null;
         let _levelToastTimer = null;
 
-        /** 保留主题全部档位（manifest 真实级数）+ 末尾追加「随机」 */
-        function levelOptionsFor(topic) {
-            if (!topic) return [];
-            const id = topic.id;
-            // 数学入口直接使用「学数字」5 级的元信息，不依赖 config.LEVELS
-            if (topic.generator === 'math') {
-                const src = (Array.isArray(topic.mathLevels) && topic.mathLevels.length)
-                    ? topic.mathLevels
-                    : (Array.isArray(topic.levels) ? topic.levels : []);
-                const out = src.map(lv => {
-                    // 优先用 anchor（如"乘法口诀 1–9"），其次 name，最后才回退"第N级"
-                    const niceName = lv.anchor || lv.name || `第${lv.level}级`;
-                    return {
-                        label: niceName,
-                        level: {
-                            levelId: `${id}-lv${lv.level}`,
-                            categoryId: id,
-                            difficulty: lv.level,
-                            manifestLevel: lv.level,
-                            levelName: lv.name || lv.anchor || ''
-                        }
-                    };
-                });
-                if (out.length > 1) {
-                    out.push({
-                        label: '🎲 随机',
-                        random: true,
-                        level: { random: true, levelId: `${id}-lv0-random`, categoryId: id }
-                    });
-                }
-                return out;
-            }
-            // 年级档位（幼儿园→初三）以 manifest 为准：config.LEVELS 里这些主题只有 1 档，
-            // 继续沿用会挡掉manifest 的真实级数。其他主题保持原有的 config 优先逻辑。
-            let levels = [];
-            let metaLevels = null;
-            if (window.DataLoader) {
-                try {
-                    const meta = window.DataLoader.getTopicMeta(topic.lang || langFromId(id), topic.key || keyFromId(id, topic.lang));
-                    const src = meta && Array.isArray(meta.levels) ? meta.levels : null;
-                    const graded = src && src.length > 1 && src.some(l => l.sliceTo != null);
-                    if (graded) {
-                        levels = src.map((lv, i) => ({
-                            levelId: `${id}-lv${lv.level || i + 1}`,
-                            categoryId: id,
-                            difficulty: lv.level || i + 1,
-                            manifestLevel: lv.level || i + 1,
-                            levelName: lv.anchor || lv.name || '',
-                            targetTotal: config.TARGET_TOTAL, passRate: config.PASS_RATE,
-                            speedLevel: 3, skinId: 'default', soundPackId: 'classic', mode: 'find'
-                        }));
-                    }
-                } catch (e) {}
-            }
-            if (!levels.length) {
-                levels = (config.LEVELS || [])
-                    .filter(l => l.categoryId === id)
-                    .sort((a, b) => (Number(a.difficulty) || 1) - (Number(b.difficulty) || 1));
-            }
-            // 兜底：从 manifest 取真实级数 + 每级 anchor 中文名
-            if (!levels.length && window.DataLoader) {
-                try {
-                    const meta = window.DataLoader.getTopicMeta(topic.lang || langFromId(id), topic.key || keyFromId(id, topic.lang));
-                    const total = (meta && meta.totalLevels) || 1;
-                    metaLevels = meta && Array.isArray(meta.levels) ? meta.levels : null;
-                    levels = Array.from({ length: total }, (_, i) => ({
-                        levelId: `${id}-lv${i + 1}`, categoryId: id, difficulty: i + 1, manifestLevel: i + 1,
-                        targetTotal: config.TARGET_TOTAL, passRate: config.PASS_RATE, speedLevel: 3, skinId: 'default', soundPackId: 'classic', mode: 'find',
-                        levelName: metaLevels && metaLevels[i] ? (metaLevels[i].anchor || metaLevels[i].name || '') : ''
-                    }));
-                } catch (e) {}
-            }
-            const out = levels.map((level, i) => {
-                const n = Number(level.difficulty) || i + 1;
-                // 优先用 levelName（小写/大写/随机或 manifest anchor），否则回退到档位名
-                const fallbackLabel = `第${n}级`;
-                const label = level.levelName || fallbackLabel;
-                return { label, level };
-            });
-            // `en-alphabet` 第3级已经是「随机」，不要再追加第4个 app 随机；其它主题仅当真实级数>1时追加随机
-            if (out.length > 1 && !topic.noAppRandom && id !== 'en-alphabet') {
-                out.push({ label: '🎲 随机', random: true, level: { random: true, levelId: `${id}-lv0-random`, categoryId: id } });
-            }
-            return out;
-        }
+        // 级数档位的推导已集中到 js/levels.js：game 只负责渲染糖葫芦选择器。
 
         /** 级数 / 玩法两个开关共用一行浮条，避免各自 fixed 互相遮挡 */
         let _switchBarEl = null;
@@ -499,7 +416,7 @@
         function syncLevelSwitch() {
             const wrap = ensureLevelSwitch();
             const topic = state.get('currentTopic');
-            const options = topic ? levelOptionsFor(topic) : [];
+            const options = topic ? levelService.optionsFor(topic) : [];
             const realCount = options.filter(o => !o.random).length;
             const gameScreen = utils.$('game-screen');
             // 像学字母（26 字母）这种单级/数量少的主题：不分级、不显示级数选择
@@ -697,12 +614,7 @@
 
         /** 按当前档位重开本关；随机级与普通级的还原规则所有切换共用。 */
         function currentLevelForRestart(topic) {
-            const levels = config.LEVELS || [];
-            const currentLevelId = state.get('currentLevelId');
-            return (topic && (topic.random || /-lv0-random$/.test(currentLevelId || '')))
-                ? { random: true, levelId: currentLevelId, categoryId: topic.id }
-                : (levels.find(l => l.levelId === currentLevelId)
-                    || levels.find(l => l.categoryId === (topic && topic.id)) || null);
+            return levelService.restartLevelFor(topic, state.get('currentLevelId'));
         }
 
         function restartCurrentLevel(topic) {
@@ -2115,7 +2027,6 @@
                 exports.startGame();
             });
             bind('btn-exit-game-2', exports.exitGame);
-            bindPauseSliders();
 
             // ---- 结束界面（end-screen）----
             bind('btn-play-again', () => exports.startGame());
@@ -2128,7 +2039,6 @@
             events.on('setting:change', (payload) => {
                 if (!state.get('gameActive')) return;
                 if (payload && payload.key === 'speedLevel') spawn.applySpeedToFlying();
-                if (state.get('paused')) ui.openGameSettings();
             });
 
             // 全局兼容：暴露原函数名
@@ -2147,20 +2057,6 @@
         function bind(id, fn) {
             const el = document.getElementById(id);
             if (el) el.addEventListener('click', fn);
-        }
-
-        /** 暂停界面 slider 绑定 — 共用 state/ui 的滑块实现。 */
-        function bindPauseSliders() {
-            const pairs = [
-                ['pause-count-slider', 'itemCount', 'pause-count-value'],
-                ['pause-speed-slider', 'speedLevel', 'pause-speed-value'],
-                ['pause-font-slider', 'fontScaleValue', 'pause-font-value'],
-                ['pause-emoji-slider', 'emojiScaleValue', 'pause-emoji-value']
-            ];
-            pairs.forEach(([id, key, labelId]) => {
-                ui.bindSettingSlider(document.getElementById(id), key, labelId, true, true);
-            });
-            ui.openGameSettings();
         }
 
     });
