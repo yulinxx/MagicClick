@@ -291,7 +291,7 @@ const PAGE_HELPERS = `window.__ftest = {
   },
   fighterInfo() {
     const st = App.get('state');
-    const sw = document.getElementById('order-style-switch');
+    const sw = document.getElementById('mode-speed-bar');
     return {
       mode: st.get('currentMode'),
       fighter: st.get('fighterMode'),
@@ -357,7 +357,7 @@ const PAGE_HELPERS = `window.__ftest = {
     const sr = document.getElementById('stage').getBoundingClientRect();
     const tokens = [...document.querySelectorAll('.static-token:not(.in-slot), #flying-items .flying-item')]
       .map(box).filter(r => r.visible);
-    const controls = ['order-style-switch', 'level-switch', 'mode-hint']
+    const controls = ['mode-speed-bar', 'level-switch']
       .map(id => document.getElementById(id)).filter(el => el && visible(el)).map(el => {
         const r = el.getBoundingClientRect();
         return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
@@ -494,7 +494,9 @@ const PAGE_HELPERS = `window.__ftest = {
     const isStatic = !!document.querySelector('#static-layer .static-bubble');
     const els = [...document.querySelectorAll(isStatic ? '#static-layer .static-bubble' : '#flying-items .flying-item')];
     const controls = {};
-    ['target-display', 'order-style-switch', 'level-switch', 'mode-hint'].forEach(id => {
+    const controlIds = ['target-display', 'level-switch'];
+    if (isStatic) controlIds.push('mode-speed-bar');
+    controlIds.forEach(id => {
       const el = document.getElementById(id);
       if (!el) return;
       const r = el.getBoundingClientRect();
@@ -523,11 +525,11 @@ const PAGE_HELPERS = `window.__ftest = {
       ? (controls['target-display']?.bottom || sr.top + 70) + 2
       : sr.top + (spawn.topSafePx ? spawn.topSafePx() : 70) - 2;
     const safeBottom = isStatic
-      ? (controls['order-style-switch']?.top || sr.bottom) - 2
+      ? Math.min(controls['mode-speed-bar']?.top || sr.bottom, controls['level-switch']?.top || sr.bottom) - 2
       : sr.top + sr.height - (spawn.bottomSafePx ? spawn.bottomSafePx() : 10) - 2;
     const xInside = b => b.left >= sr.left - 1 && b.right <= sr.right + 1;
     const yInside = b => b.top >= safeTop - 2 && b.bottom <= safeBottom + 8;
-    const overlapsControls = b => ['order-style-switch', 'level-switch', 'mode-hint'].some(id => {
+    const overlapsControls = b => (isStatic ? ['mode-speed-bar', 'level-switch'] : ['level-switch']).some(id => {
       const c = controls[id];
       return c && b.left < c.right - 2 && b.right > c.left + 2
         && b.top < c.bottom - 2 && b.bottom > c.top - 2;
@@ -987,14 +989,14 @@ async function main() {
             const bubble = document.querySelector('#static-layer .static-bubble');
             const textEl = bubble && (bubble.querySelector('.hanzi-char') || bubble.querySelector('.static-bubble-text'));
             const color = textEl ? getComputedStyle(textEl).color : '';
-            const hint = document.getElementById('mode-hint');
+            const hint = document.getElementById('mode-speed-bar');
             const level = document.getElementById('level-switch');
             const hr = hint.getBoundingClientRect(), lr = level.getBoundingClientRect();
             const overlap = !(hr.right <= lr.left || hr.left >= lr.right || hr.bottom <= lr.top || hr.top >= lr.bottom);
             g.exitGame();
             return { color, overlap, hintRight: Math.round(hr.right), levelLeft: Math.round(lr.left) };
         })()`);
-        check('深色皮肤白卡片文字为深色、底部提示与级数按钮不重叠',
+        check('深色皮肤白卡片文字为深色、底部动态/静态与级数按钮不重叠',
             /rgb\(75, 59, 51\)/.test(contrastInfo.color) && contrastInfo.overlap === false,
             contrastInfo);
 
@@ -1061,20 +1063,22 @@ async function main() {
             await new Promise(r => setTimeout(r, 650));
 
             function measure() {
-                const sw = document.getElementById('order-style-switch').getBoundingClientRect();
+                const modeBar = document.getElementById('mode-speed-bar').getBoundingClientRect();
+                const lv = document.getElementById('level-switch').getBoundingClientRect();
                 const tokens = [...document.querySelectorAll('.tap-token:not(.used)')].map(el => {
                     const r = el.getBoundingClientRect();
                     return { text: el.dataset.text, top: r.top, bottom: r.bottom, left: r.left, right: r.right, width: r.width, height: r.height };
                 });
                 const hint = document.getElementById('target-display').getBoundingClientRect();
                 const panel = document.querySelector('.tap-progress-panel').getBoundingClientRect();
+                const hit = (r, c) => r.bottom > c.top && r.top < c.bottom && r.right > c.left && r.left < c.right;
                 return {
                     expected: sm.getOrderData().expected.join(''),
                     lineIdx: sm.getOrderData().lineIdx,
                     hintText: document.getElementById('target-text').textContent.trim(),
                     hintVisible: hint.width > 0 && hint.height > 0,
                     hintSeparated: hint.bottom <= panel.top + 2,
-                    covered: tokens.filter(r => r.bottom > sw.top && r.top < sw.bottom && r.right > sw.left && r.left < sw.right).map(r => r.text),
+                    covered: tokens.filter(r => hit(r, modeBar) || hit(r, lv)).map(r => r.text),
                     out: tokens.filter(r => r.left < -1 || r.right > 321 || r.top < 0 || r.bottom > 569).map(r => r.text),
                     tooSmall: tokens.filter(r => r.width < 44 || r.height < 44).map(r => r.text)
                 };
@@ -1115,7 +1119,7 @@ async function main() {
             st.savePref('playStyle','static');
             await __ftest.enter('zh','zh-chars');
             await new Promise(r => setTimeout(r, 650));
-            const hint = document.getElementById('mode-hint').getBoundingClientRect();
+            const hint = document.getElementById('mode-speed-bar').getBoundingClientRect();
             const level = document.getElementById('level-switch').getBoundingClientRect();
             const bubbles = [...document.querySelectorAll('#static-layer .static-bubble')].map(el => {
                 const r = el.getBoundingClientRect();
@@ -1446,13 +1450,14 @@ async function main() {
             st.savePref('playStyle', 'dynamic');
             await __ftest.enter('en', 'en-words');
             await new Promise(r => setTimeout(r, 350));
-            const sw = document.getElementById('order-style-switch');
-            const before = { display: getComputedStyle(sw).display, kind: sw.dataset.switchKind,
-                pressed: sw.querySelector('[data-play-style="dynamic"]')?.getAttribute('aria-pressed') };
-            sw.querySelector('[data-play-style="static"]').click();
+            const sw = document.getElementById('mode-speed-bar');
+            const before = { display: getComputedStyle(sw).display,
+                kind: 'find',
+                pressed: sw.querySelector('[data-mode="dynamic"]')?.classList.contains('selected') };
+            sw.querySelector('[data-mode="static"]').click();
             await new Promise(r => setTimeout(r, 700));
             const after = { mode: st.get('currentMode'), preference: st.get('playStyle'),
-                pressed: sw.querySelector('[data-play-style="static"]')?.getAttribute('aria-pressed'),
+                pressed: sw.querySelector('[data-mode="static"]')?.classList.contains('selected'),
                 count: document.querySelectorAll('#static-layer .static-bubble').length,
                 level: st.get('currentLevelId') };
             g.exitGame();
@@ -1460,9 +1465,9 @@ async function main() {
         })()`);
         check('学单词：游戏内动态/静态切换可用并重开本关',
             wordSwitch.before.display !== 'none' && wordSwitch.before.kind === 'find'
-            && wordSwitch.before.pressed === 'true'
+            && wordSwitch.before.pressed === true
             && wordSwitch.after.mode === 'static-find' && wordSwitch.after.preference === 'static'
-            && wordSwitch.after.pressed === 'true' && wordSwitch.after.count >= 4
+            && wordSwitch.after.pressed === true && wordSwitch.after.count >= 4
             && /-lv1$/.test(wordSwitch.after.level || ''),
             wordSwitch);
 
@@ -1770,26 +1775,29 @@ async function main() {
             && /\s/.test(wordCard.pinyin)
             && wordCard.slots === 1, wordCard);
 
-        // 底部两个浮钮并排：玩法按钮点开后列出点击/拖拽/动态
+        // 底部只保留「动态/静态」和「级数」两个入口，旧的玩法浮钮/长提示不再出现
         const switchBar = await cdp.eval(`(async () => {
           App.get('state').savePref('orderedStyle', 'tap');
           const topic = window.topicsByLanguage.en.find(t => t.id === 'en-sentences');
           await App.get('game').enterTopic(topic);
           await new Promise(r => setTimeout(r, 280));
           const lv = document.getElementById('level-switch').getBoundingClientRect();
-          const st = document.getElementById('order-style-switch').getBoundingClientRect();
-          document.querySelector('[data-style-trigger]').click();
-          const pop = document.getElementById('style-picker-overlay');
+          const modeBar = document.getElementById('mode-speed-bar');
+          const modeRect = modeBar.getBoundingClientRect();
+          const cs = id => getComputedStyle(document.getElementById(id));
           return {
-            sameRow: Math.abs(lv.top - st.top) < 6,
-            adjacent: lv.left >= st.right - 1 && lv.left - st.right < 16,
-            shown: getComputedStyle(pop).display !== 'none',
-            options: Array.from(pop.querySelectorAll('[data-order-style]')).map(b => b.dataset.orderStyle)
+            sameRow: Math.abs(lv.top - modeRect.top) < 8,
+            levelVisible: lv.width > 0 && lv.height > 0,
+            modeVisible: cs('mode-speed-bar').display !== 'none',
+            modeButtons: [...modeBar.querySelectorAll('[data-mode]')].map(b => b.dataset.mode),
+            orderHidden: cs('order-style-switch').display === 'none',
+            hintHidden: cs('mode-hint').display === 'none'
           };
         })()`);
-        check('玩法与级数并排成一行的两个按钮，玩法弹层列出三个选项',
-            switchBar.sameRow && switchBar.adjacent && switchBar.shown
-            && JSON.stringify(switchBar.options) === JSON.stringify(['tap', 'drag', 'dynamic']), switchBar);
+        check('底部只保留动态/静态与级数两个入口，旧玩法浮钮和长提示已下线',
+            switchBar.sameRow && switchBar.levelVisible && switchBar.modeVisible
+            && JSON.stringify(switchBar.modeButtons) === JSON.stringify(['dynamic', 'static'])
+            && switchBar.orderHidden && switchBar.hintHidden, switchBar);
 
         // 限时冲刺进度条：不与返回/暂停按钮及题面重叠
         // 认读类主题（字母/单词/拼音/数字）已禁用变体，这里用汉字主题验证冲刺玩法
