@@ -54,6 +54,7 @@
             let top = sr.top + sr.height - 8;
             [
                 document.querySelector('.mode-hint'),
+                document.querySelector('.mode-speed-bar'),
                 utils.$('order-style-switch'),
                 utils.$('level-switch'),
                 utils.$('skin-badge')

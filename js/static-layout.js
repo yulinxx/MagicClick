@@ -86,11 +86,12 @@
             return bottom + 12;
         }
 
-        /** 底部实际占用：模式提示、呈现方式/级数开关、皮肤角标，取最高上沿 */
+        /** 底部实际占用：模式提示、动态/静态/级数开关、皮肤角标，取最高上沿 */
         function measureBottomEdge(stageRect, vh) {
             let edge = vh - 10;
             const bottomEls = [
                 document.querySelector('.mode-hint'),
+                document.querySelector('.mode-speed-bar'),
                 utils.$('order-style-switch'),
                 utils.$('level-switch'),
                 utils.$('skin-badge')
@@ -1735,31 +1736,36 @@
             if (ui && typeof ui.updateGameDisplay === 'function') ui.updateGameDisplay();
             effects.celebratePhraseCompletion();
             const isPoem = !!(ctx.data && ctx.data.isPoem);
+            const text = String((ctx.data && ctx.data.targetText) || '');
+            state.set('phraseNextIdx', ctx.expectedTexts.length);
+            if (g && typeof g.lockCurrentTarget === 'function') g.lockCurrentTarget();
+
+            // 换下一题统一等到朗读结束（或兜底计时到），不再用固定延时把整首/整句掐断
+            const schedule = (fn, ms) => (g && typeof g.runWhenActive === 'function')
+                ? g.runWhenActive(fn, ms) : setTimeout(fn, ms);
+            let advanced = false;
+            const goNext = () => {
+                if (advanced) return;
+                advanced = true;
+                if (g && typeof g.pickNewTarget === 'function') g.pickNewTarget();
+            };
+
             if (isPoem) {
-                // 整首诗点完后：先把整首诗显示出来，再将整首诗重读一遍（温习）
+                // 整首诗点完后：先把整首诗显示出来，再将整首诗念一遍（温习）
                 const g2 = game();
                 if (g2 && typeof g2.updateTargetDisplay === 'function') g2.updateTargetDisplay();
-                // 整首一次朗读：句间已是「。」，TTS 自然停顿，不逐句打断
-                audio.speakIdiom(ctx.data.targetText, lang);
+                audio.speakIdiom(text, lang, { onDone: () => schedule(goNext, 900) });
+                const chars = text.replace(/[。，！？、；：\s]/g, '').length;
+                schedule(goNext, Math.min(30000, 2500 + chars * 360));
             } else {
-                const sentenceOpts = state.get('language') === 'en' ? { kind: 'sentence' } : undefined;
-                audio.speakTwice(ctx.data.targetText, lang, sentenceOpts);
+                const sentenceOpts = state.get('language') === 'en' ? { kind: 'sentence' } : {};
+                audio.speakTwice(text, lang, Object.assign(sentenceOpts, { onDone: () => schedule(goNext, 700) }));
                 // 英语日常口语：完全答对后，**也提示中文意思**，让小朋友知道这句英语是什么意思
                 if (state.get('language') === 'en') showChineseMeaning(ctx);
-            }
-            state.set('phraseNextIdx', ctx.expectedTexts.length);
-
-            // 古诗按整首朗读时长再切下一首，避免 1.2s 后新题朗读把整首读到一半掐断
-            let nextDelay = 1200;
-            if (isPoem) {
-                const chars = String(ctx.data.targetText || '').replace(/[。，！？、；：\s]/g, '').length;
-                nextDelay = Math.min(14000, 1500 + chars * 260);
-            }
-            if (g && typeof g.lockCurrentTarget === 'function') g.lockCurrentTarget();
-            if (g && typeof g.runWhenActive === 'function') {
-                g.runWhenActive(() => {
-                    if (typeof g.pickNewTarget === 'function') g.pickNewTarget();
-                }, nextDelay);
+                const units = state.get('language') === 'en'
+                    ? text.split(/\s+/).filter(Boolean).length
+                    : text.replace(/\s/g, '').length;
+                schedule(goNext, Math.min(20000, 1200 + units * 650));
             }
         }
 
