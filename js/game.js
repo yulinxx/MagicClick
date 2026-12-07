@@ -502,21 +502,54 @@
             const topic = state.get('currentTopic');
             const options = topic ? levelOptionsFor(topic) : [];
             const realCount = options.filter(o => !o.random).length;
+            const gameScreen = utils.$('game-screen');
             // 像学字母（26 字母）这种单级/数量少的主题：不分级、不显示级数选择
-            if (realCount <= 1) { wrap.style.display = 'none'; return; }
+            if (realCount <= 1) {
+                wrap.style.display = 'none';
+                gameScreen?.classList.remove('has-level-switch');
+                return;
+            }
             const current = state.get('currentLevelId');
             wrap.innerHTML = '';
+            // 按钮上直接显示当前档位（年级名 / 第 N 级 / 随机），
+            // 让家长一眼看到「级数」确实存在且当前选的是哪一级。
+            const currentOpt = options.find(o => (o.random ? `${topic.id}-lv0-random` : (o.level && o.level.levelId)) === current);
+            let shortLabel = '';
+            if (currentOpt) {
+                if (currentOpt.random) {
+                    shortLabel = '随机';
+                } else {
+                    const name = String(currentOpt.label || '').trim();
+                    const n = Number(currentOpt.level && (currentOpt.level.manifestLevel || currentOpt.level.difficulty)) || 0;
+                    shortLabel = name && name.length <= 5 ? name : (n ? '第' + n + '级' : '');
+                }
+            }
             const trigger = document.createElement('button');
             trigger.type = 'button';
-            trigger.textContent = '🎚️ 级数';
+            trigger.title = '选择级数';
+            trigger.setAttribute('aria-label', '选择级数');
             trigger.style.cssText = [
                 'border:0','border-radius:999px','padding:7px 14px','font-size:0.95rem','font-weight:700',
                 'line-height:1.1','cursor:pointer','white-space:nowrap',
                 'background:linear-gradient(135deg,#FF9AA6,#FFB07E)','color:#fff'
             ].join(';');
+            trigger.appendChild(document.createTextNode('🎚️'));
+            // 始终保留「级数」二字：矮屏隐藏当前档位时也不会只剩一个容易忽略的图标
+            const textLabel = document.createElement('span');
+            textLabel.className = 'level-text-label';
+            textLabel.textContent = ' 级数';
+            trigger.appendChild(textLabel);
+            if (shortLabel) {
+                // 短横屏（max-height:430px）用 CSS 隐藏当前档位，只保留「🎚️ 级数」
+                const lbl = document.createElement('span');
+                lbl.className = 'level-current-label';
+                lbl.textContent = '·' + shortLabel;
+                trigger.appendChild(lbl);
+            }
             trigger.addEventListener('click', (e) => { e.stopPropagation(); openLevelPicker(topic, options, current, wrap); });
             wrap.appendChild(trigger);
             wrap.style.display = 'flex';
+            gameScreen?.classList.add('has-level-switch');
         }
 
         function closeLevelPicker() {
@@ -562,12 +595,18 @@
             title.style.cssText = 'font-weight:800;color:#8C7A6D;text-align:center;margin-bottom:8px;';
             pop.appendChild(title);
 
-            // 糖葫芦串：竖杆 + 圆珠
+            // 糖葫芦串：竖杆 + 圆珠；档位很多时改成两列网格，
+            // 保证幼儿园→初三 + 随机在手机一屏内全部可见，不用滚动。
+            const useGrid = compact && options.length > 8;
             const skewer = document.createElement('div');
-            skewer.style.cssText = `position:relative;display:flex;flex-direction:column;align-items:center;gap:${compact ? 4 : 8}px;padding:4px 0;`;
-            const stick = document.createElement('div');
-            stick.style.cssText = 'position:absolute;top:0;bottom:0;left:50%;width:4px;transform:translateX(-50%);background:#D9B89C;border-radius:2px;';
-            skewer.appendChild(stick);
+            skewer.style.cssText = useGrid
+                ? 'position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:2px 0;'
+                : `position:relative;display:flex;flex-direction:column;align-items:center;gap:${compact ? 4 : 8}px;padding:4px 0;`;
+            if (!useGrid) {
+                const stick = document.createElement('div');
+                stick.style.cssText = 'position:absolute;top:0;bottom:0;left:50%;width:4px;transform:translateX(-50%);background:#D9B89C;border-radius:2px;';
+                skewer.appendChild(stick);
+            }
 
             const doSwitch = (opt) => {
                 const targetId = opt.random ? `${topic.id}-lv0-random` : (opt.level && opt.level.levelId);
@@ -584,12 +623,12 @@
                 const active = !!targetId && current === targetId;
                 berry.textContent = opt.label;
                 berry.style.cssText = [
-                    'position:relative','z-index:1','width:96px',compact ? 'height:30px' : 'height:44px','border-radius:999px','cursor:pointer',
+                    'position:relative','z-index:1',useGrid ? 'width:100%' : 'width:96px',compact ? 'height:30px' : 'height:44px','border-radius:999px','cursor:pointer',
                     compact ? 'border:2px solid #fff' : 'border:3px solid #fff',
                     'font-weight:800',compact ? 'font-size:.78rem' : 'font-size:.92rem','white-space:nowrap',
                     'box-shadow:0 3px 8px rgba(0,0,0,.15)',
                     active ? 'background:linear-gradient(135deg,#FF9AA6,#FFB07E);color:#fff;' : 'background:#FFF3CD;color:#8C7A6D;',
-                    opt.random ? (compact ? 'margin-top:3px;' : 'margin-top:6px;') : ''
+                    (opt.random && !useGrid) ? (compact ? 'margin-top:3px;' : 'margin-top:6px;') : ''
                 ].join(';');
                 berry.addEventListener('click', (e) => { e.stopPropagation(); doSwitch(opt); });
                 skewer.appendChild(berry);
@@ -776,6 +815,60 @@
             wrap.style.display = 'flex';
         }
 
+        /** 底部「动态 / 静态」当前应选中的一侧（有序主题看 orderedStyle，其余看 playStyle） */
+        function currentModeChoice(topic) {
+            if (isOrderTopic(topic)) return currentOrderStyle() === 'dynamic' ? 'dynamic' : 'static';
+            return state.get('playStyle') === 'static' ? 'static' : 'dynamic';
+        }
+
+        /** 同步底部动态/静态按钮的显示与选中态（仅动态↔静态有意义时才出现） */
+        function syncModeBar() {
+            const topic = state.get('currentTopic');
+            const bar = utils.$('mode-speed-bar');
+            const isOrder = isOrderTopic(topic);
+            let modeId = state.get('currentMode');
+            try {
+                if (topic && modes && typeof modes.resolveModeId === 'function') modeId = modes.resolveModeId(topic);
+            } catch (err) { console.warn('resolve mode for mode bar failed', err); }
+            const isFind = modeId === 'find' || modeId === 'static-find';
+            const visible = !!topic && !state.get('fighterMode') && (isOrder || isFind);
+            if (bar) bar.style.display = visible ? 'flex' : 'none';
+            const current = currentModeChoice(topic);
+            utils.qsa('#mode-speed-bar .btn').forEach(btn => {
+                btn.classList.toggle('selected', btn.getAttribute('data-mode') === current);
+            });
+        }
+
+        /**
+         * 底部动态/静态切换的唯一入口。
+         * 有序拼句主题写 orderedStyle，其余主题写 playStyle；切换后按新内核重开本关。
+         */
+        exports.setCurrentMode = function (mode) {
+            const next = mode === 'static' ? 'static' : 'dynamic';
+            const topic = state.get('currentTopic');
+            if (isOrderTopic(topic)) {
+                if (next === 'dynamic') {
+                    state.savePref('orderedStyle', 'dynamic');
+                } else {
+                    // 保留之前选过的静态形态（点击/拖拽），没有就默认点击
+                    const prev = state.get('orderedStyle');
+                    const staticStyle = prev === 'drag' ? 'drag' : 'tap';
+                    state.savePref('orderedStyle', staticStyle);
+                    state.set('staticOrderStyle', staticStyle);
+                }
+            }
+            state.savePref('playStyle', next);
+            syncModeBar();
+            if (!topic || !state.get('gameActive')) return;
+            const levels = config.LEVELS || [];
+            const currentLevelId = state.get('currentLevelId');
+            const level = (topic.random || /-lv0-random$/.test(currentLevelId || ''))
+                ? { random: true, levelId: currentLevelId, categoryId: topic.id }
+                : (levels.find(l => l.levelId === currentLevelId)
+                    || levels.find(l => l.categoryId === topic.id) || null);
+            exports.enterTopic(topic, level, !!state.get('fighterMode'));
+        };
+
         // ================================================================
         //  游戏主流程
         // ================================================================
@@ -885,6 +978,7 @@
             // 否则首批泡泡会按“开关隐藏”时的安全区生成，随后被新出现的开关遮住。
             syncLevelSwitch();
             syncOrderSwitch();
+            syncModeBar();
             // 静态玩法不使用持续生成引擎：批次由 staticLayout 在 pickNewTarget 内重建
             const staticLayout = App.get('staticLayout');
             if (!(staticLayout && staticLayout.isActiveMode())) {
@@ -1074,7 +1168,7 @@
             if (!el) {
                 el = document.createElement('div');
                 el.id = 'end-stars';
-                el.style.cssText = 'font-size:2rem;letter-spacing:.18em;color:#FFC107;text-align:center;margin:2px 0 8px;';
+                el.className = 'end-stars';
                 const title = utils.$('end-title');
                 if (title && title.parentNode) title.parentNode.insertBefore(el, title.nextSibling);
                 else utils.$('end-screen')?.appendChild(el);
@@ -1852,32 +1946,39 @@
         };
 
         /**
-         * 显示并朗读全诗—— 在古诗答对最后一句后调用
-         * 读完全诗后自动换题
+         * 显示并朗读全诗—— 在古诗最后一句完成后调用（动态拼句 / 静态排序共用）。
+         * 整首诗只念一遍；念完（或兜底计时到）才换下一首，避免把整首读到一半掐断。
          */
         exports.showFullPoem = function (fullText) {
             if (!state.get('gameActive') || state.get('paused')) return;
             const targetEl = utils.$('target-text');
             const lang = state.get('language') === 'en' ? 'en-US' : 'zh-CN';
+            const text = String(fullText || '').trim();
             if (targetEl) {
-                targetEl.textContent = fullText;
-                targetEl.dataset.plainText = fullText;
+                targetEl.textContent = text;
+                targetEl.dataset.plainText = text;
+                targetEl.dataset.speakText = text;
                 fitTargetText(targetEl);
             }
-            // 朗读全诗（用与显示一致的形态，不包含“等于几”此类冗长提示）
-            if (fullText) {
-                const spoken = state.get('language') === 'en' ? fullText : fullText;
-                audio.speakTwice(spoken, lang);
+            // 整首温习时强制显示题面：不依赖「题面常显」，也不被高年级的提示隐藏规则挡掉
+            utils.$('target-display')?.classList.remove('hint-hidden');
+            utils.$('game-screen')?.classList.add('order-hint-visible');
+            exports.lockCurrentTarget();
+
+            let advanced = false;
+            const goNext = () => {
+                if (advanced) return;
+                advanced = true;
+                if (state.get('gameActive') && !state.get('paused')) exports.pickNewTarget();
+            };
+            if (text) {
+                audio.speakIdiom(text, lang, {
+                    onDone: () => exports.runWhenActive(goNext, 900)
+                });
             }
-            // 延后 1.5s 后换题，避免与上一句朗读重叠
-            const g = App.get('game');
-            if (g && typeof g.runWhenActive === 'function') {
-                g.runWhenActive(() => {
-                    if (state.get('gameActive') && !state.get('paused')) {
-                        exports.pickNewTarget();
-                    }
-                }, 1500);
-            }
+            // 兜底：TTS 不可用 / 没有触发 onend 时，按字数估算朗读时长再换题
+            const chars = text.replace(/[。，！？、；：\s]/g, '').length;
+            exports.runWhenActive(goNext, Math.min(30000, 2500 + chars * 360));
         };
 
         // ================================================================
@@ -1908,9 +2009,9 @@
             const settings = utils.$('settings-panel');
             if (settings && !settings.classList.contains('hidden')) { ui.closeSettingsPanel(); return; }
             if (!state.get('gameActive')) return;
-            // 游戏中：暂停态 → 返回菜单；正常态 → 暂停（再按一次 Esc 才退出，防误触）
-            if (state.get('paused')) exports.exitGame();
-            else exports.togglePause();
+            // 游戏中：Esc 只负责「暂停 / 继续」，不直接退出本局（避免孩子误触丢成绩）；
+            // 退出统一走暂停面板的「返回菜单」或顶部「← 返回」（有进度时会二次确认）。
+            exports.togglePause();
         }
 
         exports.init = function () {
@@ -1997,12 +2098,12 @@
             });
 
             // ---- 设置面板（settings-panel）----
+            // 试听用各自语言的示例句与当前选中音色，不受界面语言影响
             bind('voice-test-btn', () => {
-                const text = state.get('language') === 'en'
-                    ? "Hello kids! Let's learn together!"
-                    : '小朋友，你好！今天学习真开心！';
-                const lang = state.get('language') === 'en' ? 'en-US' : 'zh-CN';
-                audio.speakTwice(text, lang);
+                audio.previewVoice('zh-CN', state.get('voiceZhName'));
+            });
+            bind('voice-en-test-btn', () => {
+                audio.previewVoice('en-US', state.get('voiceEnName'));
             });
             bind('btn-start-from-settings', () => {
                 utils.$('settings-panel')?.classList.add('hidden');
