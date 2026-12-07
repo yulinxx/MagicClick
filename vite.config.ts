@@ -1,37 +1,33 @@
 import { defineConfig, type Plugin } from 'vite';
 import { cpSync } from 'node:fs';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const DATA_DIR = fileURLToPath(new URL('./data', import.meta.url));
-const DIST_DATA_DIR = fileURLToPath(new URL('./dist/data', import.meta.url));
 const TWEMOJI_DIR = fileURLToPath(new URL('./assets/twemoji', import.meta.url));
-const DIST_TWEMOJI_DIR = fileURLToPath(new URL('./dist/assets/twemoji', import.meta.url));
-const WORD_AUDIO_DIR = fileURLToPath(new URL('./assets/audio/en-words', import.meta.url));
-const DIST_WORD_AUDIO_DIR = fileURLToPath(new URL('./dist/assets/audio/en-words', import.meta.url));
-const SENTENCE_AUDIO_DIR = fileURLToPath(new URL('./assets/audio/en-sentences', import.meta.url));
-const DIST_SENTENCE_AUDIO_DIR = fileURLToPath(new URL('./dist/assets/audio/en-sentences', import.meta.url));
-const PINYIN_AUDIO_DIR = fileURLToPath(new URL('./assets/audio/zh-pinyin', import.meta.url));
-const DIST_PINYIN_AUDIO_DIR = fileURLToPath(new URL('./dist/assets/audio/zh-pinyin', import.meta.url));
-const ALPHABET_AUDIO_DIR = fileURLToPath(new URL('./assets/audio/en-alphabet', import.meta.url));
-const DIST_ALPHABET_AUDIO_DIR = fileURLToPath(new URL('./dist/assets/audio/en-alphabet', import.meta.url));
+const AUDIO_DIR = fileURLToPath(new URL('./assets/audio', import.meta.url));
 
 /**
- * data/ 是运行时按需加载的内容目录；twemoji 路径由 visuals.js 在运行时拼接，
- * 不会被 Vite 当作模块依赖打包。两者都要复制到 dist，避免发布版题库或图标 404。
- * public/data 在本地可能是符号链接，但不应依赖仓库外的链接。
+ * data/ 是运行时按需加载的内容目录；twemoji 与 audio 的路径由运行时拼接，
+ * 不会被 Vite 当作模块依赖打包。三者都要复制到构建目录，避免发布版题库、图标或发音 404。
+ *
+ * 目标目录在 configResolved 里读取，`vite build --outDir <dir>` 也能正确拷贝；
+ * 早期版本把 dist/ 写死，换 outDir 时静态资源会漏拷（E2E 里表现为 Twemoji 全 404）。
  */
 function copyRuntimeAssetsPlugin(): Plugin {
     const withoutDsStore = (src: string) => !src.endsWith('.DS_Store');
+    let outDir = fileURLToPath(new URL('./dist', import.meta.url));
+
     return {
         name: 'magicclick-copy-runtime-assets',
         apply: 'build',
+        configResolved(config) {
+            outDir = path.resolve(config.root, config.build.outDir);
+        },
         closeBundle() {
-            cpSync(DATA_DIR, DIST_DATA_DIR, { recursive: true, filter: withoutDsStore });
-            cpSync(TWEMOJI_DIR, DIST_TWEMOJI_DIR, { recursive: true, filter: withoutDsStore });
-            cpSync(WORD_AUDIO_DIR, DIST_WORD_AUDIO_DIR, { recursive: true, filter: withoutDsStore });
-            cpSync(SENTENCE_AUDIO_DIR, DIST_SENTENCE_AUDIO_DIR, { recursive: true, filter: withoutDsStore });
-            cpSync(PINYIN_AUDIO_DIR, DIST_PINYIN_AUDIO_DIR, { recursive: true, filter: withoutDsStore });
-            cpSync(ALPHABET_AUDIO_DIR, DIST_ALPHABET_AUDIO_DIR, { recursive: true, filter: withoutDsStore });
+            cpSync(DATA_DIR, path.join(outDir, 'data'), { recursive: true, filter: withoutDsStore });
+            cpSync(TWEMOJI_DIR, path.join(outDir, 'assets', 'twemoji'), { recursive: true, filter: withoutDsStore });
+            cpSync(AUDIO_DIR, path.join(outDir, 'assets', 'audio'), { recursive: true, filter: withoutDsStore });
         }
     };
 }
