@@ -1627,6 +1627,51 @@ async function main() {
 
         await cdp.send('Emulation.clearDeviceMetricsOverride');
 
+        // ---- 11.1 正确词飞出屏幕后必须很快重新出现 ----
+        // 模拟旧泡泡已飞出屏幕、但还没到 animationend 被移除；它不能长期挡住正确答案补发。
+        await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+        const needRespawn = await cdp.eval(`(async () => {
+            const sleep = ms => new Promise(r => setTimeout(r, ms));
+            const g = App.get('game'), st = App.get('state');
+            st.savePref('speedLevel', 5);
+            st.savePref('playStyle', 'dynamic');
+            App.get('ui').showLanguageMenu('en');
+            await g.enterTopic(window.topicsByLanguage.en.find(t => t.id === 'en-words'));
+            await sleep(900);
+            const target = st.get('currentTarget');
+            const text = target ? App.get('modes').getDisplayText(target) : null;
+            const layer = document.getElementById('flying-items');
+            // 清掉屏上已有的同名泡泡，模拟「正确单词已经消失」
+            [...layer.querySelectorAll('.flying-item')].forEach(el => {
+                if (el.dataset.itemText !== text) return;
+                el.remove();
+                st.all().flyingElements = st.all().flyingElements.filter(x => x !== el);
+            });
+            // 再放一个已飞出屏幕、但仍 connected 的旧元素
+            const stale = document.createElement('div');
+            stale.className = 'flying-item';
+            stale.dataset.itemText = text;
+            stale.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:10px;height:10px;';
+            layer.appendChild(stale);
+            st.all().flyingElements.push(stale);
+            const spawned = [];
+            const mo = new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) {
+                if (n.nodeType !== 1) return;
+                spawned.push(n.dataset.itemText);
+            }});
+            mo.observe(layer, { childList: true });
+            await sleep(6000);
+            mo.disconnect();
+            st.all().flyingElements = st.all().flyingElements.filter(x => x !== stale);
+            stale.remove();
+            g.exitGame();
+            const idx = spawned.indexOf(text);
+            return { text, spawned: spawned.slice(0, 8), firstNeedIndex: idx, withinFive: idx >= 0 && idx < 5 };
+        })()`);
+        check('正确词消失后（屏外旧元素仍在）能在后续 5 个词内重新出现',
+            needRespawn.text && needRespawn.withinFive, needRespawn);
+        await cdp.send('Emulation.clearDeviceMetricsOverride');
+
         // ---- 13. 新功能：皮肤 / 玩法 / 学单词中文释义 ----
         const featureInfo = await cdp.eval(`(() => {
           const cfg = App.get('config');

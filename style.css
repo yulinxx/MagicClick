@@ -9,13 +9,29 @@
 
     --font-scale: 1;
     --emoji-scale: 1;
+    /* 左上角题面框：所有玩法共用同一组字号，不再按 static-find / phrase / match
+       单独放大或缩小；只按视口宽度与长词自动收缩系数（--target-text-fit）调整。 */
+    --target-label-size: clamp(0.9rem, 2.2vw, 1.2rem);
+    --target-text-size: clamp(2.5rem, 10vw, 5rem);
+    --replay-btn-size: clamp(1rem, 2.5vw, 1.5rem);
+    /* 左上角提示 / 按钮共用留白；按玩法的覆盖只应处理真实布局冲突。 */
+    --target-display-top: 65px;
+    --target-display-left: 15px;
+    --target-display-max-width: 70vw;
+    --target-box-padding: 10px 20px;
+    --target-box-border-width: 4px;
+    --target-box-border-radius: 24px;
+    --replay-btn-padding: 6px 18px;
     /* 统一的泡泡文字倍率：动态飞行物 / 静态泡泡 / 拖拽 token 共用；
        家长侧「文字大小」仍通过 --font-scale 在此基线之上继续相乘 */
     --bubble-text-scale: 2;
     /* 英文按词卡片（日常口语等）的统一字号基线：
        动态拼句、静态点击、静态拖拽、已填入槽位都从这里取同一个值，
-       只由视口决定；再乘 --bubble-text-scale / --font-scale。 */
-    --word-token-font: clamp(0.65rem, 1.1vw, 0.8rem);
+       只由视口决定；再乘 --bubble-text-scale / --font-scale。
+       早先上限只有 0.8rem，约为中文单字卡（--token-size × 0.30）的一半，
+       孩子看着明显偏小；平板/桌面上提到 1.4rem 上限，与中文卡片更接近。
+       手机竖屏仍保持较小基线：候选词横向空间有限，基线过大反而让长词被压得更小。 */
+    --word-token-font: clamp(1rem, 2.2vw, 1.4rem);
     /* 载体图形 / 文字字号比例：动态卡片与静态泡泡共用同一个系数，
        改这一处即可整体调整「图 : 文」比例（默认 1.4 ≈ 文字行高） */
     --carrier-ratio: 1.4;
@@ -25,8 +41,27 @@
     --paper: #FFFDF8;
     --ink: #4B3B33;
     --ink-soft: #8C7A6D;
+    /* 浅底（白胶囊 / 白卡片 / 浅色槽位）上的文字色：
+       深色皮肤会把 --ink 改成近白色给深底大字用，落到浅底上就变成白字白底。
+       凡是浅底元素一律用这个固定深色，不跟随皮肤。 */
+    --ink-on-light: #4B3B33;
+    /* 深琥珀文字色：星级、进度计数等强调文字；不用浅黄，保证白底可读。
+       #9C4408 在白底约 6.5:1、在米色底约 6.2:1，比 #B45309 更稳。 */
+    --gold-ink: #9C4408;
+    /* HUD 固定描边色：顶栏/底栏的白胶囊一律用这圈暖棕描边，
+       不跟随皮肤 --accent（浅蓝、浅粉、浅青在浅背景上等于没有边框）。 */
+    --hud-ring: #C39A63;
+    /* 题面框的深色蒙层：白字压在 --accent→--accent2 渐变上，
+       浅色皮肤（snow/desert/jungle）右端接近白，必须压暗才读得出。
+       仅作为「不支持相对颜色语法」时的兜底。 */
+    --target-scrim: rgba(46, 24, 40, 0.42);
+    /* 主题色默认值（未套皮肤时的珊瑚色），皮肤会在 #game-screen 上覆盖 */
+    --accent: #FF93A0;
+    --accent2: #FFB07E;
     --coral: #FF7E8A;
-    --coral-deep: #F2555F;
+    /* 原来 #F2555F 在白底只有 3.4:1（正文级文字不达标）。压到 #D2353F ≈ 4.9:1，
+       色相不变，仍然是珊瑚红。 */
+    --coral-deep: #D2353F;
     --mint: #4ECDC4;
     --mint-deep: #2FB8A8;
     --sky: #74C9F2;
@@ -427,7 +462,7 @@ body {
     top: 20px;
     right: 20px;
     background: linear-gradient(135deg, #FFE28A, #FFC24B);
-    border: 3px solid #fff;
+    border: 3px solid var(--hud-ring);
     border-radius: 30px;
     padding: 10px 20px;
     font-size: 1.5rem;
@@ -473,7 +508,7 @@ body {
     font-family: inherit;
     font-size: 0.95rem;
     background: #fff;
-    border: 3px solid rgba(78, 205, 196, 0.55);
+    border: 3px solid var(--hud-ring);
     color: var(--mint-deep);
     padding: 8px 16px;
     border-radius: 30px;
@@ -1007,20 +1042,30 @@ input:checked + .switch-slider:before {
 .score-display {
     font-size: 1.1rem;
     font-weight: 800;
-    color: var(--coral-deep);
+    /* 白底胶囊：固定用深色文字，不跟随皮肤 --ink（深色皮肤会把它变成近白色） */
+    color: var(--ink-on-light);
     background: #fff;
     padding: 6px 12px;
     border-radius: 20px;
-    border: 3px solid #FFE6A6;
+    border: 3px solid var(--hud-ring);
     white-space: nowrap;
     flex-shrink: 0;
     box-shadow: 0 4px 10px rgba(210, 170, 100, 0.18);
 }
 
+/* 顶栏星星：用实心 ★ 上色，不用 ⭐ emoji（emoji 是浅金色，白底上几乎看不见） */
+.score-star {
+    color: var(--gold-ink);
+    font-size: 1.05em;
+    line-height: 1;
+    margin-right: 1px;
+    text-shadow: none;
+}
+
 .settings-btn {
     font-size: 1.7rem;
     background: #fff;
-    border: 3px solid #FFE6A6;
+    border: 3px solid var(--hud-ring);
     border-radius: 50%;
     width: 54px;
     height: 54px;
@@ -1404,14 +1449,14 @@ input:checked + .switch-slider:before {
     line-height: 1.08;
 }
 @media (max-width: 600px) {
-    :root { --word-token-font: clamp(0.65rem, 3.1vw, 0.8rem); }
+    :root { --word-token-font: clamp(0.88rem, 4vw, 1.08rem); }
     .flying-label.phrase-single-char.phrase-word-en {
         --phrase-token-bottom: -14px;
         padding: 4px 10px;
     }
 }
 @media (max-height: 520px) {
-    :root { --word-token-font: clamp(0.6rem, 2.4vh, 0.75rem); }
+    :root { --word-token-font: clamp(0.85rem, 3.4vh, 1.02rem); }
     .flying-label.phrase-single-char.phrase-word-en {
         --phrase-token-bottom: -12px;
         min-height: 40px;
@@ -1427,11 +1472,11 @@ input:checked + .switch-slider:before {
 /* ====== 目标提示（左上角，放大） ====== */
 .target-display {
     position: absolute;
-    top: 65px;              /* 紧贴 header 下方 */
-    left: 15px;             /* 🆕 左上角，不居中 */
-    transform: none;        /* 🆕 不要 translateX(-50%) */
+    top: var(--target-display-top); /* 紧贴 header 下方 */
+    left: var(--target-display-left); /* 左上角提示 */
+    transform: none;        /* 不要 translateX(-50%) */
     z-index: 20;
-    max-width: 70vw;
+    max-width: var(--target-display-max-width);
     transition: opacity 0.35s ease, transform 0.35s ease;
 }
 
@@ -1448,7 +1493,8 @@ input:checked + .switch-slider:before {
 }
 .target-display.hint-hidden .target-box {
     padding: 8px 12px;
-    background: linear-gradient(135deg, #FF93A0, #FFB07E);
+    /* 不再写死珊瑚渐变：那条规则特异性比 .skin-* .target-box 高，
+       会把皮肤主题色顶掉（淡出时题面框突然变回粉色）。 */
     transition: padding 0.35s ease, background 0.35s ease;
 }
 .target-display.hint-hidden .replay-btn {
@@ -1461,10 +1507,22 @@ input:checked + .switch-slider:before {
 }
 
 .target-box {
-    background: linear-gradient(135deg, #FF93A0 0%, #FFB07E 100%);
-    border: 4px solid white;
-    border-radius: 24px;       /* 🆕 更圆 */
-    padding: 10px 20px;        /* 🆕 padding 缩小 */
+    /* 白字压在 --accent→--accent2 渐变上。浅色皮肤的右端接近白（desert #FFC46B、
+       jungle #F2D24B、snow #BEE9F5），白字直接糊进背景。
+       做法：保留皮肤色相，把亮度压到 0.52 / 0.44，饱和度不动 —— 比叠一层灰黑
+       干净得多（叠灰黑会把沙漠橙压成脏褐色）。
+       下面两行是渐进增强：不支持相对颜色的浏览器用第一行（深色蒙层）兜底。 */
+    background:
+        linear-gradient(var(--target-scrim), var(--target-scrim)),
+        linear-gradient(135deg, var(--accent), var(--accent2));
+    background: linear-gradient(
+        135deg,
+        hsl(from var(--accent) h s calc(l * 0.52)),
+        hsl(from var(--accent2) h s calc(l * 0.44))
+    );
+    border: var(--target-box-border-width) solid white;
+    border-radius: var(--target-box-border-radius); /* 更圆 */
+    padding: var(--target-box-padding); /* padding 缩小 */
     text-align: center;
     box-shadow: 0 8px 0 rgba(255, 255, 255, 0.55), 0 16px 28px rgba(255, 126, 138, 0.4);
     animation: pulse 1s ease-in-out infinite;
@@ -1480,19 +1538,22 @@ input:checked + .switch-slider:before {
 .target-label {
     display: block;
     color: white;
-    font-size: calc(clamp(0.9rem, 2.2vw, 1.2rem) * var(--font-scale));
+    font-size: calc(var(--target-label-size) * var(--font-scale));
+    /* 加粗后 19px 也算「大号文字」，配深色蒙层达到 3:1 的可读门槛 */
+    font-weight: 700;
     margin-bottom: 3px;
-    text-shadow: 0 2px 4px rgba(180, 80, 80, 0.25);
+    text-shadow: 0 2px 4px rgba(60, 30, 40, 0.45);
     transition: opacity 0.35s ease, max-height 0.35s ease, margin 0.35s ease;
     max-height: 60px;
 }
 
 .target-text {
     display: inline-block;     /* 🆕 inline-block 允许横排 */
-    font-size: calc(clamp(2.5rem, 10vw, 5rem) * var(--font-scale) * var(--target-text-fit, 1));   /* 🆕 左上角提示放大 */
+    font-size: calc(var(--target-text-size) * var(--font-scale) * var(--target-text-fit, 1));   /* 所有玩法共用题面字号 */
     font-weight: 800;
     color: white;
-    text-shadow: 0 3px 0 rgba(210, 110, 110, 0.35), 0 6px 14px rgba(180, 80, 80, 0.25);
+    /* 题面框底色现在统一压深，投影也要跟着走深色，粉红投影在深底上会发灰 */
+    text-shadow: 0 3px 0 rgba(52, 26, 38, 0.35), 0 6px 14px rgba(40, 20, 30, 0.28);
     margin-bottom: 8px;
     white-space: nowrap;       /* 🆕 强制不换行 */
     max-width: 90%;
@@ -1519,11 +1580,11 @@ input:checked + .switch-slider:before {
 
 .replay-btn {
     font-family: inherit;
-    font-size: calc(clamp(1rem, 2.5vw, 1.5rem) * var(--font-scale));
+    font-size: calc(var(--replay-btn-size) * var(--font-scale));
     background: white;
     border: none;
     border-radius: 22px;
-    padding: 6px 18px;
+    padding: var(--replay-btn-padding);
     cursor: pointer;
     color: var(--coral-deep);
     font-weight: 800;
@@ -1639,7 +1700,7 @@ input:checked + .switch-slider:before {
     font-size: 2rem;
     letter-spacing: 0.18em;
     line-height: 1;
-    color: var(--sun-deep);
+    color: var(--gold-ink);
     text-align: center;
     margin: 2px 0 8px;
 }
@@ -1785,7 +1846,7 @@ input:checked + .switch-slider:before {
 }
 .skin-space .sky-gradient { background: linear-gradient(180deg, #4A4E9E, #7C6ED0 55%, transparent); }
 .skin-space .cloud { opacity: 0.9; }
-.skin-space .target-text { text-shadow: 0 3px 0 #FFD166, 0 6px 14px rgba(60, 40, 120, 0.35); }
+.skin-space .target-text { text-shadow: 0 3px 0 #5B3FA8, 0 6px 14px rgba(60, 40, 120, 0.35); }
 
 /* 糖果/粉色世界 */
 #game-screen.skin-candy {
@@ -1819,7 +1880,7 @@ input:checked + .switch-slider:before {
 }
 .skin-fireworks .sky-gradient { background: linear-gradient(180deg, #0B1029, #241A55 55%, transparent); }
 .skin-fireworks .cloud { opacity: 0.7; }
-.skin-fireworks .target-text { text-shadow: 0 3px 0 #FFD86B, 0 6px 18px rgba(255, 130, 220, 0.6); }
+.skin-fireworks .target-text { text-shadow: 0 3px 0 #B0165F, 0 6px 18px rgba(255, 130, 220, 0.6); }
 
 /* 魔法学院 — 星夜魔法阵，飞行物滑翔 + 星光拖尾 */
 #game-screen.skin-magic {
@@ -1828,9 +1889,9 @@ input:checked + .switch-slider:before {
     --accent:#8E5BE0; --accent2:#FFD36E; --ink:#F6EBFF;
 }
 .skin-magic .sky-gradient { background: linear-gradient(180deg, #2B1B5E, #6A4CB0 60%, transparent); }
-.skin-magic .target-text { text-shadow: 0 3px 0 #FFD36E, 0 6px 18px rgba(255, 211, 110, 0.55); }
+.skin-magic .target-text { text-shadow: 0 3px 0 #5A2FA0, 0 6px 18px rgba(120, 70, 200, 0.55); }
 .skin-magic .flying-item.magic-glide .flying-emoji { filter: drop-shadow(0 0 10px rgba(255, 226, 140, 0.9)); }
-.skin-magic .flying-item.magic-glide .flying-label { background: rgba(48, 26, 92, 0.92); color: #FFF3D6; border-color: #FFD36E; }
+.skin-magic .flying-item.magic-glide .flying-label { background: rgba(48, 26, 92, 0.92); color: #FFFFFF; border-color: #FFD36E; }
 
 /* 像素游戏 — 8bit 复古街机，方块网格 + 阶梯式跳动 */
 #game-screen.skin-pixel {
@@ -1878,7 +1939,7 @@ input:checked + .switch-slider:before {
 .skin-jungle .target-text { text-shadow: 0 3px 0 #1E6B4F, 0 6px 16px rgba(30, 107, 79, 0.5); }
 
 /* ---- B：主题色贯穿 UI ----
-   题面框：用 --accent 渐变 + 对应色阴影（覆盖基础款） */
+   题面框：用 --accent 渐变 + 固定深色蒙层（保证白字可读，覆盖基础款） */
 .skin-sky .target-box,
 .skin-ocean .target-box,
 .skin-forest .target-box,
@@ -1891,7 +1952,8 @@ input:checked + .switch-slider:before {
 .skin-pixel .target-box,
 .skin-underwater .target-box,
 .skin-jungle .target-box {
-    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    /* 底色由基础规则用相对颜色语法按 --accent/--accent2 自动压暗，
+       这里只保留阴影差异 */
     box-shadow: 0 8px 0 rgba(255,255,255,.6), 0 16px 28px rgba(0, 0, 0, 0.16);
 }
 
@@ -1910,6 +1972,9 @@ input:checked + .switch-slider:before {
 .skin-jungle .flying-item.find-card .flying-label {
     border-color: var(--accent);
     background: rgba(255, 255, 255, 0.96);
+    /* 浅底卡片固定深色字：覆盖 magic 皮肤 magic-glide 规则（color:#FFFFFF），
+       否则白字白底、字母卡几乎看不见 */
+    color: var(--ink-on-light);
     box-shadow: 0 5px 14px rgba(0, 0, 0, 0.16);
 }
 
@@ -1934,45 +1999,10 @@ input:checked + .switch-slider:before {
     border: 2px solid var(--accent2);
 }
 
-/* 顶部胶囊（金币 / 进度）与暂停按钮：主题色边框 */
-.skin-sky .score-display,
-.skin-ocean .score-display,
-.skin-forest .score-display,
-.skin-space .score-display,
-.skin-candy .score-display,
-.skin-desert .score-display,
-.skin-snow .score-display,
-.skin-fireworks .score-display,
-.skin-magic .score-display,
-.skin-pixel .score-display,
-.skin-underwater .score-display,
-.skin-jungle .score-display,
-.skin-sky .settings-btn,
-.skin-ocean .settings-btn,
-.skin-forest .settings-btn,
-.skin-space .settings-btn,
-.skin-candy .settings-btn,
-.skin-desert .settings-btn,
-.skin-snow .settings-btn,
-.skin-fireworks .settings-btn,
-.skin-magic .settings-btn,
-.skin-pixel .settings-btn,
-.skin-underwater .settings-btn,
-.skin-jungle .settings-btn {
-    border-color: var(--accent);
-}
-.skin-sky .score-display,
-.skin-ocean .score-display,
-.skin-forest .score-display,
-.skin-space .score-display,
-.skin-candy .score-display,
-.skin-desert .score-display,
-.skin-snow .score-display,
-.skin-fireworks .score-display,
-.skin-magic .score-display,
-.skin-pixel .score-display,
-.skin-underwater .score-display,
-.skin-jungle .score-display { color: var(--ink); }
+/* 顶部胶囊（金币 / 进度）与暂停按钮：统一用 --hud-ring 固定描边。
+   原来这里是 border-color: var(--accent)，但 --accent 在 snow(#6FB6C8) /
+   sky(#3FB4D8) / underwater(#22B8C4) 这些皮肤上本身就是浅色，压在浅背景上
+   边框等于消失，顶栏只剩一团白。HUD 属于「壳」，统一描边比跟随主题色更稳。 */
 
 /* ====== 竖屏纵向飞行 ======
    手机竖屏下所有皮肤泡泡从屏幕底部升起：left 由 JS 分散到各列，top 从 100% 起。
@@ -2340,11 +2370,11 @@ input:checked + .switch-slider:before {
     border: 3px solid #fff;
     box-shadow: 0 4px 12px rgba(76,175,80,0.35);
 }
-.phrase-slot.done .slot-pinyin { color: #E8F5E9; }
+.phrase-slot.done .slot-pinyin { color: #FFFFFF; }
 
 .phrase-slot.current {
     background: linear-gradient(160deg, #FFE98A, #FFD166);
-    color: var(--ink);
+    color: var(--ink-on-light);
     border: 3px solid #fff;
     box-shadow: 0 4px 20px rgba(255,193,7,0.5);
     animation: softPulse 0.8s ease-in-out infinite;
@@ -2359,7 +2389,7 @@ input:checked + .switch-slider:before {
 .phrase-counter {
     font-size: clamp(1rem, 3vw, 1.5rem);
     margin-left: 8px;
-    color: #E8930B;
+    color: var(--gold-ink);
     font-weight: 800;
     white-space: nowrap;
 }
@@ -2397,11 +2427,15 @@ input:checked + .switch-slider:before {
         max-width: 100%;
         animation: none;              /* 去掉脉冲放大，减少干扰 */
     }
+    /* 手机只压缩容器；题面/重听按钮字号仍用全站同一组变量 */
+    :root {
+        --target-text-size: clamp(1.3rem, 5vw, 1.9rem);
+        --replay-btn-size: clamp(0.7rem, 2.6vw, 0.9rem);
+    }
     .target-label {
         display: none;                /* 手机省空间，不显示"听一听，找到" */
     }
     .target-text {
-        font-size: calc(clamp(1.3rem, 5vw, 1.9rem) * var(--font-scale) * var(--target-text-fit, 1));
         margin-bottom: 2px;
         max-width: 100%;
         line-height: 1.1;
@@ -2416,7 +2450,6 @@ input:checked + .switch-slider:before {
         font-size: 0.5em;
     }
     .replay-btn {
-        font-size: calc(clamp(0.7rem, 2.6vw, 0.9rem) * var(--font-scale));
         padding: 2px 10px;
         border-radius: 12px;
     }
@@ -2590,27 +2623,23 @@ input:checked + .switch-slider:before {
     65% { transform: translate(calc(-50% + 7px), -50%) rotate(4deg); }
 }
 
-/* ---- 静态点选：题面收窄为紧凑卡片，给固定泡泡留出完整舞台 ---- */
+/* ---- 静态点选：题面收窄为紧凑卡片，给固定泡泡留出完整舞台 ----
+   字号沿用全站共享变量，不再单独放大/缩小。 */
 #game-screen.static-find-mode .target-display {
     top: 64px;
     max-width: 56vw;
 }
 #game-screen.static-find-mode .target-box {
-    padding: 8px 14px;
-    border-radius: 18px;
     animation: none;
 }
 #game-screen.static-find-mode .target-label {
-    font-size: calc(clamp(0.8rem, 1.8vw, 1rem) * var(--font-scale));
     margin-bottom: 2px;
     white-space: nowrap;
 }
 #game-screen.static-find-mode .target-text {
-    font-size: calc(clamp(1.8rem, 5vw, 2.6rem) * var(--font-scale) * var(--target-text-fit, 1));
     margin-bottom: 2px;
 }
 #game-screen.static-find-mode .replay-btn {
-    font-size: calc(clamp(0.75rem, 1.6vw, 0.95rem) * var(--font-scale));
     padding: 4px 10px;
 }
 
@@ -2648,20 +2677,16 @@ input:checked + .switch-slider:before {
 #game-screen.phrase-mode.order-hint-visible .target-display .replay-btn {
     flex: none;
     padding: 5px 11px;
-    font-size: 0.9rem;
 }
 #game-screen.static-order-mode.order-hint-visible .target-text,
 #game-screen.phrase-mode.order-hint-visible .target-text {
-    font-size: clamp(1.05rem, 2.6vw, 1.55rem);
+    /* 保持与其它玩法的题面字号一致，只放开换行，不再单独缩小。 */
     white-space: normal;
     overflow-wrap: anywhere;
     text-overflow: clip;
     max-width: 100%;
 }
-#game-screen.static-order-mode.order-hint-visible .target-label,
-#game-screen.phrase-mode.order-hint-visible .target-label {
-    font-size: 0.8rem;
-}
+/* `.target-label` 字号统一；仅按视口空间隐藏说明标签。 */
 @media (max-width: 600px) {
     #game-screen.static-order-mode.order-hint-visible .target-display {
         top: 104px;
@@ -2677,13 +2702,11 @@ input:checked + .switch-slider:before {
     }
     #game-screen.phrase-mode.order-hint-visible .target-display .replay-btn {
         padding: 4px 8px;
-        font-size: 0.82rem;
     }
     #game-screen.static-order-mode.order-hint-visible .target-label,
     #game-screen.phrase-mode.order-hint-visible .target-label { display: none; }
     #game-screen.static-order-mode.order-hint-visible .target-text,
     #game-screen.phrase-mode.order-hint-visible .target-text {
-        font-size: 1.05rem;
         line-height: 1.15;
     }
 }
@@ -2698,12 +2721,9 @@ input:checked + .switch-slider:before {
     }
     #game-screen.phrase-mode.order-hint-visible .target-display .replay-btn {
         padding: 3px 8px;
-        font-size: 0.78rem;
     }
     #game-screen.static-order-mode.order-hint-visible .target-label,
     #game-screen.phrase-mode.order-hint-visible .target-label { display: none; }
-    #game-screen.static-order-mode.order-hint-visible .target-text,
-    #game-screen.phrase-mode.order-hint-visible .target-text { font-size: 0.95rem; }
 }
 @media (max-height: 430px) {
     #game-screen.static-order-mode.order-hint-visible .target-display {
@@ -2711,8 +2731,6 @@ input:checked + .switch-slider:before {
         max-width: calc(100% - 112px);
     }
     #game-screen.phrase-mode.order-hint-visible .target-display { top: 88px; }
-    #game-screen.static-order-mode.order-hint-visible .target-text,
-    #game-screen.phrase-mode.order-hint-visible .target-text { font-size: 0.85rem; }
 }
 
 .static-order-panel {
@@ -2770,7 +2788,7 @@ input:checked + .switch-slider:before {
     background: rgba(255, 255, 255, 0.96);
     font-size: calc(clamp(1rem, 3vw, 1.4rem) * var(--bubble-text-scale, 1) * var(--slot-text-fit, 1));
     font-weight: 800;
-    color: var(--ink);
+    color: var(--ink-on-light);
     touch-action: none;
     transition: border-color 0.15s, background 0.15s, box-shadow 0.15s, transform 0.15s;
     max-width: 100%;
@@ -2804,7 +2822,7 @@ input:checked + .switch-slider:before {
     background: linear-gradient(160deg, #7FD98A, #4CAF50);
     color: #fff;
 }
-.static-slot.correct .token-pinyin { color: #E8F5E9; }
+.static-slot.correct .token-pinyin { color: #FFFFFF; }
 @keyframes staticSlotWrong {
     0%, 100% { transform: translateX(0); }
     30% { transform: translateX(-6px); }
@@ -2818,7 +2836,7 @@ input:checked + .switch-slider:before {
 .static-order-counter {
     font-size: clamp(0.95rem, 2.8vw, 1.3rem);
     font-weight: 800;
-    color: #E8930B;
+    color: var(--gold-ink);
     white-space: nowrap;
 }
 .static-replay-btn {
@@ -2860,7 +2878,7 @@ input:checked + .switch-slider:before {
     box-shadow: 0 6px 0 rgba(255, 255, 255, 0.6), 0 12px 20px rgba(150, 120, 90, 0.18);
     font-size: calc(var(--token-size, 60px) * 0.30 * var(--font-scale, 1) * var(--bubble-text-scale, 1) * var(--token-text-fit, 1));
     font-weight: 800;
-    color: var(--ink);
+    color: var(--ink-on-light);
     line-height: 1.05;
     text-align: center;
     overflow-wrap: anywhere;
@@ -2969,6 +2987,8 @@ input:checked + .switch-slider:before {
    会把泡泡飞行轨道压成一条线，导致所有泡泡落在同一高度互相遮挡。
    只收紧尺寸，不隐藏题目和重听入口。 */
 @media (orientation: landscape) and (max-height: 900px) {
+    /* 视口级响应式仍保留；只移除按玩法模式单独覆盖的字号。 */
+    :root { --target-text-size: clamp(1.15rem, 3.4vh, 1.8rem); --replay-btn-size: 0.78rem; }
     #game-screen:not(.phrase-mode):not(.static-order-mode) .target-display {
         top: 56px;
         left: 10px;
@@ -2989,14 +3009,13 @@ input:checked + .switch-slider:before {
     }
     #game-screen:not(.phrase-mode):not(.static-order-mode) .target-text,
     #game-screen.static-find-mode .target-text {
-        font-size: calc(clamp(1.15rem, 3.4vh, 1.8rem) * var(--font-scale) * var(--target-text-fit, 1));
+        /* `.target-text` 字号统一；这里只压缩留白与长词占位。 */
         line-height: 1.05;
         margin: 0;
         max-width: 40vw;
         max-height: 2.2em;
     }
     #game-screen:not(.phrase-mode):not(.static-order-mode) .replay-btn {
-        font-size: 0.78rem;
         padding: 4px 9px;
         border-width: 2px;
         border-radius: 10px;
@@ -3006,14 +3025,14 @@ input:checked + .switch-slider:before {
     #game-screen:not(.phrase-mode):not(.static-order-mode) .target-display.hint-hidden .target-box {
         padding: 4px 10px;
     }
-    #game-screen:not(.phrase-mode):not(.static-order-mode) .target-display.hint-hidden .replay-btn {
-        font-size: 0.78rem;
-    }
+    /* 淡出状态不改变 `.replay-btn` 字号，只保留重听按钮动效。 */
 }
 
 /* 矮屏（手机横屏 / 小窗口）：面板不再让计数与按钮独占一整行，
    顶部“换一个”也缩小，给候选泡泡留出至少一行可点区域。 */
 @media (max-height: 520px) {
+    /* 矮屏共用压缩字号，不按玩法分叉。 */
+    :root { --target-text-size: clamp(1.15rem, 3.4vh, 1.8rem); --replay-btn-size: 0.78rem; }
     #skip-target-btn {
         top: 64px !important;
         right: 10px !important;
@@ -3122,6 +3141,7 @@ input:checked + .switch-slider:before {
         font-size: 0.78rem !important;
         bottom: 6px !important;
     }
+    .mode-speed-bar .btn { height: 38px !important; }   /* 矮屏匹配 `#level-switch` */
     #level-switch button {
         padding: 5px 8px !important;
         font-size: 0.8rem !important;
@@ -3888,9 +3908,20 @@ body { min-height: 100dvh; }
     --phrase-token-bottom: -24px;
 }
 
+/* 底部 / 游戏内 pill 按钮共享底座；每个控件只补自己的颜色、尺寸与状态。 */
+.hud-pill {
+    border-radius: 999px;
+    border: 2px solid var(--hud-ring);
+    box-shadow: 0 6px 16px rgba(140, 110, 85, 0.18);
+    font-weight: 800;
+    line-height: 1.1;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
 /* ====== 底部动态/静态切换（左侧）与级数（右侧）同一行 ====== */
 .mode-speed-bar {
-    position: absolute;
+    position: fixed;
     bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
     left: calc(env(safe-area-inset-left, 0px) + 10px);
     right: auto;
@@ -3905,27 +3936,35 @@ body { min-height: 100dvh; }
     flex: 0 0 auto;
     min-width: 0;
     padding: 7px 16px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.94);
-    border: 2px solid rgba(255, 255, 255, 0.9);
-    box-shadow: 0 6px 16px rgba(140, 110, 85, 0.18);
+    height: 42px;   /* 与 `#level-switch` 同高，同一行两个 pill 顶部/底部都对齐 */
+    background: #fff;
+    /* `.hud-pill` 提供边框、圆角、阴影、排版与 cursor；这里只做状态/尺寸差异。 */
     font-size: calc(0.95rem * var(--font-scale, 1));
-    color: var(--ink, #4B3B33);
-    font-weight: 800;
-    line-height: 1.1;
-    cursor: pointer;
-    transition: background 0.15s, transform 0.12s, color 0.15s;
-    white-space: nowrap;
+    color: var(--ink-on-light);
+    transition: background 0.15s, transform 0.12s, color 0.15s, border-color 0.15s;
 }
-.mode-speed-bar .btn:hover { background: #FFF8EF; }
+.mode-speed-bar .btn:hover { background: #FFF3E2; border-color: #A9803F; }
 .mode-speed-bar .btn:active { transform: scale(0.97); }
 .mode-speed-bar .btn.selected {
     background: linear-gradient(135deg, #7ED8C3, #63CDBE);
-    border-color: #fff;
+    /* 选中态用更深的青绿描边，和未选中态的白底形成强对比 */
+    border-color: #2E8C7B;
     color: #fff;
+    text-shadow: 0 1px 2px rgba(20, 80, 70, 0.35);
 }
 .mode-speed-bar .btn .label { display: block; margin-bottom: 2px; font-size: 0.85em; }
 .mode-speed-bar .btn .value { display: block; font-size: 0.7em; color: #666; }
+
+/* 级数 trigger 复用 `.hud-pill`，仅叠加珊瑚橙强调色。 */
+.level-trigger {
+    padding: 7px 14px;
+    border: 0;
+    background: linear-gradient(135deg, #FF9AA6, #FFB07E);
+    color: #fff;
+    font-size: calc(0.95rem * var(--font-scale, 1));
+    box-shadow: none;   /* 外层 `#level-switch` 已有阴影 */
+}
+
 /* 窄屏：两个切换按钮再紧凑一点，并隐藏级数的当前档位，保留「🎚️ 级数」 */
 @media (max-width: 380px) {
     .mode-speed-bar .btn {
@@ -3948,17 +3987,7 @@ body { min-height: 100dvh; }
 }
 
 
-/* 进度条（单个字也显示） */
-.game-progress {
-    display: inline-block; width: 56px; height: 10px; border-radius: 999px;
-    background: rgba(255,255,255,.9); border: 2px solid #FFE6A6;
-    box-shadow: inset 0 1px 3px rgba(0,0,0,.16); overflow: hidden; vertical-align: middle; margin-left: 6px;
-    flex-shrink: 0;   /* 顶栏再窄也不能把进度条挤成 0 宽 */
-    min-width: 32px;
-}
-.game-progress-fill { display: block; height: 100%; width: 0%; border-radius: inherit; background: linear-gradient(90deg,#4CAF50,#8BC34A); transition: width .25s ease; }
-
-/* 窄屏顶栏：给进度条留出空间，长词/大字号下也不越界 */
+/* 窄屏顶栏：长词/大字号下也不越界 */
 @media (max-width: 430px) {
     .game-header { padding: 8px 10px; gap: 6px; }
     .game-header .back-btn.small-back { padding: 7px 9px; font-size: .85rem; }
@@ -3966,10 +3995,8 @@ body { min-height: 100dvh; }
     .game-info { gap: 5px; }
     .game-info .score-display { font-size: .92rem; padding: 4px 8px; border-width: 2px; }
     .game-info .coin-display.small { padding: 4px 8px; font-size: .85rem; }
-    .game-progress { width: 34px; min-width: 24px; margin-left: 3px; }
 }
 @media (max-width: 350px) {
-    /* 极窄屏（如 320px）：金币在菜单里仍可见，游戏顶栏让位给分数和进度条 */
+    /* 极窄屏（如 320px）：金币在菜单里仍可见，游戏顶栏让位给分数 */
     .game-header .coin-display.small { display: none; }
-    .game-progress { width: 30px; }
 }

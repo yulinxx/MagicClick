@@ -549,10 +549,19 @@
                 const row = Math.floor(i / finalGrid.cols);
                 let cx = areaLeft + finalGrid.cellW * (col + 0.5);
                 let cy = areaTop + finalGrid.cellH * (row + 0.5);
-                // transform: translate(-50%,-50%) 的中心定位不会自动按真实卡片尺寸夹边；
-                // 长词/拼音/大字号时按实测宽高修正，确保整张卡片在舞台安全区内。
+                // 实测卡片尺寸：既用于安全区夹边，也用于算格内余量
                 const w = Math.max(el.offsetWidth, el.scrollWidth || 0);
                 const h = el.offsetHeight || 0;
+                // 格内随机微抖：方向（-1~1）在该泡泡首次布局时生成一次、存到元素上，
+                // resize 重排时复用同一方向，幅度按当前格子余量实时算（不会抖来抖去）。
+                // 用掉余量的 80%，相邻泡泡仍保留间隙 → 打破完美网格的呆板，又绝不重叠。
+                if (typeof el._jx !== 'number') { el._jx = Math.random() * 2 - 1; el._jy = Math.random() * 2 - 1; }
+                const slackX = Math.max(0, (finalGrid.cellW - w) / 2);
+                const slackY = Math.max(0, (finalGrid.cellH - h) / 2);
+                cx += el._jx * slackX * 0.8;
+                cy += el._jy * slackY * 0.8;
+                // transform: translate(-50%,-50%) 的中心定位不会自动按真实卡片尺寸夹边；
+                // 长词/拼音/大字号时按实测宽高修正，确保整张卡片在舞台安全区内。
                 cx = Math.max(w / 2 + 4, Math.min(vw - w / 2 - 4, cx));
                 cy = Math.max(areaTop + h / 2, Math.min(areaBottom - h / 2, cy));
                 el.style.left = cx + 'px';

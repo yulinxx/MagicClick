@@ -1696,38 +1696,6 @@
       ]
     },
     {
-      "text": "党中央",
-      "pinyin": "dǎng zhōng yāng",
-      "parts": [
-        {
-          "text": "党",
-          "pinyin": "dǎng"
-        },
-        {
-          "text": "中",
-          "pinyin": "zhōng"
-        },
-        {
-          "text": "央",
-          "pinyin": "yāng"
-        }
-      ],
-      "partPinyins": [
-        "dǎng",
-        "zhōng",
-        "yāng"
-      ],
-      "left": "党",
-      "right": "央",
-      "leftPinyin": "dǎng",
-      "rightPinyin": "yāng",
-      "emoji": "",
-      "mid": "中",
-      "midPinyin": "zhōng",
-      "blockedRight": [],
-      "blockedLeft": []
-    },
-    {
       "text": "联合国",
       "pinyin": "lián hé guó",
       "parts": [

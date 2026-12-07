@@ -55,8 +55,8 @@
           "pinyin": "kǒu dài"
         },
         {
-          "text": "口岸",
-          "pinyin": "kǒu àn"
+          "text": "出口",
+          "pinyin": "chū kǒu"
         },
         {
           "text": "口头",
@@ -72,24 +72,12 @@
       "emoji": "☀️",
       "words": [
         {
-          "text": "日本",
-          "pinyin": "rì běn"
-        },
-        {
           "text": "日子",
           "pinyin": "rì zi"
         },
         {
           "text": "日期",
           "pinyin": "rì qī"
-        },
-        {
-          "text": "日益",
-          "pinyin": "rì yì"
-        },
-        {
-          "text": "日前",
-          "pinyin": "rì qián"
         }
       ]
     },
@@ -117,8 +105,8 @@
           "pinyin": "yuè dǐ"
         },
         {
-          "text": "月球",
-          "pinyin": "yuè qiú"
+          "text": "月饼",
+          "pinyin": "yuè bǐng"
         }
       ]
     },
@@ -134,16 +122,16 @@
           "pinyin": "shuǐ píng"
         },
         {
-          "text": "水利",
-          "pinyin": "shuǐ lì"
+          "text": "喝水",
+          "pinyin": "hē shuǐ"
         },
         {
           "text": "水泥",
           "pinyin": "shuǐ ní"
         },
         {
-          "text": "水库",
-          "pinyin": "shuǐ kù"
+          "text": "开水",
+          "pinyin": "kāi shuǐ"
         },
         {
           "text": "水果",
@@ -163,8 +151,8 @@
           "pinyin": "huǒ chē"
         },
         {
-          "text": "火灾",
-          "pinyin": "huǒ zāi"
+          "text": "着火",
+          "pinyin": "zháo huǒ"
         },
         {
           "text": "火箭",
@@ -175,8 +163,8 @@
           "pinyin": "huǒ xīng"
         },
         {
-          "text": "火炬",
-          "pinyin": "huǒ jù"
+          "text": "灭火",
+          "pinyin": "miè huǒ"
         }
       ]
     },
@@ -192,8 +180,8 @@
           "pinyin": "shān dōng"
         },
         {
-          "text": "山区",
-          "pinyin": "shān qū"
+          "text": "上山",
+          "pinyin": "shàng shān"
         },
         {
           "text": "山西",
@@ -204,8 +192,8 @@
           "pinyin": "shān shuǐ"
         },
         {
-          "text": "山坡",
-          "pinyin": "shān pō"
+          "text": "高山",
+          "pinyin": "gāo shān"
         }
       ]
     },
@@ -217,8 +205,8 @@
       "emoji": "🌲",
       "words": [
         {
-          "text": "木兰",
-          "pinyin": "mù lán"
+          "text": "树木",
+          "pinyin": "shù mù"
         },
         {
           "text": "木材",
@@ -233,8 +221,8 @@
           "pinyin": "mù bǎn"
         },
         {
-          "text": "木刻",
-          "pinyin": "mù kè"
+          "text": "木马",
+          "pinyin": "mù mǎ"
         }
       ]
     },
@@ -250,16 +238,16 @@
           "pinyin": "tǔ dì"
         },
         {
-          "text": "土壤",
-          "pinyin": "tǔ rǎng"
+          "text": "泥土",
+          "pinyin": "ní tǔ"
         },
         {
-          "text": "土司",
-          "pinyin": "tǔ sī"
+          "text": "国土",
+          "pinyin": "guó tǔ"
         },
         {
-          "text": "土匪",
-          "pinyin": "tǔ fěi"
+          "text": "黄土",
+          "pinyin": "huáng tǔ"
         },
         {
           "text": "土豆",
@@ -279,12 +267,12 @@
           "pinyin": "tiān qì"
         },
         {
-          "text": "天津",
-          "pinyin": "tiān jīn"
+          "text": "今天",
+          "pinyin": "jīn tiān"
         },
         {
-          "text": "天下",
-          "pinyin": "tiān xià"
+          "text": "明天",
+          "pinyin": "míng tiān"
         },
         {
           "text": "天地",
@@ -308,16 +296,16 @@
           "pinyin": "dì qū"
         },
         {
-          "text": "地位",
-          "pinyin": "dì wèi"
+          "text": "大地",
+          "pinyin": "dà dì"
         },
         {
           "text": "地方",
           "pinyin": "dì fāng"
         },
         {
-          "text": "地下",
-          "pinyin": "dì xià"
+          "text": "地上",
+          "pinyin": "dì shàng"
         },
         {
           "text": "地球",
@@ -341,16 +329,16 @@
           "pinyin": "dà xué"
         },
         {
-          "text": "大会",
-          "pinyin": "dà huì"
+          "text": "长大",
+          "pinyin": "zhǎng dà"
         },
         {
           "text": "大量",
           "pinyin": "dà liàng"
         },
         {
-          "text": "大力",
-          "pinyin": "dà lì"
+          "text": "高大",
+          "pinyin": "gāo dà"
         }
       ]
     },
@@ -366,8 +354,8 @@
           "pinyin": "xiǎo shí"
         },
         {
-          "text": "小说",
-          "pinyin": "xiǎo shuō"
+          "text": "大小",
+          "pinyin": "dà xiǎo"
         },
         {
           "text": "小学",
@@ -407,8 +395,8 @@
           "pinyin": "shàng miàn"
         },
         {
-          "text": "上述",
-          "pinyin": "shàng shù"
+          "text": "以上",
+          "pinyin": "yǐ shàng"
         }
       ]
     },
@@ -465,8 +453,8 @@
           "pinyin": "zhōng xué"
         },
         {
-          "text": "中的",
-          "pinyin": "zhōng de"
+          "text": "其中",
+          "pinyin": "qí zhōng"
         }
       ]
     },
@@ -478,20 +466,20 @@
       "emoji": "👍",
       "words": [
         {
-          "text": "好像",
-          "pinyin": "hǎo xiàng"
+          "text": "你好",
+          "pinyin": "nǐ hǎo"
         },
         {
           "text": "好处",
           "pinyin": "hǎo chù"
         },
         {
-          "text": "好几",
-          "pinyin": "hǎo jǐ"
+          "text": "不好",
+          "pinyin": "bù hǎo"
         },
         {
-          "text": "好好",
-          "pinyin": "hǎo hǎo"
+          "text": "最好",
+          "pinyin": "zuì hǎo"
         },
         {
           "text": "好事",
@@ -536,8 +524,8 @@
       "emoji": "❤️",
       "words": [
         {
-          "text": "爱情",
-          "pinyin": "ài qíng"
+          "text": "可爱",
+          "pinyin": "kě ài"
         },
         {
           "text": "爱国",
@@ -548,12 +536,12 @@
           "pinyin": "ài xīn"
         },
         {
-          "text": "爱好",
-          "pinyin": "ài hào"
+          "text": "喜爱",
+          "pinyin": "xǐ ài"
         },
         {
-          "text": "爱人",
-          "pinyin": "ài rén"
+          "text": "热爱",
+          "pinyin": "rè ài"
         }
       ]
     },
@@ -577,12 +565,12 @@
           "pinyin": "jiā zhǎng"
         },
         {
-          "text": "家乡",
-          "pinyin": "jiā xiāng"
+          "text": "回家",
+          "pinyin": "huí jiā"
         },
         {
-          "text": "家属",
-          "pinyin": "jiā shǔ"
+          "text": "大家",
+          "pinyin": "dà jiā"
         }
       ]
     },
@@ -606,12 +594,12 @@
           "pinyin": "xué xí"
         },
         {
-          "text": "学者",
-          "pinyin": "xué zhě"
+          "text": "大学",
+          "pinyin": "dà xué"
         },
         {
-          "text": "学术",
-          "pinyin": "xué shù"
+          "text": "同学",
+          "pinyin": "tóng xué"
         }
       ]
     },
@@ -623,24 +611,24 @@
       "emoji": "🐦",
       "words": [
         {
-          "text": "鸟类",
-          "pinyin": "niǎo lèi"
+          "text": "小鸟",
+          "pinyin": "xiǎo niǎo"
         },
         {
-          "text": "鸟笼",
-          "pinyin": "niǎo lóng"
+          "text": "飞鸟",
+          "pinyin": "fēi niǎo"
         },
         {
           "text": "鸟巢",
           "pinyin": "niǎo cháo"
         },
         {
-          "text": "鸟兽",
-          "pinyin": "niǎo shòu"
+          "text": "候鸟",
+          "pinyin": "hòu niǎo"
         },
         {
-          "text": "鸟雀",
-          "pinyin": "niǎo què"
+          "text": "水鸟",
+          "pinyin": "shuǐ niǎo"
         }
       ]
     },
@@ -652,8 +640,8 @@
       "emoji": "🐟",
       "words": [
         {
-          "text": "鱼类",
-          "pinyin": "yú lèi"
+          "text": "小鱼",
+          "pinyin": "xiǎo yú"
         },
         {
           "text": "鱼塘",
@@ -664,12 +652,12 @@
           "pinyin": "yú ròu"
         },
         {
-          "text": "鱼池",
-          "pinyin": "yú chí"
+          "text": "金鱼",
+          "pinyin": "jīn yú"
         },
         {
-          "text": "鱼水",
-          "pinyin": "yú shuǐ"
+          "text": "钓鱼",
+          "pinyin": "diào yú"
         }
       ]
     },
@@ -689,12 +677,12 @@
           "pinyin": "mǎ lù"
         },
         {
-          "text": "马车",
-          "pinyin": "mǎ chē"
+          "text": "骑马",
+          "pinyin": "qí mǎ"
         },
         {
-          "text": "马驹",
-          "pinyin": "mǎ jū"
+          "text": "小马",
+          "pinyin": "xiǎo mǎ"
         },
         {
           "text": "马虎",
@@ -710,12 +698,12 @@
       "emoji": "🚗",
       "words": [
         {
-          "text": "车辆",
-          "pinyin": "chē liàng"
+          "text": "汽车",
+          "pinyin": "qì chē"
         },
         {
-          "text": "车间",
-          "pinyin": "chē jiān"
+          "text": "下车",
+          "pinyin": "xià chē"
         },
         {
           "text": "车站",
@@ -726,8 +714,8 @@
           "pinyin": "chē zi"
         },
         {
-          "text": "车队",
-          "pinyin": "chē duì"
+          "text": "火车",
+          "pinyin": "huǒ chē"
         }
       ]
     },
@@ -747,16 +735,16 @@
           "pinyin": "mén piào"
         },
         {
-          "text": "门诊",
-          "pinyin": "mén zhěn"
+          "text": "出门",
+          "pinyin": "chū mén"
         },
         {
-          "text": "门类",
-          "pinyin": "mén lèi"
+          "text": "大门",
+          "pinyin": "dà mén"
         },
         {
-          "text": "门路",
-          "pinyin": "mén lù"
+          "text": "开门",
+          "pinyin": "kāi mén"
         }
       ]
     },
@@ -768,24 +756,24 @@
       "emoji": "🖊️",
       "words": [
         {
-          "text": "笔者",
-          "pinyin": "bǐ zhě"
+          "text": "钢笔",
+          "pinyin": "gāng bǐ"
         },
         {
           "text": "笔记",
           "pinyin": "bǐ jì"
         },
         {
-          "text": "笔墨",
-          "pinyin": "bǐ mò"
+          "text": "粉笔",
+          "pinyin": "fěn bǐ"
         },
         {
-          "text": "笔下",
-          "pinyin": "bǐ xià"
+          "text": "毛笔",
+          "pinyin": "máo bǐ"
         },
         {
-          "text": "笔直",
-          "pinyin": "bǐ zhí"
+          "text": "铅笔",
+          "pinyin": "qiān bǐ"
         }
       ]
     },
@@ -797,16 +785,16 @@
       "emoji": "📖",
       "words": [
         {
-          "text": "书记",
-          "pinyin": "shū jì"
+          "text": "看书",
+          "pinyin": "kàn shū"
         },
         {
-          "text": "书籍",
-          "pinyin": "shū jí"
+          "text": "图书",
+          "pinyin": "tú shū"
         },
         {
-          "text": "书面",
-          "pinyin": "shū miàn"
+          "text": "读书",
+          "pinyin": "dú shū"
         },
         {
           "text": "书法",
@@ -830,20 +818,20 @@
           "pinyin": "jiàn miàn"
         },
         {
-          "text": "见解",
-          "pinyin": "jiàn jiě"
+          "text": "看见",
+          "pinyin": "kàn jiàn"
         },
         {
-          "text": "见识",
-          "pinyin": "jiàn shi"
+          "text": "听见",
+          "pinyin": "tīng jiàn"
         },
         {
-          "text": "见证",
-          "pinyin": "jiàn zhèng"
+          "text": "再见",
+          "pinyin": "zài jiàn"
         },
         {
-          "text": "见效",
-          "pinyin": "jiàn xiào"
+          "text": "意见",
+          "pinyin": "yì jiàn"
         }
       ]
     },
@@ -867,12 +855,12 @@
           "pinyin": "shuō fǎ"
         },
         {
-          "text": "说道",
-          "pinyin": "shuō dào"
+          "text": "听说",
+          "pinyin": "tīng shuō"
         },
         {
-          "text": "说服",
-          "pinyin": "shuō fú"
+          "text": "小说",
+          "pinyin": "xiǎo shuō"
         }
       ]
     },
@@ -884,24 +872,24 @@
       "emoji": "📖",
       "words": [
         {
-          "text": "读者",
-          "pinyin": "dú zhě"
+          "text": "阅读",
+          "pinyin": "yuè dú"
         },
         {
           "text": "读书",
           "pinyin": "dú shū"
         },
         {
-          "text": "读物",
-          "pinyin": "dú wù"
+          "text": "朗读",
+          "pinyin": "lǎng dú"
         },
         {
           "text": "读本",
           "pinyin": "dú běn"
         },
         {
-          "text": "读音",
-          "pinyin": "dú yīn"
+          "text": "默读",
+          "pinyin": "mò dú"
         }
       ]
     },
@@ -917,20 +905,20 @@
           "pinyin": "xiě zuò"
         },
         {
-          "text": "写照",
-          "pinyin": "xiě zhào"
+          "text": "描写",
+          "pinyin": "miáo xiě"
         },
         {
-          "text": "写实",
-          "pinyin": "xiě shí"
+          "text": "书写",
+          "pinyin": "shū xiě"
         },
         {
-          "text": "写生",
-          "pinyin": "xiě shēng"
+          "text": "写字",
+          "pinyin": "xiě zì"
         },
         {
-          "text": "写意",
-          "pinyin": "xiě yì"
+          "text": "抄写",
+          "pinyin": "chāo xiě"
         }
       ]
     },
@@ -946,20 +934,20 @@
           "pinyin": "lái dào"
         },
         {
-          "text": "来自",
-          "pinyin": "lái zì"
+          "text": "出来",
+          "pinyin": "chū lái"
         },
         {
-          "text": "来信",
-          "pinyin": "lái xìn"
+          "text": "过来",
+          "pinyin": "guò lái"
         },
         {
-          "text": "来源",
-          "pinyin": "lái yuán"
+          "text": "原来",
+          "pinyin": "yuán lái"
         },
         {
-          "text": "来访",
-          "pinyin": "lái fǎng"
+          "text": "回来",
+          "pinyin": "huí lái"
         }
       ]
     },
@@ -975,20 +963,16 @@
           "pinyin": "qù nián"
         },
         {
-          "text": "去世",
-          "pinyin": "qù shì"
+          "text": "过去",
+          "pinyin": "guò qù"
         },
         {
-          "text": "去处",
-          "pinyin": "qù chù"
+          "text": "回去",
+          "pinyin": "huí qù"
         },
         {
-          "text": "去路",
-          "pinyin": "qù lù"
-        },
-        {
-          "text": "去向",
-          "pinyin": "qù xiàng"
+          "text": "出去",
+          "pinyin": "chū qù"
         }
       ]
     },
@@ -1004,16 +988,16 @@
           "pinyin": "chī fàn"
         },
         {
-          "text": "吃惊",
-          "pinyin": "chī jīng"
+          "text": "好吃",
+          "pinyin": "hǎo chī"
         },
         {
-          "text": "吃苦",
-          "pinyin": "chī kǔ"
+          "text": "小吃",
+          "pinyin": "xiǎo chī"
         },
         {
-          "text": "吃亏",
-          "pinyin": "chī kuī"
+          "text": "偷吃",
+          "pinyin": "tōu chī"
         },
         {
           "text": "吃力",
@@ -1033,20 +1017,16 @@
           "pinyin": "chī hē"
         },
         {
-          "text": "吃喝风",
-          "pinyin": "chī hē fēng"
+          "text": "喝水",
+          "pinyin": "hē shuǐ"
         },
         {
-          "text": "喝西北风",
-          "pinyin": "hē xī běi fēng"
+          "text": "喝茶",
+          "pinyin": "hē chá"
         },
         {
-          "text": "吆喝",
-          "pinyin": "yāo he"
-        },
-        {
-          "text": "大吃大喝",
-          "pinyin": "dà chī dà hē"
+          "text": "喝酒",
+          "pinyin": "hē jiǔ"
         }
       ]
     },
@@ -1062,16 +1042,16 @@
           "pinyin": "shuì jiào"
         },
         {
-          "text": "睡着",
-          "pinyin": "shuì zháo"
+          "text": "午睡",
+          "pinyin": "wǔ shuì"
         },
         {
-          "text": "睡眠",
-          "pinyin": "shuì mián"
+          "text": "入睡",
+          "pinyin": "rù shuì"
         },
         {
-          "text": "睡梦",
-          "pinyin": "shuì mèng"
+          "text": "熟睡",
+          "pinyin": "shú shuì"
         },
         {
           "text": "睡衣",
@@ -1099,12 +1079,12 @@
           "pinyin": "kàn fǎ"
         },
         {
-          "text": "看望",
-          "pinyin": "kàn wàng"
+          "text": "好看",
+          "pinyin": "hǎo kàn"
         },
         {
-          "text": "看待",
-          "pinyin": "kàn dài"
+          "text": "观看",
+          "pinyin": "guān kàn"
         }
       ]
     },
@@ -1124,16 +1104,12 @@
           "pinyin": "tīng jiàn"
         },
         {
-          "text": "听取",
-          "pinyin": "tīng qǔ"
+          "text": "好听",
+          "pinyin": "hǎo tīng"
         },
         {
-          "text": "听众",
-          "pinyin": "tīng zhòng"
-        },
-        {
-          "text": "听证",
-          "pinyin": "tīng zhèng"
+          "text": "收听",
+          "pinyin": "shōu tīng"
         }
       ]
     },
@@ -1145,24 +1121,20 @@
       "emoji": "🚶",
       "words": [
         {
-          "text": "走向",
-          "pinyin": "zǒu xiàng"
+          "text": "行走",
+          "pinyin": "xíng zǒu"
         },
         {
-          "text": "走私",
-          "pinyin": "zǒu sī"
-        },
-        {
-          "text": "走访",
-          "pinyin": "zǒu fǎng"
+          "text": "逃走",
+          "pinyin": "táo zǒu"
         },
         {
           "text": "走路",
           "pinyin": "zǒu lù"
         },
         {
-          "text": "走廊",
-          "pinyin": "zǒu láng"
+          "text": "出走",
+          "pinyin": "chū zǒu"
         }
       ]
     },
@@ -1182,16 +1154,8 @@
           "pinyin": "pǎo bù"
         },
         {
-          "text": "跑路",
-          "pinyin": "pǎo lù"
-        },
-        {
-          "text": "跑马",
-          "pinyin": "pǎo mǎ"
-        },
-        {
-          "text": "跑车",
-          "pinyin": "pǎo chē"
+          "text": "奔跑",
+          "pinyin": "bēn pǎo"
         }
       ]
     },
@@ -1219,8 +1183,8 @@
           "pinyin": "fēi yuè"
         },
         {
-          "text": "飞速",
-          "pinyin": "fēi sù"
+          "text": "起飞",
+          "pinyin": "qǐ fēi"
         }
       ]
     },
@@ -1248,8 +1212,8 @@
           "pinyin": "xiào liǎn"
         },
         {
-          "text": "笑意",
-          "pinyin": "xiào yì"
+          "text": "微笑",
+          "pinyin": "wēi xiào"
         }
       ]
     },
@@ -1265,16 +1229,16 @@
           "pinyin": "kū qì"
         },
         {
-          "text": "哭诉",
-          "pinyin": "kū sù"
+          "text": "大哭",
+          "pinyin": "dà kū"
         },
         {
           "text": "哭喊",
           "pinyin": "kū hǎn"
         },
         {
-          "text": "哭叫",
-          "pinyin": "kū jiào"
+          "text": "痛哭",
+          "pinyin": "tòng kū"
         },
         {
           "text": "哭闹",
@@ -1294,8 +1258,8 @@
           "pinyin": "huā yuán"
         },
         {
-          "text": "花钱",
-          "pinyin": "huā qián"
+          "text": "梅花",
+          "pinyin": "méi huā"
         },
         {
           "text": "花费",
@@ -1306,8 +1270,8 @@
           "pinyin": "huā shēng"
         },
         {
-          "text": "花朵",
-          "pinyin": "huā duǒ"
+          "text": "鲜花",
+          "pinyin": "xiān huā"
         }
       ]
     },
@@ -1323,20 +1287,20 @@
           "pinyin": "cǎo yuán"
         },
         {
-          "text": "草案",
-          "pinyin": "cǎo àn"
+          "text": "青草",
+          "pinyin": "qīng cǎo"
         },
         {
           "text": "草地",
           "pinyin": "cǎo dì"
         },
         {
-          "text": "草根",
-          "pinyin": "cǎo gēn"
+          "text": "小草",
+          "pinyin": "xiǎo cǎo"
         },
         {
-          "text": "草坪",
-          "pinyin": "cǎo píng"
+          "text": "花草",
+          "pinyin": "huā cǎo"
         }
       ]
     },
@@ -1352,20 +1316,20 @@
           "pinyin": "yè zi"
         },
         {
-          "text": "叶片",
-          "pinyin": "yè piàn"
+          "text": "树叶",
+          "pinyin": "shù yè"
         },
         {
-          "text": "叶面",
-          "pinyin": "yè miàn"
+          "text": "落叶",
+          "pinyin": "luò yè"
         },
         {
-          "text": "叶脉",
-          "pinyin": "yè mài"
+          "text": "红叶",
+          "pinyin": "hóng yè"
         },
         {
-          "text": "叶轮",
-          "pinyin": "yè lún"
+          "text": "绿叶",
+          "pinyin": "lǜ yè"
         }
       ]
     },
@@ -1381,20 +1345,20 @@
           "pinyin": "yǔ shuǐ"
         },
         {
-          "text": "雨季",
-          "pinyin": "yǔ jì"
+          "text": "下雨",
+          "pinyin": "xià yǔ"
         },
         {
           "text": "雨天",
           "pinyin": "yǔ tiān"
         },
         {
-          "text": "雨点",
-          "pinyin": "yǔ diǎn"
+          "text": "大雨",
+          "pinyin": "dà yǔ"
         },
         {
-          "text": "雨雪",
-          "pinyin": "yǔ xuě"
+          "text": "风雨",
+          "pinyin": "fēng yǔ"
         }
       ]
     },
@@ -1410,20 +1374,20 @@
           "pinyin": "xuě huā"
         },
         {
-          "text": "雪白",
-          "pinyin": "xuě bái"
+          "text": "下雪",
+          "pinyin": "xià xuě"
         },
         {
-          "text": "雪山",
-          "pinyin": "xuě shān"
+          "text": "大雪",
+          "pinyin": "dà xuě"
         },
         {
-          "text": "雪地",
-          "pinyin": "xuě dì"
+          "text": "积雪",
+          "pinyin": "jī xuě"
         },
         {
-          "text": "雪亮",
-          "pinyin": "xuě liàng"
+          "text": "冰雪",
+          "pinyin": "bīng xuě"
         }
       ]
     },
@@ -1447,12 +1411,12 @@
           "pinyin": "fēng jǐng"
         },
         {
-          "text": "风力",
-          "pinyin": "fēng lì"
+          "text": "大风",
+          "pinyin": "dà fēng"
         },
         {
-          "text": "风气",
-          "pinyin": "fēng qì"
+          "text": "春风",
+          "pinyin": "chūn fēng"
         }
       ]
     },
@@ -1464,12 +1428,12 @@
       "emoji": "🏞️",
       "words": [
         {
-          "text": "河南",
-          "pinyin": "hé nán"
+          "text": "河水",
+          "pinyin": "hé shuǐ"
         },
         {
-          "text": "河北",
-          "pinyin": "hé běi"
+          "text": "小河",
+          "pinyin": "xiǎo hé"
         },
         {
           "text": "河流",
@@ -1480,8 +1444,8 @@
           "pinyin": "hé biān"
         },
         {
-          "text": "河道",
-          "pinyin": "hé dào"
+          "text": "黄河",
+          "pinyin": "huáng hé"
         }
       ]
     },
@@ -1497,20 +1461,20 @@
           "pinyin": "hǎi yáng"
         },
         {
-          "text": "海外",
-          "pinyin": "hǎi wài"
+          "text": "大海",
+          "pinyin": "dà hǎi"
         },
         {
-          "text": "海关",
-          "pinyin": "hǎi guān"
+          "text": "上海",
+          "pinyin": "shàng hǎi"
         },
         {
-          "text": "海军",
-          "pinyin": "hǎi jūn"
+          "text": "沿海",
+          "pinyin": "yán hǎi"
         },
         {
-          "text": "海上",
-          "pinyin": "hǎi shàng"
+          "text": "出海",
+          "pinyin": "chū hǎi"
         }
       ]
     },
@@ -1522,24 +1486,24 @@
       "emoji": "💧",
       "words": [
         {
-          "text": "湖南",
-          "pinyin": "hú nán"
+          "text": "湖水",
+          "pinyin": "hú shuǐ"
         },
         {
-          "text": "湖北",
-          "pinyin": "hú běi"
+          "text": "西湖",
+          "pinyin": "xī hú"
         },
         {
-          "text": "湖泊",
-          "pinyin": "hú bó"
+          "text": "江湖",
+          "pinyin": "jiāng hú"
         },
         {
-          "text": "湖畔",
-          "pinyin": "hú pàn"
+          "text": "太湖",
+          "pinyin": "tài hú"
         },
         {
-          "text": "湖滨",
-          "pinyin": "hú bīn"
+          "text": "盐湖",
+          "pinyin": "yán hú"
         }
       ]
     },
@@ -1559,16 +1523,16 @@
           "pinyin": "shí tou"
         },
         {
-          "text": "石窟",
-          "pinyin": "shí kū"
+          "text": "岩石",
+          "pinyin": "yán shí"
         },
         {
-          "text": "石板",
-          "pinyin": "shí bǎn"
+          "text": "宝石",
+          "pinyin": "bǎo shí"
         },
         {
-          "text": "石灰",
-          "pinyin": "shí huī"
+          "text": "钻石",
+          "pinyin": "zuàn shí"
         }
       ]
     },
@@ -1580,24 +1544,24 @@
       "emoji": "🌲",
       "words": [
         {
-          "text": "林业",
-          "pinyin": "lín yè"
+          "text": "树林",
+          "pinyin": "shù lín"
         },
         {
           "text": "林木",
           "pinyin": "lín mù"
         },
         {
-          "text": "林场",
-          "pinyin": "lín chǎng"
+          "text": "竹林",
+          "pinyin": "zhú lín"
         },
         {
-          "text": "林区",
-          "pinyin": "lín qū"
+          "text": "丛林",
+          "pinyin": "cóng lín"
         },
         {
-          "text": "林地",
-          "pinyin": "lín dì"
+          "text": "园林",
+          "pinyin": "yuán lín"
         }
       ]
     },
@@ -1613,8 +1577,8 @@
           "pinyin": "sēn lín"
         },
         {
-          "text": "森的",
-          "pinyin": "sēn de"
+          "text": "阴森",
+          "pinyin": "yīn sēn"
         }
       ]
     },
@@ -1626,24 +1590,24 @@
       "emoji": "🌾",
       "words": [
         {
-          "text": "田径",
-          "pinyin": "tián jìng"
+          "text": "水田",
+          "pinyin": "shuǐ tián"
         },
         {
           "text": "田野",
           "pinyin": "tián yě"
         },
         {
-          "text": "田间",
-          "pinyin": "tián jiān"
+          "text": "农田",
+          "pinyin": "nóng tián"
         },
         {
           "text": "田地",
           "pinyin": "tián dì"
         },
         {
-          "text": "田园",
-          "pinyin": "tián yuán"
+          "text": "稻田",
+          "pinyin": "dào tián"
         }
       ]
     },
@@ -1659,20 +1623,20 @@
           "pinyin": "lì liàng"
         },
         {
-          "text": "力度",
-          "pinyin": "lì dù"
+          "text": "努力",
+          "pinyin": "nǔ lì"
         },
         {
-          "text": "力争",
-          "pinyin": "lì zhēng"
+          "text": "大力",
+          "pinyin": "dà lì"
         },
         {
           "text": "力气",
           "pinyin": "lì qi"
         },
         {
-          "text": "力求",
-          "pinyin": "lì qiú"
+          "text": "压力",
+          "pinyin": "yā lì"
         }
       ]
     },
@@ -1684,24 +1648,24 @@
       "emoji": "✋",
       "words": [
         {
-          "text": "手段",
-          "pinyin": "shǒu duàn"
+          "text": "双手",
+          "pinyin": "shuāng shǒu"
         },
         {
           "text": "手术",
           "pinyin": "shǒu shù"
         },
         {
-          "text": "手续",
-          "pinyin": "shǒu xù"
+          "text": "举手",
+          "pinyin": "jǔ shǒu"
         },
         {
           "text": "手机",
           "pinyin": "shǒu jī"
         },
         {
-          "text": "手指",
-          "pinyin": "shǒu zhǐ"
+          "text": "左手",
+          "pinyin": "zuǒ shǒu"
         }
       ]
     },
@@ -1725,12 +1689,12 @@
           "pinyin": "mù biāo"
         },
         {
-          "text": "目光",
-          "pinyin": "mù guāng"
+          "text": "项目",
+          "pinyin": "xiàng mù"
         },
         {
-          "text": "目录",
-          "pinyin": "mù lù"
+          "text": "节目",
+          "pinyin": "jié mù"
         }
       ]
     },
@@ -1746,12 +1710,12 @@
           "pinyin": "ěr duo"
         },
         {
-          "text": "耳光",
-          "pinyin": "ěr guāng"
+          "text": "木耳",
+          "pinyin": "mù ěr"
         },
         {
-          "text": "耳目",
-          "pinyin": "ěr mù"
+          "text": "悦耳",
+          "pinyin": "yuè ěr"
         },
         {
           "text": "耳环",
@@ -1775,20 +1739,20 @@
           "pinyin": "zú qiú"
         },
         {
-          "text": "足够",
-          "pinyin": "zú gòu"
+          "text": "满足",
+          "pinyin": "mǎn zú"
         },
         {
-          "text": "足以",
-          "pinyin": "zú yǐ"
+          "text": "不足",
+          "pinyin": "bù zú"
         },
         {
-          "text": "足迹",
-          "pinyin": "zú jì"
+          "text": "失足",
+          "pinyin": "shī zú"
         },
         {
-          "text": "足额",
-          "pinyin": "zú é"
+          "text": "十足",
+          "pinyin": "shí zú"
         }
       ]
     },
@@ -1812,12 +1776,12 @@
           "pinyin": "yá shuā"
         },
         {
-          "text": "牙缝",
-          "pinyin": "yá fèng"
+          "text": "门牙",
+          "pinyin": "mén yá"
         },
         {
-          "text": "牙关",
-          "pinyin": "yá guān"
+          "text": "虫牙",
+          "pinyin": "chóng yá"
         }
       ]
     },
@@ -1841,12 +1805,12 @@
           "pinyin": "xīn qíng"
         },
         {
-          "text": "心灵",
-          "pinyin": "xīn líng"
+          "text": "开心",
+          "pinyin": "kāi xīn"
         },
         {
-          "text": "心头",
-          "pinyin": "xīn tóu"
+          "text": "关心",
+          "pinyin": "guān xīn"
         }
       ]
     },
@@ -1866,16 +1830,16 @@
           "pinyin": "fù mǔ"
         },
         {
-          "text": "父子",
-          "pinyin": "fù zǐ"
+          "text": "师父",
+          "pinyin": "shī fù"
         },
         {
-          "text": "父老",
-          "pinyin": "fù lǎo"
+          "text": "伯父",
+          "pinyin": "bó fù"
         },
         {
-          "text": "父辈",
-          "pinyin": "fù bèi"
+          "text": "祖父",
+          "pinyin": "zǔ fù"
         }
       ]
     },
@@ -1891,20 +1855,20 @@
           "pinyin": "mǔ qīn"
         },
         {
-          "text": "母子",
-          "pinyin": "mǔ zǐ"
+          "text": "父母",
+          "pinyin": "fù mǔ"
         },
         {
-          "text": "母女",
-          "pinyin": "mǔ nǚ"
+          "text": "祖母",
+          "pinyin": "zǔ mǔ"
         },
         {
-          "text": "母校",
-          "pinyin": "mǔ xiào"
+          "text": "字母",
+          "pinyin": "zì mǔ"
         },
         {
-          "text": "母爱",
-          "pinyin": "mǔ ài"
+          "text": "岳母",
+          "pinyin": "yuè mǔ"
         }
       ]
     },
@@ -1916,24 +1880,24 @@
       "emoji": "👦",
       "words": [
         {
-          "text": "子女",
-          "pinyin": "zǐ nǚ"
+          "text": "儿子",
+          "pinyin": "ér zi"
         },
         {
-          "text": "子弟",
-          "pinyin": "zǐ dì"
+          "text": "孩子",
+          "pinyin": "hái zi"
         },
         {
-          "text": "子弹",
-          "pinyin": "zǐ dàn"
+          "text": "桌子",
+          "pinyin": "zhuō zi"
         },
         {
-          "text": "子孙",
-          "pinyin": "zǐ sūn"
+          "text": "种子",
+          "pinyin": "zhǒng zi"
         },
         {
-          "text": "子时",
-          "pinyin": "zǐ shí"
+          "text": "屋子",
+          "pinyin": "wū zi"
         }
       ]
     },
@@ -1957,12 +1921,12 @@
           "pinyin": "nǚ rén"
         },
         {
-          "text": "女士",
-          "pinyin": "nǚ shì"
+          "text": "美女",
+          "pinyin": "měi nǚ"
         },
         {
-          "text": "女性",
-          "pinyin": "nǚ xìng"
+          "text": "少女",
+          "pinyin": "shào nǚ"
         }
       ]
     },
@@ -1978,12 +1942,12 @@
           "pinyin": "nán zǐ"
         },
         {
-          "text": "男女",
-          "pinyin": "nán nǚ"
+          "text": "男生",
+          "pinyin": "nán shēng"
         },
         {
-          "text": "男友",
-          "pinyin": "nán yǒu"
+          "text": "男孩",
+          "pinyin": "nán hái"
         },
         {
           "text": "男人",
@@ -2011,16 +1975,16 @@
           "pinyin": "guāng míng"
         },
         {
-          "text": "光辉",
-          "pinyin": "guāng huī"
+          "text": "阳光",
+          "pinyin": "yáng guāng"
         },
         {
-          "text": "光彩",
-          "pinyin": "guāng cǎi"
+          "text": "灯光",
+          "pinyin": "dēng guāng"
         },
         {
-          "text": "光线",
-          "pinyin": "guāng xiàn"
+          "text": "月光",
+          "pinyin": "yuè guāng"
         }
       ]
     },
@@ -2040,8 +2004,8 @@
           "pinyin": "míng bái"
         },
         {
-          "text": "明确",
-          "pinyin": "míng què"
+          "text": "聪明",
+          "pinyin": "cōng míng"
         },
         {
           "text": "明天",
@@ -2061,20 +2025,20 @@
       "emoji": "🌑",
       "words": [
         {
-          "text": "暗暗",
-          "pinyin": "àn àn"
+          "text": "黑暗",
+          "pinyin": "hēi àn"
         },
         {
-          "text": "暗中",
-          "pinyin": "àn zhōng"
+          "text": "昏暗",
+          "pinyin": "hūn àn"
         },
         {
           "text": "暗示",
           "pinyin": "àn shì"
         },
         {
-          "text": "暗地",
-          "pinyin": "àn dì"
+          "text": "灰暗",
+          "pinyin": "huī àn"
         },
         {
           "text": "暗自",
@@ -2102,12 +2066,12 @@
           "pinyin": "bái yún"
         },
         {
-          "text": "白宫",
-          "pinyin": "bái gōng"
+          "text": "明白",
+          "pinyin": "míng bái"
         },
         {
-          "text": "白白",
-          "pinyin": "bái bái"
+          "text": "雪白",
+          "pinyin": "xuě bái"
         }
       ]
     },
@@ -2127,16 +2091,16 @@
           "pinyin": "hēi sè"
         },
         {
-          "text": "黑人",
-          "pinyin": "hēi rén"
+          "text": "漆黑",
+          "pinyin": "qī hēi"
         },
         {
           "text": "黑夜",
           "pinyin": "hēi yè"
         },
         {
-          "text": "黑白",
-          "pinyin": "hēi bái"
+          "text": "乌黑",
+          "pinyin": "wū hēi"
         }
       ]
     },
@@ -2152,20 +2116,20 @@
           "pinyin": "hóng sè"
         },
         {
-          "text": "红军",
-          "pinyin": "hóng jūn"
+          "text": "火红",
+          "pinyin": "huǒ hóng"
         },
         {
           "text": "红旗",
           "pinyin": "hóng qí"
         },
         {
-          "text": "红火",
-          "pinyin": "hóng huǒ"
+          "text": "鲜红",
+          "pinyin": "xiān hóng"
         },
         {
-          "text": "红娘",
-          "pinyin": "hóng niáng"
+          "text": "分红",
+          "pinyin": "fēn hóng"
         }
       ]
     },
@@ -2189,8 +2153,8 @@
           "pinyin": "huáng hūn"
         },
         {
-          "text": "黄土",
-          "pinyin": "huáng tǔ"
+          "text": "金黄",
+          "pinyin": "jīn huáng"
         },
         {
           "text": "黄瓜",
@@ -2214,12 +2178,12 @@
           "pinyin": "lán tiān"
         },
         {
-          "text": "蓝图",
-          "pinyin": "lán tú"
+          "text": "深蓝",
+          "pinyin": "shēn lán"
         },
         {
-          "text": "蓝筹",
-          "pinyin": "lán chóu"
+          "text": "浅蓝",
+          "pinyin": "qiǎn lán"
         },
         {
           "text": "蓝牙",
@@ -2239,16 +2203,16 @@
           "pinyin": "lǜ sè"
         },
         {
-          "text": "绿化",
-          "pinyin": "lǜ huà"
+          "text": "深绿",
+          "pinyin": "shēn lǜ"
         },
         {
-          "text": "绿地",
-          "pinyin": "lǜ dì"
+          "text": "草绿",
+          "pinyin": "cǎo lǜ"
         },
         {
-          "text": "绿洲",
-          "pinyin": "lǜ zhōu"
+          "text": "浅绿",
+          "pinyin": "qiǎn lǜ"
         },
         {
           "text": "绿叶",
@@ -2272,16 +2236,16 @@
           "pinyin": "qián miàn"
         },
         {
-          "text": "前来",
-          "pinyin": "qián lái"
+          "text": "以前",
+          "pinyin": "yǐ qián"
         },
         {
-          "text": "前提",
-          "pinyin": "qián tí"
+          "text": "眼前",
+          "pinyin": "yǎn qián"
         },
         {
-          "text": "前后",
-          "pinyin": "qián hòu"
+          "text": "从前",
+          "pinyin": "cóng qián"
         }
       ]
     },
@@ -2301,16 +2265,16 @@
           "pinyin": "hòu miàn"
         },
         {
-          "text": "后果",
-          "pinyin": "hòu guǒ"
+          "text": "以后",
+          "pinyin": "yǐ hòu"
         },
         {
-          "text": "后者",
-          "pinyin": "hòu zhě"
+          "text": "落后",
+          "pinyin": "luò hòu"
         },
         {
-          "text": "后勤",
-          "pinyin": "hòu qín"
+          "text": "然后",
+          "pinyin": "rán hòu"
         }
       ]
     },
@@ -2330,8 +2294,8 @@
           "pinyin": "zuǒ biān"
         },
         {
-          "text": "左翼",
-          "pinyin": "zuǒ yì"
+          "text": "左手",
+          "pinyin": "zuǒ shǒu"
         },
         {
           "text": "左侧",
@@ -2351,12 +2315,12 @@
       "emoji": "👉",
       "words": [
         {
-          "text": "右派",
-          "pinyin": "yòu pài"
+          "text": "右手",
+          "pinyin": "yòu shǒu"
         },
         {
-          "text": "右翼",
-          "pinyin": "yòu yì"
+          "text": "右脚",
+          "pinyin": "yòu jiǎo"
         },
         {
           "text": "右边",
@@ -2388,16 +2352,16 @@
           "pinyin": "chūn tiān"
         },
         {
-          "text": "春秋",
-          "pinyin": "chūn qiū"
+          "text": "青春",
+          "pinyin": "qīng chūn"
         },
         {
           "text": "春季",
           "pinyin": "chūn jì"
         },
         {
-          "text": "春风",
-          "pinyin": "chūn fēng"
+          "text": "立春",
+          "pinyin": "lì chūn"
         }
       ]
     },
@@ -2421,12 +2385,12 @@
           "pinyin": "xià rì"
         },
         {
-          "text": "夏粮",
-          "pinyin": "xià liáng"
+          "text": "盛夏",
+          "pinyin": "shèng xià"
         },
         {
-          "text": "夏收",
-          "pinyin": "xià shōu"
+          "text": "初夏",
+          "pinyin": "chū xià"
         }
       ]
     },
@@ -2446,16 +2410,16 @@
           "pinyin": "qiū jì"
         },
         {
-          "text": "秋风",
-          "pinyin": "qiū fēng"
+          "text": "深秋",
+          "pinyin": "shēn qiū"
         },
         {
-          "text": "秋收",
-          "pinyin": "qiū shōu"
+          "text": "金秋",
+          "pinyin": "jīn qiū"
         },
         {
-          "text": "秋日",
-          "pinyin": "qiū rì"
+          "text": "初秋",
+          "pinyin": "chū qiū"
         }
       ]
     },
@@ -2475,132 +2439,16 @@
           "pinyin": "dōng jì"
         },
         {
-          "text": "冬日",
-          "pinyin": "dōng rì"
+          "text": "寒冬",
+          "pinyin": "hán dōng"
         },
         {
-          "text": "冬青",
-          "pinyin": "dōng qīng"
+          "text": "越冬",
+          "pinyin": "yuè dōng"
         },
         {
-          "text": "冬泳",
-          "pinyin": "dōng yǒng"
-        }
-      ]
-    },
-    {
-      "text": "金",
-      "trad": "金",
-      "pinyin": "jīn",
-      "meaning": "gold",
-      "emoji": "🥇",
-      "words": [
-        {
-          "text": "金融",
-          "pinyin": "jīn róng"
-        },
-        {
-          "text": "金牌",
-          "pinyin": "jīn pái"
-        },
-        {
-          "text": "金额",
-          "pinyin": "jīn é"
-        },
-        {
-          "text": "金属",
-          "pinyin": "jīn shǔ"
-        },
-        {
-          "text": "金钱",
-          "pinyin": "jīn qián"
-        }
-      ]
-    },
-    {
-      "text": "银",
-      "trad": "銀",
-      "pinyin": "yín",
-      "meaning": "silver",
-      "emoji": "🥈",
-      "words": [
-        {
-          "text": "银行",
-          "pinyin": "yín háng"
-        },
-        {
-          "text": "银川",
-          "pinyin": "yín chuān"
-        },
-        {
-          "text": "银子",
-          "pinyin": "yín zi"
-        },
-        {
-          "text": "银牌",
-          "pinyin": "yín pái"
-        },
-        {
-          "text": "银幕",
-          "pinyin": "yín mù"
-        }
-      ]
-    },
-    {
-      "text": "铜",
-      "trad": "銅",
-      "pinyin": "tóng",
-      "meaning": "copper",
-      "emoji": "",
-      "words": [
-        {
-          "text": "铜牌",
-          "pinyin": "tóng pái"
-        },
-        {
-          "text": "铜钱",
-          "pinyin": "tóng qián"
-        },
-        {
-          "text": "铜像",
-          "pinyin": "tóng xiàng"
-        },
-        {
-          "text": "铜板",
-          "pinyin": "tóng bǎn"
-        },
-        {
-          "text": "铜矿",
-          "pinyin": "tóng kuàng"
-        }
-      ]
-    },
-    {
-      "text": "铁",
-      "trad": "鐵",
-      "pinyin": "tiě",
-      "meaning": "iron",
-      "emoji": "⚙️",
-      "words": [
-        {
-          "text": "铁路",
-          "pinyin": "tiě lù"
-        },
-        {
-          "text": "铁人",
-          "pinyin": "tiě rén"
-        },
-        {
-          "text": "铁军",
-          "pinyin": "tiě jūn"
-        },
-        {
-          "text": "铁道",
-          "pinyin": "tiě dào"
-        },
-        {
-          "text": "铁矿",
-          "pinyin": "tiě kuàng"
+          "text": "隆冬",
+          "pinyin": "lóng dōng"
         }
       ]
     },
@@ -2612,16 +2460,16 @@
       "emoji": "1️⃣",
       "words": [
         {
-          "text": "一级",
-          "pinyin": "yī jí"
+          "text": "一起",
+          "pinyin": "yī qǐ"
         },
         {
-          "text": "一一",
-          "pinyin": "yī yī"
+          "text": "一定",
+          "pinyin": "yī dìng"
         },
         {
-          "text": "一二",
-          "pinyin": "yī èr"
+          "text": "一般",
+          "pinyin": "yī bān"
         },
         {
           "text": "第一",
@@ -2641,8 +2489,8 @@
       "emoji": "2️⃣",
       "words": [
         {
-          "text": "二者",
-          "pinyin": "èr zhě"
+          "text": "第二",
+          "pinyin": "dì èr"
         },
         {
           "text": "二战",
@@ -2653,12 +2501,12 @@
           "pinyin": "èr hú"
         },
         {
-          "text": "二老",
-          "pinyin": "èr lǎo"
+          "text": "十二",
+          "pinyin": "shí èr"
         },
         {
-          "text": "二手",
-          "pinyin": "èr shǒu"
+          "text": "二十",
+          "pinyin": "èr shí"
         }
       ]
     },
@@ -2670,24 +2518,24 @@
       "emoji": "3️⃣",
       "words": [
         {
-          "text": "三农",
-          "pinyin": "sān nóng"
+          "text": "三十",
+          "pinyin": "sān shí"
         },
         {
           "text": "三角",
           "pinyin": "sān jiǎo"
         },
         {
-          "text": "三通",
-          "pinyin": "sān tōng"
+          "text": "第三",
+          "pinyin": "dì sān"
         },
         {
           "text": "三国",
           "pinyin": "sān guó"
         },
         {
-          "text": "三北",
-          "pinyin": "sān běi"
+          "text": "再三",
+          "pinyin": "zài sān"
         }
       ]
     },
@@ -2715,8 +2563,8 @@
           "pinyin": "sì miàn"
         },
         {
-          "text": "四方",
-          "pinyin": "sì fāng"
+          "text": "第四",
+          "pinyin": "dì sì"
         }
       ]
     },
@@ -2732,20 +2580,20 @@
           "pinyin": "wǔ yī"
         },
         {
-          "text": "五彩",
-          "pinyin": "wǔ cǎi"
+          "text": "十五",
+          "pinyin": "shí wǔ"
         },
         {
-          "text": "五官",
-          "pinyin": "wǔ guān"
+          "text": "五十",
+          "pinyin": "wǔ shí"
         },
         {
-          "text": "五代",
-          "pinyin": "wǔ dài"
+          "text": "第五",
+          "pinyin": "dì wǔ"
         },
         {
-          "text": "五色",
-          "pinyin": "wǔ sè"
+          "text": "星期五",
+          "pinyin": "xīng qī wǔ"
         }
       ]
     },
@@ -2761,20 +2609,20 @@
           "pinyin": "liù yī"
         },
         {
-          "text": "六朝",
-          "pinyin": "liù cháo"
+          "text": "十六",
+          "pinyin": "shí liù"
         },
         {
-          "text": "六指",
-          "pinyin": "liù zhǐ"
+          "text": "六十",
+          "pinyin": "liù shí"
         },
         {
-          "text": "六甲",
-          "pinyin": "liù jiǎ"
+          "text": "星期六",
+          "pinyin": "xīng qī liù"
         },
         {
-          "text": "六艺",
-          "pinyin": "liù yì"
+          "text": "第六",
+          "pinyin": "dì liù"
         }
       ]
     },
@@ -2790,20 +2638,20 @@
           "pinyin": "qī yī"
         },
         {
-          "text": "七彩",
-          "pinyin": "qī cǎi"
+          "text": "十七",
+          "pinyin": "shí qī"
         },
         {
-          "text": "七绝",
-          "pinyin": "qī jué"
+          "text": "七十",
+          "pinyin": "qī shí"
         },
         {
-          "text": "七律",
-          "pinyin": "qī lǜ"
+          "text": "第七",
+          "pinyin": "dì qī"
         },
         {
-          "text": "七窍",
-          "pinyin": "qī qiào"
+          "text": "七夕",
+          "pinyin": "qī xī"
         }
       ]
     },
@@ -2815,24 +2663,24 @@
       "emoji": "8️⃣",
       "words": [
         {
-          "text": "八一",
-          "pinyin": "bā yī"
+          "text": "第八",
+          "pinyin": "dì bā"
         },
         {
           "text": "八字",
           "pinyin": "bā zì"
         },
         {
-          "text": "八成",
-          "pinyin": "bā chéng"
+          "text": "十八",
+          "pinyin": "shí bā"
         },
         {
-          "text": "八哥",
-          "pinyin": "bā gē"
+          "text": "八十",
+          "pinyin": "bā shí"
         },
         {
-          "text": "八角",
-          "pinyin": "bā jiǎo"
+          "text": "腊八",
+          "pinyin": "là bā"
         }
       ]
     },
@@ -2844,24 +2692,24 @@
       "emoji": "9️⃣",
       "words": [
         {
-          "text": "九州",
-          "pinyin": "jiǔ zhōu"
+          "text": "十九",
+          "pinyin": "shí jiǔ"
         },
         {
-          "text": "九泉",
-          "pinyin": "jiǔ quán"
+          "text": "九十",
+          "pinyin": "jiǔ shí"
         },
         {
-          "text": "九天",
-          "pinyin": "jiǔ tiān"
+          "text": "第九",
+          "pinyin": "dì jiǔ"
         },
         {
-          "text": "九鼎",
-          "pinyin": "jiǔ dǐng"
+          "text": "三九",
+          "pinyin": "sān jiǔ"
         },
         {
-          "text": "九族",
-          "pinyin": "jiǔ zú"
+          "text": "数九",
+          "pinyin": "shǔ jiǔ"
         }
       ]
     },
@@ -2885,8 +2733,8 @@
           "pinyin": "shí zú"
         },
         {
-          "text": "十佳",
-          "pinyin": "shí jiā"
+          "text": "第十",
+          "pinyin": "dì shí"
         },
         {
           "text": "初十",
@@ -2914,12 +2762,12 @@
           "pinyin": "bǎi wàn"
         },
         {
-          "text": "百官",
-          "pinyin": "bǎi guān"
+          "text": "几百",
+          "pinyin": "jǐ bǎi"
         },
         {
-          "text": "百货",
-          "pinyin": "bǎi huò"
+          "text": "一百",
+          "pinyin": "yī bǎi"
         }
       ]
     },
@@ -2935,20 +2783,20 @@
           "pinyin": "qiān wàn"
         },
         {
-          "text": "千古",
-          "pinyin": "qiān gǔ"
+          "text": "几千",
+          "pinyin": "jǐ qiān"
         },
         {
-          "text": "千秋",
-          "pinyin": "qiān qiū"
+          "text": "一千",
+          "pinyin": "yī qiān"
         },
         {
-          "text": "千瓦",
-          "pinyin": "qiān wǎ"
+          "text": "万千",
+          "pinyin": "wàn qiān"
         },
         {
-          "text": "千金",
-          "pinyin": "qiān jīn"
+          "text": "两千",
+          "pinyin": "liǎng qiān"
         }
       ]
     },
@@ -2964,20 +2812,20 @@
           "pinyin": "wàn yī"
         },
         {
-          "text": "万物",
-          "pinyin": "wàn wù"
+          "text": "几万",
+          "pinyin": "jǐ wàn"
         },
         {
-          "text": "万万",
-          "pinyin": "wàn wàn"
+          "text": "千万",
+          "pinyin": "qiān wàn"
         },
         {
-          "text": "万分",
-          "pinyin": "wàn fēn"
+          "text": "百万",
+          "pinyin": "bǎi wàn"
         },
         {
-          "text": "万岁",
-          "pinyin": "wàn suì"
+          "text": "一万",
+          "pinyin": "yī wàn"
         }
       ]
     },
@@ -2993,8 +2841,8 @@
           "pinyin": "líng shòu"
         },
         {
-          "text": "零星",
-          "pinyin": "líng xīng"
+          "text": "零钱",
+          "pinyin": "líng qián"
         },
         {
           "text": "零件",
@@ -3030,12 +2878,12 @@
           "pinyin": "wàng wǒ"
         },
         {
-          "text": "敌我",
-          "pinyin": "dí wǒ"
+          "text": "你我",
+          "pinyin": "nǐ wǒ"
         },
         {
-          "text": "故我",
-          "pinyin": "gù wǒ"
+          "text": "真我",
+          "pinyin": "zhēn wǒ"
         }
       ]
     },
@@ -3055,16 +2903,16 @@
           "pinyin": "mí nǐ"
         },
         {
-          "text": "睬你",
-          "pinyin": "cǎi nǐ"
+          "text": "管你",
+          "pinyin": "guǎn nǐ"
         },
         {
-          "text": "有你的",
-          "pinyin": "yǒu nǐ de"
+          "text": "你好",
+          "pinyin": "nǐ hǎo"
         },
         {
-          "text": "你死我活",
-          "pinyin": "nǐ sǐ wǒ huó"
+          "text": "你我",
+          "pinyin": "nǐ wǒ"
         }
       ]
     },
@@ -3080,20 +2928,20 @@
           "pinyin": "tā men"
         },
         {
-          "text": "他人",
-          "pinyin": "tā rén"
+          "text": "其他",
+          "pinyin": "qí tā"
         },
         {
-          "text": "他指",
-          "pinyin": "tā zhǐ"
+          "text": "他的",
+          "pinyin": "tā de"
         },
         {
-          "text": "他乡",
-          "pinyin": "tā xiāng"
+          "text": "他说",
+          "pinyin": "tā shuō"
         },
         {
-          "text": "他日",
-          "pinyin": "tā rì"
+          "text": "看他",
+          "pinyin": "kàn tā"
         }
       ]
     },
@@ -3263,20 +3111,20 @@
       "emoji": "",
       "words": [
         {
-          "text": "谁知",
-          "pinyin": "shuí zhī"
+          "text": "谁的",
+          "pinyin": "shuí de"
         },
         {
-          "text": "谁料",
-          "pinyin": "shuí liào"
+          "text": "谁呀",
+          "pinyin": "shuí ya"
         },
         {
-          "text": "谁人",
-          "pinyin": "shuí rén"
+          "text": "是谁",
+          "pinyin": "shì shuí"
         },
         {
-          "text": "谁个",
-          "pinyin": "shuí gè"
+          "text": "谁有",
+          "pinyin": "shuí yǒu"
         }
       ]
     },
@@ -3296,8 +3144,8 @@
           "pinyin": "shén me yàng"
         },
         {
-          "text": "什么的",
-          "pinyin": "shén me de"
+          "text": "干什么",
+          "pinyin": "gàn shén me"
         },
         {
           "text": "为什么",
@@ -3339,64 +3187,6 @@
       ]
     },
     {
-      "text": "怎",
-      "trad": "怎",
-      "pinyin": "zěn",
-      "meaning": "what? why? how?",
-      "emoji": "",
-      "words": [
-        {
-          "text": "怎么",
-          "pinyin": "zěn me"
-        },
-        {
-          "text": "怎样",
-          "pinyin": "zěn yàng"
-        },
-        {
-          "text": "怎能",
-          "pinyin": "zěn néng"
-        },
-        {
-          "text": "怎奈",
-          "pinyin": "zěn nài"
-        },
-        {
-          "text": "怎的",
-          "pinyin": "zěn de"
-        }
-      ]
-    },
-    {
-      "text": "如",
-      "trad": "如",
-      "pinyin": "rú",
-      "meaning": "as, as if, like, such as, supposing",
-      "emoji": "",
-      "words": [
-        {
-          "text": "如果",
-          "pinyin": "rú guǒ"
-        },
-        {
-          "text": "如何",
-          "pinyin": "rú hé"
-        },
-        {
-          "text": "如此",
-          "pinyin": "rú cǐ"
-        },
-        {
-          "text": "如今",
-          "pinyin": "rú jīn"
-        },
-        {
-          "text": "如同",
-          "pinyin": "rú tóng"
-        }
-      ]
-    },
-    {
       "text": "果",
       "trad": "果",
       "pinyin": "guǒ",
@@ -3408,8 +3198,8 @@
           "pinyin": "guǒ rán"
         },
         {
-          "text": "果断",
-          "pinyin": "guǒ duàn"
+          "text": "苹果",
+          "pinyin": "píng guǒ"
         },
         {
           "text": "果树",
@@ -3420,37 +3210,8 @@
           "pinyin": "guǒ shí"
         },
         {
-          "text": "果园",
-          "pinyin": "guǒ yuán"
-        }
-      ]
-    },
-    {
-      "text": "但",
-      "trad": "但",
-      "pinyin": "dàn",
-      "meaning": "only; but, however, yet, still",
-      "emoji": "",
-      "words": [
-        {
-          "text": "但是",
-          "pinyin": "dàn shì"
-        },
-        {
-          "text": "但愿",
-          "pinyin": "dàn yuàn"
-        },
-        {
-          "text": "但见",
-          "pinyin": "dàn jiàn"
-        },
-        {
-          "text": "但凡",
-          "pinyin": "dàn fán"
-        },
-        {
-          "text": "但书",
-          "pinyin": "dàn shū"
+          "text": "水果",
+          "pinyin": "shuǐ guǒ"
         }
       ]
     },
@@ -3462,16 +3223,16 @@
       "emoji": "",
       "words": [
         {
-          "text": "是否",
-          "pinyin": "shì fǒu"
+          "text": "是的",
+          "pinyin": "shì de"
         },
         {
-          "text": "是非",
-          "pinyin": "shì fēi"
+          "text": "要是",
+          "pinyin": "yào shì"
         },
         {
-          "text": "是凡",
-          "pinyin": "shì fán"
+          "text": "可是",
+          "pinyin": "kě shì"
         },
         {
           "text": "就是",
@@ -3484,122 +3245,6 @@
       ]
     },
     {
-      "text": "因",
-      "trad": "因",
-      "pinyin": "yīn",
-      "meaning": "cause, reason; by; because",
-      "emoji": "",
-      "words": [
-        {
-          "text": "因为",
-          "pinyin": "yīn wèi"
-        },
-        {
-          "text": "因此",
-          "pinyin": "yīn cǐ"
-        },
-        {
-          "text": "因素",
-          "pinyin": "yīn sù"
-        },
-        {
-          "text": "因而",
-          "pinyin": "yīn ér"
-        },
-        {
-          "text": "因子",
-          "pinyin": "yīn zǐ"
-        }
-      ]
-    },
-    {
-      "text": "为",
-      "trad": "為",
-      "pinyin": "wèi",
-      "meaning": "to do, to act; to handle, to govern; to be",
-      "emoji": "",
-      "words": [
-        {
-          "text": "为了",
-          "pinyin": "wèi le"
-        },
-        {
-          "text": "为何",
-          "pinyin": "wèi hé"
-        },
-        {
-          "text": "为此",
-          "pinyin": "wèi cǐ"
-        },
-        {
-          "text": "为重",
-          "pinyin": "wèi zhòng"
-        },
-        {
-          "text": "为人",
-          "pinyin": "wèi rén"
-        }
-      ]
-    },
-    {
-      "text": "所",
-      "trad": "所",
-      "pinyin": "suǒ",
-      "meaning": "place, location; \"that which\", a particle introducing a passive clause",
-      "emoji": "",
-      "words": [
-        {
-          "text": "所以",
-          "pinyin": "suǒ yǐ"
-        },
-        {
-          "text": "所有",
-          "pinyin": "suǒ yǒu"
-        },
-        {
-          "text": "所谓",
-          "pinyin": "suǒ wèi"
-        },
-        {
-          "text": "所在",
-          "pinyin": "suǒ zài"
-        },
-        {
-          "text": "所得",
-          "pinyin": "suǒ dé"
-        }
-      ]
-    },
-    {
-      "text": "以",
-      "trad": "以",
-      "pinyin": "yǐ",
-      "meaning": "according to; so as to; because of; then",
-      "emoji": "",
-      "words": [
-        {
-          "text": "以及",
-          "pinyin": "yǐ jí"
-        },
-        {
-          "text": "以后",
-          "pinyin": "yǐ hòu"
-        },
-        {
-          "text": "以来",
-          "pinyin": "yǐ lái"
-        },
-        {
-          "text": "以上",
-          "pinyin": "yǐ shàng"
-        },
-        {
-          "text": "以前",
-          "pinyin": "yǐ qián"
-        }
-      ]
-    },
-    {
       "text": "不",
       "trad": "不",
       "pinyin": "bù",
@@ -3607,24 +3252,24 @@
       "emoji": "",
       "words": [
         {
-          "text": "不仅",
-          "pinyin": "bù jǐn"
+          "text": "不是",
+          "pinyin": "bù shì"
         },
         {
-          "text": "不可",
-          "pinyin": "bù kě"
+          "text": "不要",
+          "pinyin": "bù yào"
         },
         {
-          "text": "不得",
-          "pinyin": "bù dé"
+          "text": "不会",
+          "pinyin": "bù huì"
         },
         {
-          "text": "不足",
-          "pinyin": "bù zú"
+          "text": "不好",
+          "pinyin": "bù hǎo"
         },
         {
-          "text": "不知",
-          "pinyin": "bù zhī"
+          "text": "不对",
+          "pinyin": "bù duì"
         }
       ]
     },
@@ -3652,8 +3297,8 @@
           "pinyin": "méi cuò"
         },
         {
-          "text": "没完",
-          "pinyin": "méi wán"
+          "text": "没空",
+          "pinyin": "méi kòng"
         }
       ]
     },
@@ -3673,8 +3318,8 @@
           "pinyin": "yǒu de"
         },
         {
-          "text": "有关",
-          "pinyin": "yǒu guān"
+          "text": "所有",
+          "pinyin": "suǒ yǒu"
         },
         {
           "text": "有人",
@@ -3694,20 +3339,20 @@
       "emoji": "",
       "words": [
         {
-          "text": "只得",
-          "pinyin": "zhī dé"
+          "text": "只是",
+          "pinyin": "zhǐ shì"
         },
         {
-          "text": "只因",
-          "pinyin": "zhī yīn"
+          "text": "只有",
+          "pinyin": "zhǐ yǒu"
         },
         {
-          "text": "只身",
-          "pinyin": "zhī shēn"
+          "text": "一只",
+          "pinyin": "yī zhī"
         },
         {
-          "text": "只消",
-          "pinyin": "zhī xiāo"
+          "text": "只要",
+          "pinyin": "zhǐ yào"
         },
         {
           "text": "船只",
@@ -3723,24 +3368,24 @@
       "emoji": "",
       "words": [
         {
-          "text": "要闻",
-          "pinyin": "yào wén"
+          "text": "重要",
+          "pinyin": "zhòng yào"
         },
         {
           "text": "要是",
           "pinyin": "yào shi"
         },
         {
-          "text": "要素",
-          "pinyin": "yào sù"
+          "text": "需要",
+          "pinyin": "xū yào"
         },
         {
           "text": "要紧",
           "pinyin": "yào jǐn"
         },
         {
-          "text": "要么",
-          "pinyin": "yào me"
+          "text": "只要",
+          "pinyin": "zhǐ yào"
         }
       ]
     },
@@ -3758,76 +3403,6 @@
         {
           "text": "还有",
           "pinyin": "hái yǒu"
-        },
-        {
-          "text": "还贷",
-          "pinyin": "hái dài"
-        },
-        {
-          "text": "还报",
-          "pinyin": "hái bào"
-        },
-        {
-          "text": "还本",
-          "pinyin": "hái běn"
-        }
-      ]
-    },
-    {
-      "text": "或",
-      "trad": "或",
-      "pinyin": "huò",
-      "meaning": "or, either, else; maybe, perhaps, possibly",
-      "emoji": "",
-      "words": [
-        {
-          "text": "或者",
-          "pinyin": "huò zhě"
-        },
-        {
-          "text": "或是",
-          "pinyin": "huò shì"
-        },
-        {
-          "text": "或许",
-          "pinyin": "huò xǔ"
-        },
-        {
-          "text": "或然",
-          "pinyin": "huò rán"
-        },
-        {
-          "text": "抑或",
-          "pinyin": "yì huò"
-        }
-      ]
-    },
-    {
-      "text": "者",
-      "trad": "者",
-      "pinyin": "zhě",
-      "meaning": "that which; they who; those who",
-      "emoji": "",
-      "words": [
-        {
-          "text": "或者",
-          "pinyin": "huò zhě"
-        },
-        {
-          "text": "作者",
-          "pinyin": "zuò zhě"
-        },
-        {
-          "text": "记者",
-          "pinyin": "jì zhě"
-        },
-        {
-          "text": "读者",
-          "pinyin": "dú zhě"
-        },
-        {
-          "text": "学者",
-          "pinyin": "xué zhě"
         }
       ]
     },
@@ -3843,20 +3418,12 @@
           "pinyin": "hé píng"
         },
         {
-          "text": "和谐",
-          "pinyin": "hé xié"
+          "text": "和气",
+          "pinyin": "hé qì"
         },
         {
-          "text": "和尚",
-          "pinyin": "hé shàng"
-        },
-        {
-          "text": "和谈",
-          "pinyin": "hé tán"
-        },
-        {
-          "text": "和解",
-          "pinyin": "hé jiě"
+          "text": "温和",
+          "pinyin": "wēn hé"
         }
       ]
     },
@@ -3872,8 +3439,8 @@
           "pinyin": "gēn zhe"
         },
         {
-          "text": "跟踪",
-          "pinyin": "gēn zōng"
+          "text": "紧跟",
+          "pinyin": "jǐn gēn"
         },
         {
           "text": "跟前",
@@ -3884,8 +3451,8 @@
           "pinyin": "gēn suí"
         },
         {
-          "text": "跟进",
-          "pinyin": "gēn jìn"
+          "text": "后跟",
+          "pinyin": "hòu gēn"
         }
       ]
     },
@@ -3901,8 +3468,8 @@
           "pinyin": "tóng shí"
         },
         {
-          "text": "同志",
-          "pinyin": "tóng zhì"
+          "text": "共同",
+          "pinyin": "gòng tóng"
         },
         {
           "text": "同样",
@@ -3915,64 +3482,6 @@
         {
           "text": "同意",
           "pinyin": "tóng yì"
-        }
-      ]
-    },
-    {
-      "text": "与",
-      "trad": "與",
-      "pinyin": "yǔ",
-      "meaning": "and; with; to; for; to give, to grant",
-      "emoji": "",
-      "words": [
-        {
-          "text": "与其",
-          "pinyin": "yǔ qí"
-        },
-        {
-          "text": "与否",
-          "pinyin": "yǔ fǒu"
-        },
-        {
-          "text": "与闻",
-          "pinyin": "yǔ wén"
-        },
-        {
-          "text": "付与",
-          "pinyin": "fù yǔ"
-        },
-        {
-          "text": "相与",
-          "pinyin": "xiāng yǔ"
-        }
-      ]
-    },
-    {
-      "text": "及",
-      "trad": "及",
-      "pinyin": "jí",
-      "meaning": "to extend; to reach; and; in time",
-      "emoji": "",
-      "words": [
-        {
-          "text": "及时",
-          "pinyin": "jí shí"
-        },
-        {
-          "text": "及其",
-          "pinyin": "jí qí"
-        },
-        {
-          "text": "及早",
-          "pinyin": "jí zǎo"
-        },
-        {
-          "text": "及至",
-          "pinyin": "jí zhì"
-        },
-        {
-          "text": "及格",
-          "pinyin": "jí gé"
         }
       ]
     },
@@ -4017,8 +3526,8 @@
           "pinyin": "yú shì"
         },
         {
-          "text": "于今",
-          "pinyin": "yú jīn"
+          "text": "等于",
+          "pinyin": "děng yú"
         },
         {
           "text": "对于",
@@ -4031,180 +3540,6 @@
         {
           "text": "关于",
           "pinyin": "guān yú"
-        }
-      ]
-    },
-    {
-      "text": "比",
-      "trad": "比",
-      "pinyin": "bǐ",
-      "meaning": "to compare, liken; comparison; than",
-      "emoji": "",
-      "words": [
-        {
-          "text": "比较",
-          "pinyin": "bǐ jiào"
-        },
-        {
-          "text": "比赛",
-          "pinyin": "bǐ sài"
-        },
-        {
-          "text": "比如",
-          "pinyin": "bǐ rú"
-        },
-        {
-          "text": "比例",
-          "pinyin": "bǐ lì"
-        },
-        {
-          "text": "比重",
-          "pinyin": "bǐ zhòng"
-        }
-      ]
-    },
-    {
-      "text": "较",
-      "trad": "較",
-      "pinyin": "jiào",
-      "meaning": "to compare; relatively; more",
-      "emoji": "",
-      "words": [
-        {
-          "text": "较为",
-          "pinyin": "jiào wéi"
-        },
-        {
-          "text": "较量",
-          "pinyin": "jiào liàng"
-        },
-        {
-          "text": "较之",
-          "pinyin": "jiào zhī"
-        },
-        {
-          "text": "较劲",
-          "pinyin": "jiào jìn"
-        },
-        {
-          "text": "比较",
-          "pinyin": "bǐ jiào"
-        }
-      ]
-    },
-    {
-      "text": "更",
-      "trad": "更",
-      "pinyin": "gèng",
-      "meaning": "more, further; to shift, to alternate; to modify",
-      "emoji": "",
-      "words": [
-        {
-          "text": "更加",
-          "pinyin": "gèng jiā"
-        },
-        {
-          "text": "更为",
-          "pinyin": "gèng wéi"
-        },
-        {
-          "text": "更易",
-          "pinyin": "gèng yì"
-        },
-        {
-          "text": "更张",
-          "pinyin": "gèng zhāng"
-        },
-        {
-          "text": "知更鸟",
-          "pinyin": "zhī gèng niǎo"
-        }
-      ]
-    },
-    {
-      "text": "最",
-      "trad": "最",
-      "pinyin": "zuì",
-      "meaning": "most, extremely, exceedingly; superlative",
-      "emoji": "",
-      "words": [
-        {
-          "text": "最后",
-          "pinyin": "zuì hòu"
-        },
-        {
-          "text": "最近",
-          "pinyin": "zuì jìn"
-        },
-        {
-          "text": "最终",
-          "pinyin": "zuì zhōng"
-        },
-        {
-          "text": "最好",
-          "pinyin": "zuì hǎo"
-        },
-        {
-          "text": "最初",
-          "pinyin": "zuì chū"
-        }
-      ]
-    },
-    {
-      "text": "非",
-      "trad": "非",
-      "pinyin": "fēi",
-      "meaning": "not, negative, non-; to oppose",
-      "emoji": "",
-      "words": [
-        {
-          "text": "非常",
-          "pinyin": "fēi cháng"
-        },
-        {
-          "text": "非洲",
-          "pinyin": "fēi zhōu"
-        },
-        {
-          "text": "非法",
-          "pinyin": "fēi fǎ"
-        },
-        {
-          "text": "非要",
-          "pinyin": "fēi yào"
-        },
-        {
-          "text": "非凡",
-          "pinyin": "fēi fán"
-        }
-      ]
-    },
-    {
-      "text": "常",
-      "trad": "常",
-      "pinyin": "cháng",
-      "meaning": "common, general, normal; always, frequently, regularly",
-      "emoji": "",
-      "words": [
-        {
-          "text": "常常",
-          "pinyin": "cháng cháng"
-        },
-        {
-          "text": "常委",
-          "pinyin": "cháng wěi"
-        },
-        {
-          "text": "常务",
-          "pinyin": "cháng wù"
-        },
-        {
-          "text": "常年",
-          "pinyin": "cháng nián"
-        },
-        {
-          "text": "常见",
-          "pinyin": "cháng jiàn"
         }
       ]
     },
@@ -4228,12 +3563,12 @@
           "pinyin": "hěn kuài"
         },
         {
-          "text": "很高",
-          "pinyin": "hěn gāo"
+          "text": "很大",
+          "pinyin": "hěn dà"
         },
         {
-          "text": "很棒",
-          "pinyin": "hěn bàng"
+          "text": "很少",
+          "pinyin": "hěn shǎo"
         }
       ]
     },
@@ -4249,16 +3584,12 @@
           "pinyin": "tài yáng"
         },
         {
+          "text": "太大",
+          "pinyin": "tài dà"
+        },
+        {
           "text": "太太",
           "pinyin": "tài tài"
-        },
-        {
-          "text": "太原",
-          "pinyin": "tài yuán"
-        },
-        {
-          "text": "太子",
-          "pinyin": "tài zǐ"
         },
         {
           "text": "太空",
@@ -4282,16 +3613,16 @@
           "pinyin": "yě xǔ"
         },
         {
-          "text": "也好",
-          "pinyin": "yě hǎo"
+          "text": "也要",
+          "pinyin": "yě yào"
         },
         {
-          "text": "也罢",
-          "pinyin": "yě bà"
+          "text": "也有",
+          "pinyin": "yě yǒu"
         },
         {
-          "text": "也就是说",
-          "pinyin": "yě jiù shì shuō"
+          "text": "也能",
+          "pinyin": "yě néng"
         }
       ]
     },
@@ -4303,16 +3634,16 @@
       "emoji": "",
       "words": [
         {
-          "text": "都会",
-          "pinyin": "dōu huì"
+          "text": "都是",
+          "pinyin": "dōu shì"
         },
         {
-          "text": "都邑",
-          "pinyin": "dōu yì"
+          "text": "都市",
+          "pinyin": "dū shì"
         },
         {
-          "text": "大都",
-          "pinyin": "dà dōu"
+          "text": "首都",
+          "pinyin": "shǒu dū"
         },
         {
           "text": "全都",
@@ -4320,7 +3651,7 @@
         },
         {
           "text": "京都",
-          "pinyin": "jīng dōu"
+          "pinyin": "jīng dū"
         }
       ]
     },
@@ -4340,12 +3671,12 @@
           "pinyin": "jiù yào"
         },
         {
-          "text": "就业",
-          "pinyin": "jiù yè"
+          "text": "成就",
+          "pinyin": "chéng jiù"
         },
         {
-          "text": "就此",
-          "pinyin": "jiù cǐ"
+          "text": "那就",
+          "pinyin": "nà jiù"
         },
         {
           "text": "就算",
@@ -4365,20 +3696,20 @@
           "pinyin": "cái néng"
         },
         {
-          "text": "才华",
-          "pinyin": "cái huá"
+          "text": "人才",
+          "pinyin": "rén cái"
         },
         {
-          "text": "才干",
-          "pinyin": "cái gàn"
+          "text": "天才",
+          "pinyin": "tiān cái"
         },
         {
-          "text": "才子",
-          "pinyin": "cái zǐ"
+          "text": "口才",
+          "pinyin": "kǒu cái"
         },
         {
-          "text": "才智",
-          "pinyin": "cái zhì"
+          "text": "刚才",
+          "pinyin": "gāng cái"
         }
       ]
     },
@@ -4390,24 +3721,16 @@
       "emoji": "",
       "words": [
         {
-          "text": "又及",
-          "pinyin": "yòu jí"
+          "text": "又要",
+          "pinyin": "yòu yào"
         },
         {
-          "text": "又红又专",
-          "pinyin": "yòu hóng yòu zhuān"
+          "text": "又有",
+          "pinyin": "yòu yǒu"
         },
         {
-          "text": "欲言又止",
-          "pinyin": "yù yán yòu zhǐ"
-        },
-        {
-          "text": "慎之又慎",
-          "pinyin": "shèn zhī yòu shèn"
-        },
-        {
-          "text": "玄之又玄",
-          "pinyin": "xuán zhī yòu xuán"
+          "text": "又来",
+          "pinyin": "yòu lái"
         }
       ]
     },
@@ -4427,103 +3750,16 @@
           "pinyin": "zài shuō"
         },
         {
-          "text": "再生",
-          "pinyin": "zài shēng"
+          "text": "再见",
+          "pinyin": "zài jiàn"
         },
         {
-          "text": "再度",
-          "pinyin": "zài dù"
+          "text": "再来",
+          "pinyin": "zài lái"
         },
         {
-          "text": "再现",
-          "pinyin": "zài xiàn"
-        }
-      ]
-    },
-    {
-      "text": "已",
-      "trad": "已",
-      "pinyin": "yǐ",
-      "meaning": "already; finished; to stop; then, afterwards",
-      "emoji": "",
-      "words": [
-        {
-          "text": "已经",
-          "pinyin": "yǐ jīng"
-        },
-        {
-          "text": "已知",
-          "pinyin": "yǐ zhī"
-        },
-        {
-          "text": "已然",
-          "pinyin": "yǐ rán"
-        },
-        {
-          "text": "已故",
-          "pinyin": "yǐ gù"
-        },
-        {
-          "text": "已婚",
-          "pinyin": "yǐ hūn"
-        }
-      ]
-    },
-    {
-      "text": "经",
-      "trad": "經",
-      "pinyin": "jīng",
-      "meaning": "the classics; to experience, to undergo",
-      "emoji": "",
-      "words": [
-        {
-          "text": "经济",
-          "pinyin": "jīng jì"
-        },
-        {
-          "text": "经过",
-          "pinyin": "jīng guò"
-        },
-        {
-          "text": "经验",
-          "pinyin": "jīng yàn"
-        },
-        {
-          "text": "经常",
-          "pinyin": "jīng cháng"
-        },
-        {
-          "text": "经营",
-          "pinyin": "jīng yíng"
-        }
-      ]
-    },
-    {
-      "text": "正",
-      "trad": "正",
-      "pinyin": "zhèng",
-      "meaning": "straight, right, proper, correct, just, true",
-      "emoji": "",
-      "words": [
-        {
-          "text": "正在",
-          "pinyin": "zhèng zài"
-        },
-        {
-          "text": "正是",
-          "pinyin": "zhèng shì"
-        },
-        {
-          "text": "正确",
-          "pinyin": "zhèng què"
-        },
-        {
-          "text": "正式",
-          "pinyin": "zhèng shì"
-        },
-        {
-          "text": "正常",
-          "pinyin": "zhèng cháng"
+          "text": "再看",
+          "pinyin": "zài kàn"
         }
       ]
     },
@@ -4535,24 +3771,24 @@
       "emoji": "",
       "words": [
         {
-          "text": "在于",
-          "pinyin": "zài yú"
+          "text": "现在",
+          "pinyin": "xiàn zài"
         },
         {
           "text": "在内",
           "pinyin": "zài nèi"
         },
         {
-          "text": "在场",
-          "pinyin": "zài chǎng"
+          "text": "在家",
+          "pinyin": "zài jiā"
         },
         {
-          "text": "在座",
-          "pinyin": "zài zuò"
+          "text": "在的",
+          "pinyin": "zài de"
         },
         {
-          "text": "在校",
-          "pinyin": "zài xiào"
+          "text": "在哪",
+          "pinyin": "zài nǎ"
         }
       ]
     },
@@ -4568,20 +3804,16 @@
           "pinyin": "qǐ lái"
         },
         {
-          "text": "起身",
-          "pinyin": "qǐ shēn"
+          "text": "起床",
+          "pinyin": "qǐ chuáng"
         },
         {
-          "text": "起点",
-          "pinyin": "qǐ diǎn"
+          "text": "一起",
+          "pinyin": "yī qǐ"
         },
         {
-          "text": "起草",
-          "pinyin": "qǐ cǎo"
-        },
-        {
-          "text": "起诉",
-          "pinyin": "qǐ sù"
+          "text": "拿起",
+          "pinyin": "ná qǐ"
         }
       ]
     },
@@ -4605,12 +3837,12 @@
           "pinyin": "zì rán"
         },
         {
-          "text": "自身",
-          "pinyin": "zì shēn"
+          "text": "亲自",
+          "pinyin": "qīn zì"
         },
         {
-          "text": "自我",
-          "pinyin": "zì wǒ"
+          "text": "独自",
+          "pinyin": "dú zì"
         }
       ]
     },
@@ -4622,53 +3854,12 @@
       "emoji": "",
       "words": [
         {
-          "text": "己任",
-          "pinyin": "jǐ rèn"
-        },
-        {
-          "text": "己见",
-          "pinyin": "jǐ jiàn"
-        },
-        {
-          "text": "己方",
-          "pinyin": "jǐ fāng"
-        },
-        {
           "text": "自己",
           "pinyin": "zì jǐ"
         },
         {
           "text": "知己",
           "pinyin": "zhī jǐ"
-        }
-      ]
-    },
-    {
-      "text": "别",
-      "trad": "別",
-      "pinyin": "bié",
-      "meaning": "to separate, to distinguish, to classify; to leave; other; do not, must not",
-      "emoji": "",
-      "words": [
-        {
-          "text": "别人",
-          "pinyin": "bié rén"
-        },
-        {
-          "text": "别的",
-          "pinyin": "bié de"
-        },
-        {
-          "text": "别墅",
-          "pinyin": "bié shù"
-        },
-        {
-          "text": "别处",
-          "pinyin": "bié chù"
-        },
-        {
-          "text": "别看",
-          "pinyin": "bié kàn"
         }
       ]
     },
@@ -4692,12 +3883,8 @@
           "pinyin": "dōng fāng"
         },
         {
-          "text": "东部",
-          "pinyin": "dōng bù"
-        },
-        {
-          "text": "东京",
-          "pinyin": "dōng jīng"
+          "text": "东边",
+          "pinyin": "dōng biān"
         }
       ]
     },
@@ -4713,194 +3900,20 @@
           "pinyin": "xī fāng"
         },
         {
-          "text": "西部",
-          "pinyin": "xī bù"
+          "text": "西边",
+          "pinyin": "xī biān"
         },
         {
-          "text": "西藏",
-          "pinyin": "xī zàng"
+          "text": "东西",
+          "pinyin": "dōng xī"
         },
         {
           "text": "西北",
           "pinyin": "xī běi"
         },
         {
-          "text": "西安",
-          "pinyin": "xī ān"
-        }
-      ]
-    },
-    {
-      "text": "事",
-      "trad": "事",
-      "pinyin": "shì",
-      "meaning": "affair, matter, business; to serve; accident, incident",
-      "emoji": "",
-      "words": [
-        {
-          "text": "事情",
-          "pinyin": "shì qíng"
-        },
-        {
-          "text": "事业",
-          "pinyin": "shì yè"
-        },
-        {
-          "text": "事实",
-          "pinyin": "shì shí"
-        },
-        {
-          "text": "事件",
-          "pinyin": "shì jiàn"
-        },
-        {
-          "text": "事故",
-          "pinyin": "shì gù"
-        }
-      ]
-    },
-    {
-      "text": "情",
-      "trad": "情",
-      "pinyin": "qíng",
-      "meaning": "emotion, feeling, sentiment",
-      "emoji": "",
-      "words": [
-        {
-          "text": "情况",
-          "pinyin": "qíng kuàng"
-        },
-        {
-          "text": "情绪",
-          "pinyin": "qíng xù"
-        },
-        {
-          "text": "情感",
-          "pinyin": "qíng gǎn"
-        },
-        {
-          "text": "情形",
-          "pinyin": "qíng xíng"
-        },
-        {
-          "text": "情节",
-          "pinyin": "qíng jié"
-        }
-      ]
-    },
-    {
-      "text": "方",
-      "trad": "方",
-      "pinyin": "fāng",
-      "meaning": "square, rectangle; side; region; flag",
-      "emoji": "",
-      "words": [
-        {
-          "text": "方面",
-          "pinyin": "fāng miàn"
-        },
-        {
-          "text": "方式",
-          "pinyin": "fāng shì"
-        },
-        {
-          "text": "方法",
-          "pinyin": "fāng fǎ"
-        },
-        {
-          "text": "方向",
-          "pinyin": "fāng xiàng"
-        },
-        {
-          "text": "方便",
-          "pinyin": "fāng biàn"
-        }
-      ]
-    },
-    {
-      "text": "时",
-      "trad": "時",
-      "pinyin": "shí",
-      "meaning": "time, season; period, era, age",
-      "emoji": "",
-      "words": [
-        {
-          "text": "时间",
-          "pinyin": "shí jiān"
-        },
-        {
-          "text": "时候",
-          "pinyin": "shí hòu"
-        },
-        {
-          "text": "时代",
-          "pinyin": "shí dài"
-        },
-        {
-          "text": "时期",
-          "pinyin": "shí qī"
-        },
-        {
-          "text": "时刻",
-          "pinyin": "shí kè"
-        }
-      ]
-    },
-    {
-      "text": "间",
-      "trad": "間",
-      "pinyin": "jiān",
-      "meaning": "between, among; midpoint; space, place, locality",
-      "emoji": "",
-      "words": [
-        {
-          "text": "间距",
-          "pinyin": "jiān jù"
-        },
-        {
-          "text": "间杂",
-          "pinyin": "jiān zá"
-        },
-        {
-          "text": "间架",
-          "pinyin": "jiān jià"
-        },
-        {
-          "text": "间壁",
-          "pinyin": "jiān bì"
-        },
-        {
-          "text": "时间",
-          "pinyin": "shí jiān"
-        }
-      ]
-    },
-    {
-      "text": "期",
-      "trad": "期",
-      "pinyin": "qī",
-      "meaning": "a period of time; date, time; phase",
-      "emoji": "",
-      "words": [
-        {
-          "text": "期间",
-          "pinyin": "qī jiān"
-        },
-        {
-          "text": "期待",
-          "pinyin": "qī dài"
-        },
-        {
-          "text": "期限",
-          "pinyin": "qī xiàn"
-        },
-        {
-          "text": "期望",
-          "pinyin": "qī wàng"
-        },
-        {
-          "text": "期盼",
-          "pinyin": "qī pàn"
+          "text": "山西",
+          "pinyin": "shān xī"
         }
       ]
     },
@@ -4912,223 +3925,24 @@
       "emoji": "",
       "words": [
         {
-          "text": "年代",
-          "pinyin": "nián dài"
-        },
-        {
-          "text": "年轻",
-          "pinyin": "nián qīng"
-        },
-        {
-          "text": "年龄",
-          "pinyin": "nián líng"
-        },
-        {
-          "text": "年度",
-          "pinyin": "nián dù"
-        },
-        {
-          "text": "年底",
-          "pinyin": "nián dǐ"
-        }
-      ]
-    },
-    {
-      "text": "分",
-      "trad": "分",
-      "pinyin": "fēn",
-      "meaning": "to divide, to allocate; fraction; small unit of time or other quantity",
-      "emoji": "",
-      "words": [
-        {
-          "text": "分别",
-          "pinyin": "fēn bié"
-        },
-        {
-          "text": "分析",
-          "pinyin": "fēn xī"
-        },
-        {
-          "text": "分钟",
-          "pinyin": "fēn zhōng"
-        },
-        {
-          "text": "分子",
-          "pinyin": "fēn zǐ"
-        },
-        {
-          "text": "分配",
-          "pinyin": "fēn pèi"
-        }
-      ]
-    },
-    {
-      "text": "秒",
-      "trad": "秒",
-      "pinyin": "miǎo",
-      "meaning": "a second; a corn kernel; measure word for time",
-      "emoji": "",
-      "words": [
-        {
-          "text": "秒针",
-          "pinyin": "miǎo zhēn"
-        },
-        {
-          "text": "秒表",
-          "pinyin": "miǎo biǎo"
-        },
-        {
-          "text": "分秒",
-          "pinyin": "fēn miǎo"
-        },
-        {
-          "text": "毫秒",
-          "pinyin": "háo miǎo"
-        },
-        {
-          "text": "读秒",
-          "pinyin": "dú miǎo"
-        }
-      ]
-    },
-    {
-      "text": "今",
-      "trad": "今",
-      "pinyin": "jīn",
-      "meaning": "modern, current; today, now",
-      "emoji": "",
-      "words": [
-        {
-          "text": "今天",
-          "pinyin": "jīn tiān"
-        },
-        {
           "text": "今年",
           "pinyin": "jīn nián"
         },
         {
-          "text": "今后",
-          "pinyin": "jīn hòu"
+          "text": "去年",
+          "pinyin": "qù nián"
         },
         {
-          "text": "今日",
-          "pinyin": "jīn rì"
+          "text": "明年",
+          "pinyin": "míng nián"
         },
         {
-          "text": "今人",
-          "pinyin": "jīn rén"
-        }
-      ]
-    },
-    {
-      "text": "昨",
-      "trad": "昨",
-      "pinyin": "zuó",
-      "meaning": "yesterday; formerly, in the past",
-      "emoji": "",
-      "words": [
-        {
-          "text": "昨天",
-          "pinyin": "zuó tiān"
+          "text": "每年",
+          "pinyin": "měi nián"
         },
         {
-          "text": "昨晚",
-          "pinyin": "zuó wǎn"
-        },
-        {
-          "text": "昨日",
-          "pinyin": "zuó rì"
-        },
-        {
-          "text": "昨夜",
-          "pinyin": "zuó yè"
-        }
-      ]
-    },
-    {
-      "text": "现",
-      "trad": "現",
-      "pinyin": "xiàn",
-      "meaning": "to appear, to manifest; current, now",
-      "emoji": "",
-      "words": [
-        {
-          "text": "现在",
-          "pinyin": "xiàn zài"
-        },
-        {
-          "text": "现代",
-          "pinyin": "xiàn dài"
-        },
-        {
-          "text": "现实",
-          "pinyin": "xiàn shí"
-        },
-        {
-          "text": "现象",
-          "pinyin": "xiàn xiàng"
-        },
-        {
-          "text": "现场",
-          "pinyin": "xiàn chǎng"
-        }
-      ]
-    },
-    {
-      "text": "过",
-      "trad": "過",
-      "pinyin": "guò",
-      "meaning": "pass; to go across, to pass through",
-      "emoji": "",
-      "words": [
-        {
-          "text": "过程",
-          "pinyin": "guò chéng"
-        },
-        {
-          "text": "过去",
-          "pinyin": "guò qù"
-        },
-        {
-          "text": "过来",
-          "pinyin": "guò lái"
-        },
-        {
-          "text": "过渡",
-          "pinyin": "guò dù"
-        },
-        {
-          "text": "过于",
-          "pinyin": "guò yú"
-        }
-      ]
-    },
-    {
-      "text": "将",
-      "trad": "將",
-      "pinyin": "jiāng",
-      "meaning": "the future, what will be; ready, prepared; a general",
-      "emoji": "",
-      "words": [
-        {
-          "text": "将来",
-          "pinyin": "jiāng lái"
-        },
-        {
-          "text": "将军",
-          "pinyin": "jiāng jūn"
-        },
-        {
-          "text": "将要",
-          "pinyin": "jiāng yào"
-        },
-        {
-          "text": "将近",
-          "pinyin": "jiāng jìn"
-        },
-        {
-          "text": "将就",
-          "pinyin": "jiāng jiù"
+          "text": "新年",
+          "pinyin": "xīn nián"
         }
       ]
     },
@@ -5148,74 +3962,16 @@
           "pinyin": "xīng xīng"
         },
         {
-          "text": "星子",
-          "pinyin": "xīng zǐ"
+          "text": "明星",
+          "pinyin": "míng xīng"
         },
         {
-          "text": "星光",
-          "pinyin": "xīng guāng"
+          "text": "五星",
+          "pinyin": "wǔ xīng"
         },
         {
-          "text": "星系",
-          "pinyin": "xīng xì"
-        }
-      ]
-    },
-    {
-      "text": "礼",
-      "trad": "禮",
-      "pinyin": "lǐ",
-      "meaning": "courtesy, manners, social customs",
-      "emoji": "",
-      "words": [
-        {
-          "text": "礼物",
-          "pinyin": "lǐ wù"
-        },
-        {
-          "text": "礼貌",
-          "pinyin": "lǐ mào"
-        },
-        {
-          "text": "礼仪",
-          "pinyin": "lǐ yí"
-        },
-        {
-          "text": "礼品",
-          "pinyin": "lǐ pǐn"
-        },
-        {
-          "text": "礼堂",
-          "pinyin": "lǐ táng"
-        }
-      ]
-    },
-    {
-      "text": "拜",
-      "trad": "拜",
-      "pinyin": "bài",
-      "meaning": "to bow, to salute; to worship, to pay respects",
-      "emoji": "",
-      "words": [
-        {
-          "text": "拜年",
-          "pinyin": "bài nián"
-        },
-        {
-          "text": "拜访",
-          "pinyin": "bài fǎng"
-        },
-        {
-          "text": "拜会",
-          "pinyin": "bài huì"
-        },
-        {
-          "text": "拜托",
-          "pinyin": "bài tuō"
-        },
-        {
-          "text": "拜谒",
-          "pinyin": "bài yè"
+          "text": "恒星",
+          "pinyin": "héng xīng"
         }
       ]
     },
@@ -5227,8 +3983,8 @@
       "emoji": "",
       "words": [
         {
-          "text": "早已",
-          "pinyin": "zǎo yǐ"
+          "text": "迟早",
+          "pinyin": "chí zǎo"
         },
         {
           "text": "早晨",
@@ -5239,41 +3995,12 @@
           "pinyin": "zǎo jiù"
         },
         {
-          "text": "早日",
-          "pinyin": "zǎo rì"
+          "text": "清早",
+          "pinyin": "qīng zǎo"
         },
         {
           "text": "早上",
           "pinyin": "zǎo shàng"
-        }
-      ]
-    },
-    {
-      "text": "晨",
-      "trad": "晨",
-      "pinyin": "chén",
-      "meaning": "dawn, early morning",
-      "emoji": "",
-      "words": [
-        {
-          "text": "晨报",
-          "pinyin": "chén bào"
-        },
-        {
-          "text": "晨光",
-          "pinyin": "chén guāng"
-        },
-        {
-          "text": "晨练",
-          "pinyin": "chén liàn"
-        },
-        {
-          "text": "晨风",
-          "pinyin": "chén fēng"
-        },
-        {
-          "text": "晨雾",
-          "pinyin": "chén wù"
         }
       ]
     },
@@ -5289,49 +4016,20 @@
           "pinyin": "wǔ fàn"
         },
         {
-          "text": "午后",
-          "pinyin": "wǔ hòu"
+          "text": "下午",
+          "pinyin": "xià wǔ"
         },
         {
-          "text": "午夜",
-          "pinyin": "wǔ yè"
+          "text": "中午",
+          "pinyin": "zhōng wǔ"
         },
         {
-          "text": "午餐",
-          "pinyin": "wǔ cān"
+          "text": "上午",
+          "pinyin": "shàng wǔ"
         },
         {
-          "text": "午门",
-          "pinyin": "wǔ mén"
-        }
-      ]
-    },
-    {
-      "text": "傍",
-      "trad": "傍",
-      "pinyin": "bàng",
-      "meaning": "beside, close, nearby; to depend on",
-      "emoji": "",
-      "words": [
-        {
-          "text": "傍晚",
-          "pinyin": "bàng wǎn"
-        },
-        {
-          "text": "傍依",
-          "pinyin": "bàng yī"
-        },
-        {
-          "text": "傍午",
-          "pinyin": "bàng wǔ"
-        },
-        {
-          "text": "依傍",
-          "pinyin": "yī bàng"
-        },
-        {
-          "text": "依山傍水",
-          "pinyin": "yī shān bàng shuǐ"
+          "text": "端午",
+          "pinyin": "duān wǔ"
         }
       ]
     },
@@ -5347,78 +4045,20 @@
           "pinyin": "wǎn shàng"
         },
         {
-          "text": "晚会",
-          "pinyin": "wǎn huì"
-        },
-        {
-          "text": "晚饭",
-          "pinyin": "wǎn fàn"
-        },
-        {
-          "text": "晚年",
-          "pinyin": "wǎn nián"
-        },
-        {
-          "text": "晚报",
-          "pinyin": "wǎn bào"
-        }
-      ]
-    },
-    {
-      "text": "深",
-      "trad": "深",
-      "pinyin": "shēn",
-      "meaning": "deep, profound; depth",
-      "emoji": "",
-      "words": [
-        {
-          "text": "深入",
-          "pinyin": "shēn rù"
-        },
-        {
-          "text": "深刻",
-          "pinyin": "shēn kè"
-        },
-        {
-          "text": "深深",
-          "pinyin": "shēn shēn"
-        },
-        {
-          "text": "深化",
-          "pinyin": "shēn huà"
-        },
-        {
-          "text": "深处",
-          "pinyin": "shēn chù"
-        }
-      ]
-    },
-    {
-      "text": "夜",
-      "trad": "夜",
-      "pinyin": "yè",
-      "meaning": "night, dark; under cover of night",
-      "emoji": "",
-      "words": [
-        {
-          "text": "夜间",
-          "pinyin": "yè jiān"
-        },
-        {
-          "text": "夜里",
-          "pinyin": "yè lǐ"
-        },
-        {
           "text": "夜晚",
           "pinyin": "yè wǎn"
         },
         {
-          "text": "夜色",
-          "pinyin": "yè sè"
+          "text": "今晚",
+          "pinyin": "jīn wǎn"
         },
         {
-          "text": "夜空",
-          "pinyin": "yè kōng"
+          "text": "傍晚",
+          "pinyin": "bàng wǎn"
+        },
+        {
+          "text": "早晚",
+          "pinyin": "zǎo wǎn"
         }
       ]
     },
@@ -5434,20 +4074,20 @@
           "pinyin": "lǐ miàn"
         },
         {
-          "text": "里边",
-          "pinyin": "lǐ biān"
+          "text": "心里",
+          "pinyin": "xīn lǐ"
         },
         {
-          "text": "里头",
-          "pinyin": "lǐ tou"
+          "text": "哪里",
+          "pinyin": "nǎ lǐ"
         },
         {
-          "text": "里程",
-          "pinyin": "lǐ chéng"
+          "text": "公里",
+          "pinyin": "gōng lǐ"
         },
         {
-          "text": "里屋",
-          "pinyin": "lǐ wū"
+          "text": "这里",
+          "pinyin": "zhè lǐ"
         }
       ]
     },
@@ -5463,20 +4103,8 @@
           "pinyin": "péng yǒu"
         },
         {
-          "text": "朋党",
-          "pinyin": "péng dǎng"
-        },
-        {
-          "text": "朋辈",
-          "pinyin": "péng bèi"
-        },
-        {
           "text": "亲朋",
           "pinyin": "qīn péng"
-        },
-        {
-          "text": "宾朋",
-          "pinyin": "bīn péng"
         }
       ]
     },
@@ -5492,20 +4120,20 @@
           "pinyin": "yǒu hǎo"
         },
         {
-          "text": "友谊",
-          "pinyin": "yǒu yì"
+          "text": "朋友",
+          "pinyin": "péng yǒu"
         },
         {
-          "text": "友人",
-          "pinyin": "yǒu rén"
+          "text": "好友",
+          "pinyin": "hǎo yǒu"
         },
         {
-          "text": "友情",
-          "pinyin": "yǒu qíng"
+          "text": "交友",
+          "pinyin": "jiāo yǒu"
         },
         {
-          "text": "友爱",
-          "pinyin": "yǒu ài"
+          "text": "网友",
+          "pinyin": "wǎng yǒu"
         }
       ]
     },
@@ -5533,8 +4161,8 @@
           "pinyin": "lǎo pó"
         },
         {
-          "text": "老汉",
-          "pinyin": "lǎo hàn"
+          "text": "老家",
+          "pinyin": "lǎo jiā"
         }
       ]
     },
@@ -5546,24 +4174,24 @@
       "emoji": "",
       "words": [
         {
-          "text": "师傅",
-          "pinyin": "shī fu"
+          "text": "老师",
+          "pinyin": "lǎo shī"
         },
         {
-          "text": "师生",
-          "pinyin": "shī shēng"
+          "text": "教师",
+          "pinyin": "jiào shī"
         },
         {
-          "text": "师长",
-          "pinyin": "shī zhǎng"
+          "text": "大师",
+          "pinyin": "dà shī"
         },
         {
-          "text": "师资",
-          "pinyin": "shī zī"
+          "text": "医师",
+          "pinyin": "yī shī"
         },
         {
-          "text": "师范",
-          "pinyin": "shī fàn"
+          "text": "律师",
+          "pinyin": "lǜ shī"
         }
       ]
     },
@@ -5583,16 +4211,16 @@
           "pinyin": "shēng mìng"
         },
         {
-          "text": "生产",
-          "pinyin": "shēng chǎn"
+          "text": "学生",
+          "pinyin": "xué shēng"
         },
         {
-          "text": "生存",
-          "pinyin": "shēng cún"
+          "text": "出生",
+          "pinyin": "chū shēng"
         },
         {
-          "text": "生态",
-          "pinyin": "shēng tài"
+          "text": "一生",
+          "pinyin": "yī shēng"
         }
       ]
     },
@@ -5612,16 +4240,16 @@
           "pinyin": "xiào yuán"
         },
         {
-          "text": "校车",
-          "pinyin": "xiào chē"
+          "text": "学校",
+          "pinyin": "xué xiào"
         },
         {
-          "text": "校区",
-          "pinyin": "xiào qū"
+          "text": "母校",
+          "pinyin": "mǔ xiào"
         },
         {
-          "text": "校舍",
-          "pinyin": "xiào shè"
+          "text": "离校",
+          "pinyin": "lí xiào"
         }
       ]
     },
@@ -5637,20 +4265,20 @@
           "pinyin": "cháng qī"
         },
         {
-          "text": "长江",
-          "pinyin": "cháng jiāng"
+          "text": "很长",
+          "pinyin": "hěn cháng"
         },
         {
-          "text": "长远",
-          "pinyin": "cháng yuǎn"
+          "text": "长短",
+          "pinyin": "cháng duǎn"
         },
         {
-          "text": "长沙",
-          "pinyin": "cháng shā"
+          "text": "细长",
+          "pinyin": "xì cháng"
         },
         {
-          "text": "长城",
-          "pinyin": "cháng chéng"
+          "text": "延长",
+          "pinyin": "yán cháng"
         }
       ]
     },
@@ -5666,49 +4294,20 @@
           "pinyin": "jiào yù"
         },
         {
-          "text": "教授",
-          "pinyin": "jiào shòu"
+          "text": "请教",
+          "pinyin": "qǐng jiào"
         },
         {
           "text": "教师",
           "pinyin": "jiào shī"
         },
         {
-          "text": "教学",
-          "pinyin": "jiào xué"
+          "text": "宗教",
+          "pinyin": "zōng jiào"
         },
         {
           "text": "教训",
           "pinyin": "jiào xùn"
-        }
-      ]
-    },
-    {
-      "text": "授",
-      "trad": "授",
-      "pinyin": "shòu",
-      "meaning": "to award, to confer, to instruct, to teach",
-      "emoji": "",
-      "words": [
-        {
-          "text": "授予",
-          "pinyin": "shòu yǔ"
-        },
-        {
-          "text": "授权",
-          "pinyin": "shòu quán"
-        },
-        {
-          "text": "授课",
-          "pinyin": "shòu kè"
-        },
-        {
-          "text": "授意",
-          "pinyin": "shòu yì"
-        },
-        {
-          "text": "授粉",
-          "pinyin": "shòu fěn"
         }
       ]
     },
@@ -5728,45 +4327,16 @@
           "pinyin": "yī shēng"
         },
         {
-          "text": "医疗",
-          "pinyin": "yī liáo"
+          "text": "中医",
+          "pinyin": "zhōng yī"
         },
         {
-          "text": "医学",
-          "pinyin": "yī xué"
+          "text": "西医",
+          "pinyin": "xī yī"
         },
         {
-          "text": "医药",
-          "pinyin": "yī yào"
-        }
-      ]
-    },
-    {
-      "text": "护",
-      "trad": "護",
-      "pinyin": "hù",
-      "meaning": "to defend, to guard, to protect; shelter; endorse",
-      "emoji": "",
-      "words": [
-        {
-          "text": "护士",
-          "pinyin": "hù shì"
-        },
-        {
-          "text": "护理",
-          "pinyin": "hù lǐ"
-        },
-        {
-          "text": "护工",
-          "pinyin": "hù gōng"
-        },
-        {
-          "text": "护照",
-          "pinyin": "hù zhào"
-        },
-        {
-          "text": "护送",
-          "pinyin": "hù sòng"
+          "text": "就医",
+          "pinyin": "jiù yī"
         }
       ]
     }

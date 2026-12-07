@@ -374,9 +374,8 @@
         };
 
         // ================================================================
-        //  关卡档位切换（仅学拼音 / 学汉字 / 学单词：菜单单一入口，游戏内右下角切换）
+        //  关卡档位切换：所有多级主题共用「选择级数」；游戏内动态/静态 + 级数固定底栏。
         // ================================================================
-        const LEVEL_SWITCH_TOPICS = new Set(['zh-pinyin', 'zh-chars', 'en-words']);
         let _levelSwitchEl = null;
         let _levelToastTimer = null;
 
@@ -526,13 +525,9 @@
             }
             const trigger = document.createElement('button');
             trigger.type = 'button';
+            trigger.className = 'hud-pill level-trigger';
             trigger.title = '选择级数';
             trigger.setAttribute('aria-label', '选择级数');
-            trigger.style.cssText = [
-                'border:0','border-radius:999px','padding:7px 14px','font-size:0.95rem','font-weight:700',
-                'line-height:1.1','cursor:pointer','white-space:nowrap',
-                'background:linear-gradient(135deg,#FF9AA6,#FFB07E)','color:#fff'
-            ].join(';');
             trigger.appendChild(document.createTextNode('🎚️'));
             // 始终保留「级数」二字：矮屏隐藏当前档位时也不会只剩一个容易忽略的图标
             const textLabel = document.createElement('span');
@@ -700,10 +695,39 @@
         ];
         let _orderSwitchEl = null;
 
+        /** 按当前档位重开本关；随机级与普通级的还原规则所有切换共用。 */
+        function currentLevelForRestart(topic) {
+            const levels = config.LEVELS || [];
+            const currentLevelId = state.get('currentLevelId');
+            return (topic && (topic.random || /-lv0-random$/.test(currentLevelId || '')))
+                ? { random: true, levelId: currentLevelId, categoryId: topic.id }
+                : (levels.find(l => l.levelId === currentLevelId)
+                    || levels.find(l => l.categoryId === (topic && topic.id)) || null);
+        }
+
+        function restartCurrentLevel(topic) {
+            exports.enterTopic(topic, currentLevelForRestart(topic), !!state.get('fighterMode'));
+        }
+
         function isOrderTopic(topic) {
             const staticModes = App.get('staticModes');
             return !!(staticModes && typeof staticModes.isOrderedTopic === 'function'
                 && staticModes.isOrderedTopic(topic));
+        }
+
+        /** 动态/静态 / 呈现方式开关的共用可见性与类型判定。 */
+        function playStyleSwitchInfo(topic) {
+            const isOrder = isOrderTopic(topic);
+            let modeId = state.get('currentMode');
+            try {
+                if (topic && modes && typeof modes.resolveModeId === 'function') modeId = modes.resolveModeId(topic);
+            } catch (err) { console.warn('resolve mode for style switch failed', err); }
+            const isFind = modeId === 'find' || modeId === 'static-find';
+            return {
+                isOrder,
+                isFind,
+                visible: !!topic && !state.get('fighterMode') && (isOrder || isFind)
+            };
         }
 
         function currentOrderStyle() {
@@ -731,15 +755,7 @@
         function syncOrderSwitch() {
             const wrap = ensureOrderSwitch();
             const topic = state.get('currentTopic');
-            const isOrder = isOrderTopic(topic);
-            // 以实际模式为准：只有 find / static-find 支持动态↔静态点选；
-            // match、build、math 都有自己的规则，不能显示无效的 playStyle 开关。
-            let modeId = state.get('currentMode');
-            try {
-                if (topic && modes && typeof modes.resolveModeId === 'function') modeId = modes.resolveModeId(topic);
-            } catch (err) { console.warn('resolve mode for style switch failed', err); }
-            const isFind = modeId === 'find' || modeId === 'static-find';
-            const visible = !!topic && !state.get('fighterMode') && (isOrder || isFind);
+            const { isOrder, visible } = playStyleSwitchInfo(topic);
             if (!visible) {
                 wrap.style.display = 'none';
                 closeStylePicker();
@@ -758,15 +774,8 @@
                 try {
                     state.savePref(isOrder ? 'orderedStyle' : 'playStyle', opt.id);
                 } catch (err) { console.error(err); return; }
-                // 换呈现方式按新内核重开本局，避免两套渲染同时存在
-                const levels = config.LEVELS || [];
-                const currentLevelId = state.get('currentLevelId');
-                // 「随机」等级不在 config.LEVELS 里，需原样保留，避免回退到第 1 级
-                const level = (topic.random || /-lv0-random$/.test(currentLevelId || ''))
-                    ? { random: true, levelId: currentLevelId, categoryId: topic.id }
-                    : (levels.find(l => l.levelId === currentLevelId)
-                        || levels.find(l => l.categoryId === topic.id) || null);
-                exports.enterTopic(topic, level, !!state.get('fighterMode'));
+                // 换呈现方式按新内核重开本局，避免两套渲染同时存在；档位还原规则共用。
+                restartCurrentLevel(topic);
                 showLevelToast(`已切换为${opt.name}，重新开始本关`);
                 closeStylePicker();
             };
@@ -825,13 +834,7 @@
         function syncModeBar() {
             const topic = state.get('currentTopic');
             const bar = utils.$('mode-speed-bar');
-            const isOrder = isOrderTopic(topic);
-            let modeId = state.get('currentMode');
-            try {
-                if (topic && modes && typeof modes.resolveModeId === 'function') modeId = modes.resolveModeId(topic);
-            } catch (err) { console.warn('resolve mode for mode bar failed', err); }
-            const isFind = modeId === 'find' || modeId === 'static-find';
-            const visible = !!topic && !state.get('fighterMode') && (isOrder || isFind);
+            const { visible } = playStyleSwitchInfo(topic);
             if (bar) bar.style.display = visible ? 'flex' : 'none';
             const current = currentModeChoice(topic);
             utils.qsa('#mode-speed-bar .btn').forEach(btn => {
@@ -860,13 +863,7 @@
             state.savePref('playStyle', next);
             syncModeBar();
             if (!topic || !state.get('gameActive')) return;
-            const levels = config.LEVELS || [];
-            const currentLevelId = state.get('currentLevelId');
-            const level = (topic.random || /-lv0-random$/.test(currentLevelId || ''))
-                ? { random: true, levelId: currentLevelId, categoryId: topic.id }
-                : (levels.find(l => l.levelId === currentLevelId)
-                    || levels.find(l => l.categoryId === topic.id) || null);
-            exports.enterTopic(topic, level, !!state.get('fighterMode'));
+            restartCurrentLevel(topic);
         };
 
         // ================================================================
@@ -2152,7 +2149,7 @@
             if (el) el.addEventListener('click', fn);
         }
 
-        /** 暂停界面的 slider 绑定 — 取值/档位文案/持久化键全部复用 state 的统一实现 */
+        /** 暂停界面 slider 绑定 — 共用 state/ui 的滑块实现。 */
         function bindPauseSliders() {
             const pairs = [
                 ['pause-count-slider', 'itemCount', 'pause-count-value'],
@@ -2161,20 +2158,7 @@
                 ['pause-emoji-slider', 'emojiScaleValue', 'pause-emoji-value']
             ];
             pairs.forEach(([id, key, labelId]) => {
-                const slider = document.getElementById(id);
-                if (!slider) return;
-                slider.addEventListener('input', e => {
-                    const v = parseInt(e.target.value, 10);
-                    try {
-                        state.savePref(key, v);
-                    } catch (err) {
-                        console.error(err);
-                        return;
-                    }
-                    state.applyScales();
-                    const labelEl = utils.$(labelId);
-                    if (labelEl) labelEl.textContent = state.getSettingLabel(key, v);
-                });
+                ui.bindSettingSlider(document.getElementById(id), key, labelId, true, true);
             });
             ui.openGameSettings();
         }

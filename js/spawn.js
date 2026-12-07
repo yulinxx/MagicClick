@@ -173,39 +173,22 @@
                 : Infinity;
 
             if (lanes <= 1) {
-                _laneCursor = 0;
                 return minY + Math.random() * range;
             }
 
-            // 轮转 + 间距最大化：确定性错开，不重复随机命中同一车道
-            const start = _laneCursor % lanes;
-            _laneCursor = (start + 1) % lanes;
-            let best = positions[start];
+            // 安全阈值：与最近出生点/屏上泡泡至少错开 0.6 条车道，保证不重叠
+            const minGap = info.laneStepPct * 0.6;
+            const safe = positions.filter(y => gapOf(y) >= minGap);
+            if (safe.length) {
+                // 安全车道里随机抽一个（不再按游标轮转），打破"从上到下依次出现"的规律感
+                return safe[Math.floor(Math.random() * safe.length)];
+            }
+            // 窄轨道没有安全车道：退化为选间距最大的那条兜底，避免叠在已有泡泡上
+            let best = positions[0];
             let bestGap = -Infinity;
-            for (let tries = 0; tries < lanes * 2 + 1; tries++) {
-                const i = (start + tries) % lanes;
-                const y = positions[i];
+            for (const y of positions) {
                 const gap = gapOf(y);
                 if (gap > bestGap) { bestGap = gap; best = y; }
-                if (gap >= info.laneStepPct) break;
-            }
-            // 相邻两次出生不落在同一车道；竖屏看 X，横屏看 Y
-            if (refs.length && range > 0) {
-                const lastRef = _lastSpawnY.length ? _lastSpawnY[_lastSpawnY.length - 1] : refs[refs.length - 1];
-                const lastLane = Math.max(0, Math.min(lanes - 1,
-                    Math.round((lastRef - minY) / range * lanes - 0.5)));
-                let altBest = null;
-                let altGap = -Infinity;
-                for (let k = 0; k < lanes; k++) {
-                    const i = (start + k) % lanes;
-                    if (i === lastLane) continue;
-                    const y = positions[i];
-                    const gap = gapOf(y);
-                    if (gap > altGap + 1e-9 || (Math.abs(gap - altGap) < 1e-9 && i === start)) {
-                        altGap = gap; altBest = y;
-                    }
-                }
-                if (altBest !== null) best = altBest;
             }
             return best;
         }
@@ -224,25 +207,33 @@
                 return Array.from({ length: n }, () => minY + Math.random() * info.range);
             }
             const refs = laneRefs(vertical).slice();
+            // 与最近点至少错开 0.6 条车道才算安全；同一批在安全车道里随机挑互不相同的，
+            // 不再按游标顺序发放，避免一整批泡泡从上到下规律排开。
+            const minGap = info.laneStepPct * 0.6;
             const chosen = [];
-            const start = _laneCursor % lanes;
             for (let pick = 0; pick < n; pick++) {
-                let best = null;
-                let bestGap = -Infinity;
-                for (let k = 0; k < lanes; k++) {
-                    const i = (start + pick + k) % lanes;
-                    const y = positions[i];
-                    if (chosen.some(c => Math.abs(c - y) < 1e-9)) continue;
-                    let gap = Infinity;
-                    for (const ref of refs) gap = Math.min(gap, Math.abs(ref - y));
-                    for (const ref of chosen) gap = Math.min(gap, Math.abs(ref - y));
-                    if (gap > bestGap + 1e-9) { bestGap = gap; best = y; }
+                const safe = positions.filter(y =>
+                    !chosen.some(c => Math.abs(c - y) < 1e-9)
+                    && refs.every(ref => Math.abs(ref - y) >= minGap)
+                    && chosen.every(c => Math.abs(c - y) >= minGap));
+                let y;
+                if (safe.length) {
+                    y = safe[Math.floor(Math.random() * safe.length)];
+                } else {
+                    // 放不下时退化为选间距最大的可用车道
+                    let best = null, bestGap = -Infinity;
+                    for (const cand of positions) {
+                        if (chosen.some(c => Math.abs(c - cand) < 1e-9)) continue;
+                        let gap = Infinity;
+                        for (const ref of refs) gap = Math.min(gap, Math.abs(ref - cand));
+                        for (const c of chosen) gap = Math.min(gap, Math.abs(c - cand));
+                        if (gap > bestGap + 1e-9) { bestGap = gap; best = cand; }
+                    }
+                    y = best == null ? positions[pick % lanes] : best;
                 }
-                const y = best == null ? positions[(start + pick) % lanes] : best;
                 chosen.push(y);
                 refs.push(y);
             }
-            _laneCursor = (start + n) % lanes;
             return chosen;
         }
 
@@ -559,13 +550,20 @@
                 const skin = currentSkin();
                 const item = modes.pickSpawnItem();
                 if (!item) return;
-                // 同屏同文本严格去重：按稳定显示形态比较（不用 emoji / 索引），
-                // 屏上同一词最多一份；目标已在场时也由各模式优先补干扰词。
                 const displayText = modes.getDisplayText(item);
-                const duplicated = (state.all().flyingElements || []).some(el =>
-                    el && el.isConnected && !el.classList.contains('already-clicked')
-                    && el.dataset.itemText === displayText
-                );
+                // 同屏同文本严格去重：按稳定显示形态比较（不用 emoji / 索引），
+                // 屏上同一词最多一份。只统计仍在视口里的元素：已经飞出屏幕、只是还没到
+                // animationend 被移除的旧泡泡不能再挡住正确答案补发（否则正确词消失后
+                // 要等它飞完整段动画才可能重新出现，孩子会长时间无词可点）。
+                const duplicated = (state.all().flyingElements || []).some(el => {
+                    if (!el || !el.isConnected || el.classList.contains('already-clicked')) return false;
+                    if (el.dataset.itemText !== displayText) return false;
+                    const label = el.querySelector('.flying-label');
+                    const r = (label || el).getBoundingClientRect();
+                    return r.width > 0 && r.height > 0
+                        && r.right > 0 && r.bottom > 0
+                        && r.left < window.innerWidth && r.top < window.innerHeight;
+                });
                 if (duplicated) return;
 
                 // ===== 轨道位置（避免重叠 + 保证整个飞行物可见）=====

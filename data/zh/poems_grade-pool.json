@@ -121,25 +121,6 @@
       ]
     },
     {
-      "title": "江雪",
-      "author": "柳宗元",
-      "emoji": "❄️",
-      "text": "千山鸟飞绝。万径人踪灭。孤舟蓑笠翁。独钓寒江雪。",
-      "trad": "千山鳥飛絕。萬徑人蹤滅。孤舟蓑笠翁。獨釣寒江雪。",
-      "lines": [
-        "千山鸟飞绝",
-        "万径人踪灭",
-        "孤舟蓑笠翁",
-        "独钓寒江雪"
-      ],
-      "pinyins": [
-        "qiān shān niǎo fēi jué",
-        "wàn jìng rén zōng miè",
-        "gū zhōu suō lì wēng",
-        "dú diào hán jiāng xuě"
-      ]
-    },
-    {
       "title": "画",
       "author": "王维",
       "emoji": "🖼️",
@@ -175,6 +156,139 @@
         "néng kāi èr yuè huā",
         "guò jiāng qiān chǐ làng",
         "rù zhú wàn gān xié"
+      ]
+    },
+    {
+      "title": "望庐山瀑布",
+      "author": "李白",
+      "emoji": "🌊",
+      "text": "日照香炉生紫烟。遥看瀑布挂前川。飞流直下三千尺。疑是银河落九天。",
+      "trad": "日照香爐生紫煙。遙看瀑布掛前川。飛流直下三千尺。疑是銀河落九天。",
+      "lines": [
+        "日照香炉生紫烟",
+        "遥看瀑布挂前川",
+        "飞流直下三千尺",
+        "疑是银河落九天"
+      ],
+      "pinyins": [
+        "rì zhào xiāng lú shēng zǐ yān",
+        "yáo kàn pù bù guà qián chuān",
+        "fēi liú zhí xià sān qiān chǐ",
+        "yí shì yín hé luò jiǔ tiān"
+      ]
+    },
+    {
+      "title": "望天门山",
+      "author": "李白",
+      "emoji": "🏞️",
+      "text": "天门中断楚江开。碧水东流至此回。两岸青山相对出。孤帆一片日边来。",
+      "trad": "天門中斷楚江開。碧水東流至此回。兩岸青山相對出。孤帆一片日邊來。",
+      "lines": [
+        "天门中断楚江开",
+        "碧水东流至此回",
+        "两岸青山相对出",
+        "孤帆一片日边来"
+      ],
+      "pinyins": [
+        "tiān mén zhōng duàn chǔ jiāng kāi",
+        "bì shuǐ dōng liú zhì cǐ huí",
+        "liǎng àn qīng shān xiāng duì chū",
+        "gū fān yī piàn rì biān lái"
+      ]
+    },
+    {
+      "title": "赠汪伦",
+      "author": "李白",
+      "emoji": "⛵",
+      "text": "李白乘舟将欲行。忽闻岸上踏歌声。桃花潭水深千尺。不及汪伦送我情。",
+      "trad": "李白乘舟將欲行。忽聞岸上踏歌聲。桃花潭水深千尺。不及汪倫送我情。",
+      "lines": [
+        "李白乘舟将欲行",
+        "忽闻岸上踏歌声",
+        "桃花潭水深千尺",
+        "不及汪伦送我情"
+      ],
+      "pinyins": [
+        "lǐ bái chéng zhōu jiāng yù xíng",
+        "hū wén àn shàng tà gē shēng",
+        "táo huā tán shuǐ shēn qiān chǐ",
+        "bù jí wāng lún sòng wǒ qíng"
+      ]
+    },
+    {
+      "title": "早发白帝城",
+      "author": "李白",
+      "emoji": "🚤",
+      "text": "朝辞白帝彩云间。千里江陵一日还。两岸猿声啼不住。轻舟已过万重山。",
+      "trad": "朝辭白帝彩雲間。千里江陵一日還。兩岸猿聲啼不住。輕舟已過萬重山。",
+      "lines": [
+        "朝辞白帝彩云间",
+        "千里江陵一日还",
+        "两岸猿声啼不住",
+        "轻舟已过万重山"
+      ],
+      "pinyins": [
+        "zhāo cí bái dì cǎi yún jiān",
+        "qiān lǐ jiāng líng yī rì huán",
+        "liǎng àn yuán shēng tí bù zhù",
+        "qīng zhōu yǐ guò wàn chóng shān"
+      ]
+    },
+    {
+      "title": "枫桥夜泊",
+      "author": "张继",
+      "emoji": "🌙",
+      "text": "月落乌啼霜满天。江枫渔火对愁眠。姑苏城外寒山寺。夜半钟声到客船。",
+      "trad": "月落烏啼霜滿天。江楓漁火對愁眠。姑蘇城外寒山寺。夜半鐘聲到客船。",
+      "lines": [
+        "月落乌啼霜满天",
+        "江枫渔火对愁眠",
+        "姑苏城外寒山寺",
+        "夜半钟声到客船"
+      ],
+      "pinyins": [
+        "yuè luò wū tí shuāng mǎn tiān",
+        "jiāng fēng yú huǒ duì chóu mián",
+        "gū sū chéng wài hán shān sì",
+        "yè bàn zhōng shēng dào kè chuán"
+      ]
+    },
+    {
+      "title": "回乡偶书",
+      "author": "贺知章",
+      "emoji": "🏘️",
+      "text": "少小离家老大回。乡音无改鬓毛衰。儿童相见不相识。笑问客从何处来。",
+      "trad": "少小離家老大回。鄉音無改鬢毛衰。兒童相見不相識。笑問客從何處來。",
+      "lines": [
+        "少小离家老大回",
+        "乡音无改鬓毛衰",
+        "儿童相见不相识",
+        "笑问客从何处来"
+      ],
+      "pinyins": [
+        "shào xiǎo lí jiā lǎo dà huí",
+        "xiāng yīn wú gǎi bìn máo shuāi",
+        "ér tóng xiāng jiàn bù xiāng shí",
+        "xiào wèn kè cóng hé chù lái"
+      ]
+    },
+    {
+      "title": "江雪",
+      "author": "柳宗元",
+      "emoji": "❄️",
+      "text": "千山鸟飞绝。万径人踪灭。孤舟蓑笠翁。独钓寒江雪。",
+      "trad": "千山鳥飛絕。萬徑人蹤滅。孤舟蓑笠翁。獨釣寒江雪。",
+      "lines": [
+        "千山鸟飞绝",
+        "万径人踪灭",
+        "孤舟蓑笠翁",
+        "独钓寒江雪"
+      ],
+      "pinyins": [
+        "qiān shān niǎo fēi jué",
+        "wàn jìng rén zōng miè",
+        "gū zhōu suō lì wēng",
+        "dú diào hán jiāng xuě"
       ]
     },
     {
@@ -232,120 +346,6 @@
         "fú dī yáng liǔ zuì chūn yān",
         "ér tóng sàn xué guī lái zǎo",
         "máng chèn dōng fēng fàng zhǐ yuān"
-      ]
-    },
-    {
-      "title": "赠汪伦",
-      "author": "李白",
-      "emoji": "⛵",
-      "text": "李白乘舟将欲行。忽闻岸上踏歌声。桃花潭水深千尺。不及汪伦送我情。",
-      "trad": "李白乘舟將欲行。忽聞岸上踏歌聲。桃花潭水深千尺。不及汪倫送我情。",
-      "lines": [
-        "李白乘舟将欲行",
-        "忽闻岸上踏歌声",
-        "桃花潭水深千尺",
-        "不及汪伦送我情"
-      ],
-      "pinyins": [
-        "lǐ bái chéng zhōu jiāng yù xíng",
-        "hū wén àn shàng tà gē shēng",
-        "táo huā tán shuǐ shēn qiān chǐ",
-        "bù jí wāng lún sòng wǒ qíng"
-      ]
-    },
-    {
-      "title": "望庐山瀑布",
-      "author": "李白",
-      "emoji": "🌊",
-      "text": "日照香炉生紫烟。遥看瀑布挂前川。飞流直下三千尺。疑是银河落九天。",
-      "trad": "日照香爐生紫煙。遙看瀑布掛前川。飛流直下三千尺。疑是銀河落九天。",
-      "lines": [
-        "日照香炉生紫烟",
-        "遥看瀑布挂前川",
-        "飞流直下三千尺",
-        "疑是银河落九天"
-      ],
-      "pinyins": [
-        "rì zhào xiāng lú shēng zǐ yān",
-        "yáo kàn pù bù guà qián chuān",
-        "fēi liú zhí xià sān qiān chǐ",
-        "yí shì yín hé luò jiǔ tiān"
-      ]
-    },
-    {
-      "title": "早发白帝城",
-      "author": "李白",
-      "emoji": "🚤",
-      "text": "朝辞白帝彩云间。千里江陵一日还。两岸猿声啼不住。轻舟已过万重山。",
-      "trad": "朝辭白帝彩雲間。千里江陵一日還。兩岸猿聲啼不住。輕舟已過萬重山。",
-      "lines": [
-        "朝辞白帝彩云间",
-        "千里江陵一日还",
-        "两岸猿声啼不住",
-        "轻舟已过万重山"
-      ],
-      "pinyins": [
-        "zhāo cí bái dì cǎi yún jiān",
-        "qiān lǐ jiāng líng yī rì huán",
-        "liǎng àn yuán shēng tí bù zhù",
-        "qīng zhōu yǐ guò wàn chóng shān"
-      ]
-    },
-    {
-      "title": "回乡偶书",
-      "author": "贺知章",
-      "emoji": "🏘️",
-      "text": "少小离家老大回。乡音无改鬓毛衰。儿童相见不相识。笑问客从何处来。",
-      "trad": "少小離家老大回。鄉音無改鬢毛衰。兒童相見不相識。笑問客從何處來。",
-      "lines": [
-        "少小离家老大回",
-        "乡音无改鬓毛衰",
-        "儿童相见不相识",
-        "笑问客从何处来"
-      ],
-      "pinyins": [
-        "shào xiǎo lí jiā lǎo dà huí",
-        "xiāng yīn wú gǎi bìn máo shuāi",
-        "ér tóng xiāng jiàn bù xiāng shí",
-        "xiào wèn kè cóng hé chù lái"
-      ]
-    },
-    {
-      "title": "望天门山",
-      "author": "李白",
-      "emoji": "🏞️",
-      "text": "天门中断楚江开。碧水东流至此回。两岸青山相对出。孤帆一片日边来。",
-      "trad": "天門中斷楚江開。碧水東流至此回。兩岸青山相對出。孤帆一片日邊來。",
-      "lines": [
-        "天门中断楚江开",
-        "碧水东流至此回",
-        "两岸青山相对出",
-        "孤帆一片日边来"
-      ],
-      "pinyins": [
-        "tiān mén zhōng duàn chǔ jiāng kāi",
-        "bì shuǐ dōng liú zhì cǐ huí",
-        "liǎng àn qīng shān xiāng duì chū",
-        "gū fān yī piàn rì biān lái"
-      ]
-    },
-    {
-      "title": "枫桥夜泊",
-      "author": "张继",
-      "emoji": "🌙",
-      "text": "月落乌啼霜满天。江枫渔火对愁眠。姑苏城外寒山寺。夜半钟声到客船。",
-      "trad": "月落烏啼霜滿天。江楓漁火對愁眠。姑蘇城外寒山寺。夜半鐘聲到客船。",
-      "lines": [
-        "月落乌啼霜满天",
-        "江枫渔火对愁眠",
-        "姑苏城外寒山寺",
-        "夜半钟声到客船"
-      ],
-      "pinyins": [
-        "yuè luò wū tí shuāng mǎn tiān",
-        "jiāng fēng yú huǒ duì chóu mián",
-        "gū sū chéng wài hán shān sì",
-        "yè bàn zhōng shēng dào kè chuán"
       ]
     }
   ]

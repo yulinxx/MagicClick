@@ -217,6 +217,20 @@
 
         const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
+        /* 中文默认音色校准：
+           - 儿童友好但不夸张的音高，避免 pitch >1 造成“生硬/变声”；
+           - 两遍朗读第一遍/第二遍保持同一语速，不再“先慢后快”；
+           - 所有中文入口（找一找 / 拼句 / 拼音 / 关联词）共用同一基准。 */
+        const CHINESE_SPEECH_RATE = 0.92;
+        const CHINESE_SPEECH_PITCH = 1.0;
+
+        function chineseCalmDefaults(lang, o, profile) {
+            return langPrefixOf(lang) === 'zh'
+                && o.rate == null
+                && o.pitch == null
+                && (!profile || !profile.id || profile.id === 'teacher_female');
+        }
+
         function mkUtterance(text, lang, voice, rate, pitch) {
             const u = new SpeechSynthesisUtterance(text);
             u.lang = (voice && voice.lang) || lang;
@@ -229,7 +243,8 @@
 
         /**
          * 统一朗读入口。
-         * - twice=true：自然语速读一遍，停顿后再稍慢重复（替代旧版 1.25x + 0.6x 的机械感）
+         * - twice=true：自然语速读一遍，停顿后再稍慢重复（替代旧版 1.25x + 0.6x 的机械感）；
+         *   中文默认音色下两遍保持同速，避免“先慢后快”。
          * - voiceName：显式指定音色（试听用）；不传则用当前语言保存的音色
          */
         /**
@@ -341,11 +356,34 @@
             return '';
         }
 
+        /* 部分拼音音节（ai / ang / zhi / ying …）暂没有单独录音。
+           兜底时不要把裸拉丁拼音交给中文 TTS 按英文字母读；
+           选一个拼音一致的中文同音字，让中文语音稳定地发出这个音节。
+           已有 `assets/audio/zh-pinyin/*.m4a` 的音节仍优先用本地拼音录音。 */
+        const PINYIN_SPEECH_FALLBACK = {
+            a: '啊', o: '哦', e: '鹅', i: '衣', u: '乌', 'ü': '鱼',
+            ai: '爱', ei: '誒', ui: '微', ao: '傲', ou: '偶', iu: '优',
+            ie: '叶', 'üe': '月', er: '耳', an: '安', en: '恩', in: '因',
+            un: '温', 'ün': '云', ang: '昂', eng: '鞥', ing: '英', ong: '翁',
+            zhi: '纸', chi: '吃', shi: '狮', ri: '日', zi: '字', ci: '刺', si: '丝',
+            yi: '衣', wu: '乌', yu: '鱼', ye: '叶', yue: '月', yuan: '圆',
+            yin: '音', yun: '云', ying: '英',
+            b: '波', p: '坡', m: '摸', f: '佛', d: '德', t: '特', n: '呢', l: '乐',
+            g: '哥', k: '可', h: '喝', j: '鸡', q: '气', x: '西',
+            zh: '之', ch: '吃', sh: '诗', r: '日', z: '字', c: '次', s: '丝'
+        };
+
+        function pinyinSpeechFallback(text) {
+            const key = String(text == null ? '' : text).trim().toLowerCase();
+            return PINYIN_SPEECH_FALLBACK[key] || key;
+        }
+
         function speakSystemText(text, lang, o, speechText) {
             if (!window.speechSynthesis || !text) return false;
             const voices = getVoiceList();
             const profile = profileForVoice();
             const isAlphabet = o.kind === 'alphabet';
+            const chineseCalm = chineseCalmDefaults(lang, o, profile);
             const voice = pickVoice(lang, o.voiceName != null ? o.voiceName : selectedVoiceName(lang));
             // 列表已就绪但没有中文音色：明确降级为不出声，不拿英文音色硬读
             if (!voice && voices.length > 0 && langPrefixOf(lang) === 'zh') return false;
@@ -355,13 +393,15 @@
             const gen = _speechGeneration;
             // 字母名短、易混：比普通词语更慢、更清晰，第二遍再略慢。
             // 普通英文词也限制过快语速，避免儿童听到连读含糊的一整串。
-            const requestedRate = o.rate != null ? Number(o.rate) : (isAlphabet ? 0.72 : profile.rate);
+            const requestedRate = o.rate != null ? Number(o.rate)
+                : (chineseCalm ? CHINESE_SPEECH_RATE : (isAlphabet ? 0.72 : profile.rate));
             const rate = langPrefixOf(lang) === 'en' && !isAlphabet
                 ? clamp(Math.min(requestedRate, 0.86), 0.6, 1)
                 : requestedRate;
-            const pitch = o.pitch != null ? o.pitch : (isAlphabet ? 1 : profile.pitch);
+            const pitch = o.pitch != null ? o.pitch
+                : (chineseCalm ? CHINESE_SPEECH_PITCH : (isAlphabet ? 1 : profile.pitch));
             const gap = o.gap == null ? (isAlphabet ? 480 : 380) : o.gap;
-            const firstRateMul = isAlphabet ? 0.78 : 0.82;   // 第一遍慢
+            const firstRateMul = chineseCalm ? 1 : (isAlphabet ? 0.78 : 0.82);   // 第一遍慢；中文默认保持同速
 
             const prefix = langPrefixOf(lang);
             const fallbackVoice = (prefix && voice)
@@ -402,7 +442,8 @@
             if (o.twice === false) {
                 speakOne(1, 80, done);
             } else {
-                // **第一遍慢 → 停顿 → 第二遍正常语速**（原生 TTS 也按此顺序，不是反过来）
+                // **读一遍 → 停顿 → 读第二遍**：中文默认 `firstRateMul=1` 保持同速；
+                // 其它音色/语言仍为第一遍慢 → 第二遍正常语速。
                 speakOne(firstRateMul, 80, () => speakOne(1, gap, done));
             }
             return true;
@@ -411,10 +452,14 @@
         function speakRecordedFile(text, lang, o, speechText, file, gen, kind) {
             const seq = ++_wordAudioSeq;
             const gap = o.gap == null ? (kind === 'sentence' ? 420 : 300) : o.gap;
-            const rate = clamp(Number(o.rate) || 0.94, 0.75, 1.15);
+            const profile = profileForVoice();
+            const chineseCalm = chineseCalmDefaults(lang, o, profile);
+            const rawRate = o.rate != null ? Number(o.rate) : null;
+            const rate = clamp(rawRate || (chineseCalm ? CHINESE_SPEECH_RATE : 0.94), 0.75, 1.15);
             let copies = o.twice === false ? 1 : 2;
-            // **第一遍慢，第二遍正常语速**：第一次 `rate*FIRST_SLOW`，第二次 `rate`
-            const FIRST_SLOW = 0.8;
+            // **两遍朗读**：第一次 `rate*FIRST_SLOW`，第二次 `rate`。
+            // 中文默认不切换“慢→快”，保持两遍同速；其它音色/语言沿用原慢重听。
+            const FIRST_SLOW = chineseCalm ? 1 : 0.8;
             const firstPass = { value: true };
             let fallbackStarted = false;
 
@@ -426,7 +471,14 @@
                     try { _wordAudio.pause(); } catch (e) {}
                     _wordAudio = null;
                 }
-                speakSystemText(text, lang, { ...o, kind, rate: kind === 'sentence' ? 0.82 : 0.84 }, speechText);
+                const spokenSpeech = kind === 'pinyin' ? pinyinSpeechFallback(speechText) : speechText;
+                const fallbackOpts = { ...o, kind };
+                if (!(langPrefixOf(lang) === 'zh' && chineseCalm)) {
+                    fallbackOpts.rate = kind === 'sentence' ? 0.82 : 0.84;
+                }
+                // 中文默认音色不显式覆盖 rate/pitch，让 speakSystemText 用共享 0.92 / 1.0；
+                // 其它音色/语言保留原兜底语速。
+                speakSystemText(text, lang, fallbackOpts, spokenSpeech);
             };
 
             const playOne = () => {
@@ -504,7 +556,10 @@
                     if (gen !== _speechGeneration) return false;
                     const file = localAudioFile(speechText, lang, recordedKind);
                     if (file) return speakRecordedFile(text, lang, o, speechText, file, gen, recordedKind);
-                    return speakSystemText(fallbackText, lang, o, fallbackSpeech);
+                    // `fallbackSpeech` 是裸拼音；没有本地录音时不把裸拉丁字母交给中文 TTS。
+                    const spokenFallback = recordedKind === 'pinyin'
+                        ? pinyinSpeechFallback(fallbackSpeech) : fallbackSpeech;
+                    return speakSystemText(fallbackText, lang, o, spokenFallback);
                 };
                 const manifestReady = recordedKind === 'sentence' ? _sentenceManifest
                     : recordedKind === 'word' ? _wordManifest
@@ -513,7 +568,10 @@
                 if (manifestReady) return startManifest();
                 const loadManifest = recordedKind === 'alphabet' ? loadAlphabetManifest : loadAudioManifest;
                 loadManifest(recordedKind).then(() => startManifest()).catch(() => {
-                    if (gen === _speechGeneration) speakSystemText(fallbackText, lang, o, fallbackSpeech);
+                    if (gen !== _speechGeneration) return;
+                    const spokenFallback = recordedKind === 'pinyin'
+                        ? pinyinSpeechFallback(fallbackSpeech) : fallbackSpeech;
+                    speakSystemText(fallbackText, lang, o, spokenFallback);
                 });
                 // 清单加载期间先返回 true；失败会自动回退 TTS，不会卡住出题流程。
                 return true;
@@ -523,8 +581,8 @@
 
         function speakTwice(text, lang, opts) {
             const o = opts || {};
-            // **读两遍：第一遍慢，第二遍正常语速**（单词 / 字母 / 拼音 / 词语等）。
-            // 学字母也读两遍（只报字母本身，不读辅助/例词）；第一遍慢一点让低龄孩子听清。
+            // **读两遍**：中文默认音色同速；其它音色/语言第一遍慢，第二遍正常语速。
+            // 学字母也读两遍（只报字母本身，不读辅助/例词）。
             return speakText(text, lang, { ...o, twice: true });
         }
         function speak(text, lang, opts) {
