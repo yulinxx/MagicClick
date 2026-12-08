@@ -21,6 +21,8 @@
         // 错开发射队列：开局铺底 / 成批补发都通过这里逐个投放，
         // 保证同一时刻最多只有一个泡泡出生，避免多个大字卡叠在一起互相遮挡。
         let _staggerTimers = [];
+        // 出生队列里暂时停在屏幕外的卡片：到点才显示，避免 e2e/可见性检查把排队卡片当作越界
+        let _revealTimers = [];
         // 队列中尚未出生的泡泡数（含立即发射的那一个）。持续生成的 tick 据此让路，
         // 保证错开队列执行期间不会被持续 tick 插进来叠出泡泡。
         let _emitPending = 0;
@@ -124,10 +126,26 @@
             return { minY, maxY, span };
         }
 
-        // 最近生成的卡片实测高度：估算值往往偏大，会把可用轨道算得比实际更窄。
+        // 最近生成的卡片实测高度/宽度：估算值往往偏大，会把可用轨道算得比实际更窄。
         let _measuredVisualH = 0;
+        let _measuredVisualW = 0;
+
         function laneVisualH(estimate) {
             return _measuredVisualH > 0 ? Math.min(estimate, Math.max(48, _measuredVisualH)) : estimate;
+        }
+
+        /**
+         * 车道间距要按「垂直于飞行方向」的卡片尺寸算：
+         * 竖屏左右分列 → 用卡片宽度；横屏上下分轨 → 用卡片高度。
+         * 之前竖屏误用高度，列距远小于词卡宽度，必然横向重叠。
+         */
+        function laneCardSize(visualH, vertical) {
+            if (vertical) {
+                return _measuredVisualW > 0
+                    ? Math.max(64, _measuredVisualW)
+                    : Math.max(110, visualH * 2.6);
+            }
+            return Math.max(40, visualH);
         }
 
         /**
@@ -150,17 +168,19 @@
         function lanePositions(minY, maxY, visualH, vertical) {
             const sr = stageRect();
             const spanPx = Math.max(1, vertical ? sr.width : sr.height);
-            // 数学答案卡是矮数字牌，不能沿用大字卡的 0.86 倍行距：
+            // 数学答案卡是矮数字牌，不能沿用大字卡的间距：
             // 横屏可用高度有限时会把轨道算成 1 条，四个答案从同一位置叠着出来。
             const isMath = state.get('currentMode') === 'math';
-            const lanePx = isMath ? Math.max(42, visualH * 0.55) : Math.max(48, visualH * 0.86);
+            const size = laneCardSize(visualH, vertical);
+            const lanePx = isMath ? Math.max(34, size * 0.55) : Math.max(38, size * 0.8);
             const range = Math.max(0, maxY - minY);
-            const lanes = Math.max(1, Math.min(12, Math.floor(range / 100 * spanPx / lanePx)));
+            // 实物放不下时至少虚拟分 3 条，配合出生队列把同批泡泡在入场方向上错开。
+            const lanes = Math.max(3, Math.min(12, Math.floor(range / 100 * spanPx / lanePx)));
             const out = [];
             for (let i = 0; i < lanes; i++) {
                 out.push(minY + range * ((i + 0.5) / lanes));
             }
-            return { positions: out, range, lanes, laneStepPct: lanePx / spanPx * 100 };
+            return { positions: out, range, lanes, laneStepPct: range / lanes };
         }
 
         function pickLaneY(minY, maxY, visualH, vertical) {
@@ -178,7 +198,7 @@
             }
 
             // 安全阈值：与最近出生点/屏上泡泡至少错开 0.6 条车道，保证不重叠
-            const minGap = info.laneStepPct * 0.6;
+            const minGap = info.laneStepPct * 1.05;
             const safe = positions.filter(y => gapOf(y) >= minGap);
             if (safe.length) {
                 // 安全车道里随机抽一个（不再按游标轮转），打破"从上到下依次出现"的规律感
@@ -210,7 +230,7 @@
             const refs = laneRefs(vertical).slice();
             // 与最近点至少错开 0.6 条车道才算安全；同一批在安全车道里随机挑互不相同的，
             // 不再按游标顺序发放，避免一整批泡泡从上到下规律排开。
-            const minGap = info.laneStepPct * 0.6;
+            const minGap = info.laneStepPct * 1.05;
             const chosen = [];
             for (let pick = 0; pick < n; pick++) {
                 const safe = positions.filter(y =>
@@ -236,6 +256,34 @@
                 refs.push(y);
             }
             return chosen;
+        }
+
+        /**
+         * 同一轨道附近已经有「刚出生、还没入场」的泡泡时，新泡泡排到更外侧的出生队列。
+         * 竖屏沿屏幕底部向下排队，横屏沿屏幕右侧向外排队，避免同批从同一点叠着出来。
+         */
+        function spawnQueueIndex(laneY, vertical, size) {
+            const sr = stageRect();
+            const span = vertical ? sr.width : sr.height;
+            const tol = Math.max(3, size / Math.max(1, span) * 100 * (vertical ? 0.9 : 1.6));
+            const edge = vertical ? sr.height : sr.width;
+            // 统计仍在入场半区的同轨泡泡（不只是紧贴出生点的），让队列序号逐次累加；
+            // 否则每隔 300ms 只看到「上一个」，新泡泡总排在同一个外移量上仍会重叠。
+            const nearEdge = vertical ? sr.top + edge * 0.62 : sr.left + edge * 0.55;
+            let queued = 0;
+            const list = state.all().flyingElements || [];
+            for (const el of list) {
+                if (!el || !el.isConnected || el.classList.contains('already-clicked')) continue;
+                if (el.dataset && el.dataset.laneY != null
+                    && Math.abs(Number(el.dataset.laneY) - laneY) >= tol) continue;
+                const r = el.getBoundingClientRect();
+                if (vertical) {
+                    if (r.top >= nearEdge) queued++;
+                } else if (r.left >= nearEdge) {
+                    queued++;
+                }
+            }
+            return Math.min(queued, 4);
         }
 
         /** 相邻两个泡泡的出生间隔（毫秒）。大字卡模式留更宽间隔，横向拉开更明显 */
@@ -281,6 +329,8 @@
         function clearStaggerQueue() {
             _staggerTimers.forEach(t => clearTimeout(t));
             _staggerTimers = [];
+            _revealTimers.forEach(t => clearTimeout(t));
+            _revealTimers = [];
             _emitPending = 0;
         }
 
@@ -359,7 +409,7 @@
             if (changed) {
                 clearFlyingForOrientation();
                 _lastSpawnY = []; _laneCursor = 0;
-                _measuredVisualH = 0;
+                _measuredVisualH = 0; _measuredVisualW = 0;
                 if (tickSpawn) exports.startContinuousSpawn({ resupply: true });
             } else {
                 // 同方向尺寸变化（窗口拖动/浏览器栏收起）：保留泡泡，但重新夹回安全区。
@@ -412,7 +462,7 @@
             _lastVerticalFlow = isVerticalFlow();
             clearFlyingForOrientation();
             _lastSpawnY = []; _laneCursor = 0;
-            _measuredVisualH = 0;
+            _measuredVisualH = 0; _measuredVisualW = 0;
             return true;
         };
 
@@ -446,7 +496,7 @@
             startProximityLoop();
             const resupply = !options || options.resupply !== false;
             // 暂停恢复(resupply=false)时保留车道历史，避免新泡泡叠在已有泡泡上
-            if (resupply) { _lastSpawnY = []; _laneCursor = 0; _measuredVisualH = 0; }
+            if (resupply) { _lastSpawnY = []; _laneCursor = 0; _measuredVisualH = 0; _measuredVisualW = 0; }
 
             const currentSkin = () => (config.SKINS || []).find(s => s.id === state.get('currentSkin')) || config.SKINS[0];
 
@@ -927,8 +977,10 @@
                 return;
             }
 
-            // 还在右侧屏外等待入场，或已经从左侧离场：不要把它强行拉回屏幕。
-            if (b.left >= b.sr.right - 2 || b.right <= b.sr.left + 2) return;
+            if (b.right <= b.sr.left + 2) return;
+            // 还在右侧屏外等待入场（含出生队列里更外侧的卡片）：不要强行拉回屏幕，
+            // 否则同轨排队的一整批会被夹到同一个 top，入场后互相遮挡。
+            if (b.left >= b.sr.right - Math.min(b.right - b.left, 240) - 2) return;
             // 走路旋转、跳跃/游动还会产生约 40px 的额外 Y 位移；只按静止
             // 包围盒摆放会在动画中途侵入题面或底部开关，这里预留运动幅度。
             const topLimit = b.sr.top + topSafePx() + 34;
@@ -999,7 +1051,7 @@
             const desiredTop = bottomControlTop - 12 - labelBottomOffset;
             const topLimitViewport = sr.top + topSafePx() + 8;
             const minOuterTop = topLimitViewport - offsetParentTop(flying) + (b.vr.top - b.top);
-            const startTop = Math.max(minOuterTop, desiredTop);
+            const startTop = Math.max(minOuterTop, desiredTop) + (Number(flying.dataset.spawnQueuePx) || 0);
             flying.style.top = startTop + 'px';
             updateVerticalFlightRange(flying);
             // 记录原始出生位置，旋转/重排时便于诊断；不改变动画 transform。
@@ -1056,8 +1108,31 @@
             flying.dataset.laneY = String(laneY);           // 供 pickLaneY 避让屏上泡泡
             flying.dataset.verticalFlow = String(!!vertical);
             if (vertical) flying.classList.add('flow-up');
-            flying.style.left = vertical ? (laneY + '%') : '100%';
+            // 同轨已有未入场的泡泡时，向屏幕外侧顺延一个卡位，避免整批叠在出生点。
+            const cardSize = laneCardSize(visualH, vertical);
+            const queued = spawnQueueIndex(laneY, vertical, cardSize);
+            // 排队方向与出生轴一致：竖屏向下排（按卡高），横屏向右排（按卡宽）。
+            // 横屏之前按卡高只错开 ~60px，窄卡宽 170~230px 仍会横向压住。
+            const queueStep = vertical
+                ? cardSize + 10
+                : Math.max(cardSize + 10, (_measuredVisualW > 0 ? _measuredVisualW : visualH * 3) + 12);
+            const queuePx = queued > 0 ? queued * queueStep : 0;
+            flying.dataset.spawnQueuePx = String(queuePx);
+            flying.style.left = vertical ? (laneY + '%') : `calc(100% + ${queuePx}px)`;
             flying.style.top = vertical ? '100%' : (laneY + '%');
+            // 排队卡片停在屏幕外侧时先不显示；到点再露出，视觉上依次入场而不是整批叠着出现。
+            if (queuePx > 0) {
+                flying.style.display = 'none';
+                const revealMs = Math.min(1500, queued * staggerGapMs());
+                const timer = setTimeout(() => {
+                    const idx = _revealTimers.indexOf(timer);
+                    if (idx >= 0) _revealTimers.splice(idx, 1);
+                    if (flying.isConnected && !flying.classList.contains('already-clicked')) {
+                        flying.style.display = '';
+                    }
+                }, revealMs);
+                _revealTimers.push(timer);
+            }
             // 单次生成可带寿命系数：成批补发的干扰项寿命更短，避免快速作答时泡泡堆积
             const durFactor = options && Number(options.durationFactor);
             const durSec = duration * (isFinite(durFactor) && durFactor > 0 ? durFactor : 1);
@@ -1161,6 +1236,12 @@
                     // 少量平滑：避免某张超长英文卡把后续车道数一下子压到 1
                     _measuredVisualH = _measuredVisualH > 0
                         ? (_measuredVisualH * 0.65 + h * 0.35) : h;
+                }
+                const w = b.right - b.left;
+                if (w > 0) {
+                    flying.dataset.measuredW = w.toFixed(1);
+                    _measuredVisualW = _measuredVisualW > 0
+                        ? (_measuredVisualW * 0.65 + w * 0.35) : w;
                 }
             };
             fitFlyingEnglishLabel(flying);
