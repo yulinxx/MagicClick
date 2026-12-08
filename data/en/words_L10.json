@@ -185,6 +185,481 @@
       "text": "wonderful",
       "zh": "精彩的",
       "emoji": "🌟"
+    },
+    {
+      "text": "abundant",
+      "zh": "丰富的",
+      "emoji": "🌾"
+    },
+    {
+      "text": "adequate",
+      "zh": "足够的",
+      "emoji": "✔️"
+    },
+    {
+      "text": "advanced",
+      "zh": "高级的",
+      "emoji": "🚀"
+    },
+    {
+      "text": "alarming",
+      "zh": "令人担忧的",
+      "emoji": "⚠️"
+    },
+    {
+      "text": "ambiguous",
+      "zh": "模棱两可的",
+      "emoji": "❓"
+    },
+    {
+      "text": "annual",
+      "zh": "年度的",
+      "emoji": "📅"
+    },
+    {
+      "text": "arbitrary",
+      "zh": "任意的",
+      "emoji": "🎲"
+    },
+    {
+      "text": "artificial",
+      "zh": "人造的",
+      "emoji": "🤖"
+    },
+    {
+      "text": "astonishing",
+      "zh": "惊人的",
+      "emoji": "😲"
+    },
+    {
+      "text": "automatic",
+      "zh": "自动的",
+      "emoji": "⚙️"
+    },
+    {
+      "text": "beneficial",
+      "zh": "有益的",
+      "emoji": "🌱"
+    },
+    {
+      "text": "brief",
+      "zh": "简短的",
+      "emoji": "⏱️"
+    },
+    {
+      "text": "brilliant",
+      "zh": "杰出的",
+      "emoji": "🌟"
+    },
+    {
+      "text": "cautious",
+      "zh": "谨慎的",
+      "emoji": "🛡️"
+    },
+    {
+      "text": "curious",
+      "zh": "好奇的",
+      "emoji": "🔍"
+    },
+    {
+      "text": "decisive",
+      "zh": "果断的",
+      "emoji": "⚡"
+    },
+    {
+      "text": "delicate",
+      "zh": "精致的",
+      "emoji": "🪷"
+    },
+    {
+      "text": "deliberate",
+      "zh": "故意的",
+      "emoji": "🎯"
+    },
+    {
+      "text": "dependent",
+      "zh": "依赖的",
+      "emoji": "🤝"
+    },
+    {
+      "text": "diverse",
+      "zh": "多样的",
+      "emoji": "🌈"
+    },
+    {
+      "text": "dominant",
+      "zh": "占主导的",
+      "emoji": "👑"
+    },
+    {
+      "text": "durable",
+      "zh": "耐用的",
+      "emoji": "🛠️"
+    },
+    {
+      "text": "eager",
+      "zh": "渴望的",
+      "emoji": "🔥"
+    },
+    {
+      "text": "elaborate",
+      "zh": "精心制作的",
+      "emoji": "🎨"
+    },
+    {
+      "text": "elegant",
+      "zh": "优雅的",
+      "emoji": "🦢"
+    },
+    {
+      "text": "enormous",
+      "zh": "巨大的",
+      "emoji": "🐘"
+    },
+    {
+      "text": "evident",
+      "zh": "明显的",
+      "emoji": "👀"
+    },
+    {
+      "text": "extraordinary",
+      "zh": "非凡的",
+      "emoji": "✨"
+    },
+    {
+      "text": "faithful",
+      "zh": "忠实的",
+      "emoji": "🐕"
+    },
+    {
+      "text": "fundamental",
+      "zh": "基本的",
+      "emoji": "🧱"
+    },
+    {
+      "text": "generous",
+      "zh": "慷慨的",
+      "emoji": "🎁"
+    },
+    {
+      "text": "genuine",
+      "zh": "真正的",
+      "emoji": "💎"
+    },
+    {
+      "text": "gradual",
+      "zh": "逐渐的",
+      "emoji": "📈"
+    },
+    {
+      "text": "humble",
+      "zh": "谦逊的",
+      "emoji": "🙇"
+    },
+    {
+      "text": "immediate",
+      "zh": "立即的",
+      "emoji": "⚡"
+    },
+    {
+      "text": "inevitable",
+      "zh": "不可避免的",
+      "emoji": "➡️"
+    },
+    {
+      "text": "influential",
+      "zh": "有影响力的",
+      "emoji": "💫"
+    },
+    {
+      "text": "innovative",
+      "zh": "创新的",
+      "emoji": "💡"
+    },
+    {
+      "text": "intense",
+      "zh": "强烈的",
+      "emoji": "🔥"
+    },
+    {
+      "text": "intimate",
+      "zh": "亲密的",
+      "emoji": "❤️"
+    },
+    {
+      "text": "liberal",
+      "zh": "开明的",
+      "emoji": "🕊️"
+    },
+    {
+      "text": "logical",
+      "zh": "合逻辑的",
+      "emoji": "🧠"
+    },
+    {
+      "text": "magnificent",
+      "zh": "壮丽的",
+      "emoji": "🏰"
+    },
+    {
+      "text": "mature",
+      "zh": "成熟的",
+      "emoji": "🌳"
+    },
+    {
+      "text": "modest",
+      "zh": "谦虚的",
+      "emoji": "🙇"
+    },
+    {
+      "text": "moral",
+      "zh": "道德的",
+      "emoji": "⚖️"
+    },
+    {
+      "text": "objective",
+      "zh": "客观的",
+      "emoji": "🎯"
+    },
+    {
+      "text": "optimistic",
+      "zh": "乐观的",
+      "emoji": "😊"
+    },
+    {
+      "text": "original",
+      "zh": "原创的",
+      "emoji": "🎨"
+    },
+    {
+      "text": "outstanding",
+      "zh": "杰出的",
+      "emoji": "🏆"
+    },
+    {
+      "text": "patient",
+      "zh": "有耐心的",
+      "emoji": "🐢"
+    },
+    {
+      "text": "permanent",
+      "zh": "永久的",
+      "emoji": "♾️"
+    },
+    {
+      "text": "persuasive",
+      "zh": "有说服力的",
+      "emoji": "🗣️"
+    },
+    {
+      "text": "plausible",
+      "zh": "合理的",
+      "emoji": "🤔"
+    },
+    {
+      "text": "precise",
+      "zh": "精确的",
+      "emoji": "🎯"
+    },
+    {
+      "text": "precious",
+      "zh": "珍贵的",
+      "emoji": "💎"
+    },
+    {
+      "text": "previous",
+      "zh": "先前的",
+      "emoji": "⏮️"
+    },
+    {
+      "text": "primary",
+      "zh": "首要的",
+      "emoji": "🥇"
+    },
+    {
+      "text": "prominent",
+      "zh": "突出的",
+      "emoji": "🌟"
+    },
+    {
+      "text": "prompt",
+      "zh": "迅速的",
+      "emoji": "⚡"
+    },
+    {
+      "text": "rapid",
+      "zh": "快速的",
+      "emoji": "🏃"
+    },
+    {
+      "text": "rational",
+      "zh": "理性的",
+      "emoji": "🧠"
+    },
+    {
+      "text": "reliable",
+      "zh": "可靠的",
+      "emoji": "🤝"
+    },
+    {
+      "text": "remarkable",
+      "zh": "非凡的",
+      "emoji": "✨"
+    },
+    {
+      "text": "remote",
+      "zh": "遥远的",
+      "emoji": "🌌"
+    },
+    {
+      "text": "responsible",
+      "zh": "负责的",
+      "emoji": "📌"
+    },
+    {
+      "text": "rigorous",
+      "zh": "严谨的",
+      "emoji": "🧪"
+    },
+    {
+      "text": "scarce",
+      "zh": "稀缺的",
+      "emoji": "💧"
+    },
+    {
+      "text": "secure",
+      "zh": "安全的",
+      "emoji": "🔒"
+    },
+    {
+      "text": "sensitive",
+      "zh": "敏感的",
+      "emoji": "🌡️"
+    },
+    {
+      "text": "severe",
+      "zh": "严重的",
+      "emoji": "⚠️"
+    },
+    {
+      "text": "sincere",
+      "zh": "真诚的",
+      "emoji": "❤️"
+    },
+    {
+      "text": "sophisticated",
+      "zh": "复杂精密的",
+      "emoji": "⚙️"
+    },
+    {
+      "text": "stable",
+      "zh": "稳定的",
+      "emoji": "⚖️"
+    },
+    {
+      "text": "steady",
+      "zh": "稳步的",
+      "emoji": "📈"
+    },
+    {
+      "text": "striking",
+      "zh": "引人注目的",
+      "emoji": "👀"
+    },
+    {
+      "text": "sufficient",
+      "zh": "充足的",
+      "emoji": "✅"
+    },
+    {
+      "text": "superb",
+      "zh": "极好的",
+      "emoji": "🌟"
+    },
+    {
+      "text": "tender",
+      "zh": "温柔的",
+      "emoji": "🕊️"
+    },
+    {
+      "text": "thorough",
+      "zh": "彻底的",
+      "emoji": "🔍"
+    },
+    {
+      "text": "tough",
+      "zh": "艰难的",
+      "emoji": "💪"
+    },
+    {
+      "text": "transparent",
+      "zh": "透明的",
+      "emoji": "🪟"
+    },
+    {
+      "text": "ultimate",
+      "zh": "最终的",
+      "emoji": "🏁"
+    },
+    {
+      "text": "uniform",
+      "zh": "统一的",
+      "emoji": "👕"
+    },
+    {
+      "text": "unique",
+      "zh": "独特的",
+      "emoji": "⭐"
+    },
+    {
+      "text": "universal",
+      "zh": "普遍的",
+      "emoji": "🌍"
+    },
+    {
+      "text": "urban",
+      "zh": "城市的",
+      "emoji": "🏙️"
+    },
+    {
+      "text": "urgent",
+      "zh": "紧急的",
+      "emoji": "🚨"
+    },
+    {
+      "text": "valid",
+      "zh": "有效的",
+      "emoji": "✅"
+    },
+    {
+      "text": "vivid",
+      "zh": "生动的",
+      "emoji": "🎨"
+    },
+    {
+      "text": "voluntary",
+      "zh": "自愿的",
+      "emoji": "🙋"
+    },
+    {
+      "text": "vulnerable",
+      "zh": "脆弱的",
+      "emoji": "🪟"
+    },
+    {
+      "text": "wealthy",
+      "zh": "富裕的",
+      "emoji": "💰"
+    },
+    {
+      "text": "widespread",
+      "zh": "广泛的",
+      "emoji": "🌐"
+    },
+    {
+      "text": "willing",
+      "zh": "愿意的",
+      "emoji": "👍"
     }
   ]
 }

@@ -185,6 +185,281 @@
       "text": "minute",
       "zh": "分钟",
       "emoji": "⏱️"
+    },
+    {
+      "text": "subject",
+      "zh": "科目",
+      "emoji": "📚"
+    },
+    {
+      "text": "class",
+      "zh": "班级",
+      "emoji": "🏫"
+    },
+    {
+      "text": "grade",
+      "zh": "年级",
+      "emoji": "🎓"
+    },
+    {
+      "text": "exam",
+      "zh": "考试",
+      "emoji": "📝"
+    },
+    {
+      "text": "test",
+      "zh": "测验",
+      "emoji": "📝"
+    },
+    {
+      "text": "quiz",
+      "zh": "小测验",
+      "emoji": "📝"
+    },
+    {
+      "text": "project",
+      "zh": "项目",
+      "emoji": "📋"
+    },
+    {
+      "text": "report",
+      "zh": "报告",
+      "emoji": "📄"
+    },
+    {
+      "text": "textbook",
+      "zh": "课本",
+      "emoji": "📖"
+    },
+    {
+      "text": "dictionary",
+      "zh": "词典",
+      "emoji": "📕"
+    },
+    {
+      "text": "magazine",
+      "zh": "杂志",
+      "emoji": "📰"
+    },
+    {
+      "text": "newspaper",
+      "zh": "报纸",
+      "emoji": "📰"
+    },
+    {
+      "text": "schedule",
+      "zh": "日程表",
+      "emoji": "🗓️"
+    },
+    {
+      "text": "timetable",
+      "zh": "课程表",
+      "emoji": "🗓️"
+    },
+    {
+      "text": "routine",
+      "zh": "日常安排",
+      "emoji": "🔁"
+    },
+    {
+      "text": "chore",
+      "zh": "家务",
+      "emoji": "🧹"
+    },
+    {
+      "text": "weekend",
+      "zh": "周末",
+      "emoji": "🏖️"
+    },
+    {
+      "text": "weekday",
+      "zh": "工作日",
+      "emoji": "📅"
+    },
+    {
+      "text": "season",
+      "zh": "季节",
+      "emoji": "🍂"
+    },
+    {
+      "text": "harvest",
+      "zh": "收获",
+      "emoji": "🌾"
+    },
+    {
+      "text": "plant",
+      "zh": "种植",
+      "emoji": "🌱"
+    },
+    {
+      "text": "seed",
+      "zh": "种子",
+      "emoji": "🌰"
+    },
+    {
+      "text": "soil",
+      "zh": "土壤",
+      "emoji": "🪴"
+    },
+    {
+      "text": "petal",
+      "zh": "花瓣",
+      "emoji": "🌸"
+    },
+    {
+      "text": "root",
+      "zh": "根",
+      "emoji": "🌿"
+    },
+    {
+      "text": "branch",
+      "zh": "树枝",
+      "emoji": "🌿"
+    },
+    {
+      "text": "trunk",
+      "zh": "树干",
+      "emoji": "🌳"
+    },
+    {
+      "text": "stream",
+      "zh": "小溪",
+      "emoji": "🏞️"
+    },
+    {
+      "text": "pond",
+      "zh": "池塘",
+      "emoji": "💧"
+    },
+    {
+      "text": "valley",
+      "zh": "山谷",
+      "emoji": "🏔️"
+    },
+    {
+      "text": "cliff",
+      "zh": "悬崖",
+      "emoji": "⛰️"
+    },
+    {
+      "text": "rock",
+      "zh": "岩石",
+      "emoji": "🪨"
+    },
+    {
+      "text": "stone",
+      "zh": "石头",
+      "emoji": "🪨"
+    },
+    {
+      "text": "sand",
+      "zh": "沙子",
+      "emoji": "🏖️"
+    },
+    {
+      "text": "dust",
+      "zh": "灰尘",
+      "emoji": "🌫️"
+    },
+    {
+      "text": "storm",
+      "zh": "暴风雨",
+      "emoji": "⛈️"
+    },
+    {
+      "text": "thunder",
+      "zh": "雷",
+      "emoji": "⚡"
+    },
+    {
+      "text": "lightning",
+      "zh": "闪电",
+      "emoji": "⚡"
+    },
+    {
+      "text": "rainbow",
+      "zh": "彩虹",
+      "emoji": "🌈"
+    },
+    {
+      "text": "frost",
+      "zh": "霜",
+      "emoji": "❄️"
+    },
+    {
+      "text": "fog",
+      "zh": "雾",
+      "emoji": "🌫️"
+    },
+    {
+      "text": "mist",
+      "zh": "薄雾",
+      "emoji": "🌫️"
+    },
+    {
+      "text": "dew",
+      "zh": "露水",
+      "emoji": "💧"
+    },
+    {
+      "text": "shade",
+      "zh": "阴凉处",
+      "emoji": "🌳"
+    },
+    {
+      "text": "shadow",
+      "zh": "影子",
+      "emoji": "🌑"
+    },
+    {
+      "text": "puddle",
+      "zh": "水坑",
+      "emoji": "💧"
+    },
+    {
+      "text": "breeze",
+      "zh": "微风",
+      "emoji": "🌬️"
+    },
+    {
+      "text": "meadow",
+      "zh": "草地",
+      "emoji": "🌾"
+    },
+    {
+      "text": "orchard",
+      "zh": "果园",
+      "emoji": "🍎"
+    },
+    {
+      "text": "greenhouse",
+      "zh": "温室",
+      "emoji": "🏡"
+    },
+    {
+      "text": "fence",
+      "zh": "栅栏",
+      "emoji": "🪵"
+    },
+    {
+      "text": "gate",
+      "zh": "大门",
+      "emoji": "🚪"
+    },
+    {
+      "text": "path",
+      "zh": "小路",
+      "emoji": "🛤️"
+    },
+    {
+      "text": "track",
+      "zh": "跑道",
+      "emoji": "🏃"
+    },
+    {
+      "text": "court",
+      "zh": "球场",
+      "emoji": "🏀"
     }
   ]
 }

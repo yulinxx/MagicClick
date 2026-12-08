@@ -185,6 +185,266 @@
       "text": "beach",
       "zh": "海滩",
       "emoji": "🏖️"
+    },
+    {
+      "text": "capital",
+      "zh": "首都",
+      "emoji": "🏙️"
+    },
+    {
+      "text": "province",
+      "zh": "省",
+      "emoji": "🗺️"
+    },
+    {
+      "text": "continent",
+      "zh": "大洲",
+      "emoji": "🌍"
+    },
+    {
+      "text": "ocean",
+      "zh": "海洋",
+      "emoji": "🌊"
+    },
+    {
+      "text": "peninsula",
+      "zh": "半岛",
+      "emoji": "🏝️"
+    },
+    {
+      "text": "plateau",
+      "zh": "高原",
+      "emoji": "🏔️"
+    },
+    {
+      "text": "grassland",
+      "zh": "草原",
+      "emoji": "🌾"
+    },
+    {
+      "text": "wetland",
+      "zh": "湿地",
+      "emoji": "🌿"
+    },
+    {
+      "text": "jungle",
+      "zh": "丛林",
+      "emoji": "🌴"
+    },
+    {
+      "text": "swamp",
+      "zh": "沼泽",
+      "emoji": "🌿"
+    },
+    {
+      "text": "canyon",
+      "zh": "峡谷",
+      "emoji": "🏜️"
+    },
+    {
+      "text": "glacier",
+      "zh": "冰川",
+      "emoji": "🧊"
+    },
+    {
+      "text": "volcano",
+      "zh": "火山",
+      "emoji": "🌋"
+    },
+    {
+      "text": "earthquake",
+      "zh": "地震",
+      "emoji": "🏚️"
+    },
+    {
+      "text": "tsunami",
+      "zh": "海啸",
+      "emoji": "🌊"
+    },
+    {
+      "text": "flood",
+      "zh": "洪水",
+      "emoji": "🌊"
+    },
+    {
+      "text": "drought",
+      "zh": "干旱",
+      "emoji": "☀️"
+    },
+    {
+      "text": "pollution",
+      "zh": "污染",
+      "emoji": "🏭"
+    },
+    {
+      "text": "recycling",
+      "zh": "回收利用",
+      "emoji": "♻️"
+    },
+    {
+      "text": "hobby",
+      "zh": "爱好",
+      "emoji": "🎨"
+    },
+    {
+      "text": "collection",
+      "zh": "收藏",
+      "emoji": "🖼️"
+    },
+    {
+      "text": "puzzle",
+      "zh": "拼图",
+      "emoji": "🧩"
+    },
+    {
+      "text": "model",
+      "zh": "模型",
+      "emoji": "✈️"
+    },
+    {
+      "text": "craft",
+      "zh": "手工",
+      "emoji": "✂️"
+    },
+    {
+      "text": "photography",
+      "zh": "摄影",
+      "emoji": "📷"
+    },
+    {
+      "text": "painting",
+      "zh": "绘画",
+      "emoji": "🎨"
+    },
+    {
+      "text": "drawing",
+      "zh": "画画",
+      "emoji": "✏️"
+    },
+    {
+      "text": "singing",
+      "zh": "唱歌",
+      "emoji": "🎤"
+    },
+    {
+      "text": "dancing",
+      "zh": "跳舞",
+      "emoji": "💃"
+    },
+    {
+      "text": "camping",
+      "zh": "露营",
+      "emoji": "🏕️"
+    },
+    {
+      "text": "hiking",
+      "zh": "远足",
+      "emoji": "🥾"
+    },
+    {
+      "text": "fishing",
+      "zh": "钓鱼",
+      "emoji": "🎣"
+    },
+    {
+      "text": "skating",
+      "zh": "滑冰",
+      "emoji": "⛸️"
+    },
+    {
+      "text": "skiing",
+      "zh": "滑雪",
+      "emoji": "🎿"
+    },
+    {
+      "text": "surfing",
+      "zh": "冲浪",
+      "emoji": "🏄"
+    },
+    {
+      "text": "cycling",
+      "zh": "骑车",
+      "emoji": "🚴"
+    },
+    {
+      "text": "sailing",
+      "zh": "航行",
+      "emoji": "⛵"
+    },
+    {
+      "text": "gallery",
+      "zh": "画廊",
+      "emoji": "🖼️"
+    },
+    {
+      "text": "theatre",
+      "zh": "剧院",
+      "emoji": "🎭"
+    },
+    {
+      "text": "concert",
+      "zh": "音乐会",
+      "emoji": "🎼"
+    },
+    {
+      "text": "festival",
+      "zh": "节日",
+      "emoji": "🎊"
+    },
+    {
+      "text": "parade",
+      "zh": "游行",
+      "emoji": "🎊"
+    },
+    {
+      "text": "tradition",
+      "zh": "传统",
+      "emoji": "🏮"
+    },
+    {
+      "text": "custom",
+      "zh": "习俗",
+      "emoji": "🎎"
+    },
+    {
+      "text": "souvenir",
+      "zh": "纪念品",
+      "emoji": "🎁"
+    },
+    {
+      "text": "landmark",
+      "zh": "地标",
+      "emoji": "🗽"
+    },
+    {
+      "text": "monument",
+      "zh": "纪念碑",
+      "emoji": "🗿"
+    },
+    {
+      "text": "temple",
+      "zh": "寺庙",
+      "emoji": "🛕"
+    },
+    {
+      "text": "castle",
+      "zh": "城堡",
+      "emoji": "🏰"
+    },
+    {
+      "text": "palace",
+      "zh": "宫殿",
+      "emoji": "🏯"
+    },
+    {
+      "text": "cottage",
+      "zh": "小屋",
+      "emoji": "🏡"
+    },
+    {
+      "text": "cabin",
+      "zh": "木屋",
+      "emoji": "🛖"
     }
   ]
 }

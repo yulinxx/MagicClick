@@ -185,6 +185,296 @@
       "text": "imagine",
       "zh": "想象",
       "emoji": "💭"
+    },
+    {
+      "text": "appreciate",
+      "zh": "欣赏",
+      "emoji": "👏"
+    },
+    {
+      "text": "argue",
+      "zh": "争论",
+      "emoji": "🗣️"
+    },
+    {
+      "text": "arrange",
+      "zh": "安排",
+      "emoji": "🗂️"
+    },
+    {
+      "text": "assure",
+      "zh": "保证",
+      "emoji": "🤝"
+    },
+    {
+      "text": "attain",
+      "zh": "达到",
+      "emoji": "🎯"
+    },
+    {
+      "text": "borrow",
+      "zh": "借入",
+      "emoji": "🤝"
+    },
+    {
+      "text": "bring",
+      "zh": "带来",
+      "emoji": "🎁"
+    },
+    {
+      "text": "build",
+      "zh": "建造",
+      "emoji": "🏗️"
+    },
+    {
+      "text": "burn",
+      "zh": "燃烧",
+      "emoji": "🔥"
+    },
+    {
+      "text": "burst",
+      "zh": "爆发",
+      "emoji": "💥"
+    },
+    {
+      "text": "calculate",
+      "zh": "计算",
+      "emoji": "🧮"
+    },
+    {
+      "text": "capture",
+      "zh": "捕捉",
+      "emoji": "📸"
+    },
+    {
+      "text": "care",
+      "zh": "关心",
+      "emoji": "❤️"
+    },
+    {
+      "text": "carry",
+      "zh": "携带",
+      "emoji": "🎒"
+    },
+    {
+      "text": "change",
+      "zh": "改变",
+      "emoji": "🔄"
+    },
+    {
+      "text": "claim",
+      "zh": "声称",
+      "emoji": "📢"
+    },
+    {
+      "text": "clarify",
+      "zh": "澄清",
+      "emoji": "💡"
+    },
+    {
+      "text": "classify",
+      "zh": "分类",
+      "emoji": "🗂️"
+    },
+    {
+      "text": "collect",
+      "zh": "收集",
+      "emoji": "📥"
+    },
+    {
+      "text": "combine",
+      "zh": "结合",
+      "emoji": "🔗"
+    },
+    {
+      "text": "command",
+      "zh": "命令",
+      "emoji": "📢"
+    },
+    {
+      "text": "complain",
+      "zh": "抱怨",
+      "emoji": "😤"
+    },
+    {
+      "text": "concentrate",
+      "zh": "集中注意力",
+      "emoji": "🎯"
+    },
+    {
+      "text": "conclude",
+      "zh": "得出结论",
+      "emoji": "🏁"
+    },
+    {
+      "text": "conduct",
+      "zh": "实施",
+      "emoji": "🔬"
+    },
+    {
+      "text": "confirm",
+      "zh": "确认",
+      "emoji": "✅"
+    },
+    {
+      "text": "connect",
+      "zh": "连接",
+      "emoji": "🔗"
+    },
+    {
+      "text": "conserve",
+      "zh": "节约",
+      "emoji": "🌱"
+    },
+    {
+      "text": "consist",
+      "zh": "组成",
+      "emoji": "🧩"
+    },
+    {
+      "text": "construct",
+      "zh": "建造",
+      "emoji": "🏗️"
+    },
+    {
+      "text": "consult",
+      "zh": "咨询",
+      "emoji": "💬"
+    },
+    {
+      "text": "contain",
+      "zh": "包含",
+      "emoji": "📦"
+    },
+    {
+      "text": "contribute",
+      "zh": "贡献",
+      "emoji": "🤝"
+    },
+    {
+      "text": "convince",
+      "zh": "说服",
+      "emoji": "🗣️"
+    },
+    {
+      "text": "cook",
+      "zh": "烹饪",
+      "emoji": "🍳"
+    },
+    {
+      "text": "cope",
+      "zh": "应对",
+      "emoji": "🧗"
+    },
+    {
+      "text": "correct",
+      "zh": "纠正",
+      "emoji": "✏️"
+    },
+    {
+      "text": "cost",
+      "zh": "花费",
+      "emoji": "💰"
+    },
+    {
+      "text": "cover",
+      "zh": "覆盖",
+      "emoji": "🧢"
+    },
+    {
+      "text": "crack",
+      "zh": "破裂",
+      "emoji": "💥"
+    },
+    {
+      "text": "criticise",
+      "zh": "批评",
+      "emoji": "🗣️"
+    },
+    {
+      "text": "cultivate",
+      "zh": "培养",
+      "emoji": "🌱"
+    },
+    {
+      "text": "cure",
+      "zh": "治愈",
+      "emoji": "💊"
+    },
+    {
+      "text": "damage",
+      "zh": "损坏",
+      "emoji": "🔨"
+    },
+    {
+      "text": "declare",
+      "zh": "宣布",
+      "emoji": "📢"
+    },
+    {
+      "text": "decline",
+      "zh": "下降",
+      "emoji": "📉"
+    },
+    {
+      "text": "decorate",
+      "zh": "装饰",
+      "emoji": "🎊"
+    },
+    {
+      "text": "defend",
+      "zh": "保卫",
+      "emoji": "🛡️"
+    },
+    {
+      "text": "define",
+      "zh": "定义",
+      "emoji": "📖"
+    },
+    {
+      "text": "deliver",
+      "zh": "递送",
+      "emoji": "📦"
+    },
+    {
+      "text": "demand",
+      "zh": "要求",
+      "emoji": "❗"
+    },
+    {
+      "text": "deny",
+      "zh": "否认",
+      "emoji": "🚫"
+    },
+    {
+      "text": "depend",
+      "zh": "依靠",
+      "emoji": "🤝"
+    },
+    {
+      "text": "deserve",
+      "zh": "值得",
+      "emoji": "🏅"
+    },
+    {
+      "text": "design",
+      "zh": "设计",
+      "emoji": "🎨"
+    },
+    {
+      "text": "determine",
+      "zh": "决定",
+      "emoji": "🎯"
+    },
+    {
+      "text": "devote",
+      "zh": "奉献",
+      "emoji": "❤️"
+    },
+    {
+      "text": "direct",
+      "zh": "指导",
+      "emoji": "🧭"
     }
   ]
 }

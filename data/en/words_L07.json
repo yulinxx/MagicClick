@@ -185,6 +185,271 @@
       "text": "sunshine",
       "zh": "阳光",
       "emoji": "☀️"
+    },
+    {
+      "text": "highway",
+      "zh": "高速公路",
+      "emoji": "🛣️"
+    },
+    {
+      "text": "motorway",
+      "zh": "高速公路",
+      "emoji": "🛣️"
+    },
+    {
+      "text": "crossroad",
+      "zh": "十字路口",
+      "emoji": "🚦"
+    },
+    {
+      "text": "intersection",
+      "zh": "交叉路口",
+      "emoji": "🚦"
+    },
+    {
+      "text": "pavement",
+      "zh": "人行道",
+      "emoji": "🚶"
+    },
+    {
+      "text": "sidewalk",
+      "zh": "人行道",
+      "emoji": "🚶"
+    },
+    {
+      "text": "tunnel",
+      "zh": "隧道",
+      "emoji": "🚇"
+    },
+    {
+      "text": "railway",
+      "zh": "铁路",
+      "emoji": "🛤️"
+    },
+    {
+      "text": "platform",
+      "zh": "站台",
+      "emoji": "🚉"
+    },
+    {
+      "text": "terminal",
+      "zh": "航站楼",
+      "emoji": "🏢"
+    },
+    {
+      "text": "flight",
+      "zh": "航班",
+      "emoji": "✈️"
+    },
+    {
+      "text": "luggage",
+      "zh": "行李",
+      "emoji": "🧳"
+    },
+    {
+      "text": "passenger",
+      "zh": "乘客",
+      "emoji": "🧑‍✈️"
+    },
+    {
+      "text": "conductor",
+      "zh": "列车员",
+      "emoji": "👮"
+    },
+    {
+      "text": "mechanic",
+      "zh": "机械师",
+      "emoji": "🔧"
+    },
+    {
+      "text": "repair",
+      "zh": "修理",
+      "emoji": "🔧"
+    },
+    {
+      "text": "maintain",
+      "zh": "维护",
+      "emoji": "🛠️"
+    },
+    {
+      "text": "engine",
+      "zh": "发动机",
+      "emoji": "⚙️"
+    },
+    {
+      "text": "wheel",
+      "zh": "车轮",
+      "emoji": "🛞"
+    },
+    {
+      "text": "tire",
+      "zh": "轮胎",
+      "emoji": "🛞"
+    },
+    {
+      "text": "fuel",
+      "zh": "燃料",
+      "emoji": "⛽"
+    },
+    {
+      "text": "petrol",
+      "zh": "汽油",
+      "emoji": "⛽"
+    },
+    {
+      "text": "gasoline",
+      "zh": "汽油",
+      "emoji": "⛽"
+    },
+    {
+      "text": "electric",
+      "zh": "电的",
+      "emoji": "⚡"
+    },
+    {
+      "text": "battery",
+      "zh": "电池",
+      "emoji": "🔋"
+    },
+    {
+      "text": "charge",
+      "zh": "充电",
+      "emoji": "🔌"
+    },
+    {
+      "text": "speed",
+      "zh": "速度",
+      "emoji": "🏎️"
+    },
+    {
+      "text": "distance",
+      "zh": "距离",
+      "emoji": "📏"
+    },
+    {
+      "text": "direction",
+      "zh": "方向",
+      "emoji": "🧭"
+    },
+    {
+      "text": "trip",
+      "zh": "旅行",
+      "emoji": "🧳"
+    },
+    {
+      "text": "tour",
+      "zh": "游览",
+      "emoji": "🚌"
+    },
+    {
+      "text": "travel",
+      "zh": "旅行",
+      "emoji": "✈️"
+    },
+    {
+      "text": "guide",
+      "zh": "导游",
+      "emoji": "🧑‍🏫"
+    },
+    {
+      "text": "tourist",
+      "zh": "游客",
+      "emoji": "🧳"
+    },
+    {
+      "text": "visitor",
+      "zh": "访客",
+      "emoji": "👤"
+    },
+    {
+      "text": "customs",
+      "zh": "海关",
+      "emoji": "🛃"
+    },
+    {
+      "text": "passport",
+      "zh": "护照",
+      "emoji": "📘"
+    },
+    {
+      "text": "visa",
+      "zh": "签证",
+      "emoji": "📄"
+    },
+    {
+      "text": "border",
+      "zh": "边境",
+      "emoji": "🚧"
+    },
+    {
+      "text": "region",
+      "zh": "地区",
+      "emoji": "🗺️"
+    },
+    {
+      "text": "district",
+      "zh": "区",
+      "emoji": "🏙️"
+    },
+    {
+      "text": "neighbourhood",
+      "zh": "街区",
+      "emoji": "🏘️"
+    },
+    {
+      "text": "suburb",
+      "zh": "郊区",
+      "emoji": "🏡"
+    },
+    {
+      "text": "downtown",
+      "zh": "市中心",
+      "emoji": "🏙️"
+    },
+    {
+      "text": "countryside",
+      "zh": "乡村",
+      "emoji": "🌾"
+    },
+    {
+      "text": "market",
+      "zh": "市场",
+      "emoji": "🏪"
+    },
+    {
+      "text": "mall",
+      "zh": "商场",
+      "emoji": "🏬"
+    },
+    {
+      "text": "aisle",
+      "zh": "过道",
+      "emoji": "🛒"
+    },
+    {
+      "text": "shelf",
+      "zh": "货架",
+      "emoji": "🗄️"
+    },
+    {
+      "text": "basket",
+      "zh": "篮子",
+      "emoji": "🧺"
+    },
+    {
+      "text": "receipt",
+      "zh": "收据",
+      "emoji": "🧾"
+    },
+    {
+      "text": "cashier",
+      "zh": "收银员",
+      "emoji": "👩‍💼"
+    },
+    {
+      "text": "customer",
+      "zh": "顾客",
+      "emoji": "🛒"
     }
   ]
 }

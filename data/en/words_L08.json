@@ -185,6 +185,246 @@
       "text": "purpose",
       "zh": "目的",
       "emoji": "🎯"
+    },
+    {
+      "text": "advantage",
+      "zh": "优点",
+      "emoji": "👍"
+    },
+    {
+      "text": "disadvantage",
+      "zh": "缺点",
+      "emoji": "👎"
+    },
+    {
+      "text": "aspect",
+      "zh": "方面",
+      "emoji": "🔍"
+    },
+    {
+      "text": "attitude",
+      "zh": "态度",
+      "emoji": "🙂"
+    },
+    {
+      "text": "authority",
+      "zh": "权威",
+      "emoji": "👔"
+    },
+    {
+      "text": "cause",
+      "zh": "原因",
+      "emoji": "❓"
+    },
+    {
+      "text": "effect",
+      "zh": "结果",
+      "emoji": "➡️"
+    },
+    {
+      "text": "factor",
+      "zh": "因素",
+      "emoji": "🧩"
+    },
+    {
+      "text": "feature",
+      "zh": "特征",
+      "emoji": "⭐"
+    },
+    {
+      "text": "function",
+      "zh": "功能",
+      "emoji": "⚙️"
+    },
+    {
+      "text": "habit",
+      "zh": "习惯",
+      "emoji": "🔁"
+    },
+    {
+      "text": "ideal",
+      "zh": "理想",
+      "emoji": "🌟"
+    },
+    {
+      "text": "influence",
+      "zh": "影响",
+      "emoji": "💫"
+    },
+    {
+      "text": "instinct",
+      "zh": "本能",
+      "emoji": "🧠"
+    },
+    {
+      "text": "method",
+      "zh": "方法",
+      "emoji": "🛠️"
+    },
+    {
+      "text": "mode",
+      "zh": "方式",
+      "emoji": "🔀"
+    },
+    {
+      "text": "motive",
+      "zh": "动机",
+      "emoji": "🎯"
+    },
+    {
+      "text": "notion",
+      "zh": "概念",
+      "emoji": "💭"
+    },
+    {
+      "text": "principle",
+      "zh": "原则",
+      "emoji": "📐"
+    },
+    {
+      "text": "process",
+      "zh": "过程",
+      "emoji": "🔄"
+    },
+    {
+      "text": "quality",
+      "zh": "质量",
+      "emoji": "💎"
+    },
+    {
+      "text": "quantity",
+      "zh": "数量",
+      "emoji": "🔢"
+    },
+    {
+      "text": "reality",
+      "zh": "现实",
+      "emoji": "🌍"
+    },
+    {
+      "text": "reason",
+      "zh": "理由",
+      "emoji": "💬"
+    },
+    {
+      "text": "result",
+      "zh": "结果",
+      "emoji": "🏁"
+    },
+    {
+      "text": "risk",
+      "zh": "风险",
+      "emoji": "⚠️"
+    },
+    {
+      "text": "rule",
+      "zh": "规则",
+      "emoji": "📏"
+    },
+    {
+      "text": "situation",
+      "zh": "情况",
+      "emoji": "🌐"
+    },
+    {
+      "text": "skill",
+      "zh": "技能",
+      "emoji": "🛠️"
+    },
+    {
+      "text": "standard",
+      "zh": "标准",
+      "emoji": "📏"
+    },
+    {
+      "text": "strategy",
+      "zh": "策略",
+      "emoji": "♟️"
+    },
+    {
+      "text": "structure",
+      "zh": "结构",
+      "emoji": "🧱"
+    },
+    {
+      "text": "system",
+      "zh": "系统",
+      "emoji": "⚙️"
+    },
+    {
+      "text": "technique",
+      "zh": "技巧",
+      "emoji": "🎯"
+    },
+    {
+      "text": "theory",
+      "zh": "理论",
+      "emoji": "📚"
+    },
+    {
+      "text": "thought",
+      "zh": "想法",
+      "emoji": "💭"
+    },
+    {
+      "text": "value",
+      "zh": "价值",
+      "emoji": "💎"
+    },
+    {
+      "text": "virtue",
+      "zh": "美德",
+      "emoji": "🌟"
+    },
+    {
+      "text": "view",
+      "zh": "观点",
+      "emoji": "👀"
+    },
+    {
+      "text": "vision",
+      "zh": "视野",
+      "emoji": "👁️"
+    },
+    {
+      "text": "willpower",
+      "zh": "意志力",
+      "emoji": "💪"
+    },
+    {
+      "text": "wisdom",
+      "zh": "智慧",
+      "emoji": "🧠"
+    },
+    {
+      "text": "aspects",
+      "zh": "方面（复数）",
+      "emoji": "🔍"
+    },
+    {
+      "text": "factors",
+      "zh": "因素（复数）",
+      "emoji": "🧩"
+    },
+    {
+      "text": "reasons",
+      "zh": "理由（复数）",
+      "emoji": "💬"
+    },
+    {
+      "text": "results",
+      "zh": "结果（复数）",
+      "emoji": "🏁"
+    },
+    {
+      "text": "standards",
+      "zh": "标准（复数）",
+      "emoji": "📏"
+    },
+    {
+      "text": "values",
+      "zh": "价值观",
+      "emoji": "💎"
     }
   ]
 }
