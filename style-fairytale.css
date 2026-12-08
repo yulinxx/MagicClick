@@ -1502,18 +1502,7 @@ input:checked + .switch-slider {
         linear-gradient(180deg, rgba(10, 70, 40, 0) 0%, rgba(10, 70, 40, 0.25) 100%);
 }
 
-/* 深度皮肤时的提示条 / 静态面板保持可读 */
-.skin-space .mode-hint,
-.skin-fireworks .mode-hint,
-.skin-magic .mode-hint,
-.skin-underwater .mode-hint,
-.skin-jungle .mode-hint {
-    background: rgba(255, 255, 255, 0.94);
-    box-shadow:
-        inset 0 1px 0 #FFFFFF,
-        0 4px 0 rgba(255, 255, 255, 0.4),
-        0 12px 22px rgba(0, 0, 0, 0.22);
-}
+/* `.mode-hint` 不渲染；静态面板可读性由各自规则保障。 */
 
 /* ---------------------------------------------------------------
    8. 位置修正：题面 / 换一个 / 槽位面板统一落在 HUD 下方

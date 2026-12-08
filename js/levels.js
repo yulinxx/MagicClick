@@ -8,23 +8,14 @@
     App.register('levels', function (exports, App) {
         const config = App.get('config');
         const state = App.get('state');
-
-        function langFromId(id) {
-            return String(id || '').startsWith('en-') ? 'en' : 'zh';
-        }
-
-        function keyFromId(id, lang) {
-            const s = String(id || '');
-            const prefix = (lang || (s.startsWith('en-') ? 'en' : 'zh')) + '-';
-            return s.startsWith(prefix) ? s.slice(prefix.length) : s;
-        }
+        const utils = App.get('utils');
 
         function topicLang(topic) {
-            return (topic && topic.lang) || langFromId(topic && topic.id) || state.get('language') || 'zh';
+            return (topic && topic.lang) || utils.langFromId(topic && topic.id) || state.get('language') || 'zh';
         }
 
         function topicKey(topic) {
-            return (topic && topic.key) || keyFromId(topic && topic.id, topicLang(topic));
+            return (topic && topic.key) || utils.keyFromId(topic && topic.id, topicLang(topic));
         }
 
         function topicId(topic) {

@@ -253,12 +253,7 @@
         // ================================================================
 
         /** canonical id -> manifest key */
-        function keyFromId(id, lang) {
-            const s = String(id || '');
-            const prefix = (lang || (s.startsWith('en-') ? 'en' : 'zh')) + '-';
-            return s.startsWith(prefix) ? s.slice(prefix.length) : s;
-        }
-        function langFromId(id) { return String(id || '').startsWith('en-') ? 'en' : 'zh'; }
+        /** langFromId/keyFromId 已统一到 utils，避免与 levels 各维护一份。 */
 
         /**
          * 从菜单点进主题（异步：先加载该级词库，再开局）
@@ -268,8 +263,8 @@
          */
         exports.enterTopic = async function (topic, level, _legacyFighter) {
             const isMath = !!(topic && (topic.generator === 'math' || topic.type === 'math' || topic.playType === 'math'));
-            const lang = topic.lang || langFromId(topic.id) || state.get('language') || 'zh';
-            const key = topic.key || keyFromId(topic.id, lang);
+            const lang = topic.lang || utils.langFromId(topic.id) || state.get('language') || 'zh';
+            const key = topic.key || utils.keyFromId(topic.id, lang);
             const id = topic.id || `${lang}-${key}`;
             // 数学题只是借用「学数字」的级数范围，元信息仍从 zh/numbers 读取
             const metaLang = isMath ? 'zh' : lang;

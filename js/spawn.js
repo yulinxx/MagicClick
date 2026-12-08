@@ -122,7 +122,7 @@
             // 极矮视口也不能把上限算到上限以下；后续按真实卡片尺寸再夹取。
             const maxY = vertical
                 ? 92
-                : Math.max(minY, Math.min(94, maxByHeight));
+                : utils.clamp(maxByHeight, minY, 94);
             return { minY, maxY, span };
         }
 
@@ -175,7 +175,7 @@
             const lanePx = isMath ? Math.max(34, size * 0.55) : Math.max(38, size * 0.8);
             const range = Math.max(0, maxY - minY);
             // 实物放不下时至少虚拟分 3 条，配合出生队列把同批泡泡在入场方向上错开。
-            const lanes = Math.max(3, Math.min(12, Math.floor(range / 100 * spanPx / lanePx)));
+            const lanes = utils.clamp(Math.floor(range / 100 * spanPx / lanePx), 3, 12);
             const out = [];
             for (let i = 0; i < lanes; i++) {
                 out.push(minY + range * ((i + 0.5) / lanes));
@@ -481,7 +481,7 @@
             const effectiveCount = (modeId === 'build' || modeId === 'match' || modeId === 'math')
                 ? Math.min(count, 4) : count;
             // 屏上数 ≈ effectiveCount → spawnsPerSec = count / duration
-            const spawnsPerSec = Math.max(0.5, Math.min(15, effectiveCount / duration));
+            const spawnsPerSec = utils.clamp(effectiveCount / duration, 0.5, 15);
             return {
                 duration,
                 effectiveCount,
@@ -515,7 +515,7 @@
                 // 纵向模式：轨道沿水平方向排布，可用跨度是宽度而非高度，
                 // 因此安全边距与轨道间距要按 X 计算，复用同一套避让逻辑。
                 const vertical = isVerticalFlow();
-                const bubbleTextScale = bubbleMetrics.textScale();
+                const bubbleTextScale = bubbleMetrics.textScale(utils.$('game-screen') || document.documentElement);
                 // 英文按词拼句是紧凑横条（实测约 38px），不能沿用中文大字卡的
                 // 100~155px 估算；估太高会让轨道只剩 2 条，整批泡泡挤在同一位置。
                 const englishBuild = state.get('language') === 'en' && state.get('currentMode') === 'build';
@@ -626,7 +626,7 @@
                     || state.get('currentMode') === 'math';
                 // 视觉高度估算（v2.8：泡泡文字统一倍率 ×2，按倍率增加轨道间距防压字）；
                 // 有实测卡片高度时以实测为准，避免估算过大把轨道算窄。
-                const bubbleTextScale = bubbleMetrics.textScale();
+                const bubbleTextScale = bubbleMetrics.textScale(utils.$('game-screen') || document.documentElement);
                 // 英文按词拼句的飞行卡很矮（约 38px），若按中文大字卡估算，
                 // 可用车道会被压成 1~2 条，所有词都从同一处出来。
                 const englishBuild = state.get('language') === 'en' && state.get('currentMode') === 'build';
@@ -905,14 +905,14 @@
                 const anim = el._flyAnimation || (el.getAnimations && el.getAnimations()[0]);
                 if (!anim || !isFinite(anim.currentTime)) return;
                 const durMs = (Number(el.dataset.spawnDuration) || 10) * 1000;
-                const p0 = Math.max(0, Math.min(1, anim.currentTime / durMs));
+                const p0 = utils.clamp(anim.currentTime / durMs, 0, 1);
                 if (p0 >= 0.98) return;   // 对方即将出屏，无需约束
                 const rect = visibleRect(el);
                 const w = rect.width > 0 ? rect.width : 120;
                 const bound = fOld * (1 + (w + 8) / D) / (1 - p0);
                 if (bound < cap) cap = bound;
             });
-            return Math.max(SPEED.min, Math.min(SPEED.max, cap));
+            return utils.clamp(cap, SPEED.min, SPEED.max);
         }
 
         /**
@@ -994,7 +994,7 @@
             // 不侵入题面，底部允许进入暂时不够用的区域，但下一轮字号收缩会继续降低高度。
             const minTop = topLimit;
             const maxTop = Math.max(minTop, bottomLimit - (b.bottom - b.top));
-            let nextTop = Math.max(minTop, Math.min(maxTop, b.top));
+            let nextTop = utils.clamp(b.top, minTop, maxTop);
             if (Math.abs(nextTop - b.top) > 0.5) {
                 // 只修正布局 top，不能把当前 translateY 再写进 top；否则下一次
                 // 动画帧会在旧位移之上继续叠加，卡片会突然向上跳并穿过题面。
@@ -1014,7 +1014,7 @@
             label.style.setProperty('--phrase-height-fit', '1');
             const natural = label.getBoundingClientRect().height;
             if (natural > available && natural > 0) {
-                const fit = Math.max(0.42, Math.min(1, available / natural));
+                const fit = utils.clamp(available / natural, 0.42, 1);
                 label.style.setProperty('--phrase-height-fit', fit.toFixed(3));
             }
         }
@@ -1085,7 +1085,7 @@
                 const desired = b.sr.left + b.sr.width * laneY / 100;
                 const minCenter = b.sr.left + width / 2 + 6;
                 const maxCenter = b.sr.right - width / 2 - 6;
-                const center = Math.max(minCenter, Math.min(maxCenter, desired));
+                const center = utils.clamp(desired, minCenter, maxCenter);
                 const currentCenter = (b.left + b.right) / 2;
                 const currentLeft = b.vr.left - offsetParentLeft(flying);
                 // 用整体包围盒中心计算位移：普通词卡与“零尺寸容器 + 绝对标签”
@@ -1333,7 +1333,7 @@
                 const timing = animations[0]?.effect?.getTiming?.();
                 const duration = Number(timing?.duration) > 0 ? Number(timing.duration) / 1000 : 10;
                 const currentMs = Number(animations[0]?.currentTime) || 0;
-                const progress = Math.max(0, Math.min(0.6, currentMs / (duration * 1000)));
+                const progress = utils.clamp(currentMs / (duration * 1000), 0, 0.6);
                 if (el._needRecycleTimer) clearTimeout(el._needRecycleTimer);
                 scheduleNeedRecycle(el, el.dataset.itemText, progress, duration);
             });

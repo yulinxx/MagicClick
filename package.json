@@ -18,7 +18,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "kid-scan": "node scripts/kid-scan.cjs"
+    "kid-scan": "node scripts/kid-scan.cjs",
+    "check-deps": "node scripts/check-deps.cjs"
   },
   "devDependencies": {
     "@types/node": "^20.19.43",

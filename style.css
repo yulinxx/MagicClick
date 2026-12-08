@@ -1514,10 +1514,6 @@ input:checked + .switch-slider:before {
     font-family: 'Andika', 'PingFang SC', 'Microsoft YaHei', sans-serif;
 }
 
-.flying-label.ruby-label rt {
-    visibility: visible;
-}
-
 /* ====== 泡泡里的中文词：汉字一行、拼音下一行 ======
    .flying-label 是纵向 flex，若直接放多个 <ruby>，每个字都会成为一个
    flex item，词语被竖排。这里用一个两行容器包住整词，横排由内部 flex 负责。 */
@@ -1530,30 +1526,13 @@ input:checked + .switch-slider:before {
     line-height: 1.05;
     white-space: nowrap;
 }
-.bubble-ruby-chars {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.04em;
-    line-height: 1.05;
-}
 .bubble-ruby-char {
     display: block;
     font-weight: 800;
     line-height: 1.05;
 }
-.bubble-ruby-pinyin {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.28em;
-    font-size: 0.5em;
-    font-weight: normal;
-    color: #2E9FD8;
-    line-height: 1.1;
-    white-space: nowrap;
-    font-family: 'Andika', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-}
+/* `.bubble-ruby-pinyin-item` 在 makeBubbleRuby 单行模式中挂在每个拼音项上；
+   `.bubble-ruby-pinyin` 容器当前无调用方。 */
 .bubble-ruby-pinyin-item { display: inline-block; }
 
 /* ====== v2.6：汉字两行渲染（上=汉字，下=拼音）====== */
@@ -1780,61 +1759,11 @@ input:checked + .switch-slider:before {
     transform: scale(0.95);
 }
 
-/* ====== 底部模式提示（始终可见，告诉孩子当前玩法） ====== */
-.mode-hint {
-    position: absolute;
-    bottom: 16px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 80;
-    padding: 7px 18px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.9);
-    color: #9A6B4A;
-    font-size: calc(clamp(0.85rem, 2.3vw, 1.1rem) * var(--font-scale));
-    font-weight: 800;
-    letter-spacing: 0.5px;
-    white-space: nowrap;
-    max-width: calc(100% - 40px);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    pointer-events: none;
-    border: 2px solid #fff;
-    box-shadow: 0 6px 16px rgba(140, 110, 85, 0.18);
-    backdrop-filter: blur(6px);
-}
+/* `#mode-hint` 已在下方全局 `display:none !important`，`.mode-hint` 装饰样式不再维护。 */
 
 /* ====== 爆炸效果 ====== */
-.explosion {
-    position: absolute;
-    font-size: 4rem;
-    pointer-events: none;
-    animation: explode 0.6s ease-out forwards;
-    z-index: 50;
-}
-
-@keyframes explode {
-    0% { transform: scale(0.5); opacity: 1; }
-    50% { transform: scale(1.5); opacity: 1; }
-    100% { transform: scale(2); opacity: 0; }
-}
-
-.coin-burst {
-    position: absolute;
-    pointer-events: none;
-    z-index: 50;
-}
-
-.coin-particle {
-    position: absolute;
-    font-size: 1.5rem;
-    animation: coinFly 1s ease-out forwards;
-}
-
-@keyframes coinFly {
-    0% { transform: translate(0, 0) scale(1); opacity: 1; }
-    100% { transform: translate(var(--tx), var(--ty)) scale(0.3); opacity: 0; }
-}
+/* `.explosion` / `.coin-burst` / `.coin-particle` 当前无调用方；飞行物命中粒子走 effects.burstAt + burstOut。 */
+/* `#explosion-layer` 挂载点在 index.html 中保留，供未来复用。 */
 
 /* ====== 遮罩层 ====== */
 .overlay {
@@ -2016,7 +1945,6 @@ input:checked + .switch-slider:before {
    --accent / --accent2 = 主题色，贯穿题面框、泡泡卡、按钮、进度、提示条。 */
 
 /* 天空/飞机 */
-.stage.skin-sky #game-screen,
 #game-screen.skin-sky {
     background: linear-gradient(180deg, #A8E3FF 0%, #E4F9FF 52%, #D8F5E4 100%);
     --deco1:'✈️'; --deco2:'☁️'; --deco3:'🛩️';
@@ -2116,7 +2044,7 @@ input:checked + .switch-slider:before {
 }
 .skin-pixel .flying-item .flying-label { background: #FFF0FA !important; border-color: #FF5CA8 !important; color: #6A1B4A; }
 .skin-pixel .target-text { font-family: 'Courier New', monospace; text-shadow: 3px 3px 0 #5B2C8C; }
-.skin-pixel .mode-hint { border-radius: 6px !important; }
+/* `.mode-hint` 不渲染，skin 专属装饰不再维护。 */
 
 /* 深海探险 — 幽蓝海水 + 光束，水草气泡，鱼群游动 */
 #game-screen.skin-underwater {
@@ -2181,26 +2109,7 @@ input:checked + .switch-slider:before {
     box-shadow: 0 5px 14px rgba(0, 0, 0, 0.16);
 }
 
-/* 提示条 / 模式提示：主题浅色底 + 主题色字 */
-.skin-sky .mode-hint,
-.skin-ocean .mode-hint,
-.skin-forest .mode-hint,
-.skin-space .mode-hint,
-.skin-candy .mode-hint,
-.skin-desert .mode-hint,
-.skin-snow .mode-hint,
-.skin-fireworks .mode-hint,
-.skin-magic .mode-hint,
-.skin-pixel .mode-hint,
-.skin-underwater .mode-hint,
-.skin-jungle .mode-hint {
-    /* 不能用 var(--ink)：magic / fireworks / underwater / jungle 等皮肤的 --ink 是
-       近白色（给深色底上的大字用），落到这条白底提示条上就是白字白底、几乎读不出。
-       提示条永远压在白色胶囊上，所以固定用深色暖灰。 */
-    color: #4B3B33;
-    background: rgba(255, 255, 255, 0.9);
-    border: 2px solid var(--accent2);
-}
+/* `.mode-hint` 不渲染，skin 提示条样式已移除。 */
 
 /* 顶部胶囊（金币 / 进度）与暂停按钮：统一用 --hud-ring 固定描边。
    原来这里是 border-color: var(--accent)，但 --accent 在 snow(#6FB6C8) /
@@ -2332,7 +2241,7 @@ input:checked + .switch-slider:before {
     to   { opacity: 1; transform: scale(1); }
 }
 /* 记忆题面：短暂显示后隐藏，靠飞行物上的闪现记忆作答 */
-.game-screen-memory #target-display.hint-hidden .target-box { opacity: 0; }
+/* `.game-screen-memory` 当前从未添加该类；记忆玩法只加 memory-card。 */
 
 /* ====== 限时冲刺倒计时条（v2.9）
    贴在 game-header 底边的一条细线，不占据舞台空间、不与按钮/题面重叠。 */
@@ -2677,18 +2586,7 @@ input:checked + .switch-slider:before {
     }
     /* 装饰性皮肤徽章在手机上隐藏，避免和底部模式提示重叠 */
     #skin-badge { display: none !important; }
-    /* 窄屏底部：提示条靠左、右侧给「级数」按钮留 104px，避免文字被遮住；
-       有序主题上方还有「点击/拖拽/动态」开关，提示条保持最底行即可。 */
-    .mode-hint {
-        bottom: 10px;
-        left: 10px;
-        right: 108px;
-        transform: none;
-        max-width: none;
-        font-size: 0.85rem;
-        padding: 6px 12px;
-        text-align: left;
-    }
+    /* `.mode-hint` 不渲染；底部空间留给级数/玩法开关。 */
     .phrase-slot {
         min-width: clamp(1.5rem, 5vw, 2rem);
         min-height: clamp(1.8rem, 5.5vw, 2.4rem);
@@ -2973,7 +2871,6 @@ input:checked + .switch-slider:before {
 .static-order-panel.slots-compact .static-slot .slot-order {
     font-size: 8px;
 }
-.static-order-panel.slots-compact .static-slot .token-hanzi,
 .static-order-panel.slots-compact .static-slot .token-text {
     font-size: calc(clamp(1rem, 4.6vw, 1.35rem) * var(--slot-text-fit, 1));
 }
@@ -3296,13 +3193,7 @@ input:checked + .switch-slider:before {
         padding-top: 2px;
         padding-bottom: 2px;
     }
-    /* 底部提示在矮屏缩成一行，减少对游戏区的侵占 */
-    .mode-hint {
-        bottom: 8px;
-        padding: 4px 12px;
-        font-size: 0.78rem;
-        white-space: nowrap;
-    }
+    /* `.mode-hint` 不渲染，无需矮屏压缩。 */
     #order-style-switch { bottom: 54px !important; }
     #level-switch { bottom: 8px !important; }
 }
@@ -3335,7 +3226,7 @@ input:checked + .switch-slider:before {
     .static-order-panel.short-screen .static-order-counter { font-size: 0.72rem; }
     .static-order-panel.short-screen .static-replay-btn { font-size: 0.76rem; padding: 2px 6px; }
     .static-order-panel.short-screen .static-slot { min-height: 44px; }
-    .mode-hint { display: none; }
+    /* `.mode-hint` 不渲染。 */
     #level-switch {
         width: auto;
         height: 38px;
@@ -3482,7 +3373,8 @@ input:checked + .switch-slider:before {
    P-mobile：所有页面 手机竖屏 适配
    - 不产生横向滚动；宽度以 100% 为基；用 100dvh；safe-area
    ============================================================ */
-*, *::before, *::after { box-sizing: border-box; }
+/* `* { box-sizing }` 已在文件顶部 reset；这里补齐伪元素与视口宽度、媒体宽度。 */
+*::before, *::after { box-sizing: border-box; }
 html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
 img, video, canvas, svg { max-width: 100%; height: auto; }
 body { min-height: 100dvh; }
@@ -3505,16 +3397,14 @@ body { min-height: 100dvh; }
     #order-style-switch { right: calc(env(safe-area-inset-right,0px) + 8px) !important; bottom: calc(env(safe-area-inset-bottom,0px) + var(--order-switch-bottom, 56px)) !important; }
     #level-switch { right: calc(env(safe-area-inset-right,0px) + 8px) !important; bottom: calc(env(safe-area-inset-bottom,0px) + 8px) !important; }
 
-    /* 竖屏窄屏底部只留一行浮钮：长条模式提示（.mode-hint）会跟「点击/拖拽/动态」
-       浮钮挤在同一条底部带上、还会压到 iPhone 的 Home 条上，故直接不显示。
+    /* `.mode-hint` 不渲染；窄屏底部只留「点击/拖拽/动态」「级数」等开关。
        玩法说明已经由顶部题面、拼句槽位面板和浮钮高亮承担，信息不丢。 */
-    .mode-hint { display: none !important; }
 
     /* 糖葫芦级数选择在窄屏不超出 */
     #level-picker-overlay { max-width: min(92vw, 260px) !important; max-height: 70dvh !important; }
 
     /* 游戏舞台不溢出 */
-    #game-screen, #stage, .game-stage, #flying-items, #static-layer { max-width: 100vw; }
+    #game-screen, #stage, #flying-items, #static-layer { max-width: 100vw; }
     #target-display { max-width: calc(100vw - 24px); overflow-wrap: anywhere; }
 
     /* 结算/暂停/设置层 */

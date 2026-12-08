@@ -34,6 +34,25 @@
             return arr;
         };
 
+        /** 数值夹取到 [min, max] */
+        exports.clamp = function (n, min, max) { return Math.max(min, Math.min(max, n)); };
+
+        /** 与游戏/拼句一致的弱规范化比较：去空白 + 小写 */
+        exports.sameText = function (a, b) {
+            return String(a == null ? '' : a).trim().toLowerCase()
+                === String(b == null ? '' : b).trim().toLowerCase();
+        };
+
+        /** 主题 id → 语言前缀（zh- / en-） */
+        exports.langFromId = function (id) { return String(id || '').startsWith('en-') ? 'en' : 'zh'; };
+
+        /** 从 `lang-key` 形式的 id 中去掉语言前缀 */
+        exports.keyFromId = function (id, lang) {
+            const s = String(id || '');
+            const prefix = (lang || exports.langFromId(s)) + '-';
+            return s.startsWith(prefix) ? s.slice(prefix.length) : s;
+        };
+
         /** 判断是否移动设备 */
         exports.isMobile = function () {
             return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
