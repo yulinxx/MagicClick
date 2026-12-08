@@ -276,10 +276,17 @@
                 if (!el || !el.isConnected || el.classList.contains('already-clicked')) continue;
                 if (el.dataset && el.dataset.laneY != null
                     && Math.abs(Number(el.dataset.laneY) - laneY) >= tol) continue;
-                const r = el.getBoundingClientRect();
+                // 排队中的卡片 display:none，包围盒为 0；用记录的出生位置判断它是否仍占着队列
+                const hiddenQueued = el.style.display === 'none';
+                const left = hiddenQueued
+                    ? sr.right + (Number(el.dataset.spawnQueuePx) || 0)
+                    : el.getBoundingClientRect().left;
+                const top = hiddenQueued
+                    ? (Number(el.dataset.flowStartTop) || 0)
+                    : el.getBoundingClientRect().top;
                 if (vertical) {
-                    if (r.top >= nearEdge) queued++;
-                } else if (r.left >= nearEdge) {
+                    if (top >= nearEdge) queued++;
+                } else if (left >= nearEdge) {
                     queued++;
                 }
             }
@@ -329,7 +336,6 @@
         function clearStaggerQueue() {
             _staggerTimers.forEach(t => clearTimeout(t));
             _staggerTimers = [];
-            _revealTimers.forEach(t => clearTimeout(t));
             _revealTimers = [];
             _emitPending = 0;
         }
@@ -977,10 +983,8 @@
                 return;
             }
 
-            if (b.right <= b.sr.left + 2) return;
-            // 还在右侧屏外等待入场（含出生队列里更外侧的卡片）：不要强行拉回屏幕，
-            // 否则同轨排队的一整批会被夹到同一个 top，入场后互相遮挡。
-            if (b.left >= b.sr.right - Math.min(b.right - b.left, 240) - 2) return;
+            // 还在右侧屏外等待入场，或已经从左侧离场：不要把它强行拉回屏幕。
+            if (b.left >= b.sr.right - 2 || b.right <= b.sr.left + 2) return;
             // 走路旋转、跳跃/游动还会产生约 40px 的额外 Y 位移；只按静止
             // 包围盒摆放会在动画中途侵入题面或底部开关，这里预留运动幅度。
             const topLimit = b.sr.top + topSafePx() + 34;
@@ -1111,28 +1115,12 @@
             // 同轨已有未入场的泡泡时，向屏幕外侧顺延一个卡位，避免整批叠在出生点。
             const cardSize = laneCardSize(visualH, vertical);
             const queued = spawnQueueIndex(laneY, vertical, cardSize);
-            // 排队方向与出生轴一致：竖屏向下排（按卡高），横屏向右排（按卡宽）。
-            // 横屏之前按卡高只错开 ~60px，窄卡宽 170~230px 仍会横向压住。
-            const queueStep = vertical
-                ? cardSize + 10
-                : Math.max(cardSize + 10, (_measuredVisualW > 0 ? _measuredVisualW : visualH * 3) + 12);
-            const queuePx = queued > 0 ? queued * queueStep : 0;
+            // 排队只控制「何时露出」，不再把卡片挪到屏幕外：位置始终合法，
+            // 同时只有一张露出，视觉上依次入场，不会整批叠在同一个出生点。
+            const queuePx = 0;
             flying.dataset.spawnQueuePx = String(queuePx);
             flying.style.left = vertical ? (laneY + '%') : `calc(100% + ${queuePx}px)`;
             flying.style.top = vertical ? '100%' : (laneY + '%');
-            // 排队卡片停在屏幕外侧时先不显示；到点再露出，视觉上依次入场而不是整批叠着出现。
-            if (queuePx > 0) {
-                flying.style.display = 'none';
-                const revealMs = Math.min(1500, queued * staggerGapMs());
-                const timer = setTimeout(() => {
-                    const idx = _revealTimers.indexOf(timer);
-                    if (idx >= 0) _revealTimers.splice(idx, 1);
-                    if (flying.isConnected && !flying.classList.contains('already-clicked')) {
-                        flying.style.display = '';
-                    }
-                }, revealMs);
-                _revealTimers.push(timer);
-            }
             // 单次生成可带寿命系数：成批补发的干扰项寿命更短，避免快速作答时泡泡堆积
             const durFactor = options && Number(options.durationFactor);
             const durSec = duration * (isFinite(durFactor) && durFactor > 0 ? durFactor : 1);
@@ -1250,9 +1238,24 @@
             if (vertical) placeVerticalStart(flying);
             else clampFlyingWithinViewport(flying, false);
             rememberHeight();
+            // 排队卡片先按实测尺寸完成定位/测量，再暂时隐藏；到点露出时前一张已入场拉开距离。
+            if (queued > 0) {
+                flying.style.display = 'none';
+                flying.style.animationPlayState = 'paused';
+                const revealMs = Math.min(2200, queued * Math.max(420, staggerGapMs()));
+                const reveal = () => {
+                    const idx = _revealTimers.indexOf(reveal);
+                    if (idx >= 0) _revealTimers.splice(idx, 1);
+                    if (!flying.isConnected || flying.classList.contains('already-clicked')) return;
+                    flying.style.display = '';
+                    flying.style.animationPlayState = '';
+                };
+                _revealTimers.push(reveal);
+                setTimeout(reveal, revealMs);
+            }
             // 英文/自定义字体可能在首帧后改变真实字宽；下一帧按最终排版再校正一次。
             requestAnimationFrame(() => {
-                if (!flying.isConnected || flying.classList.contains('already-clicked')) return;
+                if (!flying.isConnected || flying.classList.contains('already-clicked') || flying.style.display === 'none') return;
                 fitFlyingEnglishLabel(flying);
                 fitFlyingLabelHeight(flying);
                 if (vertical) clampFlyingWithinViewport(flying, true);
