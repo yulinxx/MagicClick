@@ -145,7 +145,7 @@
         //  皮肤管理
         // ================================================================
 
-        /** 每局目标数统一兜底：最低不少于 config.MIN_TARGET_TOTAL，避免旧存档/手写关卡低于 15 */
+        /** 每局目标数统一兜底：最低不少于 config.MIN_TARGET_TOTAL，避免旧存档/手写关卡低于下限 */
         function minTargetTotal() {
             return Number(config.MIN_TARGET_TOTAL) || Number(config.TARGET_TOTAL) || 20;
         }
