@@ -76,6 +76,43 @@ test('源码不再包含 Web Speech 合成实现，保留本地音频播放', ()
     assert.ok(/缺少本地音频，已跳过/.test(audioSource), '缺音频时应静默提示');
 });
 
+test('缺本地音频时不触发 onDone，交给调用方兜底计时保持停留节奏', async () => {
+    const App = makeApp();
+    installBrowser(App, {
+        fetch: async () => ({ ok: true, json: async () => ({ words: {}, sentences: {}, pinyin: {}, letters: {} }) })
+    });
+    const audio = App.get('audio');
+    let done = 0;
+    audio.speak('hello', 'en-US', { kind: 'word', twice: false, onDone: () => { done++; } });
+    audio.speakTwice('你好', 'zh-CN', { onDone: () => { done++; } });
+    await sleep(250);
+    // onDone 的语义是“念完了”；缺录音立刻回调会让换题在几百毫秒内发生，题面一闪而过
+    assert.equal(done, 0, '缺录音不应触发 onDone');
+    audio.forceStop();
+});
+
+test('录音播放失败时不触发 onDone（避免题面闪走）', async () => {
+    const App = makeApp();
+    installBrowser(App, {
+        fetch: async () => ({ ok: true, json: async () => ({ words: { hello: { female: 'female/hello.mp3', male: 'male/hello.mp3' } } }) }),
+        Audio: function (src) {
+            const el = {
+                src, preload: '', playbackRate: 1, onplaying: null, onended: null, onerror: null,
+                play: () => Promise.reject(new Error('decode failed')),
+                pause: () => {}
+            };
+            setTimeout(() => { if (el.onerror) el.onerror(); }, 20);
+            return el;
+        }
+    });
+    const audio = App.get('audio');
+    let done = 0;
+    audio.speak('hello', 'en-US', { kind: 'word', twice: false, onDone: () => { done++; } });
+    await sleep(300);
+    assert.equal(done, 0, '播放失败不应触发 onDone');
+    audio.forceStop();
+});
+
 test('本地音频可用时播放文件并在结束后触发 onDone', async () => {
     const App = makeApp();
     const savedFetch = globalThis.fetch;
