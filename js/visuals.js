@@ -404,8 +404,8 @@
                 + '<stop offset="55%" stop-color="#EAF8FF" stop-opacity="0.8"/>'
                 + '<stop offset="100%" stop-color="#CDEBFF" stop-opacity="0.7"/>'
                 + '</radialGradient></defs>'
-                + '<circle cx="50" cy="50" r="47" fill="url(#' + gradientId + ')"'
-                + ' stroke="#FFFFFF" stroke-width="5" stroke-opacity="0.9"/>'
+                // 不画白色描边圈：只在填充里保留柔和高光，避免泡泡外圈像套了一道硬环
+                + '<circle cx="50" cy="50" r="47" fill="url(#' + gradientId + ')"/>'
                 + '<ellipse cx="34" cy="27" rx="13" ry="7" fill="#FFFFFF" opacity="0.7"/>'
                 + '</svg>'
                 + art
