@@ -1519,9 +1519,132 @@ async function main() {
             otherTopics.chars.mode === 'static-find' && otherTopics.charsLayout.bad.length === 0
             && otherTopics.order.mode === 'static-order' && otherTopics.order.orderSwitch !== 'none'
             && JSON.stringify(otherTopics.orderButtons.sort()) === JSON.stringify(['tap', 'drag', 'dynamic'].sort())
-            && otherTopics.match.mode === 'match' && otherTopics.match.orderSwitch === 'none'
+            && otherTopics.match.mode === 'match' && otherTopics.match.orderSwitch === 'flex'
             && otherTopics.math.mode === 'math' && otherTopics.math.orderSwitch === 'none',
             otherTopics);
+
+        // 学近反义词：两套题库合并一个入口；左下角近/反义词切换保留级数。
+        const pairRelation = await cdp.eval(`(async () => {
+            const g = App.get('game'), st = App.get('state');
+            g.exitGame();
+            await new Promise(r => setTimeout(r, 200));
+            st.savePref('pairRelation', 'antonym');
+            await __ftest.enter('zh', 'zh-antonyms');
+            await new Promise(r => setTimeout(r, 450));
+
+            const readState = () => ({
+                mode: st.get('currentMode'),
+                relation: st.get('pairRelation'),
+                topicMode: st.get('currentTopic')?.mode,
+                levelId: st.get('currentLevelId'),
+                first: st.get('currentTopic')?.items?.[0],
+                label: document.querySelector('#target-label')?.textContent || '',
+                buttons: [...document.querySelectorAll('#pair-relation-switch .btn')].map(b => ({
+                    text: b.textContent,
+                    relation: b.dataset.pairRelation,
+                    selected: b.classList.contains('selected'),
+                    pressed: b.getAttribute('aria-pressed')
+                })),
+                switchDisplay: document.querySelector('#pair-relation-switch')?.style.display,
+                modeDisplay: document.querySelector('[data-mode="dynamic"]')?.style.display,
+                barLeftBottom: (() => {
+                    const r = document.querySelector('#mode-speed-bar')?.getBoundingClientRect();
+                    return r ? { left: r.left, bottom: window.innerHeight - r.bottom } : null;
+                })()
+            });
+
+            const initial = readState();
+            document.querySelector('#pair-relation-switch .btn[data-pair-relation="synonym"]')?.click();
+            await new Promise(r => setTimeout(r, 600));
+            const synonym = readState();
+            document.querySelector('#pair-relation-switch .btn[data-pair-relation="antonym"]')?.click();
+            await new Promise(r => setTimeout(r, 600));
+            const antonym = readState();
+            g.exitGame();
+            return { initial, synonym, antonym };
+        })()`);
+        const selectedButton = (state, relation) => state.buttons.find(b =>
+            b.relation === relation && b.selected && b.pressed === 'true');
+        check('学近反义词：合并入口 + 左下角近/反义词切换，级数不丢失',
+            pairRelation.initial.mode === 'match'
+            && pairRelation.initial.relation === 'antonym'
+            && pairRelation.initial.topicMode === 'antonym'
+            && selectedButton(pairRelation.initial, 'antonym')
+            && pairRelation.synonym.relation === 'synonym'
+            && pairRelation.synonym.topicMode === 'synonym'
+            && selectedButton(pairRelation.synonym, 'synonym')
+            && pairRelation.synonym.first?.right === '巨'
+            && /近义词/.test(pairRelation.synonym.label)
+            && pairRelation.synonym.levelId === pairRelation.initial.levelId
+            && pairRelation.antonym.relation === 'antonym'
+            && pairRelation.antonym.topicMode === 'antonym'
+            && selectedButton(pairRelation.antonym, 'antonym')
+            && pairRelation.antonym.first?.right === '小'
+            && /反义词/.test(pairRelation.antonym.label)
+            && pairRelation.antonym.levelId === pairRelation.initial.levelId
+            && pairRelation.initial.switchDisplay === 'inline-flex'
+            && pairRelation.initial.modeDisplay === 'none'
+            && pairRelation.initial.buttons.some(b => b.text === '近义词')
+            && pairRelation.initial.buttons.some(b => b.text === '反义词'),
+            pairRelation);
+
+        // 竖屏学词语静态：n=4 时补到 6；长词 / 窄屏优先单列或对称，不丢答案、不压控件。
+        for (const [width, height] of [[320, 568], [390, 844]]) {
+            await cdp.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 2, mobile: true });
+            for (const orderedStyle of ['tap', 'drag']) {
+                await cdp.eval(`(async () => {
+                    const s = App.get('state'), g = App.get('game');
+                    g.exitGame();
+                    await new Promise(r => setTimeout(r, 180));
+                    s.savePref('playStyle', 'static');
+                    s.savePref('orderedStyle', ${JSON.stringify(orderedStyle)});
+                    s.savePref('itemCount', 4);
+                    s.savePref('playVariant', 'off');
+                    await __ftest.enter('zh', 'zh-words');
+                    await new Promise(r => setTimeout(r, 550));
+                })()`);
+
+                const result = await cdp.eval(`(() => {
+                    const board = document.querySelector(${orderedStyle === 'tap' ? `'.tap-board'` : `'.static-order-tokens'`});
+                    const scope = board || document.querySelector('#static-layer');
+                    const tokens = [...(scope?.querySelectorAll(${orderedStyle === 'tap' ? `'.tap-token:not(.in-slot)'` : `'.static-token:not(.in-slot)'`}) || [])]
+                        .filter(el => el.style.display !== 'none');
+                    const rects = tokens.map(el => {
+                        const r = el.getBoundingClientRect();
+                        const text = el.querySelector('.token-text');
+                        return {
+                            text: el.dataset.text,
+                            answer: el.dataset.answer === '1',
+                            left: r.left, right: r.right, top: r.top, bottom: r.bottom,
+                            width: r.width, height: r.height,
+                            scrollWidth: text?.scrollWidth || 0,
+                            clientWidth: text?.clientWidth || 0
+                        };
+                    });
+                    const overlap = (a, b) => a.left < b.right - 2 && a.right > b.left + 2
+                        && a.top < b.bottom - 2 && a.bottom > b.top + 2;
+                    const overlaps = [];
+                    for (let i = 0; i < rects.length; i++) {
+                        for (let j = i + 1; j < rects.length; j++) {
+                            if (overlap(rects[i], rects[j])) overlaps.push([rects[i].text, rects[j].text]);
+                        }
+                    }
+                    const innerWidthNow = innerWidth;
+                    const innerHeightNow = innerHeight;
+                    const inside = rects.every(r => r.left >= -1 && r.right <= innerWidthNow + 1
+                        && r.top >= -1 && r.bottom <= innerHeightNow + 1);
+                    const answerCount = rects.filter(r => r.answer).length;
+                    const total = rects.length;
+                    return { rects, overlaps, inside, answerCount, total, singleColumn: board?.classList.contains('tap-board--single-column') || false };
+                })()`);
+                check(`竖屏学词语 ${orderedStyle} ${width}×${height}：六个完整 token、对称 / 不重叠 / 不越界，其它项不丢`,
+                    result.total === 6 && result.answerCount >= 1
+                    && result.overlaps.length === 0 && result.inside
+                    && result.rects.every(r => r.scrollWidth <= r.clientWidth + 2)
+                    && result.rects.every(r => r.width >= 40 && r.height >= 36),
+                    result);
+            }
+        }
 
         // ---- 12.5b 数学/配对：没有无效开关，答案卡同样不能钻进底部控件 ----
         const otherLayouts = [];
@@ -1544,7 +1667,8 @@ async function main() {
                 const info = await cdp.eval(`({ ...__ftest.fighterInfo(), ...__ftest.englishOrderLayout(), math: __ftest.mathInfo() })`);
                 otherLayouts.push({ kind, width, height, ...info });
                 check(`${kind === 'math' ? '数学' : '配对'} ${width}×${height}：无无效开关，题面/答案卡不压底部控件`,
-                    info.active && info.mode === kind && info.orderSwitch === 'none'
+                    info.active && info.mode === kind
+                    && (kind === 'match' ? info.orderSwitch === 'flex' : info.orderSwitch === 'none')
                     && info.targetFits && info.panelFits && info.outside.length === 0
                     && info.tokenCount > 0,
                     { mode: info.mode, orderSwitch: info.orderSwitch, target: info.target,

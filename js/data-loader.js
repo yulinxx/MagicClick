@@ -66,6 +66,7 @@ const DataLoader = (() => {
                     playType: t.type,
                     totalItems: t.items ? t.items.length : 0,
                     totalLevels: 1,
+                    hiddenInMenu: !!t.hiddenInMenu,
                     levels: [{ level: 1, file: `fallback:${lang}/${t.id}`, count: t.items ? t.items.length : 0, anchor: 'fallback' }]
                 };
             }

@@ -80,6 +80,11 @@
             }
         };
 
+        /** 安全删除 localStorage 条目 */
+        exports.storageRemove = function (key) {
+            try { localStorage.removeItem(key); } catch (e) {}
+        };
+
         /** 防抖 */
         exports.debounce = function (fn, ms) {
             let t;

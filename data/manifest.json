@@ -211,7 +211,7 @@
           "id": "zh-words"
         },
         "antonyms": {
-          "label": "学反义词",
+          "label": "学近反义词",
           "icon": "↔️",
           "emoji": "🎮",
           "playType": "pair",
@@ -318,6 +318,7 @@
           "emoji": "🌟",
           "playType": "pair",
           "pairMode": "synonym",
+          "hiddenInMenu": true,
           "totalItems": 102,
           "totalLevels": 10,
           "levels": [
@@ -1034,6 +1035,7 @@
           "icon": "🔢",
           "emoji": "📅",
           "playType": "word",
+          "hiddenInMenu": true,
           "totalItems": 275,
           "totalLevels": 10,
           "levels": [
@@ -1224,7 +1226,7 @@
         },
         "word-pairs": {
           "id": "en-word-pairs",
-          "label": "Word Combining",
+          "label": "拼词语",
           "icon": "🧩",
           "emoji": "🔤",
           "playType": "word-pair",

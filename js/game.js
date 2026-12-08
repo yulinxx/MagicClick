@@ -136,9 +136,15 @@
             const lang = topic.lang || utils.langFromId(topic.id) || state.get('language') || 'zh';
             const key = topic.key || utils.keyFromId(topic.id, lang);
             const id = topic.id || `${lang}-${key}`;
+            // 学近反义词：一个入口，按 pairRelation 切换两套题库；级数仍沿用 zh-antonyms。
+            const isPairRelationTopic = !isMath && lang === 'zh' && (id === 'zh-antonyms' || key === 'antonyms');
+            const pairRelation = state.get('pairRelation') === 'synonym' ? 'synonym' : 'antonym';
+            const sourceKey = isPairRelationTopic
+                ? (pairRelation === 'synonym' ? 'synonyms' : 'antonyms')
+                : key;
             // 数学题只是借用「学数字」的级数范围，元信息仍从 zh/numbers 读取
             const metaLang = isMath ? 'zh' : lang;
-            const metaKey = isMath ? (topic.key || 'numbers') : key;
+            const metaKey = isMath ? (topic.key || 'numbers') : sourceKey;
             const DL = window.DataLoader;
 
             // 解析级数：Random 跨级；否则用 level.manifestLevel / difficulty / level
@@ -198,9 +204,9 @@
                 if (shouldLoad && DL && typeof DL.loadLevel === 'function') {
                     try {
                         if (random && typeof DL.loadRange === 'function') {
-                            items = await DL.loadRange(lang, key, 1, totalLevels);
+                            items = await DL.loadRange(lang, sourceKey, 1, totalLevels);
                         } else {
-                            const loaded = await DL.loadLevel(lang, key, levelNum || 1);
+                            const loaded = await DL.loadLevel(lang, sourceKey, levelNum || 1);
                             if (loaded && Array.isArray(loaded.items) && loaded.items.length) items = loaded.items;
                         }
                     } catch (e) { console.warn('[game] 词库加载失败，回退种子', e); }
@@ -214,13 +220,17 @@
             let pairMode = topic.pairMode;
             if (!isMath) {
                 try {
-                    const meta = DL && DL.getTopicMeta ? DL.getTopicMeta(lang, key) : null;
+                    const meta = DL && DL.getTopicMeta ? DL.getTopicMeta(lang, sourceKey) : null;
                     if (meta) {
                         if (!playMode && meta.playMode) playMode = meta.playMode;
                         if (!mode && meta.mode) mode = meta.mode;
                         if (!pairMode && meta.pairMode) pairMode = meta.pairMode;
                     }
                 } catch (e) {}
+            }
+            if (isPairRelationTopic) {
+                mode = pairRelation;
+                pairMode = pairRelation;
             }
 
             const nextTopic = Object.assign({}, topic, {
@@ -404,7 +414,7 @@
                     compact ? 'border:2px solid #fff' : 'border:3px solid #fff',
                     'font-weight:800',compact ? 'font-size:.78rem' : 'font-size:.92rem','white-space:nowrap',
                     'box-shadow:0 3px 8px rgba(0,0,0,.15)',
-                    active ? 'background:linear-gradient(135deg,#FF9AA6,#FFB07E);color:#fff;' : 'background:#FFF3CD;color:#8C7A6D;',
+                    active ? 'background:linear-gradient(135deg,#FF9AA6,#FFB07E);color:var(--ink-on-light);' : 'background:#FFF3CD;color:var(--ink-on-light);',
                     (opt.random && !useGrid) ? (compact ? 'margin-top:3px;' : 'margin-top:6px;') : ''
                 ].join(';');
                 berry.addEventListener('click', (e) => { e.stopPropagation(); doSwitch(opt); });
@@ -565,7 +575,7 @@
             trigger.style.cssText = [
                 'border:0','border-radius:999px','padding:7px 10px','font-size:0.9rem',
                 'font-weight:700','line-height:1.1','cursor:pointer','white-space:nowrap',
-                'background:linear-gradient(135deg,#FF9AA6,#FFB07E)','color:#fff'
+                'background:linear-gradient(135deg,#FF9AA6,#FFB07E)','color:var(--ink-on-light)'
             ].join(';');
             trigger.addEventListener('click', (e) => {
                 e.stopPropagation();
@@ -607,15 +617,32 @@
             return state.get('playStyle') === 'static' ? 'static' : 'dynamic';
         }
 
-        /** 同步底部动态/静态按钮的显示与选中态（仅动态↔静态有意义时才出现） */
+        /** 近义词 / 反义词组合主题：同一关卡内切换题库。 */
+        function isPairRelationTopic(topic) {
+            return !!topic && topic.id === 'zh-antonyms';
+        }
+
+        /** 同步底部切换的显示与选中态；根据主题显示动态/静态或近义词/反义词。 */
         function syncModeBar() {
             const topic = state.get('currentTopic');
             const bar = utils.$('mode-speed-bar');
-            const { visible } = playStyleSwitchInfo(topic);
-            if (bar) bar.style.display = visible ? 'flex' : 'none';
+            const { visible: modeVisible } = playStyleSwitchInfo(topic);
+            const pairRelationVisible = isPairRelationTopic(topic);
+            if (bar) bar.style.display = (modeVisible || pairRelationVisible) ? 'flex' : 'none';
+
             const current = currentModeChoice(topic);
-            utils.qsa('#mode-speed-bar .btn').forEach(btn => {
-                btn.classList.toggle('selected', btn.getAttribute('data-mode') === current);
+            utils.qsa('#mode-speed-bar .btn[data-mode]').forEach(btn => {
+                btn.style.display = modeVisible ? '' : 'none';
+                btn.classList.toggle('selected', modeVisible && btn.getAttribute('data-mode') === current);
+            });
+
+            const pairRelationSwitch = utils.$('pair-relation-switch');
+            const pairRelation = state.get('pairRelation') === 'synonym' ? 'synonym' : 'antonym';
+            if (pairRelationSwitch) pairRelationSwitch.style.display = pairRelationVisible ? 'inline-flex' : 'none';
+            utils.qsa('#pair-relation-switch .btn').forEach(btn => {
+                const selected = pairRelationVisible && btn.getAttribute('data-pair-relation') === pairRelation;
+                btn.classList.toggle('selected', selected);
+                btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
             });
         }
 
@@ -641,6 +668,21 @@
             syncModeBar();
             if (!topic || !state.get('gameActive')) return;
             restartCurrentLevel(topic);
+        };
+
+        /** 近义词 / 反义词切换：保留级数，按当前选择重开本关。 */
+        exports.setPairRelation = function (relation) {
+            const next = relation === 'synonym' ? 'synonym' : 'antonym';
+            const topic = state.get('currentTopic');
+            if (!isPairRelationTopic(topic)) return;
+            const current = state.get('pairRelation') === 'synonym' ? 'synonym' : 'antonym';
+            if (current === next) {
+                syncModeBar();
+                return;
+            }
+            state.savePref('pairRelation', next);
+            syncModeBar();
+            if (state.get('gameActive')) restartCurrentLevel(topic);
         };
 
         // ================================================================
@@ -1169,11 +1211,35 @@
          * 中英都支持（zh-CN / en-US）；三字词 / 两字词 / 英文复合词均读完整词。
          * @returns {number|null} 需要推迟的换题毫秒数；非 pair-word 或无词返回 null
          */
+        /** 拼词语成功：完整词 + 中文意思；只在 `match-correct` 时调用，不影响下一步提示。 */
+        function renderPairWordSuccess(wordText, item) {
+            const render = App.get('render');
+            const targetEl = utils.$('target-text');
+            const box = utils.$('target-display')?.querySelector('.target-box');
+            if (targetEl) {
+                targetEl.textContent = wordText;
+                targetEl.dataset.plainText = wordText;
+                targetEl.dataset.speakText = wordText;
+                fitTargetText(targetEl);
+            }
+            const meaning = render && typeof render.chineseMeaning === 'function'
+                ? render.chineseMeaning(item || {}) : '';
+            if (!meaning || !box) return;
+            const meaningEl = document.createElement('span');
+            meaningEl.id = 'pair-word-meaning';
+            meaningEl.className = 'sentence-zh sentence-zh-break pair-word-meaning';
+            meaningEl.textContent = meaning;
+            const replayBtn = document.getElementById('replay-btn');
+            if (replayBtn && replayBtn.parentNode === box) box.insertBefore(meaningEl, replayBtn);
+            else box.appendChild(meaningEl);
+        }
+
         function announcePairWord() {
             if (state.get('currentMode') !== 'pair-word') return null;
             const wordText = state.get('pairWordText');
             if (!wordText) return null;
             const lang = state.get('language') === 'en' ? 'en-US' : 'zh-CN';
+            renderPairWordSuccess(String(wordText), state.get('currentTarget') || {});
             const speakDelay = 650;
             const charCount = Array.from(String(wordText)).length;
             // 英文按词长留余量；中文每字约 330ms
@@ -1181,7 +1247,7 @@
             const nextDelay = speakDelay + speakMs + 120;
             exports.runWhenActive(() => {
                 if (!state.get('gameActive') || state.get('paused')) return;
-                audio.speak(wordText, lang);
+                audio.speak(wordText, lang, { kind: 'word' });   // 拼词语：成功后整个词读一遍
             }, speakDelay);
             return nextDelay;
         }
@@ -1318,11 +1384,14 @@
             const targetEl = utils.$('target-text');
             const labelEl = utils.$('target-label');
             const mode = state.get('currentMode');
+            document.getElementById('pair-word-meaning')?.remove();   // 旧题中文意思不带到新题
             if (mode !== 'build') utils.$('target-display')?.style.removeProperty('top');
             const lang = state.get('language') === 'en' ? 'en-US' : 'zh-CN';
 
             // 顶部模式说明（始终跟随模式）
             const matchRel = state.get('pairRelation') === 'synonym' ? 'synonym' : 'antonym';
+            // 找一找只保留题目本身；动态 / 静态都不再显示冗长的「听一听，找到」说明。
+            const hideFindPrompt = mode === 'find' || mode === 'static-find';
             // 拼词语：**只提示一个字**，选另外一个或两个字拼成词语
             const pwForward = state.get('pairWordDirection') !== 'backward';
             const pwNeed = state.get('pairWordNeedCount') || 1;
@@ -1333,9 +1402,9 @@
                 // 三字词：提示一个，按顺序选另外两个；已选一个后只剩一个
                 pwLabel = pwPicked >= 1
                     ? '🧩 拼词语 · 再点一个，拼成词语：'
-                    : '🧩 拼词语 · 点出另外两个字（按顺序），拼成词语：';
+                    : '🧩 拼词语 · 点出另外两个字，拼成词语：';
             } else {
-                pwLabel = '🧩 拼词语 · ' + (pwForward ? '点出下一个，拼成词语：' : '点出第一个，拼成词语：');
+                pwLabel = '🧩 拼词语 · ' + (pwForward ? '下一个：' : '第一个：');
             }
             const pwHint = pwNeed >= 2
                 ? `🧩 拼词语 · 只提示一个字，再选 ${pwLeft || pwNeed} 个字拼成词语`
@@ -1344,8 +1413,9 @@
             const staticModes = App.get('staticModes');
             const tapStyle = !!(staticModes && typeof staticModes.isTapStyle === 'function' && staticModes.isTapStyle());
             if (labelEl) {
+                labelEl.style.display = hideFindPrompt ? 'none' : '';
                 labelEl.textContent = mode === 'match'
-                    ? (matchRel === 'synonym' ? '✨ 找同义词（意思相同）：' : '↔️ 找反义词（意思相反）：')
+                    ? (matchRel === 'synonym' ? '✨ 找近义词（意思相近）：' : '↔️ 找反义词（意思相反）：')
                     : (mode === 'pair-word' ? pwLabel
                     : (mode === 'math'
                         ? (item && item.mulTable ? mulHintText(item) + '：'
@@ -1354,19 +1424,19 @@
                                     : (item && item.form === 'pizza' ? '🍕 分饼实验室 · 选出正确的分数：'
                                         : (item && item.review ? '📚 错题复习 · 算一算：' : '🧮 算一算，点出答案：')))))
                         : ({
-                            find: '🔍 听一听，找到：',
+                            find: '',
                             memory: '🧠 记住它，找到：',
                             odd: '👀 找出不一样的：',
                             rush: '⚡ 限时！找到：',
                             build: '🧩 听一听，拼一拼：',
-                            'static-find': '🫧 静态点选 · 找到：',
+                            'static-find': '',
                             'static-order': tapStyle ? '👆 点一点，拼一拼：' : '🧩 拖一拖，排一排：'
-                        }[mode] || '🔍 听一听，找到：')));
+                        }[mode] || '')));
             }
             const modeHint = utils.$('mode-hint');
             if (modeHint) {
                 modeHint.textContent = mode === 'match'
-                    ? (matchRel === 'synonym' ? '✨ 同义词 · 点出意思相同的字' : '↔️ 反义词 · 点出意思相反的字')
+                    ? (matchRel === 'synonym' ? '✨ 近义词 · 点出意思相近的字' : '↔️ 反义词 · 点出意思相反的字')
                     : (mode === 'pair-word'
                         ? pwHint
                         : (mode === 'math'
@@ -1427,10 +1497,30 @@
             }
 
             if (mode === 'pair-word') {
-                // 拼词语：题面是词语的一半，选出能正确组合成词语的另一半
+                // 拼词语：题面是词语的一部分；红色 ? 标出还需要选择的前 / 后位置。
                 const prompt = state.get('pairWordPrompt') || '';
                 const pinyin = state.get('pairWordPromptPinyin') || '';
-                targetEl.innerHTML = pinyin ? render.makeRuby(prompt, pinyin) : prompt;
+                const parts = state.get('pairWordParts') || [];
+                const rawHintIndex = Number(state.get('pairWordHintIndex'));
+                const hintIndex = Number.isInteger(rawHintIndex) ? rawHintIndex : parts.indexOf(prompt);
+                const answerQueue = state.get('pairWordAnswerQueue') || [];
+                const picked = state.get('pairWordPicked') || 0;
+                const remaining = answerQueue.slice(picked);
+                const missingIndexes = remaining
+                    .map(part => Number(part && part.index))
+                    .filter(Number.isFinite);
+                const direction = state.get('pairWordDirection');
+                const needsBefore = missingIndexes.length
+                    ? (hintIndex >= 0 && missingIndexes.some(index => index < hintIndex))
+                    : direction === 'backward';
+                const needsAfter = missingIndexes.length
+                    ? (hintIndex >= 0 && missingIndexes.some(index => index > hintIndex))
+                    : direction === 'forward';
+
+                targetEl.innerHTML = render.pairWordPromptHTML(prompt, pinyin, {
+                    before: needsBefore,
+                    after: needsAfter
+                });
                 targetEl.dataset.plainText = prompt;
                 targetEl.dataset.speakText = prompt;
                 fitTargetText(targetEl);
@@ -1843,13 +1933,6 @@
             });
 
             // ---- 设置面板（settings-panel）----
-            // 试听用各自语言的示例句与当前选中音色，不受界面语言影响
-            bind('voice-test-btn', () => {
-                audio.previewVoice('zh-CN', state.get('voiceZhName'));
-            });
-            bind('voice-en-test-btn', () => {
-                audio.previewVoice('en-US', state.get('voiceEnName'));
-            });
             bind('btn-start-from-settings', () => {
                 utils.$('settings-panel')?.classList.add('hidden');
                 state.applyScales();

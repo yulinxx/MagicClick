@@ -162,7 +162,6 @@ game-screen
 | `speedLevel` | `funnytype_speed` | 3（1–5） |
 | `fontScaleValue` | `funnytype_font` | 10（6–14） |
 | `emojiScaleValue` | `funnytype_emoji` | 20（8–30） |
-| `voiceProfile` | `funnytype_voice` | `teacher_female` |
 | `tradMode` | `funnytype_trad` | false |
 | `playStyle` | `funnytype_play_style` | `dynamic` |
 | `staticOrderStyle` | `funnytype_static_order_style` | `drag` |

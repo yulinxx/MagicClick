@@ -265,7 +265,7 @@
         // =============== find：找一找（默认模式）===============
         MODES.find = {
             id: 'find',
-            label: '听一听，找到',
+            label: '找一找',
             detect() { return true; },
             init(target, topic) {
                 state.set('targetSpawnMiss', 0);

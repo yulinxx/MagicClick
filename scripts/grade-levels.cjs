@@ -519,7 +519,7 @@ function main() {
         for (const b of buckets) { acc += b.length; counts.push(acc); }
         writeCumulative(manifest, {
             lang: 'zh', key, items: out, counts,
-            label: key === 'antonyms' ? '学反义词 · 年级词库' : '学同义词 · 年级词库',
+            label: key === 'antonyms' ? '学近反义词 · 年级词库' : '学同义词 · 年级词库',
             playType: 'pair', sample
         });
         console.log(`zh/${key}: ${out.length} 组 → 10 档`);
@@ -614,7 +614,7 @@ function main() {
         if (!buckets[GRADES.length - 1].length) buckets[GRADES.length - 1] = sorted.slice(-per);
         writeSeparate(manifest, {
             lang: 'en', key: 'word-pairs', gradeItems: buckets,
-            labelPrefix: 'Word Combining', playType: 'word-pair'
+            labelPrefix: '拼词语', playType: 'word-pair'
         });
         console.log(`en/word-pairs: ${sorted.length} 条 → 10 个年级文件`);
     }

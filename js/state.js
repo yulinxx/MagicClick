@@ -17,10 +17,6 @@
             speedLevel: { type: 'number', default: 3, storage: 'funnytype_speed' },
             fontScaleValue: { type: 'number', default: 10, storage: 'funnytype_font' },
             emojiScaleValue: { type: 'number', default: 20, storage: 'funnytype_emoji' },
-            voiceProfile: { type: 'string', default: 'teacher_female', storage: 'funnytype_voice' },
-            // 真实系统音色（空 = 自动选择该语言最佳音色）
-            voiceZhName: { type: 'string', default: '', storage: 'funnytype_voice_zh' },
-            voiceEnName: { type: 'string', default: '', storage: 'funnytype_voice_en' },
             tradMode: { type: 'boolean', default: false, storage: 'funnytype_trad' },
             // 题面常显：级数>2 时默认隐藏提示词，开启后始终显示（听障/看读儿童友好）
             showHintAlways: { type: 'boolean', default: false, storage: 'funnytype_show_hint' },
@@ -38,6 +34,9 @@
             // 是否在数学题中语音报出答案（包含"等于几"等提示）
             // false 时仅报算式本身，不报"等于几"等冗长提示，减少干扰
             speakAnswer: { type: 'boolean', default: true, storage: 'funnytype_speak_answer' },
+            // 发音音色：字母 / 拼音的本地录音有男女两套（assets/audio/*/{female,male}/），
+            // 设备系统 TTS 只影响汉字、词语、古诗等没有预录的内容
+            speakGender: { type: 'string', default: 'female', storage: 'funnytype_speak_gender', enum: ['female', 'male'] },
 
             // ===== 运行时状态（每次 startGame 重置）=====
             language: { type: 'string', default: null },
@@ -68,7 +67,12 @@
             pairPromptPinyin: { type: 'string', default: '' },
             pairAnswerChar: { type: 'string', default: '' },
             pairAnswerPinyin: { type: 'string', default: '' },
-            pairRelation: { type: 'string', default: 'antonym', enum: ['antonym', 'synonym'] },
+            pairRelation: {
+                type: 'string',
+                default: 'antonym',
+                enum: ['antonym', 'synonym'],
+                storage: 'funnytype_pair_relation'
+            },
 
             // ===== v2.7：玩法重构 — 每局目标进度 / 出题保证 / 跳过次数 =====
             targetTotal: { type: 'number', default: 15 },
@@ -160,8 +164,8 @@
             // 要保持的键集合 - 持久化配置 + 游戏上下文
             const keepKeys = new Set([
                 'coins', 'itemCount', 'speedLevel', 'fontScaleValue',
-                'emojiScaleValue', 'voiceProfile', 'voiceZhName', 'voiceEnName',
-                'tradMode', 'showHintAlways', 'playStyle',
+                'emojiScaleValue', 'tradMode', 'showHintAlways', 'playStyle',
+                'pairRelation',
                 'staticOrderStyle', 'orderedStyle', 'playVariant', 'showWordZh', 'showPinyin', 'speakAnswer',
                 'language', 'currentTopic', 'currentSkin', 'fighterMode',
                 // v2.0/P1：关卡进度 / 易错词应跨局保留
@@ -282,6 +286,8 @@
                 if (validateKey(key, v)) _state[key] = v;
             });
             if (!emojiMigrated) utils.storageSet(EMOJI_SCALE_MIGRATION_KEY, '1');
+            // 已移除的浏览器合成音色设置：清理老用户 localStorage 残留
+            ['funnytype_voice', 'funnytype_voice_zh', 'funnytype_voice_en'].forEach(k => utils.storageRemove(k));
         };
 
         /** 把 gameState 暴露到 window 兼容旧代码（过渡用） */

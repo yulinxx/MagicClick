@@ -37,13 +37,13 @@
             topicGrid.innerHTML = '';
 
             if (lang === 'en') {
-                title.textContent = '🔤 Choose a Topic';
+                title.textContent = '📘 Choose a Topic';
                 tradSwitch.classList.add('hidden');
             } else if (lang === 'math') {
-                title.textContent = '🧮 选择数学关卡';
+                title.textContent = '🔢 选择数学关卡';
                 tradSwitch.classList.add('hidden');
             } else {
-                title.textContent = '🏮 选择学习内容';
+                title.textContent = '📚 选择学习内容';
                 tradSwitch.classList.remove('hidden');
                 utils.$('trad-toggle').checked = state.get('tradMode');
                 const tradLabel = utils.$('trad-label');
@@ -94,41 +94,27 @@
             }
 
             // 组合成一个：每个主题一张卡；进游戏后用糖葫芦「🎚️级数」选择级别
-            topics.forEach(topic => {
-                const levelOptions = levelService.optionsFor(topic);
-                const entryLevel = levelService.entryLevelFor(topic);
-                const levelCount = levelOptions.filter(o => !o.random).length || (topic.totalLevels || 1);
-                const card = document.createElement('div');
-                card.className = 'topic-card';
-                // 有多级时提示级数；年级词池直接显示「幼儿园→初三」，一眼能看到各级都在
-                const manifestLevels = Array.isArray(topic.levels) ? topic.levels : [];
-                // 年级范围：词池用 sliceTo，单词/句子/拼词语用独立年级文件；
-                // 字母/拼音/数字这类技能阶梯也会带 grade 标签。
-                const isGraded = manifestLevels.length > 1
-                    && manifestLevels.some(l => l && (l.sliceTo != null || l.grade));
-                const gradeOf = lv => String(lv && (lv.grade || lv.name || lv.anchor) || '').trim();
-                const firstName = isGraded ? gradeOf(manifestLevels[0]) : '';
-                const lastName = isGraded ? gradeOf(manifestLevels[manifestLevels.length - 1]) : '';
-                const levelBadge = (isGraded && firstName && lastName)
-                    ? `${firstName}→${lastName}`
-                    : `${levelCount} 级`;
-                const badge = topic.badge
-                    ? `<span class="topic-level" style="display:block;font-size:.72em;color:#FF7043;margin-top:3px;">${topic.badge}</span>`
-                    : (levelCount > 1
-                        ? `<span class="topic-level" style="display:block;font-size:.72em;color:#FF7043;margin-top:3px;">${levelBadge}</span>`
-                        : '');
-                card.innerHTML = `<span class="topic-icon">${topic.icon}</span><span class="topic-name">${topic.name}${badge}</span>`;
-                card.addEventListener('click', () => {
-                    const game = App.get('game');
-                    if (game && game.enterTopic) {
-                        // 皮肤由 startGame 每次随机（飞机=sky 只是外观之一，不再绑定战斗机玩法）
-                        game.enterTopic(topic, entryLevel);
-                    } else {
-                        console.error('游戏模块未就绪，无法开始游戏');
-                    }
+            // hiddenInMenu 只隐藏入口，不删除主题、题库或直接进入能力；
+            // 在最终渲染处统一过滤，覆盖 DataLoader / seed / math 等来源。
+            topics
+                .filter(topic => !topic.hiddenInMenu)
+                .forEach(topic => {
+                    const entryLevel = levelService.entryLevelFor(topic);
+                    const card = document.createElement('div');
+                    card.className = 'topic-card';
+                    // 卡片只显示图标 + 主题名；级数在进入关卡后的「🎚️级数」中选择。
+                    card.innerHTML = `<span class="topic-icon">${topic.icon}</span><span class="topic-name">${topic.name}</span>`;
+                    card.addEventListener('click', () => {
+                        const game = App.get('game');
+                        if (game && game.enterTopic) {
+                            // 皮肤由 startGame 每次随机（飞机=sky 只是外观之一，不再绑定战斗机玩法）
+                            game.enterTopic(topic, entryLevel);
+                        } else {
+                            console.error('游戏模块未就绪，无法开始游戏');
+                        }
+                    });
+                    topicGrid.appendChild(card);
                 });
-                topicGrid.appendChild(card);
-            });
             if (topics.length === 0) {
                 console.warn(`语言 ${lang} 没有找到话题数据`);
             }
@@ -189,7 +175,7 @@
 
             // 底部动态 / 静态开关（唯一入口；玩法与级数由 game.js 的浮钮负责）
             const modeBar = document.getElementById('mode-speed-bar');
-            const modeBtns = modeBar ? modeBar.querySelectorAll('.btn') : [];
+            const modeBtns = modeBar ? modeBar.querySelectorAll('.btn[data-mode]') : [];
 
             if (modeBtns.length > 0) {
                 modeBtns.forEach(btn => {
@@ -204,6 +190,16 @@
                     });
                 });
             }
+
+            // 近义词 / 反义词专用切换
+            const pairRelationBtns = modeBar ? modeBar.querySelectorAll('#pair-relation-switch .btn') : [];
+            pairRelationBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const relation = btn.getAttribute('data-pair-relation');
+                    const game = App.get('game');
+                    if (game && typeof game.setPairRelation === 'function') game.setPairRelation(relation);
+                });
+            });
 
             // 设置面板关闭按钮 → 按来源恢复（游戏中被设置暂停的，关闭后继续）
             const btnCloseSettings = document.getElementById('btn-close-settings');

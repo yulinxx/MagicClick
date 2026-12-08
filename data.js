@@ -244,6 +244,7 @@ const englishCommon = {
     icon: '🔢',
     type: 'word',
     emoji: '📅',
+    hiddenInMenu: true,
     items: [
         { text: 'zero', zh: '零', emoji: '0️⃣' },
         { text: 'one', zh: '一', emoji: '1️⃣' },
@@ -458,7 +459,7 @@ const chineseWords = {
 // 中文 - 反义词
 const chineseAntonyms = {
     id: 'zh-antonyms',
-    name: '学反义词',
+    name: '学近反义词',
     icon: '↔️',
     type: 'pair',
     mode: 'antonym',
@@ -506,6 +507,7 @@ const chineseSynonyms = {
     type: 'pair',
     mode: 'synonym',
     emoji: '🌟',
+    hiddenInMenu: true,
     items: [
         { left: '大', leftPinyin: 'dà', right: '巨', rightPinyin: 'jù', emoji: '' },
         { left: '小', leftPinyin: 'xiǎo', right: '微', rightPinyin: 'wēi', emoji: '' },

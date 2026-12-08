@@ -95,6 +95,16 @@
             return (item && item.text) || '';
         }
 
+        /** 竖屏「学词语」静态单词题：六个 token 更易对称排版；只用干扰项补足，不减答案。 */
+        function preferSixWordTokens() {
+            const currentTopic = state.get('currentTopic') || {};
+            return currentTopic.id === 'zh-words'
+                && state.get('currentMode') === 'static-order'
+                && state.get('orderedStyle') !== 'dynamic'
+                && typeof window !== 'undefined'
+                && window.innerHeight > window.innerWidth;
+        }
+
         /** 构建一条排序题：答案 token（按序）+ 少量干扰 token */
         function buildOrderData(target, topic) {
             // 古诗：整首按句推进（每句单独一板），不是把整首诗一次性打乱
@@ -131,9 +141,12 @@
             });
             utils.shuffle(pool);
 
-            // 总 token 上限 10，保证小屏也能摆得下
+            // 总 token 上限 10，保证小屏也能摆得下；竖屏学词语静态题在可补足时优先凑成 6 个。
             const room = Math.max(0, 10 - tokens.length);
-            const count = Math.min(3, Math.max(1, Math.ceil(tokens.length / 2)), room, pool.length);
+            const preferSix = preferSixWordTokens();
+            const count = preferSix
+                ? Math.min(Math.max(0, 6 - tokens.length), room, pool.length)
+                : Math.min(3, Math.max(1, Math.ceil(tokens.length / 2)), room, pool.length);
             const distractors = pool.slice(0, count);
 
             return {

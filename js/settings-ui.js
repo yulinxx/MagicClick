@@ -1,6 +1,6 @@
 // ====== settings-ui.js — 设置面板唯一渲染/绑定实现 ======
 // 主菜单的 #settings-panel 与游戏内 #pause-screen 都挂载这一份组件：
-// 字段来自 settings-schema.js，值来自 state，音色来自 audio。
+// 字段来自 settings-schema.js，值来自 state。
 // 新增设置项时只改 schema，两处面板自动同步，不再维护两份 HTML / 两套事件。
 
 (function () {
@@ -10,10 +10,7 @@
         const utils = App.get('utils');
         const state = App.get('state');
         const schema = App.get('settingsSchema');
-        const audio = App.get('audio');
 
-        /** 两个面板共享的「显示全部音色」展开状态（不是持久化设置） */
-        let _showAllVoices = false;
         /** prefix -> { host } */
         const _instances = new Map();
 
@@ -88,11 +85,6 @@
             row.appendChild(switchLabel);
 
             input.addEventListener('change', () => {
-                if (field.uiFlag === 'voiceShowAll') {
-                    _showAllVoices = input.checked;
-                    syncAll();
-                    return;
-                }
                 try {
                     state.savePref(field.key, input.checked);
                 } catch (err) {
@@ -114,7 +106,7 @@
             label.innerHTML = labelHtml(field);
             row.appendChild(label);
 
-            const select = make('select', 'voice-select');
+            const select = make('select', 'setting-select');
             select.id = id;
             (field.options || []).forEach(opt => {
                 const option = document.createElement('option');
@@ -131,39 +123,11 @@
             return row;
         }
 
-        function buildVoice(field, prefix) {
-            const id = prefix + field.id;
-            const testId = prefix + field.testId;
-            const row = make('div', 'setting-row setting-voice-row');
-
-            const label = make('label');
-            label.htmlFor = id;
-            label.innerHTML = labelHtml(field);
-            row.appendChild(label);
-
-            const select = make('select', 'voice-select');
-            select.id = id;
-            row.appendChild(select);
-
-            const testBtn = make('button', 'voice-test-btn');
-            testBtn.type = 'button';
-            testBtn.id = testId;
-            testBtn.innerHTML = '<span class="btn-main">🔈 试听</span><span class="btn-pinyin">Shìtīng</span>';
-            testBtn.addEventListener('click', () => {
-                if (audio && typeof audio.previewVoice === 'function') {
-                    audio.previewVoice(field.previewLang, state.get(field.key));
-                }
-            });
-            row.appendChild(testBtn);
-            return row;
-        }
-
         function buildField(field, prefix) {
             let row = null;
             if (field.control === 'slider') row = buildSlider(field, prefix);
             else if (field.control === 'toggle') row = buildToggle(field, prefix);
             else if (field.control === 'select') row = buildSelect(field, prefix);
-            else if (field.control === 'voice') row = buildVoice(field, prefix);
             if (!row) return null;
             if (field.full) row.dataset.full = '1';
             row.dataset.settingControl = field.control;
@@ -173,7 +137,6 @@
 
         function buildGroup(group, prefix, options) {
             const section = make('section', 'settings-section');
-            if (group.id === 'voice') section.classList.add('settings-voice-section');
             if (group.id === 'learning') section.classList.add('settings-learning-section');
             section.appendChild(make('h4', '', group.title));
 
@@ -203,69 +166,6 @@
             }
         }
 
-        /** 用真实系统音色填充下拉框：自动（推荐） + 少量推荐音色。 */
-        function populateVoiceSelect(selectEl, field) {
-            if (!selectEl || !audio) return;
-            const current = state.get(field.key);
-            const allOptions = (typeof audio.getVoiceOptions === 'function')
-                ? (audio.getVoiceOptions(field.lang) || []) : [];
-            const choices = (typeof audio.getVoiceChoices === 'function')
-                ? audio.getVoiceChoices(field.lang, current, _showAllVoices)
-                : { options: allOptions, total: allOptions.length, recommendedCount: allOptions.length };
-            const options = choices.options || [];
-
-            selectEl.innerHTML = '';
-            const auto = document.createElement('option');
-            auto.value = '';
-            auto.textContent = allOptions.length
-                ? `自动（推荐：${allOptions[0].name}）`
-                : '自动（系统默认）';
-            selectEl.appendChild(auto);
-
-            if (allOptions.length === 0) {
-                const loading = document.createElement('option');
-                loading.value = '__loading__';
-                loading.textContent = '系统音色加载中…';
-                loading.disabled = true;
-                selectEl.appendChild(loading);
-            } else {
-                const seen = new Set();
-                options.forEach((v, index) => {
-                    if (!v || !v.name || seen.has(v.name)) return;
-                    seen.add(v.name);
-                    const opt = document.createElement('option');
-                    opt.value = v.name;
-                    const isCollapsedCurrent = !_showAllVoices
-                        && current === v.name
-                        && index >= choices.recommendedCount;
-                    opt.textContent = isCollapsedCurrent ? `${v.name}（当前）` : v.name;
-                    selectEl.appendChild(opt);
-                });
-            }
-
-            // 已保存但列表里暂时没有（音色未加载 / 已卸载）：保留当前值，避免被重置
-            if (current && !allOptions.some(v => v && v.name === current)) {
-                const opt = document.createElement('option');
-                opt.value = current;
-                opt.textContent = `${current}（当前）`;
-                selectEl.appendChild(opt);
-            }
-
-            selectEl.value = current || '';
-            selectEl.onchange = () => {
-                const value = selectEl.value === '__loading__' ? '' : selectEl.value;
-                try {
-                    state.savePref(field.key, value);
-                } catch (err) {
-                    console.error(err);
-                    return;
-                }
-                if (audio && typeof audio.previewVoice === 'function') {
-                    audio.previewVoice(field.previewLang, value);
-                }
-            };
-        }
-
         /** 挂载一份设置组件到指定容器 */
         function mount(containerId, prefix, options) {
             const host = document.getElementById(containerId);
@@ -289,13 +189,9 @@
                     const valueEl = document.getElementById(prefix + field.valueId);
                     if (valueEl) valueEl.textContent = schema.getLabel(field.key, state.get(field.key));
                 } else if (field.control === 'toggle') {
-                    input.checked = field.uiFlag === 'voiceShowAll'
-                        ? _showAllVoices
-                        : !!state.get(field.key);
+                    input.checked = !!state.get(field.key);
                 } else if (field.control === 'select') {
                     input.value = state.get(field.key) || (field.options && field.options[0] ? field.options[0].value : '');
-                } else if (field.control === 'voice') {
-                    populateVoiceSelect(input, field);
                 }
             }));
         }
@@ -308,10 +204,6 @@
         exports.init = function () {
             mount('settings-mount', '', { showNotes: true });
             mount('pause-settings-mount', 'pause-', { showNotes: false });
-            if (audio && typeof audio.loadVoices === 'function') audio.loadVoices();
-            if (audio && typeof audio.onVoicesChanged === 'function') {
-                audio.onVoicesChanged(syncAll);
-            }
         };
 
         exports.mount = mount;

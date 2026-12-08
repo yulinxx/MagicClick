@@ -1,4 +1,4 @@
-// ====== visuals.js — 飞行物载体渲染入口（泡泡壳 + 本地 Twemoji 素材）======
+// ====== visuals.js — 飞行物载体渲染入口（本地 Twemoji 素材 + emoji 回退）======
 // 设计约束：
 //   1. 返回值只是 .flying-item / .static-bubble 内部的普通子元素，不绝对定位、不脱离容器，
 //      保证 getBoundingClientRect 仍是命中判定与临近减速的唯一依据。
@@ -302,9 +302,6 @@
     }
 
     App.register('visuals', function (exports) {
-        /** 渐变 id 计数器 — 同屏多个载体必须使用不同 id */
-        let _uid = 0;
-
         /** 最小转义 — 内容来自本地数据，仍避免拼出破损标记 */
         function escapeText(value) {
             return String(value == null ? '' : value)
@@ -385,7 +382,6 @@
          */
         exports.renderCarrier = function (emoji) {
             if (!emoji) return '';
-            const gradientId = 'ft-bubble-' + (++_uid);
             const glyph = escapeText(emoji);
             const file = resolveAsset(emoji);
             let art;
@@ -396,18 +392,8 @@
             } else {
                 art = '<span class="carrier-emoji">' + glyph + '</span>';
             }
+            // 图像本身就是载体；不额外套圆圈 / 高光，避免遮挡或干扰识图。
             return '<span class="carrier-stack' + (file ? ' carrier-stack--art' : '') + '">'
-                + '<svg class="carrier-bubble" viewBox="0 0 100 100" width="1em" height="1em"'
-                + ' aria-hidden="true" focusable="false">'
-                + '<defs><radialGradient id="' + gradientId + '" cx="35%" cy="28%" r="78%">'
-                + '<stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.9"/>'
-                + '<stop offset="55%" stop-color="#EAF8FF" stop-opacity="0.8"/>'
-                + '<stop offset="100%" stop-color="#CDEBFF" stop-opacity="0.7"/>'
-                + '</radialGradient></defs>'
-                // 不画白色描边圈：只在填充里保留柔和高光，避免泡泡外圈像套了一道硬环
-                + '<circle cx="50" cy="50" r="47" fill="url(#' + gradientId + ')"/>'
-                + '<ellipse cx="34" cy="27" rx="13" ry="7" fill="#FFFFFF" opacity="0.7"/>'
-                + '</svg>'
                 + art
                 + '</span>';
         };

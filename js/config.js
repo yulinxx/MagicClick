@@ -10,18 +10,6 @@
          */
         exports.SKINS = App.skins || [];
 
-        /** 声音角色配置 — 新增声音只需加一个对象 */
-        exports.VOICE_PROFILES = {
-            teacher_female: { id: 'teacher_female', label: '👩‍🏫 老师·女声', pitch: 1.10, rate: 1.05, gender: 'female' },
-            teacher_male:   { id: 'teacher_male',   label: '👨‍🏫 老师·男声', pitch: 0.90, rate: 1.05, gender: 'male' },
-            mom:            { id: 'mom',            label: '👩 妈妈',       pitch: 1.00, rate: 1.00, gender: 'female' },
-            dad:            { id: 'dad',            label: '👨 爸爸',       pitch: 0.90, rate: 0.95, gender: 'male' },
-            girl:           { id: 'girl',           label: '👧 小女孩',     pitch: 1.55, rate: 1.18, gender: 'female' },
-            boy:            { id: 'boy',            label: '👦 小男孩',     pitch: 1.45, rate: 1.18, gender: 'male' },
-            grandpa:        { id: 'grandpa',        label: '👴 老爷爷',     pitch: 0.65, rate: 0.82, gender: 'male' },
-            grandma:        { id: 'grandma',        label: '👵 老奶奶',     pitch: 1.15, rate: 0.90, gender: 'female' }
-        };
-
         /** 速度等级 → 飞行时长（秒） */
         exports.SPEED_MAP = { 1: 20, 2: 15, 3: 10, 4: 7, 5: 5 };
 

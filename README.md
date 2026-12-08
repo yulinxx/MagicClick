@@ -62,7 +62,7 @@ E2E 需要本机安装 Chrome；可用 `CHROME_PATH` 指定路径，`E2E_SERVE_R
 - **Vite 5**：开发服务器、生产构建、静态资源与 `data/` 拷贝。
 - **TypeScript（strict）**：`src/main.ts` 启动入口、`js/app.ts` 根命名空间；运行时仍保留 `window.App` / `App.register` 兼容层，便于逐步收敛为显式 `export`。
 - **原生 DOM / CSS**：无 React/Vue 等运行时框架。
-- **语音**：本地录音优先（`assets/audio/` 下的字母 / 英文单词 / 日常口语 / 中文拼音 MP3 + manifest），缺失时回退 **Web Speech API**；**Web Audio API**：答对/答错音效。
+- **语音**：全部走本地预生成录音（`assets/audio/` 下的字母 / 英文单词 / 日常口语 / 中文拼音 MP3 + manifest），**字母、单词、口语、拼音各有男女两套**（`<kind>/{female,male}/`），设置项「发音音色」切换；缺失的条目静默跳过。**Web Audio API**：答对/答错音效（振荡器现场合成，无音频文件）。
 - **数据生成依赖**：`pinyin-pro`（拼音）、`opencc-js`（简繁）；只在 `npm run data` 时使用，不进入浏览器运行时。
 - **localStorage**：金币、设置、关卡进度、错词本等本地数据。
 - **GitHub Actions**：单测 + 数据校验 + 类型检查 + 构建，以及独立 E2E job。
@@ -98,7 +98,7 @@ MagicClick/
 │   ├── zh|en/*_L*.json     # 按级拆分的内容
 │   └── zh|en/*_grade-pool.json  # 累计年级词池（10 级用 sliceTo 取累计前缀；独立分级主题用 *_L01…L10）
 ├── assets/
-│   ├── audio/              # 本地发音：en-alphabet / en-words / en-sentences / zh-pinyin
+│   ├── audio/              # 本地发音：en-alphabet / en-words / en-sentences / zh-pinyin（每条含 female/ male/）
 │   ├── twemoji/            # 泡泡图形素材（CC BY 4.0）
 │   └── fonts/              # Andika
 ├── scripts/
@@ -252,9 +252,9 @@ MagicClick/
 ### 暂停与设置
 
 - 快捷键：`Space` 暂停/继续，`R` 重听当前目标，`1–9` 按屏幕从左到右点选泡泡，`Esc` 先关弹层/设置、再切换暂停；退出统一走暂停面板的「返回菜单」或顶部「← 返回」（有进度时二次确认）。
-- 暂停面板（游戏内 ⏸️）：数量、速度、字号、飞行物大小 4 个滑块 + 中文/英文音色，以及继续 / 重开本关 / 返回菜单。
+- 暂停面板（游戏内 ⏸️）：数量、速度、字号、飞行物大小 4 个滑块，以及继续 / 重开本关 / 返回菜单。
 - 设置面板（欢迎页或菜单的 ⚙️）：在暂停面板的基础上多出「题面常显 / 玩法变体 / 单词显示中文 / 显示拼音」。
-- 声音用**浏览器真实系统音色**，中文、英文分开选，空值 = 自动挑最佳；下拉默认只列每种语言推荐的前 3 个音色，开启「显示全部系统音色」可查看完整列表，已保存的非推荐音色会继续保留。`config.VOICE_PROFILES` 的 8 个角色已不在界面出现，仅剩 rate/pitch 默认值仍在生效。
+- 发音用**本地预生成音频**（`assets/audio/`：英文单词/字母/句子 + 中文拼音），不再使用浏览器合成语音；没有对应录音的内容会静默跳过，后续可自行生成 TTS 音频放入对应目录补全。
 - 设置范围与默认值：
 
 | 设置 | 范围 | 默认 | 生效方式 |
@@ -342,7 +342,7 @@ npm.cmd run preview   # 等价于启动 vite preview，默认 http://127.0.0.1:4
 | 想做什么 | 改哪里 |
 |----------|--------|
 | 加内容主题 | `data/manifest.json` + `scripts/generate-data.cjs` 的数据映射；主题卡由 manifest 自动生成 |
-| 加本地发音 | 把 mp3 放进 `assets/audio/<kind>/` 并更新该目录的 `manifest.json`；缺失的条目自动回退系统 TTS |
+| 加本地发音 | 把 mp3 放进 `assets/audio/<kind>/` 并更新该目录的 `manifest.json`（`npm run speech` 可批量生成字母 / 拼音的男女双音色）；缺失的条目静默跳过 |
 | 加皮肤 | `js/skins/` 新建并注册，`style.css` 补动画/配色（只改装饰层，不要改控件尺寸与字族）。皮肤只需给 `--accent` / `--accent2` / `--ink`：HUD 描边（`--hud-ring`）固定，题面框底色按色相自动压深，都不用逐个皮肤写 |
 | 调过关标准 | 关卡 `targetTotal` / `passRate`；星级阈值在 `config.STAR_RULES` |
 | 调飞行速度 | `config.SPEED_MAP`、`config.BUBBLE_SPEED` |
