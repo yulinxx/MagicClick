@@ -266,6 +266,66 @@
       "emoji": ""
     },
     {
+      "text": "red",
+      "zh": "红色",
+      "emoji": "🔴"
+    },
+    {
+      "text": "blue",
+      "zh": "蓝色",
+      "emoji": "🔵"
+    },
+    {
+      "text": "green",
+      "zh": "绿色",
+      "emoji": "🟢"
+    },
+    {
+      "text": "yellow",
+      "zh": "黄色",
+      "emoji": "🟡"
+    },
+    {
+      "text": "black",
+      "zh": "黑色",
+      "emoji": "⚫"
+    },
+    {
+      "text": "white",
+      "zh": "白色",
+      "emoji": "⚪"
+    },
+    {
+      "text": "purple",
+      "zh": "紫色",
+      "emoji": "🟣"
+    },
+    {
+      "text": "brown",
+      "zh": "棕色",
+      "emoji": "🟤"
+    },
+    {
+      "text": "orange",
+      "zh": "橙色",
+      "emoji": "🟠"
+    },
+    {
+      "text": "gray",
+      "zh": "灰色",
+      "emoji": "🌫️"
+    },
+    {
+      "text": "circle",
+      "zh": "圆形",
+      "emoji": "⭕"
+    },
+    {
+      "text": "square",
+      "zh": "正方形",
+      "emoji": "🟦"
+    },
+    {
       "text": "twenty-one",
       "zh": "二十一",
       "emoji": ""
@@ -354,6 +414,61 @@
       "text": "thirty-nine",
       "zh": "三十九",
       "emoji": ""
+    },
+    {
+      "text": "morning",
+      "zh": "早上",
+      "emoji": "🌅"
+    },
+    {
+      "text": "afternoon",
+      "zh": "下午",
+      "emoji": "🌤️"
+    },
+    {
+      "text": "evening",
+      "zh": "傍晚",
+      "emoji": "🌆"
+    },
+    {
+      "text": "night",
+      "zh": "夜晚",
+      "emoji": "🌙"
+    },
+    {
+      "text": "today",
+      "zh": "今天",
+      "emoji": "📅"
+    },
+    {
+      "text": "tomorrow",
+      "zh": "明天",
+      "emoji": "📆"
+    },
+    {
+      "text": "yesterday",
+      "zh": "昨天",
+      "emoji": "🗓️"
+    },
+    {
+      "text": "hour",
+      "zh": "小时",
+      "emoji": "⏰"
+    },
+    {
+      "text": "minute",
+      "zh": "分钟",
+      "emoji": "⏱️"
+    },
+    {
+      "text": "now",
+      "zh": "现在",
+      "emoji": "⏳"
+    },
+    {
+      "text": "then",
+      "zh": "那时",
+      "emoji": "⏮️"
     },
     {
       "text": "forty-one",
@@ -446,6 +561,66 @@
       "emoji": ""
     },
     {
+      "text": "plus",
+      "zh": "加",
+      "emoji": "➕"
+    },
+    {
+      "text": "minus",
+      "zh": "减",
+      "emoji": "➖"
+    },
+    {
+      "text": "equals",
+      "zh": "等于",
+      "emoji": "🟰"
+    },
+    {
+      "text": "more",
+      "zh": "更多",
+      "emoji": "⬆️"
+    },
+    {
+      "text": "less",
+      "zh": "更少",
+      "emoji": "⬇️"
+    },
+    {
+      "text": "most",
+      "zh": "最多",
+      "emoji": "🔝"
+    },
+    {
+      "text": "least",
+      "zh": "最少",
+      "emoji": "🔻"
+    },
+    {
+      "text": "pair",
+      "zh": "一对",
+      "emoji": "👯"
+    },
+    {
+      "text": "dozen",
+      "zh": "一打",
+      "emoji": "🥚"
+    },
+    {
+      "text": "score",
+      "zh": "二十",
+      "emoji": "🎯"
+    },
+    {
+      "text": "twice",
+      "zh": "两次",
+      "emoji": "2️⃣"
+    },
+    {
+      "text": "once",
+      "zh": "一次",
+      "emoji": "1️⃣"
+    },
+    {
       "text": "sixty-one",
       "zh": "六十一",
       "emoji": ""
@@ -534,6 +709,66 @@
       "text": "seventy-nine",
       "zh": "七十九",
       "emoji": ""
+    },
+    {
+      "text": "class",
+      "zh": "课",
+      "emoji": "🏫"
+    },
+    {
+      "text": "lesson",
+      "zh": "课程",
+      "emoji": "📖"
+    },
+    {
+      "text": "subject",
+      "zh": "科目",
+      "emoji": "📚"
+    },
+    {
+      "text": "exam",
+      "zh": "考试",
+      "emoji": "📝"
+    },
+    {
+      "text": "test",
+      "zh": "测验",
+      "emoji": "📝"
+    },
+    {
+      "text": "quiz",
+      "zh": "小测",
+      "emoji": "📝"
+    },
+    {
+      "text": "homework",
+      "zh": "作业",
+      "emoji": "📝"
+    },
+    {
+      "text": "timetable",
+      "zh": "课程表",
+      "emoji": "🗓️"
+    },
+    {
+      "text": "answer",
+      "zh": "答案",
+      "emoji": "💬"
+    },
+    {
+      "text": "question",
+      "zh": "问题",
+      "emoji": "❓"
+    },
+    {
+      "text": "note",
+      "zh": "笔记",
+      "emoji": "📝"
+    },
+    {
+      "text": "page",
+      "zh": "页",
+      "emoji": "📄"
     },
     {
       "text": "eighty-one",
@@ -626,6 +861,66 @@
       "emoji": ""
     },
     {
+      "text": "money",
+      "zh": "钱",
+      "emoji": "💰"
+    },
+    {
+      "text": "coin",
+      "zh": "硬币",
+      "emoji": "🪙"
+    },
+    {
+      "text": "bill",
+      "zh": "纸币",
+      "emoji": "💵"
+    },
+    {
+      "text": "price",
+      "zh": "价格",
+      "emoji": "🏷️"
+    },
+    {
+      "text": "pay",
+      "zh": "付款",
+      "emoji": "💳"
+    },
+    {
+      "text": "buy",
+      "zh": "买",
+      "emoji": "🛒"
+    },
+    {
+      "text": "sell",
+      "zh": "卖",
+      "emoji": "🏪"
+    },
+    {
+      "text": "cheap",
+      "zh": "便宜的",
+      "emoji": "🪙"
+    },
+    {
+      "text": "expensive",
+      "zh": "贵的",
+      "emoji": "💎"
+    },
+    {
+      "text": "discount",
+      "zh": "折扣",
+      "emoji": "🏷️"
+    },
+    {
+      "text": "change",
+      "zh": "找零",
+      "emoji": "🪙"
+    },
+    {
+      "text": "wallet",
+      "zh": "钱包",
+      "emoji": "👛"
+    },
+    {
       "text": "season",
       "zh": "季节",
       "emoji": "🍂"
@@ -691,6 +986,66 @@
       "emoji": "🧊"
     },
     {
+      "text": "storm",
+      "zh": "暴风雨",
+      "emoji": "⛈️"
+    },
+    {
+      "text": "thunder",
+      "zh": "雷",
+      "emoji": "⚡"
+    },
+    {
+      "text": "lightning",
+      "zh": "闪电",
+      "emoji": "⚡"
+    },
+    {
+      "text": "rainbow",
+      "zh": "彩虹",
+      "emoji": "🌈"
+    },
+    {
+      "text": "frost",
+      "zh": "霜",
+      "emoji": "❄️"
+    },
+    {
+      "text": "fog",
+      "zh": "雾",
+      "emoji": "🌫️"
+    },
+    {
+      "text": "mist",
+      "zh": "薄雾",
+      "emoji": "🌫️"
+    },
+    {
+      "text": "dew",
+      "zh": "露水",
+      "emoji": "💧"
+    },
+    {
+      "text": "breeze",
+      "zh": "微风",
+      "emoji": "🌬️"
+    },
+    {
+      "text": "flood",
+      "zh": "洪水",
+      "emoji": "🌊"
+    },
+    {
+      "text": "drought",
+      "zh": "干旱",
+      "emoji": "☀️"
+    },
+    {
+      "text": "climate",
+      "zh": "气候",
+      "emoji": "🌦️"
+    },
+    {
       "text": "first",
       "zh": "第一",
       "emoji": ""
@@ -741,6 +1096,61 @@
       "emoji": ""
     },
     {
+      "text": "present",
+      "zh": "现在",
+      "emoji": "⏺️"
+    },
+    {
+      "text": "ancient",
+      "zh": "古代的",
+      "emoji": "🏛️"
+    },
+    {
+      "text": "modern",
+      "zh": "现代的",
+      "emoji": "🏙️"
+    },
+    {
+      "text": "recent",
+      "zh": "最近的",
+      "emoji": "🕒"
+    },
+    {
+      "text": "later",
+      "zh": "稍后",
+      "emoji": "⏭️"
+    },
+    {
+      "text": "soon",
+      "zh": "很快",
+      "emoji": "⏩"
+    },
+    {
+      "text": "already",
+      "zh": "已经",
+      "emoji": "✅"
+    },
+    {
+      "text": "still",
+      "zh": "仍然",
+      "emoji": "⏸️"
+    },
+    {
+      "text": "yet",
+      "zh": "还",
+      "emoji": "⏳"
+    },
+    {
+      "text": "always",
+      "zh": "总是",
+      "emoji": "🔁"
+    },
+    {
+      "text": "never",
+      "zh": "从不",
+      "emoji": "🚫"
+    },
+    {
       "text": "north",
       "zh": "北",
       "emoji": "🧭"
@@ -789,6 +1199,66 @@
       "text": "half",
       "zh": "一半",
       "emoji": "➗"
+    },
+    {
+      "text": "highway",
+      "zh": "公路",
+      "emoji": "🛣️"
+    },
+    {
+      "text": "road",
+      "zh": "道路",
+      "emoji": "🛣️"
+    },
+    {
+      "text": "street",
+      "zh": "街道",
+      "emoji": "🛣️"
+    },
+    {
+      "text": "bridge",
+      "zh": "桥",
+      "emoji": "🌉"
+    },
+    {
+      "text": "tunnel",
+      "zh": "隧道",
+      "emoji": "🚇"
+    },
+    {
+      "text": "station",
+      "zh": "车站",
+      "emoji": "🚉"
+    },
+    {
+      "text": "airport",
+      "zh": "机场",
+      "emoji": "✈️"
+    },
+    {
+      "text": "ticket",
+      "zh": "票",
+      "emoji": "🎫"
+    },
+    {
+      "text": "luggage",
+      "zh": "行李",
+      "emoji": "🧳"
+    },
+    {
+      "text": "passenger",
+      "zh": "乘客",
+      "emoji": "🧑‍✈️"
+    },
+    {
+      "text": "journey",
+      "zh": "旅程",
+      "emoji": "🧳"
+    },
+    {
+      "text": "tour",
+      "zh": "游览",
+      "emoji": "🚌"
     },
     {
       "text": "date",
@@ -849,6 +1319,66 @@
       "text": "schedule",
       "zh": "日程",
       "emoji": "📋"
+    },
+    {
+      "text": "annual",
+      "zh": "年度的",
+      "emoji": "📅"
+    },
+    {
+      "text": "monthly",
+      "zh": "每月的",
+      "emoji": "🗓️"
+    },
+    {
+      "text": "weekly",
+      "zh": "每周的",
+      "emoji": "📆"
+    },
+    {
+      "text": "daily",
+      "zh": "每天的",
+      "emoji": "☀️"
+    },
+    {
+      "text": "deadline",
+      "zh": "截止日期",
+      "emoji": "⏰"
+    },
+    {
+      "text": "duration",
+      "zh": "持续时间",
+      "emoji": "⏳"
+    },
+    {
+      "text": "interval",
+      "zh": "间隔",
+      "emoji": "⏱️"
+    },
+    {
+      "text": "temporary",
+      "zh": "临时的",
+      "emoji": "⏳"
+    },
+    {
+      "text": "permanent",
+      "zh": "永久的",
+      "emoji": "♾️"
+    },
+    {
+      "text": "previous",
+      "zh": "先前的",
+      "emoji": "⏮️"
+    },
+    {
+      "text": "following",
+      "zh": "接下来的",
+      "emoji": "⏭️"
+    },
+    {
+      "text": "entire",
+      "zh": "整个的",
+      "emoji": "💯"
     }
   ]
 }

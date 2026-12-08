@@ -1206,6 +1206,30 @@
       "emoji": "🪥"
     },
     {
+      "text": "大树",
+      "pinyin": "dà shù",
+      "meaning": "big tree",
+      "emoji": "🌳"
+    },
+    {
+      "text": "小草",
+      "pinyin": "xiǎo cǎo",
+      "meaning": "grass",
+      "emoji": "🌿"
+    },
+    {
+      "text": "红花",
+      "pinyin": "hóng huā",
+      "meaning": "red flower",
+      "emoji": "🌺"
+    },
+    {
+      "text": "手指",
+      "pinyin": "shǒu zhǐ",
+      "meaning": "finger",
+      "emoji": "👆"
+    },
+    {
       "text": "人口",
       "pinyin": "rén kǒu",
       "meaning": "",
@@ -2406,6 +2430,30 @@
       "emoji": ""
     },
     {
+      "text": "课本",
+      "pinyin": "kè běn",
+      "meaning": "textbook",
+      "emoji": "📖"
+    },
+    {
+      "text": "作业",
+      "pinyin": "zuò yè",
+      "meaning": "homework",
+      "emoji": "📝"
+    },
+    {
+      "text": "教室",
+      "pinyin": "jiào shì",
+      "meaning": "classroom",
+      "emoji": "🏫"
+    },
+    {
+      "text": "操场",
+      "pinyin": "cāo chǎng",
+      "meaning": "playground",
+      "emoji": "🏟️"
+    },
+    {
       "text": "生产",
       "pinyin": "shēng chǎn",
       "meaning": "",
@@ -3364,6 +3412,78 @@
       "pinyin": "nǔ lì",
       "meaning": "",
       "emoji": ""
+    },
+    {
+      "text": "花园",
+      "pinyin": "huā yuán",
+      "meaning": "garden",
+      "emoji": "🌷"
+    },
+    {
+      "text": "机场",
+      "pinyin": "jī chǎng",
+      "meaning": "airport",
+      "emoji": "✈️"
+    },
+    {
+      "text": "电影院",
+      "pinyin": "diàn yǐng yuàn",
+      "meaning": "cinema",
+      "emoji": "🎬"
+    },
+    {
+      "text": "体育场",
+      "pinyin": "tǐ yù chǎng",
+      "meaning": "stadium",
+      "emoji": "🏟️"
+    },
+    {
+      "text": "游泳池",
+      "pinyin": "yóu yǒng chí",
+      "meaning": "swimming pool",
+      "emoji": "🏊"
+    },
+    {
+      "text": "大山",
+      "pinyin": "dà shān",
+      "meaning": "mountain",
+      "emoji": "⛰️"
+    },
+    {
+      "text": "小河",
+      "pinyin": "xiǎo hé",
+      "meaning": "river",
+      "emoji": "🏞️"
+    },
+    {
+      "text": "沙滩",
+      "pinyin": "shā tān",
+      "meaning": "beach",
+      "emoji": "🏖️"
+    },
+    {
+      "text": "草原",
+      "pinyin": "cǎo yuán",
+      "meaning": "grassland",
+      "emoji": "🌾"
+    },
+    {
+      "text": "田野",
+      "pinyin": "tián yě",
+      "meaning": "field",
+      "emoji": "🌾"
+    },
+    {
+      "text": "树枝",
+      "pinyin": "shù zhī",
+      "meaning": "branch",
+      "emoji": "🌿"
+    },
+    {
+      "text": "种子",
+      "pinyin": "zhǒng zi",
+      "meaning": "seed",
+      "emoji": "🌰"
     },
     {
       "text": "优势",
@@ -4326,6 +4446,30 @@
       "emoji": ""
     },
     {
+      "text": "班长",
+      "pinyin": "bān zhǎng",
+      "meaning": "monitor",
+      "emoji": "👑"
+    },
+    {
+      "text": "社区",
+      "pinyin": "shè qū",
+      "meaning": "community",
+      "emoji": "🏘️"
+    },
+    {
+      "text": "马路",
+      "pinyin": "mǎ lù",
+      "meaning": "road",
+      "emoji": "🛣️"
+    },
+    {
+      "text": "红绿灯",
+      "pinyin": "hóng lǜ dēng",
+      "meaning": "traffic light",
+      "emoji": "🚦"
+    },
+    {
       "text": "得到",
       "pinyin": "dé dào",
       "meaning": "",
@@ -5284,6 +5428,132 @@
       "pinyin": "réng rán",
       "meaning": "",
       "emoji": ""
+    },
+    {
+      "text": "季节",
+      "pinyin": "jì jié",
+      "meaning": "season",
+      "emoji": "🍂"
+    },
+    {
+      "text": "气候",
+      "pinyin": "qì hòu",
+      "meaning": "climate",
+      "emoji": "🌦️"
+    },
+    {
+      "text": "温度",
+      "pinyin": "wēn dù",
+      "meaning": "temperature",
+      "emoji": "🌡️"
+    },
+    {
+      "text": "阴天",
+      "pinyin": "yīn tiān",
+      "meaning": "cloudy day",
+      "emoji": "☁️"
+    },
+    {
+      "text": "雪天",
+      "pinyin": "xuě tiān",
+      "meaning": "snowy day",
+      "emoji": "❄️"
+    },
+    {
+      "text": "刮风",
+      "pinyin": "guā fēng",
+      "meaning": "windy",
+      "emoji": "🌬️"
+    },
+    {
+      "text": "打雷",
+      "pinyin": "dǎ léi",
+      "meaning": "thunder",
+      "emoji": "⛈️"
+    },
+    {
+      "text": "闪电",
+      "pinyin": "shǎn diàn",
+      "meaning": "lightning",
+      "emoji": "⚡"
+    },
+    {
+      "text": "霜",
+      "pinyin": "shuāng",
+      "meaning": "frost",
+      "emoji": "❄️"
+    },
+    {
+      "text": "露水",
+      "pinyin": "lù shuǐ",
+      "meaning": "dew",
+      "emoji": "💧"
+    },
+    {
+      "text": "台风",
+      "pinyin": "tái fēng",
+      "meaning": "typhoon",
+      "emoji": "🌀"
+    },
+    {
+      "text": "洪水",
+      "pinyin": "hóng shuǐ",
+      "meaning": "flood",
+      "emoji": "🌊"
+    },
+    {
+      "text": "干旱",
+      "pinyin": "gān hàn",
+      "meaning": "drought",
+      "emoji": "☀️"
+    },
+    {
+      "text": "地震",
+      "pinyin": "dì zhèn",
+      "meaning": "earthquake",
+      "emoji": "🏚️"
+    },
+    {
+      "text": "火山",
+      "pinyin": "huǒ shān",
+      "meaning": "volcano",
+      "emoji": "🌋"
+    },
+    {
+      "text": "湖泊",
+      "pinyin": "hú bó",
+      "meaning": "lake",
+      "emoji": "💧"
+    },
+    {
+      "text": "高原",
+      "pinyin": "gāo yuán",
+      "meaning": "plateau",
+      "emoji": "🏔️"
+    },
+    {
+      "text": "峡谷",
+      "pinyin": "xiá gǔ",
+      "meaning": "canyon",
+      "emoji": "🏜️"
+    },
+    {
+      "text": "瀑布",
+      "pinyin": "pù bù",
+      "meaning": "waterfall",
+      "emoji": "💦"
+    },
+    {
+      "text": "温泉",
+      "pinyin": "wēn quán",
+      "meaning": "hot spring",
+      "emoji": "♨️"
+    },
+    {
+      "text": "岛屿",
+      "pinyin": "dǎo yǔ",
+      "meaning": "island",
+      "emoji": "🏝️"
     },
     {
       "text": "然后",
@@ -6246,6 +6516,108 @@
       "emoji": ""
     },
     {
+      "text": "复习",
+      "pinyin": "fù xí",
+      "meaning": "review",
+      "emoji": "📖"
+    },
+    {
+      "text": "预习",
+      "pinyin": "yù xí",
+      "meaning": "preview",
+      "emoji": "📚"
+    },
+    {
+      "text": "测验",
+      "pinyin": "cè yàn",
+      "meaning": "quiz",
+      "emoji": "📝"
+    },
+    {
+      "text": "笔记",
+      "pinyin": "bǐ jì",
+      "meaning": "notes",
+      "emoji": "📓"
+    },
+    {
+      "text": "书架",
+      "pinyin": "shū jià",
+      "meaning": "bookshelf",
+      "emoji": "📚"
+    },
+    {
+      "text": "词典",
+      "pinyin": "cí diǎn",
+      "meaning": "dictionary",
+      "emoji": "📕"
+    },
+    {
+      "text": "童话",
+      "pinyin": "tóng huà",
+      "meaning": "fairy tale",
+      "emoji": "🧚"
+    },
+    {
+      "text": "寓言",
+      "pinyin": "yù yán",
+      "meaning": "fable",
+      "emoji": "📜"
+    },
+    {
+      "text": "神话",
+      "pinyin": "shén huà",
+      "meaning": "myth",
+      "emoji": "🏛️"
+    },
+    {
+      "text": "诗歌",
+      "pinyin": "shī gē",
+      "meaning": "poem",
+      "emoji": "📜"
+    },
+    {
+      "text": "散文",
+      "pinyin": "sǎn wén",
+      "meaning": "essay",
+      "emoji": "📝"
+    },
+    {
+      "text": "段落",
+      "pinyin": "duàn luò",
+      "meaning": "paragraph",
+      "emoji": "📑"
+    },
+    {
+      "text": "句子",
+      "pinyin": "jù zi",
+      "meaning": "sentence",
+      "emoji": "💬"
+    },
+    {
+      "text": "词语",
+      "pinyin": "cí yǔ",
+      "meaning": "word",
+      "emoji": "🔤"
+    },
+    {
+      "text": "笔画",
+      "pinyin": "bǐ huà",
+      "meaning": "stroke",
+      "emoji": "✍️"
+    },
+    {
+      "text": "部首",
+      "pinyin": "bù shǒu",
+      "meaning": "radical",
+      "emoji": "🈶"
+    },
+    {
+      "text": "书法",
+      "pinyin": "shū fǎ",
+      "meaning": "calligraphy",
+      "emoji": "🖌️"
+    },
+    {
       "text": "过去",
       "pinyin": "guò qù",
       "meaning": "",
@@ -7084,6 +7456,90 @@
       "pinyin": "quē fá",
       "meaning": "",
       "emoji": ""
+    },
+    {
+      "text": "省份",
+      "pinyin": "shěng fèn",
+      "meaning": "province",
+      "emoji": "🗺️"
+    },
+    {
+      "text": "宇宙",
+      "pinyin": "yǔ zhòu",
+      "meaning": "universe",
+      "emoji": "🌌"
+    },
+    {
+      "text": "行星",
+      "pinyin": "xíng xīng",
+      "meaning": "planet",
+      "emoji": "🪐"
+    },
+    {
+      "text": "流星",
+      "pinyin": "liú xīng",
+      "meaning": "meteor",
+      "emoji": "☄️"
+    },
+    {
+      "text": "节约",
+      "pinyin": "jié yuē",
+      "meaning": "save",
+      "emoji": "💧"
+    },
+    {
+      "text": "太阳能",
+      "pinyin": "tài yáng néng",
+      "meaning": "solar power",
+      "emoji": "🔆"
+    },
+    {
+      "text": "风力",
+      "pinyin": "fēng lì",
+      "meaning": "wind power",
+      "emoji": "🌬️"
+    },
+    {
+      "text": "电力",
+      "pinyin": "diàn lì",
+      "meaning": "electric power",
+      "emoji": "⚡"
+    },
+    {
+      "text": "煤炭",
+      "pinyin": "méi tàn",
+      "meaning": "coal",
+      "emoji": "⚫"
+    },
+    {
+      "text": "垃圾",
+      "pinyin": "lā jī",
+      "meaning": "rubbish",
+      "emoji": "🗑️"
+    },
+    {
+      "text": "分类",
+      "pinyin": "fēn lèi",
+      "meaning": "sort",
+      "emoji": "🗂️"
+    },
+    {
+      "text": "回收",
+      "pinyin": "huí shōu",
+      "meaning": "recycle",
+      "emoji": "♻️"
+    },
+    {
+      "text": "塑料",
+      "pinyin": "sù liào",
+      "meaning": "plastic",
+      "emoji": "🥤"
+    },
+    {
+      "text": "玻璃",
+      "pinyin": "bō lí",
+      "meaning": "glass",
+      "emoji": "🪟"
     },
     {
       "text": "网络",
@@ -7926,6 +8382,24 @@
       "emoji": ""
     },
     {
+      "text": "好处",
+      "pinyin": "hǎo chù",
+      "meaning": "benefit",
+      "emoji": "🎁"
+    },
+    {
+      "text": "竞赛",
+      "pinyin": "jìng sài",
+      "meaning": "competition",
+      "emoji": "🏆"
+    },
+    {
+      "text": "差异",
+      "pinyin": "chā yì",
+      "meaning": "difference",
+      "emoji": "↔️"
+    },
+    {
       "text": "财产",
       "pinyin": "cái chǎn",
       "meaning": "",
@@ -8586,6 +9060,36 @@
       "emoji": ""
     },
     {
+      "text": "钦佩",
+      "pinyin": "qīn pèi",
+      "meaning": "admire",
+      "emoji": "👏"
+    },
+    {
+      "text": "尝试",
+      "pinyin": "cháng shì",
+      "meaning": "attempt",
+      "emoji": "🎯"
+    },
+    {
+      "text": "庆祝",
+      "pinyin": "qìng zhù",
+      "meaning": "celebrate",
+      "emoji": "🎉"
+    },
+    {
+      "text": "描述",
+      "pinyin": "miáo shù",
+      "meaning": "describe",
+      "emoji": "🗣️"
+    },
+    {
+      "text": "阻止",
+      "pinyin": "zǔ zhǐ",
+      "meaning": "prevent",
+      "emoji": "🛡️"
+    },
+    {
       "text": "实际上",
       "pinyin": "shí jì shang",
       "meaning": "",
@@ -9064,6 +9568,72 @@
       "pinyin": "bīng qí lín",
       "meaning": "ice cream",
       "emoji": "🍦"
+    },
+    {
+      "text": "准确",
+      "pinyin": "zhǔn què",
+      "meaning": "accurate",
+      "emoji": "🎯"
+    },
+    {
+      "text": "古代",
+      "pinyin": "gǔ dài",
+      "meaning": "ancient",
+      "emoji": "🏛️"
+    },
+    {
+      "text": "高效",
+      "pinyin": "gāo xiào",
+      "meaning": "efficient",
+      "emoji": "⚡"
+    },
+    {
+      "text": "频繁",
+      "pinyin": "pín fán",
+      "meaning": "frequent",
+      "emoji": "🔁"
+    },
+    {
+      "text": "聪明",
+      "pinyin": "cōng ming",
+      "meaning": "intelligent",
+      "emoji": "🧠"
+    },
+    {
+      "text": "受欢迎",
+      "pinyin": "shòu huān yíng",
+      "meaning": "popular",
+      "emoji": "⭐"
+    },
+    {
+      "text": "实用",
+      "pinyin": "shí yòng",
+      "meaning": "practical",
+      "emoji": "🛠️"
+    },
+    {
+      "text": "相似",
+      "pinyin": "xiāng sì",
+      "meaning": "similar",
+      "emoji": "🔁"
+    },
+    {
+      "text": "有用",
+      "pinyin": "yǒu yòng",
+      "meaning": "useful",
+      "emoji": "🛠️"
+    },
+    {
+      "text": "宝贵",
+      "pinyin": "bǎo guì",
+      "meaning": "valuable",
+      "emoji": "💎"
+    },
+    {
+      "text": "精彩",
+      "pinyin": "jīng cǎi",
+      "meaning": "wonderful",
+      "emoji": "🌟"
     }
   ]
 }

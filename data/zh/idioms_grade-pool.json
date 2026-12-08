@@ -24,6 +24,12 @@
       "emoji": "🌈"
     },
     {
+      "text": "七上八下",
+      "pinyin": "qī shàng bā xià",
+      "meaning": "心里不安",
+      "emoji": "😰"
+    },
+    {
       "text": "粗心大意",
       "pinyin": "cū xīn dà yi",
       "meaning": "不仔细",
@@ -40,6 +46,30 @@
       "pinyin": "mǎ dào chéng gōng",
       "meaning": "一开始就成功",
       "emoji": "🐎"
+    },
+    {
+      "text": "大惊小怪",
+      "pinyin": "dà jīng xiǎo guài",
+      "meaning": "小题大做",
+      "emoji": "😲"
+    },
+    {
+      "text": "小心翼翼",
+      "pinyin": "xiǎo xīn yì yì",
+      "meaning": "非常小心",
+      "emoji": "🐢"
+    },
+    {
+      "text": "兴高采烈",
+      "pinyin": "xìng gāo cǎi liè",
+      "meaning": "非常高兴",
+      "emoji": "🎉"
+    },
+    {
+      "text": "迫不及待",
+      "pinyin": "pò bù jí dài",
+      "meaning": "急得等不及",
+      "emoji": "⏰"
     },
     {
       "text": "丢三落四",
@@ -114,6 +144,18 @@
       "emoji": "🌱"
     },
     {
+      "text": "温故知新",
+      "pinyin": "wēn gù zhī xīn",
+      "meaning": "复习得到新理解",
+      "emoji": "📖"
+    },
+    {
+      "text": "循序渐进",
+      "pinyin": "xún xù jiàn jìn",
+      "meaning": "按步骤前进",
+      "emoji": "📈"
+    },
+    {
       "text": "心想事成",
       "pinyin": "xīn xiǎng shì chéng",
       "meaning": "想的都成功",
@@ -174,6 +216,24 @@
       "emoji": "🥞"
     },
     {
+      "text": "胸有成竹",
+      "pinyin": "xiōng yǒu chéng zhú",
+      "meaning": "心里已有把握",
+      "emoji": "🎋"
+    },
+    {
+      "text": "虚怀若谷",
+      "pinyin": "xū huái ruò gǔ",
+      "meaning": "非常谦虚",
+      "emoji": "🌾"
+    },
+    {
+      "text": "反复无常",
+      "pinyin": "fǎn fù wú cháng",
+      "meaning": "变化不定",
+      "emoji": "🔄"
+    },
+    {
       "text": "鸡飞狗跳",
       "pinyin": "jī fēi gǒu tiào",
       "meaning": "混乱",
@@ -202,6 +262,30 @@
       "pinyin": "huà lóng diǎn jīng",
       "meaning": "关键一笔让事物生动",
       "emoji": "🐉"
+    },
+    {
+      "text": "举一反三",
+      "pinyin": "jǔ yī fǎn sān",
+      "meaning": "由一个推知其他",
+      "emoji": "🧠"
+    },
+    {
+      "text": "融会贯通",
+      "pinyin": "róng huì guàn tōng",
+      "meaning": "把知识融合起来",
+      "emoji": "🧩"
+    },
+    {
+      "text": "触类旁通",
+      "pinyin": "chù lèi páng tōng",
+      "meaning": "类推理解",
+      "emoji": "🔗"
+    },
+    {
+      "text": "孜孜不倦",
+      "pinyin": "zī zī bù juàn",
+      "meaning": "勤奋不知疲倦",
+      "emoji": "📚"
     },
     {
       "text": "龙腾虎跃",
@@ -246,6 +330,24 @@
       "emoji": "🦊"
     },
     {
+      "text": "锲而不舍",
+      "pinyin": "qiè ér bù shě",
+      "meaning": "坚持不放弃",
+      "emoji": "💪"
+    },
+    {
+      "text": "精益求精",
+      "pinyin": "jīng yì qiú jīng",
+      "meaning": "好了还要更好",
+      "emoji": "🔬"
+    },
+    {
+      "text": "任重道远",
+      "pinyin": "rèn zhòng dào yuǎn",
+      "meaning": "责任重大路途远",
+      "emoji": "🧭"
+    },
+    {
       "text": "叶公好龙",
       "pinyin": "yè gōng hào lóng",
       "meaning": "嘴上喜欢其实害怕",
@@ -286,6 +388,30 @@
       "pinyin": "qín xué kǔ liàn",
       "meaning": "认真学，努力练",
       "emoji": "📖"
+    },
+    {
+      "text": "独具匠心",
+      "pinyin": "dú jù jiàng xīn",
+      "meaning": "有独特巧妙的构思",
+      "emoji": "🎨"
+    },
+    {
+      "text": "博大精深",
+      "pinyin": "bó dà jīng shēn",
+      "meaning": "广博深厚",
+      "emoji": "📚"
+    },
+    {
+      "text": "坚定不移",
+      "pinyin": "jiān dìng bù yí",
+      "meaning": "立场坚定不动摇",
+      "emoji": "🗿"
+    },
+    {
+      "text": "革故鼎新",
+      "pinyin": "gé gù dǐng xīn",
+      "meaning": "去掉旧的建立新的",
+      "emoji": "🔄"
     }
   ]
 }

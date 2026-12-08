@@ -35,7 +35,10 @@ const PY_SYLLABLE_REPLACEMENTS = [
     ['hǎo hào xué xí', 'hǎo hǎo xué xí'], // 好好学习
     ['shí hòu', 'shí hou'],                 // 时候
     ['gào sù', 'gào su'],                   // 告诉
-    ['yuè liàng', 'yuè liang']              // 月亮
+    ['yuè liàng', 'yuè liang'],             // 月亮
+    ['rèn zhēn dì', 'rèn zhēn de'],         // 认真地
+    ['ān jìng dì', 'ān jìng de'],          // 安静地
+    ['nài xīn dì', 'nài xīn de']            // 耐心地
 ];
 function py(text) {
     const s = String(text == null ? '' : text).trim();
@@ -66,6 +69,9 @@ function parseTsv(name) {
         rows.push(o);
     }
     return rows;
+}
+function optionalTsv(name) {
+    return fs.existsSync(path.join(SRC, name)) ? parseTsv(name) : [];
 }
 function listLevelFiles(lang, key) {
     const dir = path.join(DATA, lang);
@@ -340,20 +346,20 @@ function main() {
         console.log(`zh/chars: ${items.length} 字 → 切片 [${normalizeCounts(bounds, items.length).join(',')}]`);
     }
 
-    // ===== 2. 中文词语：种子 200 → 具体名词 → 按字级/长度排序 =====
+    // ===== 2. 中文词语：种子 200 → 具体名词 → 按字级/长度排序，并叠加人工年级词表 =====
     {
         const { items: raw, sample } = readMerged('zh', 'words');
         const items = raw.filter(it => Array.from(itemText(it)).length >= 2);
         const byText = new Map(items.map(it => [String(it.text), it]));
         const placed = new Set();
-        const out = [];
+        const baseOrder = [];
         const push = it => {
-            const k = String(it.text || '');
+            const k = String(it && it.text || '');
             if (!k || placed.has(k)) return;
             placed.add(k);
-            out.push(it);
+            baseOrder.push(it);
         };
-        // 人工审核的幼儿园/一年级词表
+        // 人工审核的幼儿园/一年级词表：保持前 200 条不随扩展变化。
         const seedFile = path.join(SRC, 'words_L01.tsv');
         if (fs.existsSync(seedFile)) {
             const lines = fs.readFileSync(seedFile, 'utf8').split(/\r?\n/);
@@ -381,7 +387,27 @@ function main() {
         middle.forEach(push);
         for (const word of demote) push(byText.get(word));
         for (const it of items) push(it);
-        const counts = [200, 400, 560, 720, 880, 1040, 1180, 1320, 1430, out.length];
+
+        // 原始 10 档切片只决定“自动词汇”的年级归属；人工年级词表追加到对应档位。
+        const baseCounts = [200, 400, 560, 720, 880, 1040, 1180, 1320, 1430, baseOrder.length];
+        const baseBuckets = GRADES.map((_, i) => baseOrder.slice(i ? baseCounts[i - 1] : 0, baseCounts[i]));
+        const extraBuckets = GRADES.map(() => []);
+        for (const r of optionalTsv('zh_words_graded.tsv')) {
+            const text = String(r.text || '').trim();
+            if (!text || placed.has(text)) continue;
+            placed.add(text);
+            extraBuckets[byGradeKey(r.grade)].push({
+                text,
+                pinyin: py(text),
+                meaning: String(r.meaning || '').trim(),
+                emoji: String(r.emoji || '').trim()
+            });
+        }
+        const buckets = baseBuckets.map((b, i) => b.concat(extraBuckets[i]));
+        const out = buckets.flat();
+        const counts = [];
+        let acc = 0;
+        for (const b of buckets) { acc += b.length; counts.push(acc); }
         writeCumulative(manifest, {
             lang: 'zh', key: 'words', items: out, counts,
             label: '学词语 · 年级词库', playType: 'word', sample
@@ -389,7 +415,7 @@ function main() {
         console.log(`zh/words: ${out.length} 词 → 切片 [${normalizeCounts(counts, out.length).join(',')}]`);
     }
 
-    // ===== 3. 中文成语：儿童启蒙白名单，keep 置顶 =====
+    // ===== 3. 中文成语：儿童启蒙白名单，keep 置顶，并追加人工年级成语 =====
     {
         const { items, sample } = readMerged('zh', 'idioms');
         const keep = ['一心一意', '三心二意', '五颜六色'];
@@ -397,8 +423,8 @@ function main() {
             '叶公好龙', '自相矛盾', '刻舟求剑', '杯弓蛇影', '对牛弹琴', '熟能生巧', '勤学苦练'];
         const by = new Map(items.map(it => [String(it.text), it]));
         const placed = new Set();
-        const out = [];
-        const push = it => { if (it && !placed.has(String(it.text))) { placed.add(String(it.text)); out.push(it); } };
+        const baseOrder = [];
+        const push = it => { if (it && !placed.has(String(it.text))) { placed.add(String(it.text)); baseOrder.push(it); } };
         keep.forEach(k => push(by.get(k)));
         const demoteSet = new Set(demote);
         items.filter(it => !placed.has(String(it.text)) && !demoteSet.has(String(it.text)))
@@ -408,7 +434,26 @@ function main() {
             )).forEach(push);
         demote.forEach(k => push(by.get(k)));
         items.forEach(push);
-        const counts = [3, 6, 10, 14, 18, 23, 28, 33, 40, out.length];
+
+        const baseCounts = [3, 6, 10, 14, 18, 23, 28, 33, 40, baseOrder.length];
+        const baseBuckets = GRADES.map((_, i) => baseOrder.slice(i ? baseCounts[i - 1] : 0, baseCounts[i]));
+        const extraBuckets = GRADES.map(() => []);
+        for (const r of optionalTsv('zh_idioms_extra.tsv')) {
+            const text = String(r.text || '').trim();
+            if (!text || placed.has(text)) continue;
+            placed.add(text);
+            extraBuckets[byGradeKey(r.grade)].push({
+                text,
+                pinyin: String(r.pinyin || '').trim() || py(text),
+                meaning: String(r.meaning || '').trim(),
+                emoji: String(r.emoji || '').trim()
+            });
+        }
+        const buckets = baseBuckets.map((b, i) => b.concat(extraBuckets[i]));
+        const out = buckets.flat();
+        const counts = [];
+        let acc = 0;
+        for (const b of buckets) { acc += b.length; counts.push(acc); }
         writeCumulative(manifest, {
             lang: 'zh', key: 'idioms', items: out, counts,
             label: '学成语 · 年级词库', playType: 'word', sample
@@ -442,29 +487,53 @@ function main() {
         console.log(`zh/poems: ${out.length} 首 → 切片 [${normalizeCounts(counts, out.length).join(',')}]`);
     }
 
-    // ===== 5. 反义词 / 同义词：按长度与字级排序 =====
+    // ===== 5. 反义词 / 同义词：按长度与字级排序，并追加人工年级词对 =====
     for (const key of ['antonyms', 'synonyms']) {
         const { items, sample } = readMerged('zh', key);
         const sorted = items.slice().sort((a, b) => cmpKey(
             [maxCharLevel(itemText(a)), String(a.left || '').length + String(a.right || '').length],
             [maxCharLevel(itemText(b)), String(b.left || '').length + String(b.right || '').length]
         ));
+        const baseCounts = GRADES.map((_, i) => cumulativeCount(sorted.length, i + 1));
+        const baseBuckets = GRADES.map((_, i) => sorted.slice(i ? baseCounts[i - 1] : 0, baseCounts[i]));
+        const seen = new Set(sorted.map(it => `${it.left}|${it.right}`));
+        const extraBuckets = GRADES.map(() => []);
+        for (const r of optionalTsv('zh_pairs_extra.tsv')) {
+            const kind = String(r.type || '').replace(/s$/, '');
+            if (kind !== key.replace(/s$/, '')) continue;
+            const left = String(r.left || '').trim();
+            const right = String(r.right || '').trim();
+            const k = `${left}|${right}`;
+            if (!left || !right || left === right || seen.has(k)) continue;
+            seen.add(k);
+            extraBuckets[byGradeKey(r.grade)].push({
+                left, right,
+                leftPinyin: py(left), rightPinyin: py(right),
+                emoji: String(r.emoji || '').trim()
+            });
+        }
+        const buckets = baseBuckets.map((b, i) => b.concat(extraBuckets[i]));
+        const out = buckets.flat();
+        const counts = [];
+        let acc = 0;
+        for (const b of buckets) { acc += b.length; counts.push(acc); }
         writeCumulative(manifest, {
-            lang: 'zh', key, items: sorted,
-            counts: GRADES.map((_, i) => cumulativeCount(sorted.length, i + 1)),
+            lang: 'zh', key, items: out, counts,
             label: key === 'antonyms' ? '学反义词 · 年级词库' : '学同义词 · 年级词库',
             playType: 'pair', sample
         });
-        console.log(`zh/${key}: ${sorted.length} 组 → 10 档`);
+        console.log(`zh/${key}: ${out.length} 组 → 10 档`);
     }
 
     // ===== 6. 词句组合：按年级词表注入，高年级句子更长 =====
     {
-        const rows = parseTsv('zh_phrases_graded.tsv');
+        const rows = parseTsv('zh_phrases_graded.tsv').concat(optionalTsv('zh_phrases_extra.tsv'));
         const buckets = GRADES.map(() => []);
+        const seen = new Set();
         for (const r of rows) {
             const text = String(r.text || '').trim();
-            if (!text) continue;
+            if (!text || seen.has(text)) continue;
+            seen.add(text);
             buckets[byGradeKey(r.grade)].push({
                 text,
                 pinyin: py(text),
@@ -489,7 +558,7 @@ function main() {
         const old = listLevelFiles('en', 'words').slice(0, 4).map(f => (readJson(path.join(DATA, 'en', f)).items || []));
         const buckets = GRADES.map(() => []);
         old.forEach((items, i) => { buckets[i] = items; });
-        const rows = parseTsv('en_words_g4_g9.tsv');
+        const rows = parseTsv('en_words_g4_g9.tsv').concat(optionalTsv('en_words_extra.tsv'));
         const seen = new Set(buckets.flat().map(it => String(it.text).toLowerCase()));
         for (const r of rows) {
             const word = String(r.word || '').trim();
@@ -510,11 +579,13 @@ function main() {
 
     // ===== 8. 英语日常口语：每个年级独立成句，高年级句子更长 =====
     {
-        const rows = parseTsv('en_sentences_graded.tsv');
+        const rows = parseTsv('en_sentences_graded.tsv').concat(optionalTsv('en_sentences_extra.tsv'));
         const buckets = GRADES.map(() => []);
+        const seen = new Set();
         for (const r of rows) {
             const text = String(r.text || '').trim();
-            if (!text) continue;
+            if (!text || seen.has(text.toLowerCase())) continue;
+            seen.add(text.toLowerCase());
             buckets[byGradeKey(r.grade)].push({
                 text,
                 zh: String(r.zh || '').trim(),
@@ -593,6 +664,9 @@ function main() {
             ['moment', '片刻', '⏳'], ['period', '时期', '📆'], ['century', '世纪', '🏛️'], ['decade', '十年', '📆'],
             ['future', '未来', '🔮'], ['past', '过去', '⏮️'], ['quarter', '四分之一', '🕒'], ['schedule', '日程', '📋']
         ].forEach(([t, z, e]) => add('G9', t, z, e));
+        for (const r of optionalTsv('en_common_extra.tsv')) {
+            add(r.grade, String(r.text || '').trim(), String(r.zh || '').trim(), String(r.emoji || '').trim());
+        }
 
         const items = base.concat(extraByGrade.flat());
         const counts = [];
