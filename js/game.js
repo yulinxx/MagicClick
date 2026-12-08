@@ -19,14 +19,14 @@
         const fighter = App.get('fighter');   // 🆕 补加载
         const levelService = App.get('levels');
         const hints = App.get('hints');
+        const rushTimer = App.get('rushTimer');
+        const teardown = App.get('teardown');
 
         let _currentTarget = null;
         let _locked = false;   // 答对后锁定，等待下一题，防止重复计分
         let _selectedLevelId = null;   // 菜单选中的关卡档位（拼音/汉字等有多个档位时使用）
         let _wrongClicks = 0;          // 本局点错次数 — 只统计主动点错，漏点不计入星级
         let _recentTargetTexts = [];   // 最近出过的目标文本（题目级去重窗口，按文本而非对象）
-        let _rushTimer = null;         // 限时冲刺：当前题倒计时
-        let _rushSession = 0;          // 限时冲刺：会话令牌，换题/换局后旧计时失效
 
         // ===== 会话令牌：换局/退出递增，所有延迟任务据此失效 =====
         let _session = 0;
@@ -78,64 +78,7 @@
         }
         exports.currentLevelNumber = currentLevelNumber;
 
-        // ===== 限时冲刺：每题倒计时（v2.9）=====
-        /** 清理当前倒计时（换题/换局/退出时调用） */
-        function clearRushTimer() {
-            _rushSession++;
-            if (_rushTimer) { clearTimeout(_rushTimer); _rushTimer = null; }
-            const bar = utils.$('rush-timer');
-            if (bar) bar.remove();
-        }
-
-        /** 为当前题启动倒计时；非 rush 玩法直接返回 */
-        function startRushTimer() {
-            if (state.get('currentMode') !== 'rush' || !state.get('gameActive')) return;
-            clearRushTimer();
-            const sec = (modes.RUSH_SECONDS || 6);
-            const mySession = _rushSession;
-
-            let bar = utils.$('rush-timer');
-            if (!bar) {
-                bar = document.createElement('div');
-                bar.id = 'rush-timer';
-                bar.setAttribute('aria-hidden', 'true');
-                const track = document.createElement('div');
-                track.className = 'rush-track';
-                const fill = document.createElement('div');
-                fill.className = 'rush-fill';
-                track.appendChild(fill);
-                bar.appendChild(track);
-                // 贴在 game-header 底部，避免与返回/暂停按钮及题面重叠
-                (document.querySelector('.game-header') || utils.$('stage')).appendChild(bar);
-            }
-            // 重启进度动画：先归零再强制回流，再从满走到空
-            const fill = bar.querySelector('.rush-fill');
-            if (fill) {
-                fill.style.transition = 'none';
-                fill.style.width = '100%';
-                void fill.offsetWidth;
-                fill.style.transition = `width ${sec}s linear`;
-                fill.style.width = '0%';
-            }
-            bar.classList.remove('rush-urgent');
-            const urgentTimer = setTimeout(() => {
-                if (_rushSession === mySession && bar) bar.classList.add('rush-urgent');
-            }, Math.max(0, (sec - 2) * 1000));
-
-            _rushTimer = setTimeout(() => {
-                clearTimeout(urgentTimer);
-                if (_rushSession !== mySession) return;
-                if (!state.get('gameActive') || state.get('paused')) return;
-                if (state.get('currentMode') !== 'rush') return;
-                // 超时：算一次失误，但沿用"跳过"流程不计入答对数，避免卡关
-                _wrongClicks += 1;
-                utilsGame.awardWrong();
-                state.set('streak', 0);
-                showLevelToast('⏰ 时间到！换一题');
-                clearRushTimer();
-                exports.skipCurrentTarget();
-            }, sec * 1000);
-        }
+        // 限时冲刺每题倒计时已独立到 js/rush-timer.js；这里只调用共享模块。
 
         // 提示显隐与定时已独立到 js/hints.js；这里保留门面转发。
         exports.showHint = function () { hints.showHint(); };
@@ -706,24 +649,14 @@
 
         /** 开始一局（皮肤在内部随机，战斗机玩法不再由外部强制） */
         exports.startGame = function () {
-            clearRushTimer();
-            spawn.stopContinuousSpawn();
-            // 上一局的飞行物（含暂停时被冻结的节点）必须一并清掉，否则重开/换档会留下
-            // 不可回收但仍绑定点击的旧泡泡，可能参与新一局的判定。
-            spawn.clearFlyingItems();
-            // 静态玩法层在重开/换主题时必须先移除，避免上一批残留
-            App.get('staticLayout')?.stop?.();
-            audio.forceStop();
-            hints.clearHint();
-            // 提示词由 pickNewTarget → showHintTemporarily 控制；级数>2 保持隐藏
-            utils.$('target-display')?.classList.add('hint-hidden');
+            rushTimer.clear();
+            // 上一局的飞行物（含暂停时被冻结的节点）、静态层、朗读、临时节点全部清掉
+            teardown.stopGameSurface({ transientSelector: '.missile', hintHidden: true });
             _currentTarget = null;
             _locked = false;
             _recentTargetTexts = [];
             newSession();
             ui.cancelSettingsPause?.();
-            utils.$('game-screen')?.classList.remove('game-paused');
-            utils.qsa('.missile').forEach(m => m.remove());
 
             // v2.0/P1：无当前 topic 时不能开局 — 回到语言菜单，避免 topic.items 崩溃
             const _topic0 = state.get('currentTopic');
@@ -776,17 +709,8 @@
             state.set('targetPool', [...items]);
 
             // 隐藏临时 UI
-            ['pause-screen', 'end-screen', 'settings-panel'].forEach(id => {
-                utils.$(id)?.classList.add('hidden');
-            });
-            utils.$('order-panel')?.remove();
-            utils.$('order-hint')?.remove();
-            utils.$('phrase-slot-panel')?.remove();
-            utils.$('game-screen')?.classList.remove('phrase-mode', 'order-hint-visible');
-            if (fighter && typeof fighter.disable === 'function') {
-                fighter.disable();
-            }
-            utils.$('skip-target-btn')?.classList.add('hidden');
+            teardown.hideOverlays();
+            teardown.clearPhraseUi();
 
             // 每次开局从全部皮肤中随机一款（含天空/飞机皮肤）。
             // 飞机只是飞行物的外观，不再绑定战斗机导弹玩法；玩法统一为直接点泡泡。
@@ -889,7 +813,7 @@
             // 换题时可能沿用上一句留下的同名飞行词，同样需要当前答案的回收保护。
             spawn.promoteCurrentNeed?.();
             // 限时冲刺：为本题重启倒计时（其它玩法内部会直接跳过）
-            startRushTimer();
+            rushTimer.start();
 
             exports.updateTargetDisplay();
             utilsGame.updateBuildHints();
@@ -901,7 +825,7 @@
                 // 静态玩法不使用战斗机输入通道，避免两套点击/命中同时生效
                 if (state.get('fighterMode')) {
                     state.set('fighterMode', false);
-                    if (fighter && typeof fighter.disable === 'function') fighter.disable();
+                    teardown.disableFighter();
                 }
                 staticLayout.renderBatch();
             } else {
@@ -929,7 +853,7 @@
         /** 跳过当前目标（不计分、不扣分） */
         exports.skipCurrentTarget = function () {
             if (!state.get('gameActive') || state.get('paused') || _locked) return;
-            clearRushTimer();
+            rushTimer.clear();
             state.set('skipCount', (state.get('skipCount') || 0) + 1);
             showLevelToast('🔄 已换一题（不影响准确率）');
             state.set('targetSpawnMiss', 0);
@@ -953,37 +877,21 @@
             state.set('fighterMode', false);
             if (_levelSwitchEl) _levelSwitchEl.style.display = 'none';
             if (_orderSwitchEl) _orderSwitchEl.style.display = 'none';
-            utils.$('level-switch-toast')?.remove();
+            teardown.clearLevelToast();
             newSession();
-            spawn.stopContinuousSpawn();
-            audio.forceStop();
+            teardown.stopGameSurface({ hintHidden: true });
             App.get('math')?.teardown?.();
-            hints.clearHint();
-            clearRushTimer();
-            // 提示词由 pickNewTarget → showHintTemporarily 控制；级数>2 保持隐藏
-            utils.$('target-display')?.classList.add('hint-hidden');
-            spawn.clearFlyingItems();
-            App.get('staticLayout')?.stop?.();
-            utils.qsa('.missile, .fx-temp').forEach(n => n.remove());
-            utils.$('game-screen')?.classList.remove('game-paused');
-            if (fighter && typeof fighter.disable === 'function') {
-                fighter.disable();
-            }
+            rushTimer.clear();
             _currentTarget = null;
             _locked = true;
-            config.SKINS.forEach(s => utils.$('game-screen')?.classList.remove('skin-' + s.id));
-            utils.$('skin-badge')?.remove();
-            utils.$('phrase-slot-panel')?.remove();
-            utils.$('game-screen')?.classList.remove('phrase-mode', 'order-hint-visible');
-            utils.$('skip-target-btn')?.classList.add('hidden');
+            teardown.clearGameSkin();
+            teardown.clearPhraseUi();
 
             // 金币落盘
             state.saveCoins();
 
             // 清理临时界面（暂停/结算/设置面板）再切回菜单，避免残留遮罩
-            ['pause-screen', 'end-screen', 'settings-panel'].forEach(id => {
-                utils.$(id)?.classList.add('hidden');
-            });
+            teardown.hideOverlays();
 
             if (state.get('language')) ui.showLanguageMenu(state.get('language'));
             else ui.goHome();
@@ -1016,18 +924,9 @@
         exports.endGame = function () {
             state.set('gameActive', false);
             state.set('fighterMode', false);
-            clearRushTimer();
+            rushTimer.clear();
             newSession();
-            spawn.stopContinuousSpawn();
-            audio.forceStop();
-            hints.clearHint();
-            spawn.clearFlyingItems();
-            App.get('staticLayout')?.stop?.();
-            utils.qsa('.missile, .fx-temp').forEach(n => n.remove());
-            utils.$('game-screen')?.classList.remove('game-paused');
-            if (fighter && typeof fighter.disable === 'function') {
-                fighter.disable();
-            }
+            teardown.stopGameSurface();
             _currentTarget = null;
             _locked = true;
 
@@ -1043,10 +942,9 @@
             const percent = Math.round(accuracy * 100);
             const pass = accuracy >= (state.get('passRate') || config.PASS_RATE);
             const stars = calcStars(percent);
-            utils.$('skip-target-btn')?.classList.add('hidden');
+            teardown.hideSkipButton();
             state.set('paused', false);
-            utils.$('pause-screen')?.classList.add('hidden');
-            utils.$('settings-panel')?.classList.add('hidden');
+            teardown.hideOverlays(['pause-screen', 'settings-panel']);
 
             // v2.6：过关/结算音效（levelUp）
             if (pass) audio.playSound('classic', 'levelUp');
@@ -1702,7 +1600,7 @@
             if (!state.get('gameActive') || state.get('paused')) return false;
             const showOverlay = !options || options.showOverlay !== false;
             state.set('paused', true);
-            clearRushTimer();   // 限时冲刺：暂停即停表，恢复后本题重新计时
+            rushTimer.clear();   // 限时冲刺：暂停即停表，恢复后本题重新计时
             const pauseScreen = utils.$('pause-screen');
             const gs = utils.$('game-screen');
             utils.qsa('.flying-item').forEach(el => { el.style.animationPlayState = 'paused'; });
@@ -1723,7 +1621,7 @@
         function resumeGame() {
             if (!state.get('gameActive') || !state.get('paused')) return false;
             state.set('paused', false);
-            startRushTimer();   // 限时冲刺：恢复后重启本题倒计时
+            rushTimer.start();   // 限时冲刺：恢复后重启本题倒计时
             utils.qsa('.flying-item').forEach(el => {
                 // 正在播放命中反馈的元素保持定格，避免恢复后继续飘走
                 if (!el.classList.contains('hit-popping')) el.style.animationPlayState = 'running';
@@ -1851,6 +1749,17 @@
         }
 
         exports.init = function () {
+            rushTimer.configure({
+                onTimeout: () => {
+                    // 超时：算一次失误，但沿用"跳过"流程不计入答对数，避免卡关
+                    _wrongClicks += 1;
+                    utilsGame.awardWrong();
+                    state.set('streak', 0);
+                    showLevelToast('⏰ 时间到！换一题');
+                    rushTimer.clear();
+                    exports.skipCurrentTarget();
+                }
+            });
             // 题面宽度随字体加载、窗口尺寸和家长字号变化；这里只重测当前题，不重建游戏。
             let targetFitTimer = null;
             window.addEventListener('resize', () => {

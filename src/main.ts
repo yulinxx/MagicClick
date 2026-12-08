@@ -31,6 +31,8 @@ import '../js/spawn.js';
 import '../js/levels.js';
 import '../js/settings-ui.js';
 import '../js/hints.js';
+import '../js/rush-timer.js';
+import '../js/teardown.js';
 import '../js/trad-map.js';
 import '../js/modes.js';
 import '../js/math-gen.js';
