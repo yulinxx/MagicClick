@@ -18,9 +18,9 @@
         const utilsGame = App.get('utilsGame');
         const fighter = App.get('fighter');   // 🆕 补加载
         const levelService = App.get('levels');
+        const hints = App.get('hints');
 
         let _currentTarget = null;
-        let _hintTimer = null;
         let _locked = false;   // 答对后锁定，等待下一题，防止重复计分
         let _selectedLevelId = null;   // 菜单选中的关卡档位（拼音/汉字等有多个档位时使用）
         let _wrongClicks = 0;          // 本局点错次数 — 只统计主动点错，漏点不计入星级
@@ -74,34 +74,9 @@
 
         /** 当前级数（用于提示词策略）；随机视为高级 */
         function currentLevelNumber() {
-            const topic = state.get('currentTopic') || {};
-            if (topic.random) return 999;
-            const id = state.get('currentLevelId') || '';
-            const m = id.match(/-lv(\d+)$/i);
-            if (m) return parseInt(m[1], 10) || 1;
-            if (topic.manifestLevel) return Number(topic.manifestLevel) || 1;
-            if (topic.level) return Number(topic.level) || 1;
-            return 1;
+            return hints.currentLevelNumber(state.get('currentTopic') || {}, state.get('currentLevelId') || '');
         }
         exports.currentLevelNumber = currentLevelNumber;
-
-        /** 三级以后不显示左上角提示；随机级按高级处理。 */
-        function isHintBlockedByLevel() {
-            return currentLevelNumber() >= 3;
-        }
-        /** 题面常显开关在三级以后不再强制显示。 */
-        function shouldShowHintAlways() {
-            return !!state.get('showHintAlways') && !isHintBlockedByLevel();
-        }
-        /** 级数超过 2 级：不显示提示词（或更快隐藏），避免边对照边选。
-         *  开启「题面常显」后无视级数，始终显示（听障 / 看读学习儿童友好）；
-         *  但本需求：三级以后不显示左上角提示。 */
-        /** 提示在启动/播报后 **十秒内** 自动消失，不再一直显示 */
-        const HINT_DURATION_MS = 10000;
-        function hintDurationMs() {
-            if (isHintBlockedByLevel()) return 0;          // 三级以后不显示
-            return HINT_DURATION_MS;                        // **十秒内消失**，不再 Infinity 常显
-        }
 
         // ===== 限时冲刺：每题倒计时（v2.9）=====
         /** 清理当前倒计时（换题/换局/退出时调用） */
@@ -162,57 +137,9 @@
             }, sec * 1000);
         }
 
-        /** 显示左上角提示词，自动隐藏；级数>2 直接保持隐藏；下次播报时再出来 */
-        function showHintTemporarily() {
-            const td = utils.$('target-display');
-            if (!td) return;
-            const mode = state.get('currentMode');
-            // 数学题面必须常驻：算式不是“听写提示”，隐藏后无法作答。
-            // 拼句模式只有开启「题面常显」才显示顶部答案，默认仍由槽位面板/语音出题。
-            if (mode === 'math') {
-                td.classList.remove('hint-hidden');
-                return;
-            }
-            if (isHintBlockedByLevel()) {
-                td.classList.add('hint-hidden');
-                if (mode === 'static-order') requestAnimationFrame(() => App.get('staticLayout')?.relayout?.());
-                if (mode === 'build') requestAnimationFrame(() => App.get('utilsGame')?.positionBuildHint?.());
-                return;
-            }
-            if (mode === 'static-order' || mode === 'build') {
-                if (shouldShowHintAlways()) {
-                    td.classList.remove('hint-hidden');
-                    if (mode === 'static-order') requestAnimationFrame(() => App.get('staticLayout')?.relayout?.());
-                    if (mode === 'build') requestAnimationFrame(() => App.get('utilsGame')?.positionBuildHint?.());
-                    return;
-                }
-            }
-            const dur = hintDurationMs();
-            if (dur <= 0) { td.classList.add('hint-hidden'); return; }
-            td.classList.remove('hint-hidden');
-            if (_hintTimer) { clearTimeout(_hintTimer); _hintTimer = null; }
-            // 一直显示？改为 **十秒内** 自动隐藏（requirement）
-            // dur 恒为有限值 HINT_DURATION_MS
-            _hintTimer = setTimeout(() => {
-                const td2 = utils.$('target-display');
-                if (td2) td2.classList.add('hint-hidden');
-                _hintTimer = null;
-            }, dur);
-        }
-
-        function hideHintNow() {
-            if (_hintTimer) { clearTimeout(_hintTimer); _hintTimer = null; }
-            const td = utils.$('target-display');
-            if (td) td.classList.add('hint-hidden');
-            if (state.get('currentMode') === 'static-order') {
-                requestAnimationFrame(() => App.get('staticLayout')?.relayout?.());
-            } else if (state.get('currentMode') === 'build') {
-                requestAnimationFrame(() => App.get('utilsGame')?.positionBuildHint?.());
-            }
-        }
-
-        exports.showHint = showHintTemporarily;
-        exports.hideHint = hideHintNow;
+        // 提示显隐与定时已独立到 js/hints.js；这里保留门面转发。
+        exports.showHint = function () { hints.showHint(); };
+        exports.hideHint = function () { hints.hideHint(); };
 
         // ================================================================
         //  皮肤管理
@@ -787,7 +714,7 @@
             // 静态玩法层在重开/换主题时必须先移除，避免上一批残留
             App.get('staticLayout')?.stop?.();
             audio.forceStop();
-            if (_hintTimer) { clearTimeout(_hintTimer); _hintTimer = null; }
+            hints.clearHint();
             // 提示词由 pickNewTarget → showHintTemporarily 控制；级数>2 保持隐藏
             utils.$('target-display')?.classList.add('hint-hidden');
             _currentTarget = null;
@@ -983,7 +910,7 @@
                     spawn.requestRefill?.();
                 }
             }
-            showHintTemporarily();
+            hints.showHint();
             ui.updateGameDisplay();
 
             // 声音优先：拼一拼/静态排序读整句；找一找 / 配一配 / 静态点选读目标
@@ -1031,7 +958,7 @@
             spawn.stopContinuousSpawn();
             audio.forceStop();
             App.get('math')?.teardown?.();
-            if (_hintTimer) { clearTimeout(_hintTimer); _hintTimer = null; }
+            hints.clearHint();
             clearRushTimer();
             // 提示词由 pickNewTarget → showHintTemporarily 控制；级数>2 保持隐藏
             utils.$('target-display')?.classList.add('hint-hidden');
@@ -1093,7 +1020,7 @@
             newSession();
             spawn.stopContinuousSpawn();
             audio.forceStop();
-            if (_hintTimer) { clearTimeout(_hintTimer); _hintTimer = null; }
+            hints.clearHint();
             spawn.clearFlyingItems();
             App.get('staticLayout')?.stop?.();
             utils.qsa('.missile, .fx-temp').forEach(n => n.remove());
@@ -1619,8 +1546,8 @@
                 // 整首诗点完后强制显示整首（温习），不依赖“题面常显”开关
                 const orderData = (mode === 'static-order') ? (App.get('staticModes')?.getOrderData?.() || null) : null;
                 const poemDone = !!(orderData && orderData.isPoem && orderData.done);
-                utils.$('game-screen')?.classList.toggle('order-hint-visible', shouldShowHintAlways() || poemDone);
-                if (shouldShowHintAlways() || poemDone) {
+                utils.$('game-screen')?.classList.toggle('order-hint-visible', hints.shouldShowHintAlways() || poemDone);
+                if (hints.shouldShowHintAlways() || poemDone) {
                     // 古诗按当前句提示（整首直接摆出会让逐句排序失去意义）
                     const order = App.get('staticModes')?.getOrderData?.();
                     const buildChars = state.get('phraseChars') || [];
@@ -1830,7 +1757,7 @@
 
         exports.replayTarget = function () {
             if (!state.get('gameActive') || state.get('paused')) return;
-            showHintTemporarily();
+            hints.showHint();
             const el = utils.$('target-text');
             const text = (el && (el.dataset.speakText || el.dataset.plainText || el.textContent)) || '';
             const lang = state.get('language') === 'en' ? 'en-US' : 'zh-CN';
