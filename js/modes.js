@@ -220,6 +220,8 @@
             // 学拼音：按标准拼音来拼读——读拼音本身，不读示例汉字
             const topic = state.get('currentTopic') || {};
             if (topic.id === 'zh-pinyin' || topic.key === 'pinyin') return raw.trim().toLowerCase();
+            // 学汉字读原字本身；屏幕可以显示繁体，但本地录音按原题字匹配。
+            if (topic.id === 'zh-chars' || topic.key === 'chars') return raw.trim();
             return (item && item.word) ? item.word : shown;
         }
         exports.speakTextFor = speakTextFor;
@@ -592,6 +594,8 @@
                 state.set('pairWordAnswer', firstAnswer.text);
                 state.set('pairWordAnswerPinyin', firstAnswer.pinyin || '');
                 state.set('pairWordText', displayTextFor(target) || String((target && target.text) || ''));
+                // 朗读/录音按原题 key；屏幕仍按题级简繁形态显示。
+                state.set('pairWordSpeakText', String((target && target.text) || '').trim() || displayTextFor(target));
                 state.set('pairWordDistractors', buildPairWordDistractors(target, topic, items, parts, hintIndex, prompt));
                 state.set('targetSpawnMiss', 0);
             },
@@ -630,6 +634,35 @@
                     el.dataset.isPairChar = 'true';
                     el.dataset.isAnswer = item._isAnswer ? 'true' : 'false';
                 }
+            },
+            /**
+             * 静态拼词语：一次铺出“1 个当前待选 + 安全干扰项”。
+             * `pairWordDistractors` 已排除自身 / 题面 / 能凑成别的词的部分；
+             * 这里再次过滤屏上已有项，并保证每批只有一个正确选择。
+             */
+            pickBatch() {
+                const queue = state.get('pairWordAnswerQueue') || [];
+                const picked = state.get('pairWordPicked') || 0;
+                if (picked >= queue.length) return null;
+                const need = queue[picked];
+                if (!need || !need.text) return null;
+                const prompt = state.get('pairWordPrompt');
+                const answerItem = { text: need.text, pinyin: need.pinyin || '', _isPairChar: true, _isAnswer: true };
+                const knownKeys = new Set([judgeText(prompt || '')]);
+                (state.get('pairWordParts') || []).forEach(t => knownKeys.add(judgeText(t)));
+                queue.forEach(t => knownKeys.add(judgeText(t.text)));
+                const screen = onScreenNormalized();
+                const fresh = (state.get('pairWordDistractors') || []).filter(d => {
+                    const key = judgeText(d.text);
+                    return key && !knownKeys.has(key) && !screen.has(key);
+                });
+                utils.shuffle(fresh);
+                const decoys = fresh.slice(0, 2 + (Math.random() < 0.5 ? 1 : 0));
+                const batch = [answerItem].concat(decoys.map(d => ({
+                    text: d.text, pinyin: d.pinyin || '', _isPairChar: true, _isAnswer: false
+                })));
+                utils.shuffle(batch);
+                return batch;
             },
             handleClick(el, item, displayText) {
                 const queue = state.get('pairWordAnswerQueue') || [];
@@ -921,13 +954,13 @@
 
             // 随机玩法：仅对"找一找"类主题生效。math/pair/有序拼句已在上面返回，
             // 这里剩下的都是 find 型主题。
-            // 纯认读类主题（字母、单词、拼音、数字）禁用变体：
+            // 纯认读类主题（字母、单词、拼音、数字、汉字）禁用变体：
             //   memory 会把刚出现的字遮住变 ❓——认读类需要始终看得见目标文本；
             //   odd 所有干扰同一个字——学习阶段干扰多样性很重要；
             //   rush 6 秒倒计时——认读不是竞速，要慢慢看清。
             const variant = state.get('playVariant');
             const topicId = String((topic && topic.id) || '');
-            const noVariantTopics = /^(en-alphabet|en-words|en-common|zh-pinyin|zh-numbers|math)$/;
+            const noVariantTopics = /^(en-alphabet|en-words|en-common|zh-pinyin|zh-numbers|zh-chars|math)$/;
             if (!noVariantTopics.test(topicId) && variant && variant !== 'off' && variant !== 'find') {
                 const id = variant === 'random' ? pickRandomVariantId() : variant;
                 if (id && MODES[id]) return MODES[id];
