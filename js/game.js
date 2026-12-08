@@ -220,7 +220,7 @@
 
         /** 每局目标数统一兜底：最低不少于 config.MIN_TARGET_TOTAL，避免旧存档/手写关卡低于 15 */
         function minTargetTotal() {
-            return Number(config.MIN_TARGET_TOTAL) || Number(config.TARGET_TOTAL) || 15;
+            return Number(config.MIN_TARGET_TOTAL) || Number(config.TARGET_TOTAL) || 20;
         }
 
         function resolveTargetTotal(level) {
@@ -865,7 +865,12 @@
             // 飞机只是飞行物的外观，不再绑定战斗机导弹玩法；玩法统一为直接点泡泡。
             state.set('fighterMode', false);
             const skins = config.SKINS || [];
-            applySkin(skins.length ? utils.randPick(skins) : null);
+            let skinToApply = null;
+            if (level && level.skinId && level.skinId !== 'default') {
+                skinToApply = skins.find(s => s.id === level.skinId) || null;
+            }
+            if (!skinToApply && skins.length) skinToApply = utils.randPick(skins);
+            applySkin(skinToApply);
 
             // v2.9：每局刷新拓展玩法（记忆/找不同/限时随机），并在开局提示当前玩法
             modes.beginVariantSession?.();
