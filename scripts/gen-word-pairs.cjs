@@ -23,7 +23,7 @@ try { pinyinFn = require('pinyin-pro').pinyin; } catch (e) { pinyinFn = null; }
 
 const TOPIC_KEY = 'word-pairs';
 const TOPIC_LABEL_ZH = '拼词语';
-const TOPIC_LABEL_EN = 'Word Combining';
+const TOPIC_LABEL_EN = '拼词语';
 const PLAY_TYPE = 'word-pair';
 
 const ZH_PER_LEVEL = 48;
@@ -181,7 +181,7 @@ function genEnWordPairs() {
     }));
     computeBlocked(items);
 
-    writeLevels('en', 'Word Combining', items, EN_PER_LEVEL, /*withPinyin*/ false);
+    writeLevels('en', '拼词语', items, EN_PER_LEVEL, /*withPinyin*/ false);
     return { totalItems: items.length, totalLevels: chunk(items, EN_PER_LEVEL).length };
 }
 

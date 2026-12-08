@@ -285,9 +285,20 @@
         //  静态点选：固定泡泡
         // ================================================================
 
+        function isVerticalPortrait() {
+            return typeof window !== 'undefined' && window.innerHeight > window.innerWidth;
+        }
+
         function batchCount() {
-            const raw = Number(state.get('itemCount')) || 5;
-            return utils.clamp(Math.round(raw), FIND_MIN, FIND_MAX);
+            const raw = Number(state.get('itemCount')) || FIND_MIN;
+            let count = utils.clamp(Math.round(raw), FIND_MIN, FIND_MAX);
+            const topic = state.get('currentTopic') || {};
+            // 竖屏学词语静态点选：六个完整网格比五个 + 半行更对称；仅在缺项时补到 6。
+            if (isVerticalPortrait()
+                && state.get('currentMode') === 'static-find'
+                && topic.id === 'zh-words'
+                && count < 6) count = 6;
+            return count;
         }
 
         function createFindBubble(item) {
@@ -541,10 +552,17 @@
             if (temp) temp.remove();
             els.forEach(el => { el.style.display = finalEls.indexOf(el) >= 0 ? '' : 'none'; });
 
+            const totalRows = Math.max(1, Math.ceil(finalEls.length / finalGrid.cols));
+            const lastRowIndex = totalRows - 1;
+            const lastRowCount = Math.max(1, finalEls.length - lastRowIndex * finalGrid.cols);
             finalEls.forEach((el, i) => {
                 const col = i % finalGrid.cols;
                 const row = Math.floor(i / finalGrid.cols);
-                let cx = areaLeft + finalGrid.cellW * (col + 0.5);
+                // 末行不足时水平居中，避免 n=3/4/5 等批次只在左侧留空。
+                const lastRowOffset = row === lastRowIndex && lastRowCount < finalGrid.cols
+                    ? (finalGrid.cols - lastRowCount) / 2
+                    : 0;
+                let cx = areaLeft + finalGrid.cellW * (col + 0.5 + lastRowOffset);
                 let cy = areaTop + finalGrid.cellH * (row + 0.5);
                 // 实测卡片尺寸：既用于安全区夹边，也用于算格内余量
                 const w = Math.max(el.offsetWidth, el.scrollWidth || 0);
@@ -552,11 +570,21 @@
                 // 格内随机微抖：方向（-1~1）在该泡泡首次布局时生成一次、存到元素上，
                 // resize 重排时复用同一方向，幅度按当前格子余量实时算（不会抖来抖去）。
                 // 用掉余量的 80%，相邻泡泡仍保留间隙 → 打破完美网格的呆板，又绝不重叠。
-                if (typeof el._jx !== 'number') { el._jx = Math.random() * 2 - 1; el._jy = Math.random() * 2 - 1; }
+                // 竖屏学词语等“明确要求对称”的六宫格关闭随机微抖；其它主题保留原有轻微变化。
+                const symmetricLayout = (state.get('currentTopic') || {}).id === 'zh-words'
+                    && isVerticalPortrait()
+                    && finalEls.length === 6;
+                if (symmetricLayout) {
+                    el._jx = 0;
+                    el._jy = 0;
+                } else if (typeof el._jx !== 'number') {
+                    el._jx = Math.random() * 2 - 1;
+                    el._jy = Math.random() * 2 - 1;
+                }
                 const slackX = Math.max(0, (finalGrid.cellW - w) / 2);
                 const slackY = Math.max(0, (finalGrid.cellH - h) / 2);
-                cx += el._jx * slackX * 0.8;
-                cy += el._jy * slackY * 0.8;
+                cx += (el._jx || 0) * slackX * 0.8;
+                cy += (el._jy || 0) * slackY * 0.8;
                 // transform: translate(-50%,-50%) 的中心定位不会自动按真实卡片尺寸夹边；
                 // 长词/拼音/大字号时按实测宽高修正，确保整张卡片在舞台安全区内。
                 cx = utils.clamp(cx, w / 2 + 4, vw - w / 2 - 4);
@@ -879,6 +907,17 @@
             settleTapTier(ctx);
             resizeTapSlots(ctx);
             layoutTapBoard(ctx);
+
+            // 长词 / 窄屏：不先丢题。放不下时改成“一行一个”，再尝试最低档。
+            if (!tapBoardFits(ctx) && ctx.board) {
+                ctx.board.classList.add('tap-board--single-column');
+                settleTapTier(ctx);
+                resizeTapSlots(ctx);
+                layoutTapBoard(ctx);
+                if (tapBoardFits(ctx)) return;
+                ctx.board.classList.remove('tap-board--single-column');
+            }
+
             if (!tapBoardFits(ctx) && ctx.tokens.some(t => t.dataset.answer === '0' && t.isConnected)) {
                 ctx.tokens = ctx.tokens.filter(t => {
                     if (t.dataset.answer === '0') {
@@ -1238,11 +1277,19 @@
             rows = Math.ceil(n / cols);
             cellH = Math.max(1, areaHeight / rows);
 
+            const renderedCount = ctx.tokenEls.length;
+            const totalRows = Math.max(1, Math.ceil(renderedCount / cols));
+            const lastRowIndex = totalRows - 1;
+            const lastRowCount = Math.max(1, renderedCount - lastRowIndex * cols);
             ctx.tokenEls.forEach((el, i) => {
                 if (el._slotEl) return;
                 const col = i % cols;
                 const row = Math.floor(i / cols);
-                const cx = areaLeft + cellW * (col + 0.5);
+                // 末行不足时居中；完整行保持左右对称。
+                const lastRowOffset = row === lastRowIndex && lastRowCount < cols
+                    ? (cols - lastRowCount) / 2
+                    : 0;
+                const cx = areaLeft + cellW * (col + 0.5 + lastRowOffset);
                 const cy = areaTop + cellH * (row + 0.5);
                 el._home = { left: cx, top: cy };
                 el.style.left = cx + 'px';

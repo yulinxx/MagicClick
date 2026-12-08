@@ -1,34 +1,117 @@
 {
-  "schema": "v1",
-  "updated": "2026-12-06",
+  "schema": "v2",
+  "updated": "2026-12-08",
   "base": "assets/audio/en-alphabet/",
-  "description": "Letter-name pronunciations for en-alphabet. Generated with Microsoft edge-tts en-US-AvaNeural (same voice as en-words / en-sentences). Key is the lowercase letter; TTS never adds a capital prefix.",
+  "description": "Letter-name pronunciations for en-alphabet. Two voices (female / male), each recorded at -15% rate. Key is the lowercase letter; a single lowercase letter is read as the letter name only, never with a \"capital\" prefix.",
+  "voices": {
+    "female": "en-US-AvaNeural",
+    "male": "en-US-BrianNeural"
+  },
+  "rate": "-15%",
   "letters": {
-    "a": "a.mp3",
-    "b": "b.mp3",
-    "c": "c.mp3",
-    "d": "d.mp3",
-    "e": "e.mp3",
-    "f": "f.mp3",
-    "g": "g.mp3",
-    "h": "h.mp3",
-    "i": "i.mp3",
-    "j": "j.mp3",
-    "k": "k.mp3",
-    "l": "l.mp3",
-    "m": "m.mp3",
-    "n": "n.mp3",
-    "o": "o.mp3",
-    "p": "p.mp3",
-    "q": "q.mp3",
-    "r": "r.mp3",
-    "s": "s.mp3",
-    "t": "t.mp3",
-    "u": "u.mp3",
-    "v": "v.mp3",
-    "w": "w.mp3",
-    "x": "x.mp3",
-    "y": "y.mp3",
-    "z": "z.mp3"
+    "a": {
+      "female": "female/a.mp3",
+      "male": "male/a.mp3"
+    },
+    "b": {
+      "female": "female/b.mp3",
+      "male": "male/b.mp3"
+    },
+    "c": {
+      "female": "female/c.mp3",
+      "male": "male/c.mp3"
+    },
+    "d": {
+      "female": "female/d.mp3",
+      "male": "male/d.mp3"
+    },
+    "e": {
+      "female": "female/e.mp3",
+      "male": "male/e.mp3"
+    },
+    "f": {
+      "female": "female/f.mp3",
+      "male": "male/f.mp3"
+    },
+    "g": {
+      "female": "female/g.mp3",
+      "male": "male/g.mp3"
+    },
+    "h": {
+      "female": "female/h.mp3",
+      "male": "male/h.mp3"
+    },
+    "i": {
+      "female": "female/i.mp3",
+      "male": "male/i.mp3"
+    },
+    "j": {
+      "female": "female/j.mp3",
+      "male": "male/j.mp3"
+    },
+    "k": {
+      "female": "female/k.mp3",
+      "male": "male/k.mp3"
+    },
+    "l": {
+      "female": "female/l.mp3",
+      "male": "male/l.mp3"
+    },
+    "m": {
+      "female": "female/m.mp3",
+      "male": "male/m.mp3"
+    },
+    "n": {
+      "female": "female/n.mp3",
+      "male": "male/n.mp3"
+    },
+    "o": {
+      "female": "female/o.mp3",
+      "male": "male/o.mp3"
+    },
+    "p": {
+      "female": "female/p.mp3",
+      "male": "male/p.mp3"
+    },
+    "q": {
+      "female": "female/q.mp3",
+      "male": "male/q.mp3"
+    },
+    "r": {
+      "female": "female/r.mp3",
+      "male": "male/r.mp3"
+    },
+    "s": {
+      "female": "female/s.mp3",
+      "male": "male/s.mp3"
+    },
+    "t": {
+      "female": "female/t.mp3",
+      "male": "male/t.mp3"
+    },
+    "u": {
+      "female": "female/u.mp3",
+      "male": "male/u.mp3"
+    },
+    "v": {
+      "female": "female/v.mp3",
+      "male": "male/v.mp3"
+    },
+    "w": {
+      "female": "female/w.mp3",
+      "male": "male/w.mp3"
+    },
+    "x": {
+      "female": "female/x.mp3",
+      "male": "male/x.mp3"
+    },
+    "y": {
+      "female": "female/y.mp3",
+      "male": "male/y.mp3"
+    },
+    "z": {
+      "female": "female/z.mp3",
+      "male": "male/z.mp3"
+    }
   }
 }

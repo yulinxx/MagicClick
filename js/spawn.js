@@ -204,14 +204,24 @@
                 // 安全车道里随机抽一个（不再按游标轮转），打破"从上到下依次出现"的规律感
                 return safe[Math.floor(Math.random() * safe.length)];
             }
-            // 窄轨道没有安全车道：退化为选间距最大的那条兜底，避免叠在已有泡泡上
-            let best = positions[0];
-            let bestGap = -Infinity;
-            for (const y of positions) {
-                const gap = gapOf(y);
-                if (gap > bestGap) { bestGap = gap; best = y; }
+            // 窄轨道没有安全车道：按“当前最少使用 + 轮转”复用车道，而不是永远回退到 positions[0]（最左侧）。
+            const counts = positions.map(y =>
+                refs.reduce((n, ref) => n + (Math.abs(ref - y) < 1e-9 ? 1 : 0), 0)
+            );
+            const minCount = Math.min.apply(null, counts);
+            const start = _laneCursor % lanes;
+            let pick = start;
+            let picked = false;
+            for (let offset = 0; offset < lanes; offset++) {
+                const i = (start + offset) % lanes;
+                if (counts[i] !== minCount) continue;
+                pick = i;
+                picked = true;
+                break;
             }
-            return best;
+            if (!picked) pick = start;
+            _laneCursor = (pick + 1) % lanes;
+            return positions[pick];
         }
 
         /**
@@ -973,8 +983,16 @@
 
             if (vertical) {
                 let dx = 0;
-                if (b.left < b.sr.left + pad) dx = b.sr.left + pad - b.left;
-                else if (b.right > b.sr.right - pad) dx = b.sr.right - pad - b.right;
+                const padLeft = b.sr.left + pad;
+                const padRight = b.sr.right - pad;
+                const tooWide = b.left < padLeft && b.right > padRight;
+                if (tooWide) {
+                    // 左右都越界且卡片比可用宽度更宽：居中，而不是先命中左侧 if 被推回最左。
+                    const currentCenter = (b.left + b.right) / 2;
+                    const stageCenter = (b.sr.left + b.sr.right) / 2;
+                    dx = stageCenter - currentCenter;
+                } else if (b.left < padLeft) dx = padLeft - b.left;
+                else if (b.right > padRight) dx = padRight - b.right;
                 if (dx) {
                     // offsetLeft 是未应用 transform 的布局坐标；b.vr.left 含飞行动画位移。
                     el.style.left = (el.offsetLeft + dx) + 'px';
@@ -1085,7 +1103,10 @@
                 const desired = b.sr.left + b.sr.width * laneY / 100;
                 const minCenter = b.sr.left + width / 2 + 6;
                 const maxCenter = b.sr.right - width / 2 - 6;
-                const center = utils.clamp(desired, minCenter, maxCenter);
+                // `utils.clamp` 在 min>max 时会返回 min，导致超宽卡片全压最左；改为居中。
+                const center = minCenter > maxCenter
+                    ? (minCenter + maxCenter) / 2
+                    : utils.clamp(desired, minCenter, maxCenter);
                 const currentCenter = (b.left + b.right) / 2;
                 const currentLeft = b.vr.left - offsetParentLeft(flying);
                 // 用整体包围盒中心计算位移：普通词卡与“零尺寸容器 + 绝对标签”

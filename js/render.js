@@ -10,6 +10,23 @@
                 '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
             }[c]));
         }
+        /** 统一取 Chinese meaning / 中文释义；兼容常见字段名，未提供时不假造翻译。 */
+        exports.chineseMeaning = function (item) {
+            item = item || {};
+            const candidates = [
+                item.meaningZh, item.meaningCn, item.zhMeaning, item.meaning_zh,
+                item.meaningZH, item.chineseMeaning, item.zh
+            ];
+            for (const value of candidates) {
+                if (value == null) continue;
+                const text = String(value).trim();
+                if (text) return text;
+            }
+            const fallback = String(item.meaning || '').trim();
+            if (/[\u4e00-\u9fa5]/.test(fallback)) return fallback;
+            return '';
+        };
+
         exports.esc = esc;
 
         /**
@@ -25,6 +42,23 @@
                 return chars.map((c, i) => `<ruby><rb>${esc(c)}</rb><rt>${esc(pinyins[i])}</rt></ruby>`).join('');
             }
             return `<ruby><rb>${esc(text)}</rb><rt>${esc(pinyin)}</rt></ruby>`;
+        };
+
+        /**
+         * 拼词语题面：在已提示部分的前 / 后位置显示红色 `?`，标出还需要选哪些位置。
+         * `?` 仅用于视觉提示，不改变朗读、判题或题面纯文本。
+         */
+        exports.pairWordPromptHTML = function (prompt, pinyin, options = {}) {
+            const beforeHTML = options.before
+                ? '<span class="pair-word-placeholder pair-word-placeholder--before" aria-label="选择前面的词">?</span>'
+                : '';
+            const afterHTML = options.after
+                ? '<span class="pair-word-placeholder pair-word-placeholder--after" aria-label="选择后面的词">?</span>'
+                : '';
+            const promptText = String(prompt || '');
+            const pinyinText = String(pinyin || '').trim();
+            const promptHTML = pinyinText ? exports.makeRuby(promptText, pinyinText) : esc(promptText);
+            return `${beforeHTML}${promptHTML}${afterHTML}`;
         };
 
         /**

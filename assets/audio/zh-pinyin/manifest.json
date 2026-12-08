@@ -1,35 +1,257 @@
 {
-  "schema": "v1",
-  "updated": "2026-12-05",
+  "schema": "v2",
+  "updated": "2026-12-08",
   "base": "assets/audio/zh-pinyin/",
-  "description": "Local Chinese pinyin alphabet pronunciations for zh-pinyin. Generated with macOS Tingting voice at 280 wpm reading the most distinctive character for each pinyin (e.g. 八 bā for b, 啪 pā for p). Use for primary-school-style pinyin letter reading.",
+  "description": "Pinyin syllable pronunciations for zh-pinyin. Two voices (female / male), each recorded at -15% rate. The spoken text is a homophone character (b -> 波, ang -> 昂), never the bare Latin syllable.",
+  "voices": {
+    "female": "zh-CN-XiaoxiaoNeural",
+    "male": "zh-CN-YunxiaNeural"
+  },
+  "rate": "-15%",
   "pinyin": {
-    "a": "a.m4a",
-    "o": "o.m4a",
-    "e": "e.m4a",
-    "i": "i.m4a",
-    "u": "u.m4a",
-    "ü": "ü.m4a",
-    "b": "b.m4a",
-    "p": "p.m4a",
-    "m": "m.m4a",
-    "f": "f.m4a",
-    "d": "d.m4a",
-    "t": "t.m4a",
-    "n": "n.m4a",
-    "l": "l.m4a",
-    "g": "g.m4a",
-    "k": "k.m4a",
-    "h": "h.m4a",
-    "j": "j.m4a",
-    "q": "q.m4a",
-    "x": "x.m4a",
-    "zh": "zh.m4a",
-    "ch": "ch.m4a",
-    "sh": "sh.m4a",
-    "r": "r.m4a",
-    "z": "z.m4a",
-    "c": "c.m4a",
-    "s": "s.m4a"
+    "a": {
+      "female": "female/a.mp3",
+      "male": "male/a.mp3"
+    },
+    "o": {
+      "female": "female/o.mp3",
+      "male": "male/o.mp3"
+    },
+    "e": {
+      "female": "female/e.mp3",
+      "male": "male/e.mp3"
+    },
+    "i": {
+      "female": "female/i.mp3",
+      "male": "male/i.mp3"
+    },
+    "u": {
+      "female": "female/u.mp3",
+      "male": "male/u.mp3"
+    },
+    "ü": {
+      "female": "female/v.mp3",
+      "male": "male/v.mp3"
+    },
+    "b": {
+      "female": "female/b.mp3",
+      "male": "male/b.mp3"
+    },
+    "p": {
+      "female": "female/p.mp3",
+      "male": "male/p.mp3"
+    },
+    "m": {
+      "female": "female/m.mp3",
+      "male": "male/m.mp3"
+    },
+    "f": {
+      "female": "female/f.mp3",
+      "male": "male/f.mp3"
+    },
+    "d": {
+      "female": "female/d.mp3",
+      "male": "male/d.mp3"
+    },
+    "t": {
+      "female": "female/t.mp3",
+      "male": "male/t.mp3"
+    },
+    "n": {
+      "female": "female/n.mp3",
+      "male": "male/n.mp3"
+    },
+    "l": {
+      "female": "female/l.mp3",
+      "male": "male/l.mp3"
+    },
+    "g": {
+      "female": "female/g.mp3",
+      "male": "male/g.mp3"
+    },
+    "k": {
+      "female": "female/k.mp3",
+      "male": "male/k.mp3"
+    },
+    "h": {
+      "female": "female/h.mp3",
+      "male": "male/h.mp3"
+    },
+    "j": {
+      "female": "female/j.mp3",
+      "male": "male/j.mp3"
+    },
+    "q": {
+      "female": "female/q.mp3",
+      "male": "male/q.mp3"
+    },
+    "x": {
+      "female": "female/x.mp3",
+      "male": "male/x.mp3"
+    },
+    "zh": {
+      "female": "female/zh.mp3",
+      "male": "male/zh.mp3"
+    },
+    "ch": {
+      "female": "female/ch.mp3",
+      "male": "male/ch.mp3"
+    },
+    "sh": {
+      "female": "female/sh.mp3",
+      "male": "male/sh.mp3"
+    },
+    "r": {
+      "female": "female/r.mp3",
+      "male": "male/r.mp3"
+    },
+    "z": {
+      "female": "female/z.mp3",
+      "male": "male/z.mp3"
+    },
+    "c": {
+      "female": "female/c.mp3",
+      "male": "male/c.mp3"
+    },
+    "s": {
+      "female": "female/s.mp3",
+      "male": "male/s.mp3"
+    },
+    "ai": {
+      "female": "female/ai.mp3",
+      "male": "male/ai.mp3"
+    },
+    "ei": {
+      "female": "female/ei.mp3",
+      "male": "male/ei.mp3"
+    },
+    "ui": {
+      "female": "female/ui.mp3",
+      "male": "male/ui.mp3"
+    },
+    "ao": {
+      "female": "female/ao.mp3",
+      "male": "male/ao.mp3"
+    },
+    "ou": {
+      "female": "female/ou.mp3",
+      "male": "male/ou.mp3"
+    },
+    "iu": {
+      "female": "female/iu.mp3",
+      "male": "male/iu.mp3"
+    },
+    "ie": {
+      "female": "female/ie.mp3",
+      "male": "male/ie.mp3"
+    },
+    "üe": {
+      "female": "female/ve.mp3",
+      "male": "male/ve.mp3"
+    },
+    "er": {
+      "female": "female/er.mp3",
+      "male": "male/er.mp3"
+    },
+    "an": {
+      "female": "female/an.mp3",
+      "male": "male/an.mp3"
+    },
+    "en": {
+      "female": "female/en.mp3",
+      "male": "male/en.mp3"
+    },
+    "in": {
+      "female": "female/in.mp3",
+      "male": "male/in.mp3"
+    },
+    "un": {
+      "female": "female/un.mp3",
+      "male": "male/un.mp3"
+    },
+    "ün": {
+      "female": "female/ün.mp3",
+      "male": "male/ün.mp3"
+    },
+    "ang": {
+      "female": "female/ang.mp3",
+      "male": "male/ang.mp3"
+    },
+    "eng": {
+      "female": "female/eng.mp3",
+      "male": "male/eng.mp3"
+    },
+    "ing": {
+      "female": "female/ing.mp3",
+      "male": "male/ing.mp3"
+    },
+    "ong": {
+      "female": "female/ong.mp3",
+      "male": "male/ong.mp3"
+    },
+    "zhi": {
+      "female": "female/zhi.mp3",
+      "male": "male/zhi.mp3"
+    },
+    "chi": {
+      "female": "female/chi.mp3",
+      "male": "male/chi.mp3"
+    },
+    "shi": {
+      "female": "female/shi.mp3",
+      "male": "male/shi.mp3"
+    },
+    "ri": {
+      "female": "female/ri.mp3",
+      "male": "male/ri.mp3"
+    },
+    "zi": {
+      "female": "female/zi.mp3",
+      "male": "male/zi.mp3"
+    },
+    "ci": {
+      "female": "female/ci.mp3",
+      "male": "male/ci.mp3"
+    },
+    "si": {
+      "female": "female/si.mp3",
+      "male": "male/si.mp3"
+    },
+    "yi": {
+      "female": "female/yi.mp3",
+      "male": "male/yi.mp3"
+    },
+    "wu": {
+      "female": "female/wu.mp3",
+      "male": "male/wu.mp3"
+    },
+    "yu": {
+      "female": "female/yu.mp3",
+      "male": "male/yu.mp3"
+    },
+    "ye": {
+      "female": "female/ye.mp3",
+      "male": "male/ye.mp3"
+    },
+    "yue": {
+      "female": "female/yue.mp3",
+      "male": "male/yue.mp3"
+    },
+    "yuan": {
+      "female": "female/yuan.mp3",
+      "male": "male/yuan.mp3"
+    },
+    "yin": {
+      "female": "female/yin.mp3",
+      "male": "male/yin.mp3"
+    },
+    "yun": {
+      "female": "female/yun.mp3",
+      "male": "male/yun.mp3"
+    },
+    "ying": {
+      "female": "female/ying.mp3",
+      "male": "male/ying.mp3"
+    }
   }
 }

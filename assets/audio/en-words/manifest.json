@@ -1,185 +1,721 @@
 {
-  "schema": "v1",
-  "updated": "2026-12-06",
+  "schema": "v2",
+  "updated": "2026-12-08",
   "base": "assets/audio/en-words/",
-  "description": "Local English vocabulary pronunciations for en-words and en-common. All 177 files are generated with Microsoft edge-tts en-US-AvaNeural so the voice is identical across every word. Keep source attribution with these assets.",
+  "description": "English vocabulary pronunciations for en-words / en-common. Two voices (female AvaNeural / male BrianNeural), each recorded at -15% rate.",
+  "voices": {
+    "female": "en-US-AvaNeural",
+    "male": "en-US-BrianNeural"
+  },
+  "rate": "-15%",
   "words": {
-    "cat": "cat.mp3",
-    "dog": "dog.mp3",
-    "bird": "bird.mp3",
-    "fish": "fish.mp3",
-    "pig": "pig.mp3",
-    "cow": "cow.mp3",
-    "duck": "duck.mp3",
-    "frog": "frog.mp3",
-    "apple": "apple.mp3",
-    "banana": "banana.mp3",
-    "grape": "grape.mp3",
-    "pear": "pear.mp3",
-    "peach": "peach.mp3",
-    "lemon": "lemon.mp3",
-    "orange": "orange.mp3",
-    "red": "red.mp3",
-    "blue": "blue.mp3",
-    "green": "green.mp3",
-    "yellow": "yellow.mp3",
-    "pink": "pink.mp3",
-    "black": "black.mp3",
-    "white": "white.mp3",
-    "ball": "ball.mp3",
-    "doll": "doll.mp3",
-    "book": "book.mp3",
-    "pen": "pen.mp3",
-    "bag": "bag.mp3",
-    "toy": "toy.mp3",
-    "eye": "eye.mp3",
-    "ear": "ear.mp3",
-    "nose": "nose.mp3",
-    "hand": "hand.mp3",
-    "foot": "foot.mp3",
-    "mouth": "mouth.mp3",
-    "dad": "dad.mp3",
-    "mom": "mom.mp3",
-    "baby": "baby.mp3",
-    "grandpa": "grandpa.mp3",
-    "grandma": "grandma.mp3",
-    "rice": "rice.mp3",
-    "bread": "bread.mp3",
-    "milk": "milk.mp3",
-    "egg": "egg.mp3",
-    "one": "one.mp3",
-    "two": "two.mp3",
-    "three": "three.mp3",
-    "horse": "horse.mp3",
-    "sheep": "sheep.mp3",
-    "rabbit": "rabbit.mp3",
-    "mouse": "mouse.mp3",
-    "lion": "lion.mp3",
-    "tiger": "tiger.mp3",
-    "bear": "bear.mp3",
-    "monkey": "monkey.mp3",
-    "snake": "snake.mp3",
-    "turtle": "turtle.mp3",
-    "eagle": "eagle.mp3",
-    "whale": "whale.mp3",
-    "zebra": "zebra.mp3",
-    "giraffe": "giraffe.mp3",
-    "panda": "panda.mp3",
-    "koala": "koala.mp3",
-    "fox": "fox.mp3",
-    "wolf": "wolf.mp3",
-    "deer": "deer.mp3",
-    "owl": "owl.mp3",
-    "crow": "crow.mp3",
-    "sister": "sister.mp3",
-    "brother": "brother.mp3",
-    "uncle": "uncle.mp3",
-    "aunt": "aunt.mp3",
-    "friend": "friend.mp3",
-    "teacher": "teacher.mp3",
-    "doctor": "doctor.mp3",
-    "police": "police.mp3",
-    "driver": "driver.mp3",
-    "farmer": "farmer.mp3",
-    "artist": "artist.mp3",
-    "singer": "singer.mp3",
-    "player": "player.mp3",
-    "pizza": "pizza.mp3",
-    "burger": "burger.mp3",
-    "sandwich": "sandwich.mp3",
-    "soup": "soup.mp3",
-    "noodle": "noodle.mp3",
-    "cheese": "cheese.mp3",
-    "coffee": "coffee.mp3",
-    "tea": "tea.mp3",
-    "water": "water.mp3",
-    "juice": "juice.mp3",
-    "icecream": "icecream.mp3",
-    "candy": "candy.mp3",
-    "cake": "cake.mp3",
-    "cookie": "cookie.mp3",
-    "run": "run.mp3",
-    "jump": "jump.mp3",
-    "swim": "swim.mp3",
-    "fly": "fly.mp3",
-    "sing": "sing.mp3",
-    "dance": "dance.mp3",
-    "draw": "draw.mp3",
-    "write": "write.mp3",
-    "read": "read.mp3",
-    "count": "count.mp3",
-    "help": "help.mp3",
-    "play": "play.mp3",
-    "walk": "walk.mp3",
-    "climb": "climb.mp3",
-    "open": "open.mp3",
-    "close": "close.mp3",
-    "big": "big.mp3",
-    "small": "small.mp3",
-    "happy": "happy.mp3",
-    "sad": "sad.mp3",
-    "fast": "fast.mp3",
-    "slow": "slow.mp3",
-    "hot": "hot.mp3",
-    "cold": "cold.mp3",
-    "good": "good.mp3",
-    "bad": "bad.mp3",
-    "new": "new.mp3",
-    "old": "old.mp3",
-    "long": "long.mp3",
-    "short": "short.mp3",
-    "high": "high.mp3",
-    "low": "low.mp3",
-    "early": "early.mp3",
-    "late": "late.mp3",
-    "right": "right.mp3",
-    "left": "left.mp3",
-    "mother": "mother.mp3",
-    "father": "father.mp3",
-    "grandmother": "grandmother.mp3",
-    "grandfather": "grandfather.mp3",
-    "son": "son.mp3",
-    "daughter": "daughter.mp3",
-    "man": "man.mp3",
-    "woman": "woman.mp3",
-    "boy": "boy.mp3",
-    "girl": "girl.mp3",
-    "people": "people.mp3",
-    "child": "child.mp3",
-    "children": "children.mp3",
-    "family": "family.mp3",
-    "zero": "zero.mp3",
-    "four": "four.mp3",
-    "five": "five.mp3",
-    "six": "six.mp3",
-    "seven": "seven.mp3",
-    "eight": "eight.mp3",
-    "nine": "nine.mp3",
-    "ten": "ten.mp3",
-    "eleven": "eleven.mp3",
-    "twelve": "twelve.mp3",
-    "monday": "monday.mp3",
-    "tuesday": "tuesday.mp3",
-    "wednesday": "wednesday.mp3",
-    "thursday": "thursday.mp3",
-    "friday": "friday.mp3",
-    "saturday": "saturday.mp3",
-    "sunday": "sunday.mp3",
-    "january": "january.mp3",
-    "february": "february.mp3",
-    "march": "march.mp3",
-    "april": "april.mp3",
-    "may": "may.mp3",
-    "june": "june.mp3",
-    "july": "july.mp3",
-    "august": "august.mp3",
-    "september": "september.mp3",
-    "october": "october.mp3",
-    "november": "november.mp3",
-    "december": "december.mp3",
-    "day": "day.mp3",
-    "week": "week.mp3",
-    "month": "month.mp3",
-    "year": "year.mp3"
+    "cat": {
+      "female": "female/cat.mp3",
+      "male": "male/cat.mp3"
+    },
+    "dog": {
+      "female": "female/dog.mp3",
+      "male": "male/dog.mp3"
+    },
+    "bird": {
+      "female": "female/bird.mp3",
+      "male": "male/bird.mp3"
+    },
+    "fish": {
+      "female": "female/fish.mp3",
+      "male": "male/fish.mp3"
+    },
+    "pig": {
+      "female": "female/pig.mp3",
+      "male": "male/pig.mp3"
+    },
+    "cow": {
+      "female": "female/cow.mp3",
+      "male": "male/cow.mp3"
+    },
+    "duck": {
+      "female": "female/duck.mp3",
+      "male": "male/duck.mp3"
+    },
+    "frog": {
+      "female": "female/frog.mp3",
+      "male": "male/frog.mp3"
+    },
+    "apple": {
+      "female": "female/apple.mp3",
+      "male": "male/apple.mp3"
+    },
+    "banana": {
+      "female": "female/banana.mp3",
+      "male": "male/banana.mp3"
+    },
+    "grape": {
+      "female": "female/grape.mp3",
+      "male": "male/grape.mp3"
+    },
+    "pear": {
+      "female": "female/pear.mp3",
+      "male": "male/pear.mp3"
+    },
+    "peach": {
+      "female": "female/peach.mp3",
+      "male": "male/peach.mp3"
+    },
+    "lemon": {
+      "female": "female/lemon.mp3",
+      "male": "male/lemon.mp3"
+    },
+    "orange": {
+      "female": "female/orange.mp3",
+      "male": "male/orange.mp3"
+    },
+    "red": {
+      "female": "female/red.mp3",
+      "male": "male/red.mp3"
+    },
+    "blue": {
+      "female": "female/blue.mp3",
+      "male": "male/blue.mp3"
+    },
+    "green": {
+      "female": "female/green.mp3",
+      "male": "male/green.mp3"
+    },
+    "yellow": {
+      "female": "female/yellow.mp3",
+      "male": "male/yellow.mp3"
+    },
+    "pink": {
+      "female": "female/pink.mp3",
+      "male": "male/pink.mp3"
+    },
+    "black": {
+      "female": "female/black.mp3",
+      "male": "male/black.mp3"
+    },
+    "white": {
+      "female": "female/white.mp3",
+      "male": "male/white.mp3"
+    },
+    "ball": {
+      "female": "female/ball.mp3",
+      "male": "male/ball.mp3"
+    },
+    "doll": {
+      "female": "female/doll.mp3",
+      "male": "male/doll.mp3"
+    },
+    "book": {
+      "female": "female/book.mp3",
+      "male": "male/book.mp3"
+    },
+    "pen": {
+      "female": "female/pen.mp3",
+      "male": "male/pen.mp3"
+    },
+    "bag": {
+      "female": "female/bag.mp3",
+      "male": "male/bag.mp3"
+    },
+    "toy": {
+      "female": "female/toy.mp3",
+      "male": "male/toy.mp3"
+    },
+    "eye": {
+      "female": "female/eye.mp3",
+      "male": "male/eye.mp3"
+    },
+    "ear": {
+      "female": "female/ear.mp3",
+      "male": "male/ear.mp3"
+    },
+    "nose": {
+      "female": "female/nose.mp3",
+      "male": "male/nose.mp3"
+    },
+    "hand": {
+      "female": "female/hand.mp3",
+      "male": "male/hand.mp3"
+    },
+    "foot": {
+      "female": "female/foot.mp3",
+      "male": "male/foot.mp3"
+    },
+    "mouth": {
+      "female": "female/mouth.mp3",
+      "male": "male/mouth.mp3"
+    },
+    "dad": {
+      "female": "female/dad.mp3",
+      "male": "male/dad.mp3"
+    },
+    "mom": {
+      "female": "female/mom.mp3",
+      "male": "male/mom.mp3"
+    },
+    "baby": {
+      "female": "female/baby.mp3",
+      "male": "male/baby.mp3"
+    },
+    "grandpa": {
+      "female": "female/grandpa.mp3",
+      "male": "male/grandpa.mp3"
+    },
+    "grandma": {
+      "female": "female/grandma.mp3",
+      "male": "male/grandma.mp3"
+    },
+    "rice": {
+      "female": "female/rice.mp3",
+      "male": "male/rice.mp3"
+    },
+    "bread": {
+      "female": "female/bread.mp3",
+      "male": "male/bread.mp3"
+    },
+    "milk": {
+      "female": "female/milk.mp3",
+      "male": "male/milk.mp3"
+    },
+    "egg": {
+      "female": "female/egg.mp3",
+      "male": "male/egg.mp3"
+    },
+    "one": {
+      "female": "female/one.mp3",
+      "male": "male/one.mp3"
+    },
+    "two": {
+      "female": "female/two.mp3",
+      "male": "male/two.mp3"
+    },
+    "three": {
+      "female": "female/three.mp3",
+      "male": "male/three.mp3"
+    },
+    "horse": {
+      "female": "female/horse.mp3",
+      "male": "male/horse.mp3"
+    },
+    "sheep": {
+      "female": "female/sheep.mp3",
+      "male": "male/sheep.mp3"
+    },
+    "rabbit": {
+      "female": "female/rabbit.mp3",
+      "male": "male/rabbit.mp3"
+    },
+    "mouse": {
+      "female": "female/mouse.mp3",
+      "male": "male/mouse.mp3"
+    },
+    "lion": {
+      "female": "female/lion.mp3",
+      "male": "male/lion.mp3"
+    },
+    "tiger": {
+      "female": "female/tiger.mp3",
+      "male": "male/tiger.mp3"
+    },
+    "bear": {
+      "female": "female/bear.mp3",
+      "male": "male/bear.mp3"
+    },
+    "monkey": {
+      "female": "female/monkey.mp3",
+      "male": "male/monkey.mp3"
+    },
+    "snake": {
+      "female": "female/snake.mp3",
+      "male": "male/snake.mp3"
+    },
+    "turtle": {
+      "female": "female/turtle.mp3",
+      "male": "male/turtle.mp3"
+    },
+    "eagle": {
+      "female": "female/eagle.mp3",
+      "male": "male/eagle.mp3"
+    },
+    "whale": {
+      "female": "female/whale.mp3",
+      "male": "male/whale.mp3"
+    },
+    "zebra": {
+      "female": "female/zebra.mp3",
+      "male": "male/zebra.mp3"
+    },
+    "giraffe": {
+      "female": "female/giraffe.mp3",
+      "male": "male/giraffe.mp3"
+    },
+    "panda": {
+      "female": "female/panda.mp3",
+      "male": "male/panda.mp3"
+    },
+    "koala": {
+      "female": "female/koala.mp3",
+      "male": "male/koala.mp3"
+    },
+    "fox": {
+      "female": "female/fox.mp3",
+      "male": "male/fox.mp3"
+    },
+    "wolf": {
+      "female": "female/wolf.mp3",
+      "male": "male/wolf.mp3"
+    },
+    "deer": {
+      "female": "female/deer.mp3",
+      "male": "male/deer.mp3"
+    },
+    "owl": {
+      "female": "female/owl.mp3",
+      "male": "male/owl.mp3"
+    },
+    "crow": {
+      "female": "female/crow.mp3",
+      "male": "male/crow.mp3"
+    },
+    "sister": {
+      "female": "female/sister.mp3",
+      "male": "male/sister.mp3"
+    },
+    "brother": {
+      "female": "female/brother.mp3",
+      "male": "male/brother.mp3"
+    },
+    "uncle": {
+      "female": "female/uncle.mp3",
+      "male": "male/uncle.mp3"
+    },
+    "aunt": {
+      "female": "female/aunt.mp3",
+      "male": "male/aunt.mp3"
+    },
+    "friend": {
+      "female": "female/friend.mp3",
+      "male": "male/friend.mp3"
+    },
+    "teacher": {
+      "female": "female/teacher.mp3",
+      "male": "male/teacher.mp3"
+    },
+    "doctor": {
+      "female": "female/doctor.mp3",
+      "male": "male/doctor.mp3"
+    },
+    "police": {
+      "female": "female/police.mp3",
+      "male": "male/police.mp3"
+    },
+    "driver": {
+      "female": "female/driver.mp3",
+      "male": "male/driver.mp3"
+    },
+    "farmer": {
+      "female": "female/farmer.mp3",
+      "male": "male/farmer.mp3"
+    },
+    "artist": {
+      "female": "female/artist.mp3",
+      "male": "male/artist.mp3"
+    },
+    "singer": {
+      "female": "female/singer.mp3",
+      "male": "male/singer.mp3"
+    },
+    "player": {
+      "female": "female/player.mp3",
+      "male": "male/player.mp3"
+    },
+    "pizza": {
+      "female": "female/pizza.mp3",
+      "male": "male/pizza.mp3"
+    },
+    "burger": {
+      "female": "female/burger.mp3",
+      "male": "male/burger.mp3"
+    },
+    "sandwich": {
+      "female": "female/sandwich.mp3",
+      "male": "male/sandwich.mp3"
+    },
+    "soup": {
+      "female": "female/soup.mp3",
+      "male": "male/soup.mp3"
+    },
+    "noodle": {
+      "female": "female/noodle.mp3",
+      "male": "male/noodle.mp3"
+    },
+    "cheese": {
+      "female": "female/cheese.mp3",
+      "male": "male/cheese.mp3"
+    },
+    "coffee": {
+      "female": "female/coffee.mp3",
+      "male": "male/coffee.mp3"
+    },
+    "tea": {
+      "female": "female/tea.mp3",
+      "male": "male/tea.mp3"
+    },
+    "water": {
+      "female": "female/water.mp3",
+      "male": "male/water.mp3"
+    },
+    "juice": {
+      "female": "female/juice.mp3",
+      "male": "male/juice.mp3"
+    },
+    "icecream": {
+      "female": "female/icecream.mp3",
+      "male": "male/icecream.mp3"
+    },
+    "candy": {
+      "female": "female/candy.mp3",
+      "male": "male/candy.mp3"
+    },
+    "cake": {
+      "female": "female/cake.mp3",
+      "male": "male/cake.mp3"
+    },
+    "cookie": {
+      "female": "female/cookie.mp3",
+      "male": "male/cookie.mp3"
+    },
+    "run": {
+      "female": "female/run.mp3",
+      "male": "male/run.mp3"
+    },
+    "jump": {
+      "female": "female/jump.mp3",
+      "male": "male/jump.mp3"
+    },
+    "swim": {
+      "female": "female/swim.mp3",
+      "male": "male/swim.mp3"
+    },
+    "fly": {
+      "female": "female/fly.mp3",
+      "male": "male/fly.mp3"
+    },
+    "sing": {
+      "female": "female/sing.mp3",
+      "male": "male/sing.mp3"
+    },
+    "dance": {
+      "female": "female/dance.mp3",
+      "male": "male/dance.mp3"
+    },
+    "draw": {
+      "female": "female/draw.mp3",
+      "male": "male/draw.mp3"
+    },
+    "write": {
+      "female": "female/write.mp3",
+      "male": "male/write.mp3"
+    },
+    "read": {
+      "female": "female/read.mp3",
+      "male": "male/read.mp3"
+    },
+    "count": {
+      "female": "female/count.mp3",
+      "male": "male/count.mp3"
+    },
+    "help": {
+      "female": "female/help.mp3",
+      "male": "male/help.mp3"
+    },
+    "play": {
+      "female": "female/play.mp3",
+      "male": "male/play.mp3"
+    },
+    "walk": {
+      "female": "female/walk.mp3",
+      "male": "male/walk.mp3"
+    },
+    "climb": {
+      "female": "female/climb.mp3",
+      "male": "male/climb.mp3"
+    },
+    "open": {
+      "female": "female/open.mp3",
+      "male": "male/open.mp3"
+    },
+    "close": {
+      "female": "female/close.mp3",
+      "male": "male/close.mp3"
+    },
+    "big": {
+      "female": "female/big.mp3",
+      "male": "male/big.mp3"
+    },
+    "small": {
+      "female": "female/small.mp3",
+      "male": "male/small.mp3"
+    },
+    "happy": {
+      "female": "female/happy.mp3",
+      "male": "male/happy.mp3"
+    },
+    "sad": {
+      "female": "female/sad.mp3",
+      "male": "male/sad.mp3"
+    },
+    "fast": {
+      "female": "female/fast.mp3",
+      "male": "male/fast.mp3"
+    },
+    "slow": {
+      "female": "female/slow.mp3",
+      "male": "male/slow.mp3"
+    },
+    "hot": {
+      "female": "female/hot.mp3",
+      "male": "male/hot.mp3"
+    },
+    "cold": {
+      "female": "female/cold.mp3",
+      "male": "male/cold.mp3"
+    },
+    "good": {
+      "female": "female/good.mp3",
+      "male": "male/good.mp3"
+    },
+    "bad": {
+      "female": "female/bad.mp3",
+      "male": "male/bad.mp3"
+    },
+    "new": {
+      "female": "female/new.mp3",
+      "male": "male/new.mp3"
+    },
+    "old": {
+      "female": "female/old.mp3",
+      "male": "male/old.mp3"
+    },
+    "long": {
+      "female": "female/long.mp3",
+      "male": "male/long.mp3"
+    },
+    "short": {
+      "female": "female/short.mp3",
+      "male": "male/short.mp3"
+    },
+    "high": {
+      "female": "female/high.mp3",
+      "male": "male/high.mp3"
+    },
+    "low": {
+      "female": "female/low.mp3",
+      "male": "male/low.mp3"
+    },
+    "early": {
+      "female": "female/early.mp3",
+      "male": "male/early.mp3"
+    },
+    "late": {
+      "female": "female/late.mp3",
+      "male": "male/late.mp3"
+    },
+    "right": {
+      "female": "female/right.mp3",
+      "male": "male/right.mp3"
+    },
+    "left": {
+      "female": "female/left.mp3",
+      "male": "male/left.mp3"
+    },
+    "mother": {
+      "female": "female/mother.mp3",
+      "male": "male/mother.mp3"
+    },
+    "father": {
+      "female": "female/father.mp3",
+      "male": "male/father.mp3"
+    },
+    "grandmother": {
+      "female": "female/grandmother.mp3",
+      "male": "male/grandmother.mp3"
+    },
+    "grandfather": {
+      "female": "female/grandfather.mp3",
+      "male": "male/grandfather.mp3"
+    },
+    "son": {
+      "female": "female/son.mp3",
+      "male": "male/son.mp3"
+    },
+    "daughter": {
+      "female": "female/daughter.mp3",
+      "male": "male/daughter.mp3"
+    },
+    "man": {
+      "female": "female/man.mp3",
+      "male": "male/man.mp3"
+    },
+    "woman": {
+      "female": "female/woman.mp3",
+      "male": "male/woman.mp3"
+    },
+    "boy": {
+      "female": "female/boy.mp3",
+      "male": "male/boy.mp3"
+    },
+    "girl": {
+      "female": "female/girl.mp3",
+      "male": "male/girl.mp3"
+    },
+    "people": {
+      "female": "female/people.mp3",
+      "male": "male/people.mp3"
+    },
+    "child": {
+      "female": "female/child.mp3",
+      "male": "male/child.mp3"
+    },
+    "children": {
+      "female": "female/children.mp3",
+      "male": "male/children.mp3"
+    },
+    "family": {
+      "female": "female/family.mp3",
+      "male": "male/family.mp3"
+    },
+    "zero": {
+      "female": "female/zero.mp3",
+      "male": "male/zero.mp3"
+    },
+    "four": {
+      "female": "female/four.mp3",
+      "male": "male/four.mp3"
+    },
+    "five": {
+      "female": "female/five.mp3",
+      "male": "male/five.mp3"
+    },
+    "six": {
+      "female": "female/six.mp3",
+      "male": "male/six.mp3"
+    },
+    "seven": {
+      "female": "female/seven.mp3",
+      "male": "male/seven.mp3"
+    },
+    "eight": {
+      "female": "female/eight.mp3",
+      "male": "male/eight.mp3"
+    },
+    "nine": {
+      "female": "female/nine.mp3",
+      "male": "male/nine.mp3"
+    },
+    "ten": {
+      "female": "female/ten.mp3",
+      "male": "male/ten.mp3"
+    },
+    "eleven": {
+      "female": "female/eleven.mp3",
+      "male": "male/eleven.mp3"
+    },
+    "twelve": {
+      "female": "female/twelve.mp3",
+      "male": "male/twelve.mp3"
+    },
+    "monday": {
+      "female": "female/monday.mp3",
+      "male": "male/monday.mp3"
+    },
+    "tuesday": {
+      "female": "female/tuesday.mp3",
+      "male": "male/tuesday.mp3"
+    },
+    "wednesday": {
+      "female": "female/wednesday.mp3",
+      "male": "male/wednesday.mp3"
+    },
+    "thursday": {
+      "female": "female/thursday.mp3",
+      "male": "male/thursday.mp3"
+    },
+    "friday": {
+      "female": "female/friday.mp3",
+      "male": "male/friday.mp3"
+    },
+    "saturday": {
+      "female": "female/saturday.mp3",
+      "male": "male/saturday.mp3"
+    },
+    "sunday": {
+      "female": "female/sunday.mp3",
+      "male": "male/sunday.mp3"
+    },
+    "january": {
+      "female": "female/january.mp3",
+      "male": "male/january.mp3"
+    },
+    "february": {
+      "female": "female/february.mp3",
+      "male": "male/february.mp3"
+    },
+    "march": {
+      "female": "female/march.mp3",
+      "male": "male/march.mp3"
+    },
+    "april": {
+      "female": "female/april.mp3",
+      "male": "male/april.mp3"
+    },
+    "may": {
+      "female": "female/may.mp3",
+      "male": "male/may.mp3"
+    },
+    "june": {
+      "female": "female/june.mp3",
+      "male": "male/june.mp3"
+    },
+    "july": {
+      "female": "female/july.mp3",
+      "male": "male/july.mp3"
+    },
+    "august": {
+      "female": "female/august.mp3",
+      "male": "male/august.mp3"
+    },
+    "september": {
+      "female": "female/september.mp3",
+      "male": "male/september.mp3"
+    },
+    "october": {
+      "female": "female/october.mp3",
+      "male": "male/october.mp3"
+    },
+    "november": {
+      "female": "female/november.mp3",
+      "male": "male/november.mp3"
+    },
+    "december": {
+      "female": "female/december.mp3",
+      "male": "male/december.mp3"
+    },
+    "day": {
+      "female": "female/day.mp3",
+      "male": "male/day.mp3"
+    },
+    "week": {
+      "female": "female/week.mp3",
+      "male": "male/week.mp3"
+    },
+    "month": {
+      "female": "female/month.mp3",
+      "male": "male/month.mp3"
+    },
+    "year": {
+      "female": "female/year.mp3",
+      "male": "male/year.mp3"
+    }
   }
 }

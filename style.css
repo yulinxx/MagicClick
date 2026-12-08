@@ -969,8 +969,8 @@ input:checked + .switch-slider:before {
     box-shadow: 0 3px 0 #2E9FBD;
 }
 
-/* ====== 声音下拉 ====== */
-.voice-select {
+/* ====== 设置下拉（玩法等） ====== */
+.setting-select {
     font-family: inherit;
     font-size: 1.02rem;
     font-weight: 700;
@@ -985,25 +985,9 @@ input:checked + .switch-slider:before {
     width: 100%;
     margin: 6px 0;
 }
-.voice-select:hover, .voice-select:focus {
+.setting-select:hover, .setting-select:focus {
     border-color: var(--coral);
 }
-.voice-test-btn {
-    font-family: inherit;
-    font-size: 0.9rem;
-    padding: 8px 14px;
-    background: linear-gradient(135deg, #FFE28A, #FFC24B);
-    border: 2px solid #fff;
-    border-radius: 20px;
-    cursor: pointer;
-    font-weight: 800;
-    color: #8A5310;
-    box-shadow: 0 3px 9px rgba(210, 150, 40, 0.25);
-    display: block;
-    margin-top: 8px;
-    transition: transform 0.12s ease;
-}
-.voice-test-btn:active { transform: translateY(2px); }
 
 /* ====== 主设置面板：分组 + 双列紧凑布局，减少纵向滚动 ====== */
 .settings-panel {
@@ -1064,37 +1048,6 @@ input:checked + .switch-slider:before {
 .settings-mount .setting-row[data-full="1"] {
     grid-column: 1 / -1;
 }
-.setting-voice-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "label label" "select test";
-    align-items: center;
-    gap: 6px 8px;
-}
-.setting-voice-row > label {
-    grid-area: label;
-    margin-bottom: 0;
-}
-.setting-voice-row > .voice-select {
-    grid-area: select;
-    min-width: 0;
-    margin: 0;
-    padding: 8px 10px;
-    font-size: 0.9rem;
-    text-overflow: ellipsis;
-}
-.setting-voice-row > .voice-test-btn {
-    grid-area: test;
-    margin: 0;
-    padding: 8px 12px;
-    white-space: nowrap;
-}
-.setting-voice-row .btn-pinyin {
-    display: none;
-}
-.voice-all-row {
-    margin-top: 8px !important;
-}
 .settings-note {
     margin: 8px 0 0 !important;
     color: #756d66 !important;
@@ -1112,7 +1065,7 @@ input:checked + .switch-slider:before {
     margin-bottom: 0;
     white-space: nowrap;
 }
-.settings-learning .setting-row:not(.setting-row-toggle) .voice-select {
+.settings-learning .setting-row:not(.setting-row-toggle) .setting-select {
     margin: 0;
     padding: 8px 12px;
     font-size: 0.92rem;
@@ -1152,7 +1105,6 @@ input:checked + .switch-slider:before {
 }
 
 @media (max-width: 520px) {
-    .settings-voices,
     .settings-learning {
         grid-template-columns: 1fr;
     }
@@ -1380,7 +1332,7 @@ input:checked + .switch-slider:before {
     flex: none;
 }
 
-/* ====== 飞行物载体（visuals.js 输出：泡泡壳 + emoji）======
+/* ====== 飞行物载体（visuals.js 输出：本地图标 + emoji 回退）======
    1em 跟随 .flying-emoji 字号，即继续受 --emoji-scale 控制；
    全部为普通流内元素，不绝对定位，容器 rect 与视觉始终一致。 */
 .flying-item.find-card .carrier-stack {
@@ -1723,6 +1675,15 @@ input:checked + .switch-slider:before {
     text-overflow: ellipsis;
     transition: opacity 0.35s ease, max-height 0.35s ease, margin 0.35s ease;
     max-height: 200px;
+}
+
+/* 拼词语：红色 ? 标出还需要填的前 / 后位置；不影响朗读与判题。 */
+.target-text .pair-word-placeholder {
+    display: inline-block;
+    color: #D32F2F;
+    font-weight: 900;
+    margin: 0 0.22em;
+    text-shadow: 0 2px 0 rgba(255, 255, 255, 0.45);
 }
 
 /* ruby 元素横排！每个字+拼音作为一个 inline-block */
@@ -3074,6 +3035,18 @@ input:checked + .switch-slider:before {
 }
 /* 七言诗等长句：候选区同步压缩间距/高度，给底部操作栏留出空间 */
 .tap-board.tap-compact { gap: 7px 8px; }
+/* 长词 / 窄屏兜底：一行一个，保证完整显示，整体仍居中。 */
+.tap-board.tap-board--single-column {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    justify-content: center;
+}
+.tap-board.tap-board--single-column .tap-token:not(.in-slot) {
+    width: 100%;
+    min-width: 0 !important;
+    max-width: none !important;
+}
 .tap-board.tap-compact .tap-token:not(.in-slot) {
     /* 覆盖按 trialSize 写入的 57px 内联最小宽，让 10 个单字在 320px 屏排成两行。
        仅缩小最小占位；英文长词仍由内容和 max-width 自然撑宽。 */
@@ -3984,12 +3957,12 @@ body { min-height: 100dvh; }
     font-size: .86rem;
     cursor: pointer;
     background: #FFF3CD;
-    color: #8C7A6D;
+    color: var(--ink-on-light);
     box-shadow: 0 3px 8px rgba(0, 0, 0, .15);
 }
 #style-picker-overlay .style-option[aria-pressed="true"] {
     background: linear-gradient(135deg, #FF9AA6, #FFB07E);
-    color: #fff;
+    color: var(--ink-on-light);
 }
 
 /* 数学答案卡：矮数字牌，label 紧贴锚点下沿（真正的字号由 spawn.js 内联写入，
@@ -4024,6 +3997,12 @@ body { min-height: 100dvh; }
     padding: 0;
     gap: 6px;
     z-index: 171;
+}
+.pair-relation-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
 }
 .mode-speed-bar .btn {
     flex: 0 0 auto;

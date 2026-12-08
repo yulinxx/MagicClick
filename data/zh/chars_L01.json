@@ -4153,14 +4153,6 @@
           "pinyin": "lǎo rén"
         },
         {
-          "text": "老板",
-          "pinyin": "lǎo bǎn"
-        },
-        {
-          "text": "老婆",
-          "pinyin": "lǎo pó"
-        },
-        {
           "text": "老家",
           "pinyin": "lǎo jiā"
         }
@@ -4188,10 +4180,6 @@
         {
           "text": "医师",
           "pinyin": "yī shī"
-        },
-        {
-          "text": "律师",
-          "pinyin": "lǜ shī"
         }
       ]
     },
@@ -4242,14 +4230,6 @@
         {
           "text": "学校",
           "pinyin": "xué xiào"
-        },
-        {
-          "text": "母校",
-          "pinyin": "mǔ xiào"
-        },
-        {
-          "text": "离校",
-          "pinyin": "lí xiào"
         }
       ]
     },
@@ -4300,10 +4280,6 @@
         {
           "text": "教师",
           "pinyin": "jiào shī"
-        },
-        {
-          "text": "宗教",
-          "pinyin": "zōng jiào"
         },
         {
           "text": "教训",

@@ -253,9 +253,14 @@ test('英语录音：单词/常用词/口语一套音色一个格式，不再混
         data.items.forEach(it => expectWords.add(String(it.text).trim().toLowerCase()));
     }
     assert.deepEqual(new Set(Object.keys(words)), expectWords);
-    for (const [key, file] of Object.entries(words)) {
-        assert.equal(file, key + '.mp3', `${key} 应使用同名 mp3（同一音色）`);
-        assert.ok(fs.existsSync(path.join(wordDir, file)), `缺少音频：${file}`);
+    for (const [key, entry] of Object.entries(words)) {
+        // v2 双音色：{ female: 'female/cat.mp3', male: 'male/cat.mp3' }
+        assert.ok(entry && typeof entry === 'object' && !Array.isArray(entry), `${key} 应为 v2 双音色映射`);
+        for (const voice of ['female', 'male']) {
+            const file = entry[voice];
+            assert.equal(file, `${voice}/${key}.mp3`, `${key} 的 ${voice} 应为同名 mp3`);
+            assert.ok(fs.existsSync(path.join(wordDir, file)), `缺少音频：${file}`);
+        }
     }
 
     // 口语：文件名 = 文本把空格换成连字符 + .mp3。
@@ -270,9 +275,13 @@ test('英语录音：单词/常用词/口语一套音色一个格式，不再混
     }
     assert.ok(Object.keys(sentences).length > 0);
     assert.ok(Object.keys(sentences).every(key => expectSent.has(key)), '录音清单不能含题库外的句子');
-    for (const [key, file] of Object.entries(sentences)) {
-        assert.equal(file, key.replace(/ /g, '-') + '.mp3', `${key} 应使用同名 mp3（同一音色）`);
-        assert.ok(fs.existsSync(path.join(sentDir, file)), `缺少音频：${file}`);
+    for (const [key, entry] of Object.entries(sentences)) {
+        assert.ok(entry && typeof entry === 'object' && !Array.isArray(entry), `${key} 应为 v2 双音色映射`);
+        for (const voice of ['female', 'male']) {
+            const file = entry[voice];
+            assert.equal(file, `${voice}/${key.replace(/ /g, '-')}.mp3`, `${key} 的 ${voice} 应为同名 mp3`);
+            assert.ok(fs.existsSync(path.join(sentDir, file)), `缺少音频：${file}`);
+        }
     }
 
     for (const dir of [wordDir, sentDir]) {
@@ -285,15 +294,23 @@ test('英语录音：单词/常用词/口语一套音色一个格式，不再混
     const letters = JSON.parse(fs.readFileSync(path.join(letterDir, 'manifest.json'), 'utf-8')).letters;
     const expectLetters = 'abcdefghijklmnopqrstuvwxyz'.split('');
     assert.deepEqual(Object.keys(letters).sort(), expectLetters);
+    // v2 双音色：每个字母映射 { female, male } 两个文件，分别在 female/ male/ 子目录
     for (const ch of expectLetters) {
-        assert.equal(letters[ch], ch + '.mp3');
-        assert.ok(fs.existsSync(path.join(letterDir, letters[ch])), `缺少字母录音：${ch}`);
+        const entry = letters[ch];
+        assert.ok(entry && typeof entry === 'object' && !Array.isArray(entry), `${ch} 应为 v2 双音色映射`);
+        for (const voice of ['female', 'male']) {
+            const file = entry[voice];
+            assert.equal(file, `${voice}/${ch}.mp3`, `${ch} ${voice} 路径应为同名 mp3`);
+            assert.ok(fs.existsSync(path.join(letterDir, file)), `缺少字母录音：${ch} ${voice}`);
+        }
     }
-    const letterStray = fs.readdirSync(letterDir).filter(f => /\.(m4a|wav|aac|aiff)$/i.test(f));
-    assert.deepEqual(letterStray, [], 'en-alphabet 里不应有其它格式的发音');
+    for (const sub of ['female', 'male']) {
+        const stray = fs.readdirSync(path.join(letterDir, sub)).filter(f => !/^[a-z]\.mp3$/i.test(f));
+        assert.deepEqual(stray, [], `en-alphabet/${sub} 里不应有其它文件`);
+    }
 });
 
-test('英语发音：已有本地音频有效，新增词条回退 TTS，并随发布目录复制', () => {
+test('英语发音：已有本地音频有效，新增词条缺音频时静默，并随发布目录复制', () => {
     const audioRoot = path.join(ROOT, 'assets', 'audio');
     const checked = new Set();
 
@@ -303,21 +320,27 @@ test('英语发音：已有本地音频有效，新增词条回退 TTS，并随�
     function speechKey(item) {
         return item.text.trim().replace(/\s+/g, ' ').toLowerCase();
     }
-    function checkValidRecordedAsset(audioDir, file, minBytes, label) {
-        assert.ok(file, `缺少发音映射：${label}`);
-        assert.match(file, /\.(mp3|m4a)$/);
-        const abs = path.join(audioDir, file);
-        assert.ok(fs.existsSync(abs), `缺少音频文件：${label} → ${file}`);
-        if (checked.has(abs)) return;
-        checked.add(abs);
-        const buf = fs.readFileSync(abs);
-        assert.ok(buf.length > minBytes, `音频过小：${file}`);
-        const isMp3 = buf.subarray(0, 3).toString('ascii') === 'ID3' || buf[0] === 0xff;
-        const isM4a = buf.subarray(4, 8).toString('ascii') === 'ftyp';
-        assert.ok(isMp3 || isM4a, `音频格式无效：${file}`);
+    function checkValidRecordedAsset(audioDir, entry, minBytes, label) {
+        // v1 是单个文件名字符串；v2 是 { female, male }，两种都要逐条校验
+        const files = typeof entry === 'string' ? [entry]
+            : (entry && typeof entry === 'object' ? ['female', 'male'].map(g => entry[g]) : []);
+        assert.ok(files.length > 0 && files.every(f => typeof f === 'string' && f),
+            `缺少发音映射：${label}`);
+        for (const file of files) {
+            assert.match(file, /\.(mp3|m4a)$/);
+            const abs = path.join(audioDir, file);
+            assert.ok(fs.existsSync(abs), `缺少音频文件：${label} → ${file}`);
+            if (checked.has(abs)) continue;
+            checked.add(abs);
+            const buf = fs.readFileSync(abs);
+            assert.ok(buf.length > minBytes, `音频过小：${file}`);
+            const isMp3 = buf.subarray(0, 3).toString('ascii') === 'ID3' || buf[0] === 0xff;
+            const isM4a = buf.subarray(4, 8).toString('ascii') === 'ftyp';
+            assert.ok(isMp3 || isM4a, `音频格式无效：${file}`);
+        }
     }
 
-    // 单词/常用词：全部“已录制”词条必须真实存在、能取到文件且音频有效；新增年级词条缺映射时由 TTS 兜底。
+    // 单词/常用词：全部“已录制”词条必须真实存在、能取到文件且音频有效；新增年级词条缺映射时静默跳过（等后续补 TTS 音频）。
     const wordDir = path.join(audioRoot, 'en-words');
     const wordManifest = JSON.parse(fs.readFileSync(path.join(wordDir, 'manifest.json'), 'utf-8'));
     const actualWordKeys = new Set();
@@ -340,7 +363,7 @@ test('英语发音：已有本地音频有效，新增词条回退 TTS，并随�
         for (const item of readEn(f).items) checkValidRecordedAsset(wordDir, wordManifest.words[speechKey(item)], 1500, item.text);
     }
 
-    // 口语：已录制句子保持有效；每个年级新增句子若没有本地录音则回退 speakSystemText。
+    // 口语：已录制句子保持有效；每个年级新增句子若没有本地录音则静默跳过。
     const sentDir = path.join(audioRoot, 'en-sentences');
     const sentManifest = JSON.parse(fs.readFileSync(path.join(sentDir, 'manifest.json'), 'utf-8'));
     const actualSentenceKeys = new Set();
@@ -356,7 +379,8 @@ test('英语发音：已有本地音频有效，新增词条回退 TTS，并随�
     const audioSource = fs.readFileSync(path.join(ROOT, 'js', 'audio.js'), 'utf-8');
     assert.ok(audioSource.includes("recordedKind === 'sentence'"));
     assert.ok(audioSource.includes("source: 'local-audio'"));
-    assert.ok(audioSource.includes('speakSystemText'));
+    assert.ok(!audioSource.includes('speakSystemText'), '已移除浏览器合成兜底');
+    assert.ok(audioSource.includes('缺少本地音频，已跳过'), '缺音频时应静默提示');
     const gameSource = fs.readFileSync(path.join(ROOT, 'js', 'game.js'), 'utf-8');
     assert.ok(gameSource.includes("topicId === 'en-words' || topicId === 'en-common'"));
     assert.ok(gameSource.includes("const sentenceSpeech = topicId === 'en-sentences'"));
@@ -455,6 +479,16 @@ test('学数字：入口和 0–9 题卡使用可爱动物图标，不再用数�
     for (const emoji of animals) {
         assert.ok(visualSrc.includes(`"${emoji}":`), `缺少本地素材映射：${emoji}`);
     }
+});
+
+test('英语「数字·星期·月份」入口先隐藏，不删除数据或玩法', () => {
+    const topic = manifest.languages.en.topics.common;
+    assert.ok(topic, 'en-common 主题保留');
+    assert.equal(topic.id, 'en-common');
+    assert.equal(topic.label, '数字·星期·月份');
+    assert.equal(topic.hiddenInMenu, true);
+    assert.ok(topic.levels.length > 0, '题库数据保留');
+    assert.ok(topic.totalItems > 0, '题目数量保留');
 });
 
 test('词汇量已扩大；成语改为儿童精选而非完整成语库', () => {
@@ -574,6 +608,17 @@ function loadVisuals() {
     return exportsObj;
 }
 
+test('泡泡载体：不额外套圆圈 / 高光遮挡图像', () => {
+    const visuals = loadVisuals();
+    const html = visuals.renderCarrier('🍎');
+    assert.ok(html.includes('class="carrier-img"'), '保留本地图像载体');
+    assert.ok(html.includes('assets/twemoji/1f34e.svg'), '渲染对应 Twemoji 图像');
+    assert.ok(!html.includes('<circle'), '不叠加圆圈');
+    assert.ok(!html.includes('<ellipse'), '不叠加圆形高光');
+    assert.ok(!html.includes('carrier-bubble'), '不渲染泡泡壳圆圈');
+    assert.ok(!html.includes('<svg'), '图像不再包在额外 SVG 圆壳里');
+});
+
 test('泡泡载体：词条没有 emoji 时回退默认图标', () => {
     const visuals = loadVisuals();
     const skinPool = ['🚀', '🛸'];
@@ -586,6 +631,131 @@ test('泡泡载体：词条没有 emoji 时回退默认图标', () => {
     }
     assert.ok(visuals.resolveCarrierEmoji({ text: '山', emoji: '' }), '没有皮肤池时使用通用默认图标');
     assert.equal(visuals.resolveCarrierEmoji(null, skinPool), '');
+});
+
+test('可读性：首页 hover / 浅色卡片不会把文字变成低对比色', () => {
+    const base = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8');
+    const fairytale = fs.readFileSync(path.join(ROOT, 'style-fairytale.css'), 'utf8');
+
+    // 基础返回按钮 hover 会把文字改白；后加载的 fairytale 层必须在浅色背景上改回深色。
+    assert.match(base, /\.back-btn:hover\s*\{[\s\S]*?color:\s*#fff;/);
+    const backHover = fairytale.match(/(?:^|\n)\.back-btn:hover\s*\{([\s\S]*?)\}/)?.[1] || '';
+    assert.match(backHover, /color:\s*var\(--macaron-ink\)/);
+
+    assert.match(fairytale, /\.topic-name\s*\{[\s\S]*?color:\s*var\(--macaron-ink\)/);
+
+    // 首页全部浅色提示与彩色主按钮，在 hover 时也保持可读，不用 brightness 继续提亮。
+    assert.match(fairytale, /\.subtitle\s*\{[\s\S]*?color:\s*var\(--macaron-ink\)/);
+    assert.match(fairytale, /\.welcome-hint\s*\{[\s\S]*?color:\s*var\(--macaron-ink\);\s*opacity:\s*1/);
+    assert.match(fairytale, /\.welcome-settings-btn\s*\{[\s\S]*?color:\s*var\(--macaron-ink\)/);
+    const bigHover = fairytale.match(/\.big-btn:hover\s*\{([\s\S]*?)\}/)?.[1] || '';
+    assert.ok(!bigHover.includes('brightness(1.03)'), 'hover 不应继续提亮浅色背景');
+});
+
+test('选择词语后：已填 / 已选方框浅色背景不使用浅色文字', () => {
+    const fairytale = fs.readFileSync(path.join(ROOT, 'style-fairytale.css'), 'utf8');
+
+    const correct = fairytale.match(/(?:^|\n)\.static-slot\.correct\s*\{([\s\S]*?)\}/)?.[1] || '';
+    assert.match(correct, /color:\s*var\(--macaron-ink\)/);
+    assert.match(correct, /background:/i);
+    assert.doesNotMatch(correct, /color:\s*(#fff|#ffffff|white)/i);
+
+    for (const part of ['.static-token', '.token-text', '.token-pinyin', '.slot-order']) {
+        const selector = `.static-slot.correct ${part}`;
+        const block = fairytale.match(new RegExp(`(?:^|\\n|,)\\s*${selector.replaceAll('.', '\\.')}[^{]*\\{([\\s\\S]*?)\\}`))?.[1] || '';
+        const grouped = fairytale.includes(`${selector},`) || fairytale.includes(`${selector}\n`) || fairytale.includes(`${selector} `);
+        assert.ok(grouped || block, `${selector} 显式覆盖文字颜色`);
+    }
+
+    // 本规则位于 .filled 之后，且特异性更高；不能让后加载背景把白字重新露出来。
+    assert.ok(fairytale.indexOf('.static-slot.correct {') > fairytale.indexOf('.static-slot.filled {'));
+    assert.ok(fairytale.includes('.static-slot.correct .token-pinyin'));
+    assert.ok(fairytale.includes('.static-slot.correct .token-text'));
+    assert.ok(fairytale.includes('.static-slot.correct .slot-order'));
+
+    const done = fairytale.match(/(?:^|\n)\.phrase-slot\.done\s*\{([\s\S]*?)\}/)?.[1] || '';
+    assert.match(done, /color:\s*var\(--macaron-ink\)/);
+    assert.doesNotMatch(done, /color:\s*(#fff|#ffffff|white)/i);
+    assert.ok(fairytale.includes('.phrase-slot.done .slot-pinyin'));
+});
+
+test('首页 / 学习内容：柔和马卡龙配色、清新图标与清晰焦点', () => {
+    const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    const ui = fs.readFileSync(path.join(ROOT, 'js/ui.js'), 'utf8');
+    const fairytale = fs.readFileSync(path.join(ROOT, 'style-fairytale.css'), 'utf8');
+
+    for (const icon of ['📘', '📖', '🔢', '🏠', '⚙️']) assert.ok(html.includes(icon), `保留清新图标 ${icon}`);
+    for (const oldIcon of ['🔤', '🏮', '🧮']) {
+        assert.ok(!html.includes(oldIcon), `替换旧图标 ${oldIcon}`);
+        assert.ok(!ui.includes(oldIcon), `菜单不再使用旧图标 ${oldIcon}`);
+    }
+    assert.ok(ui.includes('📘 Choose a Topic'));
+    assert.ok(ui.includes('🔢 选择数学关卡'));
+    assert.ok(ui.includes('📚 选择学习内容'));
+
+    for (const token of ['--macaron-pink', '--macaron-peach', '--macaron-cream', '--macaron-mint', '--macaron-sky', '--macaron-lavender']) {
+        assert.ok(fairytale.includes(token), `定义马卡龙色 ${token}`);
+    }
+    const blocks = Object.fromEntries(['english-btn', 'chinese-btn', 'math-btn', 'big-btn', 'welcome-settings-btn', 'settings-float-btn', 'back-btn', 'topic-card'].map(selector => [
+        selector,
+        fairytale.match(new RegExp(`(?:^|\\n)\\.${selector}\\s*\\{([\\s\\S]*?)\\}`))?.[1] || ''
+    ]));
+    assert.match(blocks['english-btn'], /var\(--macaron-sky\)/i);
+    assert.match(fairytale, /--macaron-sky:\s*#DCEFFF/i);
+    assert.doesNotMatch(blocks['english-btn'], /#1D4ED8|#4338CA|#0F766E/i);
+    assert.doesNotMatch(blocks['chinese-btn'], /#BE3B62|#B84A2E|#956000/i);
+    assert.doesNotMatch(blocks['math-btn'], /#6745C7|#2F68C8|#047C96|#8B8CFF|#4FC3F7/i);
+    assert.match(blocks['big-btn'], /background:/);
+    assert.match(blocks['big-btn'], /var\(--macaron-mint\)|var\(--macaron-sky\)|var\(--macaron-lavender\)/i);
+    for (const selector of ['big-btn', 'back-btn', 'welcome-settings-btn', 'settings-float-btn', 'settings-btn', 'topic-card']) {
+        assert.ok(fairytale.includes(`.${selector}:focus-visible`), `${selector} focus-visible`);
+    }
+});
+
+test('学近反义词：中文学反义词 / 学同义词合并，近/反义词切换不删题库', () => {
+    const zh = manifest.languages.zh.topics;
+    assert.equal(zh.antonyms.label, '学近反义词');
+    assert.equal(zh.antonyms.id, 'zh-antonyms');
+    assert.equal(zh.antonyms.hiddenInMenu, undefined);
+    assert.equal(zh.synonyms.label, '学同义词');
+    assert.equal(zh.synonyms.id, 'zh-synonyms');
+    assert.equal(zh.synonyms.hiddenInMenu, true, '只隐藏重复菜单，不删除同义词题库');
+    assert.ok(zh.synonyms.levels.length > 0);
+    assert.ok(zh.antonyms.levels.length > 0);
+
+    const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    const gameSource = fs.readFileSync(path.join(ROOT, 'js', 'game.js'), 'utf8');
+    assert.ok(html.includes('id="pair-relation-switch"'));
+    assert.ok(html.includes('data-pair-relation="synonym"'));
+    assert.ok(html.includes('data-pair-relation="antonym"'));
+    assert.ok(html.includes('近义词') && html.includes('反义词'));
+    assert.ok(gameSource.includes("pairRelation === 'synonym' ? 'synonyms' : 'antonyms'"), '由 pairRelation 分支显式选择题库');
+});
+
+test('学习卡片：去掉级数 / 年级范围提示，只显示图标和主题名', () => {
+    const uiSource = fs.readFileSync(path.join(ROOT, 'js', 'ui.js'), 'utf8');
+    assert.ok(!uiSource.includes('class="topic-level"'), '不再生成 topic-level 徽标');
+    assert.ok(!uiSource.includes('levelBadge'), '不再计算卡片级数范围');
+    assert.ok(!uiSource.includes('topic.badge'), '不再渲染自定义卡片徽标');
+    assert.ok(uiSource.includes('<span class="topic-icon">${topic.icon}</span><span class="topic-name">${topic.name}</span>'));
+});
+
+test('Find 动态/静态：删除冗长「听一听，找到」，保留题目并加大题面字号', () => {
+    const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    const gameSource = fs.readFileSync(path.join(ROOT, 'js', 'game.js'), 'utf8');
+    const fairytale = fs.readFileSync(path.join(ROOT, 'style-fairytale.css'), 'utf8');
+
+    assert.ok(!html.includes('🔍 听一听，找到：'), '初始标题不残留');
+    assert.ok(!html.includes('听一听，找到：'), '页面不残留「听一听，找到」');
+    assert.ok(!gameSource.includes("find: '🔍 听一听，找到：'"), 'find 不再写入冗长说明');
+    assert.ok(!gameSource.includes("'static-find': '🫧 静态点选 · 找到：'"), 'static-find 不再写入冗长说明');
+    assert.ok(gameSource.includes("const hideFindPrompt = mode === 'find' || mode === 'static-find';"));
+    assert.ok(gameSource.includes("labelEl.style.display = hideFindPrompt ? 'none' : '';"));
+    assert.ok(html.includes('id="target-text" class="target-text"'), '题目本身保留');
+
+    const targetBlock = fairytale.match(/#game-screen \.target-text\s*\{([\s\S]*?)\}/)?.[1] || '';
+    assert.ok(targetBlock.includes('clamp(1.55rem, 4.2vmin, 2.35rem)'), '题目字号已加大');
+    assert.ok(!targetBlock.includes('clamp(1.3rem, 3.4vmin, 1.9rem)'), '不再使用旧的较小字号');
 });
 
 test('可读性：文字不使用黄色，浅底文字不跟随深色皮肤的浅色 --ink', () => {

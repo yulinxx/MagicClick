@@ -1,52 +1,189 @@
 {
-  "schema": "v1",
-  "updated": "2026-12-06",
+  "schema": "v2",
+  "updated": "2026-12-08",
   "base": "assets/audio/en-sentences/",
-  "description": "Local English sentence pronunciations for en-sentences. All 44 files are generated with Microsoft edge-tts en-US-AvaNeural, same voice as en-words. Keep source attribution with these assets.",
+  "description": "English sentence pronunciations for en-sentences. Two voices (female AvaNeural / male BrianNeural), each recorded at -15% rate.",
+  "voices": {
+    "female": "en-US-AvaNeural",
+    "male": "en-US-BrianNeural"
+  },
+  "rate": "-15%",
   "sentences": {
-    "good morning": "good-morning.mp3",
-    "good night": "good-night.mp3",
-    "how are you": "how-are-you.mp3",
-    "thank you": "thank-you.mp3",
-    "see you later": "see-you-later.mp3",
-    "i love you": "i-love-you.mp3",
-    "nice to meet you": "nice-to-meet-you.mp3",
-    "let us play": "let-us-play.mp3",
-    "i am hungry": "i-am-hungry.mp3",
-    "i am happy": "i-am-happy.mp3",
-    "my name is tom": "my-name-is-tom.mp3",
-    "i am a student": "i-am-a-student.mp3",
-    "where is the bathroom": "where-is-the-bathroom.mp3",
-    "how much is this": "how-much-is-this.mp3",
-    "can you help me": "can-you-help-me.mp3",
-    "please wait": "please-wait.mp3",
-    "i am sorry": "i-am-sorry.mp3",
-    "excuse me": "excuse-me.mp3",
-    "no problem": "no-problem.mp3",
-    "have a nice day": "have-a-nice-day.mp3",
-    "what time is it": "what-time-is-it.mp3",
-    "where are you from": "where-are-you-from.mp3",
-    "i am from china": "i-am-from-china.mp3",
-    "do you like apples": "do-you-like-apples.mp3",
-    "yes i do": "yes-i-do.mp3",
-    "i like cats": "i-like-cats.mp3",
-    "what do you want": "what-do-you-want.mp3",
-    "i want water": "i-want-water.mp3",
-    "can i have some juice": "can-i-have-some-juice.mp3",
-    "there is a cat": "there-is-a-cat.mp3",
-    "do you have a car": "do-you-have-a-car.mp3",
-    "yes i have": "yes-i-have.mp3",
-    "i do not understand": "i-do-not-understand.mp3",
-    "no i do not": "no-i-do-not.mp3",
-    "she likes dogs": "she-likes-dogs.mp3",
-    "he does not like fish": "he-does-not-like-fish.mp3",
-    "she wants milk": "she-wants-milk.mp3",
-    "they want cookies": "they-want-cookies.mp3",
-    "please give me a book": "please-give-me-a-book.mp3",
-    "there are two dogs": "there-are-two-dogs.mp3",
-    "i have a sister": "i-have-a-sister.mp3",
-    "she has three brothers": "she-has-three-brothers.mp3",
-    "we have a house": "we-have-a-house.mp3",
-    "they do not have pets": "they-do-not-have-pets.mp3"
+    "good morning": {
+      "female": "female/good-morning.mp3",
+      "male": "male/good-morning.mp3"
+    },
+    "good night": {
+      "female": "female/good-night.mp3",
+      "male": "male/good-night.mp3"
+    },
+    "how are you": {
+      "female": "female/how-are-you.mp3",
+      "male": "male/how-are-you.mp3"
+    },
+    "thank you": {
+      "female": "female/thank-you.mp3",
+      "male": "male/thank-you.mp3"
+    },
+    "see you later": {
+      "female": "female/see-you-later.mp3",
+      "male": "male/see-you-later.mp3"
+    },
+    "i love you": {
+      "female": "female/i-love-you.mp3",
+      "male": "male/i-love-you.mp3"
+    },
+    "nice to meet you": {
+      "female": "female/nice-to-meet-you.mp3",
+      "male": "male/nice-to-meet-you.mp3"
+    },
+    "let us play": {
+      "female": "female/let-us-play.mp3",
+      "male": "male/let-us-play.mp3"
+    },
+    "i am hungry": {
+      "female": "female/i-am-hungry.mp3",
+      "male": "male/i-am-hungry.mp3"
+    },
+    "i am happy": {
+      "female": "female/i-am-happy.mp3",
+      "male": "male/i-am-happy.mp3"
+    },
+    "my name is tom": {
+      "female": "female/my-name-is-tom.mp3",
+      "male": "male/my-name-is-tom.mp3"
+    },
+    "i am a student": {
+      "female": "female/i-am-a-student.mp3",
+      "male": "male/i-am-a-student.mp3"
+    },
+    "where is the bathroom": {
+      "female": "female/where-is-the-bathroom.mp3",
+      "male": "male/where-is-the-bathroom.mp3"
+    },
+    "how much is this": {
+      "female": "female/how-much-is-this.mp3",
+      "male": "male/how-much-is-this.mp3"
+    },
+    "can you help me": {
+      "female": "female/can-you-help-me.mp3",
+      "male": "male/can-you-help-me.mp3"
+    },
+    "please wait": {
+      "female": "female/please-wait.mp3",
+      "male": "male/please-wait.mp3"
+    },
+    "i am sorry": {
+      "female": "female/i-am-sorry.mp3",
+      "male": "male/i-am-sorry.mp3"
+    },
+    "excuse me": {
+      "female": "female/excuse-me.mp3",
+      "male": "male/excuse-me.mp3"
+    },
+    "no problem": {
+      "female": "female/no-problem.mp3",
+      "male": "male/no-problem.mp3"
+    },
+    "have a nice day": {
+      "female": "female/have-a-nice-day.mp3",
+      "male": "male/have-a-nice-day.mp3"
+    },
+    "what time is it": {
+      "female": "female/what-time-is-it.mp3",
+      "male": "male/what-time-is-it.mp3"
+    },
+    "where are you from": {
+      "female": "female/where-are-you-from.mp3",
+      "male": "male/where-are-you-from.mp3"
+    },
+    "i am from china": {
+      "female": "female/i-am-from-china.mp3",
+      "male": "male/i-am-from-china.mp3"
+    },
+    "do you like apples": {
+      "female": "female/do-you-like-apples.mp3",
+      "male": "male/do-you-like-apples.mp3"
+    },
+    "yes i do": {
+      "female": "female/yes-i-do.mp3",
+      "male": "male/yes-i-do.mp3"
+    },
+    "i like cats": {
+      "female": "female/i-like-cats.mp3",
+      "male": "male/i-like-cats.mp3"
+    },
+    "what do you want": {
+      "female": "female/what-do-you-want.mp3",
+      "male": "male/what-do-you-want.mp3"
+    },
+    "i want water": {
+      "female": "female/i-want-water.mp3",
+      "male": "male/i-want-water.mp3"
+    },
+    "can i have some juice": {
+      "female": "female/can-i-have-some-juice.mp3",
+      "male": "male/can-i-have-some-juice.mp3"
+    },
+    "there is a cat": {
+      "female": "female/there-is-a-cat.mp3",
+      "male": "male/there-is-a-cat.mp3"
+    },
+    "do you have a car": {
+      "female": "female/do-you-have-a-car.mp3",
+      "male": "male/do-you-have-a-car.mp3"
+    },
+    "yes i have": {
+      "female": "female/yes-i-have.mp3",
+      "male": "male/yes-i-have.mp3"
+    },
+    "i do not understand": {
+      "female": "female/i-do-not-understand.mp3",
+      "male": "male/i-do-not-understand.mp3"
+    },
+    "no i do not": {
+      "female": "female/no-i-do-not.mp3",
+      "male": "male/no-i-do-not.mp3"
+    },
+    "she likes dogs": {
+      "female": "female/she-likes-dogs.mp3",
+      "male": "male/she-likes-dogs.mp3"
+    },
+    "he does not like fish": {
+      "female": "female/he-does-not-like-fish.mp3",
+      "male": "male/he-does-not-like-fish.mp3"
+    },
+    "she wants milk": {
+      "female": "female/she-wants-milk.mp3",
+      "male": "male/she-wants-milk.mp3"
+    },
+    "they want cookies": {
+      "female": "female/they-want-cookies.mp3",
+      "male": "male/they-want-cookies.mp3"
+    },
+    "please give me a book": {
+      "female": "female/please-give-me-a-book.mp3",
+      "male": "male/please-give-me-a-book.mp3"
+    },
+    "there are two dogs": {
+      "female": "female/there-are-two-dogs.mp3",
+      "male": "male/there-are-two-dogs.mp3"
+    },
+    "i have a sister": {
+      "female": "female/i-have-a-sister.mp3",
+      "male": "male/i-have-a-sister.mp3"
+    },
+    "she has three brothers": {
+      "female": "female/she-has-three-brothers.mp3",
+      "male": "male/she-has-three-brothers.mp3"
+    },
+    "we have a house": {
+      "female": "female/we-have-a-house.mp3",
+      "male": "male/we-have-a-house.mp3"
+    },
+    "they do not have pets": {
+      "female": "female/they-do-not-have-pets.mp3",
+      "male": "male/they-do-not-have-pets.mp3"
+    }
   }
 }

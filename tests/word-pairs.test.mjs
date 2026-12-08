@@ -37,6 +37,18 @@ test('word-pairs: 中英两种语言都有拼词语主题 + 等级选择', () =>
     }
 });
 
+test('word-pairs: 英语 Word Combining 主题名已翻译为拼词语，且生成脚本保持一致', () => {
+    const topic = manifest.languages.en.topics[TOPIC_KEY];
+    assert.equal(topic.label, '拼词语');
+    assert.ok(!JSON.stringify(topic).includes('Word Combining'));
+
+    for (const script of ['gen-word-pairs.cjs', 'grade-levels.cjs']) {
+        const src = fs.readFileSync(path.join(ROOT, 'scripts', script), 'utf8');
+        assert.ok(!src.includes("'Word Combining'"), `${script} 不能重新写回英文主题名`);
+        assert.ok(!src.includes('"Word Combining"'), `${script} 不能重新写回英文主题名`);
+    }
+});
+
 test('word-pairs: 每条都是可正确组合成词语的部分（两字词 2 部分 / 三字词 3 部分）', () => {
     for (const lang of ['zh', 'en']) {
         for (const items of readLevels(lang, TOPIC_KEY)) {
@@ -231,6 +243,48 @@ test('pair-word 模式: 拼写正确后念出当前拼写正确的词语（中�
         }
     } finally { globalThis.App = prevApp; }
 });
+
+test('pair-word 题面：红色 ? 指示当前词的前 / 后空位，不污染朗读', () => {
+    const render = loadRender();
+    const beforeHTML = render.pairWordPromptHTML('朋', 'péng', { before: true });
+    const afterHTML = render.pairWordPromptHTML('朋', 'péng', { after: true });
+    const bothHTML = render.pairWordPromptHTML('朋', 'péng', { before: true, after: true });
+    const BEFORE = '<span class="pair-word-placeholder pair-word-placeholder--before" aria-label="选择前面的词">?</span>';
+    const AFTER = '<span class="pair-word-placeholder pair-word-placeholder--after" aria-label="选择后面的词">?</span>';
+
+    assert.ok(beforeHTML.startsWith(BEFORE), '? 可放在当前词前');
+    assert.ok(!beforeHTML.includes(AFTER));
+    assert.ok(afterHTML.endsWith(AFTER), '? 可放在当前词后');
+    assert.ok(!afterHTML.includes(BEFORE));
+    assert.ok(bothHTML.startsWith(BEFORE) && bothHTML.endsWith(AFTER), '三字词可同时有前后空位');
+    assert.ok(render.pairWordPromptHTML('Apple', '', { after: true }).includes('Apple' + AFTER));
+    assert.ok(!render.pairWordPromptHTML('Apple', '', { after: true }).includes('<ruby'), '无拼音时不引入空 ruby');
+
+    const gameSource = fs.readFileSync(path.join(ROOT, 'js', 'game.js'), 'utf8');
+    assert.ok(gameSource.includes('missingIndexes.some(index => index < hintIndex)'));
+    assert.ok(gameSource.includes('missingIndexes.some(index => index > hintIndex)'));
+    assert.ok(gameSource.includes('const remaining = answerQueue.slice(picked);'), '已选部分后重新计算 ? 位置');
+    assert.ok(gameSource.includes('targetEl.dataset.plainText = prompt;'), '? 不进入纯文本');
+    assert.ok(gameSource.includes('targetEl.dataset.speakText = prompt;'), '? 不进入朗读');
+
+    const css = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8');
+    const placeholder = css.match(/\.target-text \.pair-word-placeholder\s*\{([\s\S]*?)\}/)?.[1] || '';
+    assert.match(placeholder, /color:\s*#D32F2F/, '? 使用红色');
+});
+
+function loadRender() {
+    const reg = {};
+    const win = {};
+    const App = {
+        register(n, f) { reg[n] = f; },
+        get() { return null; }
+    };
+    const src = fs.readFileSync(path.join(ROOT, 'js', 'render.js'), 'utf8');
+    new Function('App', 'window', src)(App, win);
+    const exportsObj = {};
+    reg.render(exportsObj, App);
+    return exportsObj;
+}
 
 test('pair-word 模式: 非 word-pair 主题不被接管', () => {
     const prevApp = globalThis.App;

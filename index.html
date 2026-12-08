@@ -34,24 +34,24 @@
     <div id="welcome-screen" class="screen active">
         <div class="welcome-content">
             <h1 class="bounce-in"><span class="title-emoji">🎈</span><span class="title-text">趣味学习乐园</span><span class="title-emoji">🎈</span></h1>
-            <p class="subtitle">小朋友，我们一起来学知识吧！</p>
+            <p class="subtitle">小朋友，我们一起来学习吧！</p>
             <div class="main-menu">
                 <button id="btn-en" class="big-btn english-btn">
-                    <span class="btn-emoji">🔤</span>
+                    <span class="btn-emoji">📘</span>
                     <span class="btn-text">
                         <span class="btn-main">English 英语</span>
                         <span class="btn-pinyin">Yīngyǔ</span>
                     </span>
                 </button>
                 <button id="btn-zh" class="big-btn chinese-btn">
-                    <span class="btn-emoji">🏮</span>
+                    <span class="btn-emoji">📖</span>
                     <span class="btn-text">
                         <span class="btn-main">中文</span>
                         <span class="btn-pinyin">Zhōngwén</span>
                     </span>
                 </button>
                 <button id="btn-math" class="big-btn math-btn">
-                    <span class="btn-emoji">🧮</span>
+                    <span class="btn-emoji">🔢</span>
                     <span class="btn-text">
                         <span class="btn-main">数学 Math</span>
                         <span class="btn-pinyin">Shùxué</span>
@@ -67,7 +67,6 @@
                 <span class="btn-main">⚙️ 游戏设置</span>
                 <span class="btn-pinyin">Yóuxì Shèzhì</span>
             </button>
-            <p class="welcome-hint">游戏中：数字键 1-9 快速作答 · 空格暂停 · R 重听 · Esc 返回</p>
         </div>
         <div class="floating-decor">
             <span class="decor-item">⭐</span>
@@ -154,15 +153,19 @@
 
             <div id="target-display" class="target-display">
                 <div class="target-box">
-                    <span class="target-label" id="target-label">🔍 听一听，找到：</span>
+                    <span class="target-label" id="target-label"></span>
                     <span id="target-text" class="target-text">A</span>
                     <button id="replay-btn" class="replay-btn">🔊 再听一次</button>
                 </div>
             </div>
 
             <div id="mode-speed-bar" class="mode-speed-bar">
-                <button class="btn hud-pill" data-mode="dynamic">动态</button>
-                <button class="btn hud-pill" data-mode="static">静态</button>
+                <div id="pair-relation-switch" class="pair-relation-switch" role="group" aria-label="近义词 / 反义词" style="display:none;">
+                    <button type="button" class="btn hud-pill" data-pair-relation="synonym" aria-pressed="false">近义词</button>
+                    <button type="button" class="btn hud-pill" data-pair-relation="antonym" aria-pressed="true">反义词</button>
+                </div>
+                <button type="button" class="btn hud-pill" data-mode="dynamic">动态</button>
+                <button type="button" class="btn hud-pill" data-mode="static">静态</button>
             </div>
 
             <div id="mode-hint"></div>

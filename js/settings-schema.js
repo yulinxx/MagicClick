@@ -56,28 +56,6 @@
                 ]
             },
             {
-                id: 'voice',
-                title: '🔊 声音',
-                gridClass: 'settings-voices',
-                note: '英语单词、数字星期月份和日常口语优先播放本地发音；字母、中文及其它内容使用设备 / 浏览器语音。选项少时，可在系统设置中安装更多语音包后刷新。',
-                fields: [
-                    {
-                        control: 'voice', key: 'voiceZhName', id: 'voice-select', testId: 'voice-test-btn',
-                        label: '🔊 中文声音', pinyin: 'Zhōngwén Shēngyīn', lang: 'zh', previewLang: 'zh-CN'
-                    },
-                    {
-                        control: 'voice', key: 'voiceEnName', id: 'voice-en-select', testId: 'voice-en-test-btn',
-                        label: '🔊 英文声音', pinyin: 'Yīngwén Shēngyīn', lang: 'en', previewLang: 'en-US'
-                    },
-                    {
-                        control: 'toggle', uiFlag: 'voiceShowAll', id: 'voice-show-all',
-                        label: '显示全部系统音色', pinyin: 'Quánbù Yīnsè', full: true,
-                        className: 'voice-all-row',
-                        title: '默认只显示推荐音色；展开后可选择设备安装的全部音色'
-                    }
-                ]
-            },
-            {
                 id: 'learning',
                 title: '📚 学习辅助',
                 gridClass: 'settings-learning',
@@ -109,6 +87,15 @@
                         control: 'toggle', key: 'showPinyin', id: 'pinyin-toggle',
                         label: '🔤 显示拼音', pinyin: 'Xiǎnshì Pīnyīn', after: 'refresh-labels',
                         title: '中文词条泡泡上是否显示拼音注音'
+                    },
+                    {
+                        control: 'select', key: 'speakGender', id: 'gender-select',
+                        label: '🔊 发音音色', pinyin: 'Fāyīn Yīnsè',
+                        title: '学字母、学拼音用的是内置录音，分女声和男声两套；切换后下一次朗读即生效',
+                        options: [
+                            { value: 'female', label: '👩 女声' },
+                            { value: 'male', label: '👨 男声' }
+                        ]
                     }
                 ]
             }

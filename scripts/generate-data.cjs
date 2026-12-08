@@ -17,8 +17,8 @@ const SRC = path.join(__dirname, 'sources');
 const TOPIC_META = {
     'zh-chars':    { lang: 'zh', key: 'chars',    label: '学汉字',   icon: '🀄', emoji: '⛵', playType: 'single' },
     'zh-words':    { lang: 'zh', key: 'words',    label: '学词语',   icon: '📖', emoji: '🛳️', playType: 'word' },
-    'zh-antonyms': { lang: 'zh', key: 'antonyms', label: '学反义词', icon: '↔️', emoji: '🎮', playType: 'pair', pairMode: 'antonym' },
-    'zh-synonyms': { lang: 'zh', key: 'synonyms', label: '学同义词', icon: '✨', emoji: '🌟', playType: 'pair', pairMode: 'synonym' },
+    'zh-antonyms': { lang: 'zh', key: 'antonyms', label: '学近反义词', icon: '↔️', emoji: '🎮', playType: 'pair', pairMode: 'antonym' },
+    'zh-synonyms': { lang: 'zh', key: 'synonyms', label: '学同义词', icon: '✨', emoji: '🌟', playType: 'pair', pairMode: 'synonym', hiddenInMenu: true },
     'zh-idioms':   { lang: 'zh', key: 'idioms',   label: '学成语',   icon: '🎋', emoji: '🐉', playType: 'word' },
     'zh-phrases':  { lang: 'zh', key: 'phrases',  label: '词句组合', icon: '💝', emoji: '🎁', playType: 'phrase' },
     'zh-poems':    { lang: 'zh', key: 'poems',    label: '学古诗',   icon: '📜', emoji: '📜', playType: 'phrase', playMode: 'static-order' },
@@ -26,7 +26,7 @@ const TOPIC_META = {
     'zh-numbers':  { lang: 'zh', key: 'numbers',  label: '学数字',   icon: '🐼', emoji: '🎲', playType: 'single' },
     'en-alphabet': { lang: 'en', key: 'alphabet', label: '学字母',   icon: '🔤', emoji: '✈️', playType: 'single' },
     'en-words':    { lang: 'en', key: 'words',    label: '学单词',   icon: '📝', emoji: '🚀', playType: 'word' },
-    'en-common':   { lang: 'en', key: 'common',   label: '数字·星期·月份', icon: '🔢', emoji: '📅', playType: 'word' },
+    'en-common':   { lang: 'en', key: 'common',   label: '数字·星期·月份', icon: '🔢', emoji: '📅', playType: 'word', hiddenInMenu: true },
     'en-sentences':{ lang: 'en', key: 'sentences',label: '日常口语', icon: '💬', emoji: '💬', playType: 'sentence', playMode: 'static-order' }
 };
 
@@ -512,7 +512,7 @@ function genPair(topic, pool, _perLevel, mode) {
         const lv = idx + 1;
         const out = buildFile({
             language: 'zh', topic, level: lv,
-            label: `${topic === 'antonyms' ? '学反义词' : '学同义词'} · L${lv}`,
+            label: `${topic === 'antonyms' ? '学近反义词' : '学同义词'} · L${lv}`,
             playType: 'pair', extra: { mode },
             items, targetCount: null
         });
