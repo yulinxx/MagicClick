@@ -456,6 +456,8 @@
         }
 
         function fractionHTML(n, d) {
+            const render = App.get('render');
+            if (render && typeof render.fractionHTML === 'function') return render.fractionHTML(n, d);
             return `<span class="math-frac"><span>${n}</span><span>${d}</span></span>`;
         }
         function fractionPromptHTML(n1, d1, op, n2, d2) {

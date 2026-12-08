@@ -500,7 +500,7 @@
         }
 
         function fractionHTML(n, d) {
-            return `<span class="math-frac"><span>${n}</span><span>${d}</span></span>`;
+            return App.get('render').fractionHTML(n, d);
         }
 
         function sliceBarHTML(n, d, label) {

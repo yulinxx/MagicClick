@@ -47,15 +47,12 @@
             return !!(g && typeof g.isLocked === 'function' && g.isLocked());
         }
 
-        function sameText(a, b) {
-            return String(a == null ? '' : a).trim().toLowerCase()
-                === String(b == null ? '' : b).trim().toLowerCase();
-        }
+
 
         /** 统一读取泡泡文字倍率（CSS :root 的 --bubble-text-scale），供布局估算使用 */
         function bubbleTextScale() {
             const metrics = App.get('bubbleMetrics');
-            return metrics ? metrics.textScale() : 1;
+            return metrics ? metrics.textScale(_layer || document.documentElement) : 1;
         }
 
         function isVisible(el) {
@@ -290,7 +287,7 @@
 
         function batchCount() {
             const raw = Number(state.get('itemCount')) || 5;
-            return Math.max(FIND_MIN, Math.min(FIND_MAX, Math.round(raw)));
+            return utils.clamp(Math.round(raw), FIND_MIN, FIND_MAX);
         }
 
         function createFindBubble(item) {
@@ -441,7 +438,7 @@
                 const tier = tiers[i];
                 _layer.style.setProperty('--bubble-text-scale', String(tier));
                 const grid = chooseGrid(els.length, areaWidth, areaHeight);
-                const size = Math.max(minTouch, Math.min(140, Math.min(grid.cellW * 0.86, grid.cellH * 0.58)));
+                const size = utils.clamp(Math.min(grid.cellW * 0.86, grid.cellH * 0.58), minTouch, 140);
                 els.forEach(el => applyFindMetrics(el, size, grid.cellW, tier));
                 if (temp) applyFindMetrics(temp, size, grid.cellW, tier);
 
@@ -465,7 +462,7 @@
                 chosen = lowest;
                 _layer.style.setProperty('--bubble-text-scale', String(lowest));
                 let grid = chooseGrid(els.length, areaWidth, areaHeight);
-                let size = Math.max(minTouch, Math.min(140, Math.min(grid.cellW * 0.86, grid.cellH * 0.58)));
+                let size = utils.clamp(Math.min(grid.cellW * 0.86, grid.cellH * 0.58), minTouch, 140);
                 let fitted = false;
 
                 for (let iter = 0; iter < 4; iter++) {
@@ -502,7 +499,7 @@
                         const subset = [targetEl].concat(others.slice(0, total - 1));
                         els.forEach(el => { el.style.display = subset.indexOf(el) >= 0 ? '' : 'none'; });
                         const g = chooseGrid(subset.length, areaWidth, areaHeight);
-                        let s = Math.max(minTouch, Math.min(140, Math.min(g.cellW * 0.86, g.cellH * 0.58)));
+                        let s = utils.clamp(Math.min(g.cellW * 0.86, g.cellH * 0.58), minTouch, 140);
                         for (let iter = 0; iter < 3; iter++) {
                             subset.forEach(el => applyFindMetrics(el, s, g.cellW, lowest));
                             if (temp) applyFindMetrics(temp, s, g.cellW, lowest);
@@ -562,8 +559,8 @@
                 cy += el._jy * slackY * 0.8;
                 // transform: translate(-50%,-50%) 的中心定位不会自动按真实卡片尺寸夹边；
                 // 长词/拼音/大字号时按实测宽高修正，确保整张卡片在舞台安全区内。
-                cx = Math.max(w / 2 + 4, Math.min(vw - w / 2 - 4, cx));
-                cy = Math.max(areaTop + h / 2, Math.min(areaBottom - h / 2, cy));
+                cx = utils.clamp(cx, w / 2 + 4, vw - w / 2 - 4);
+                cy = utils.clamp(cy, areaTop + h / 2, areaBottom - h / 2);
                 el.style.left = cx + 'px';
                 el.style.top = cy + 'px';
             });
@@ -1043,7 +1040,7 @@
             const expected = ctx.expectedTexts[ctx.index];
             if (expected == null) return;
 
-            if (sameText(token.dataset.text, expected)) {
+            if (utils.sameText(token.dataset.text, expected)) {
                 const slot = ctx.slots[ctx.index];
                 if (!slot) return;
                 // 原位留等尺寸占位：其余泡泡的位置完全不变（静态摆放）
@@ -1607,7 +1604,7 @@
 
             const got = ctx.slots.map(s => ctx.slotToken.get(s).dataset.text);
             const ok = got.length === ctx.expectedTexts.length
-                && got.every((t, i) => sameText(t, ctx.expectedTexts[i]));
+                && got.every((t, i) => utils.sameText(t, ctx.expectedTexts[i]));
             if (ok) {
                 completeLine(ctx);
                 return;

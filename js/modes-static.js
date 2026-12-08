@@ -95,11 +95,6 @@
             return (item && item.text) || '';
         }
 
-        function sameText(a, b) {
-            return String(a == null ? '' : a).trim().toLowerCase()
-                === String(b == null ? '' : b).trim().toLowerCase();
-        }
-
         /** 构建一条排序题：答案 token（按序）+ 少量干扰 token */
         function buildOrderData(target, topic) {
             // 古诗：整首按句推进（每句单独一板），不是把整首诗一次性打乱
@@ -247,7 +242,7 @@
                 const target = state.get('currentTarget');
                 if (!target) return null;
                 // 点错返回 static-wrong，由静态布局层做“保留整批”的失败反馈
-                return sameText(displayText, targetText(target)) ? 'correct' : 'static-wrong';
+                return utils.sameText(displayText, targetText(target)) ? 'correct' : 'static-wrong';
             },
             handleMissed() {}
         };
