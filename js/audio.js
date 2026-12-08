@@ -257,9 +257,11 @@
                     try { _wordAudio.pause(); } catch (e) {}
                     _wordAudio = null;
                 }
-                // 不再回退浏览器合成：本地音频播放失败时静默，提示后续补 TTS 音频
+                // 不再回退浏览器合成：本地音频播放失败时静默，提示后续补 TTS 音频。
+                // **故意不触发 onDone**：onDone 的语义是“真的念完了”，业务侧用它来决定何时换题；
+                // 播不出声却立刻回调，会让题面只停留不到 1 秒就闪走（孩子根本来不及看）。
+                // 每个带 onDone 的调用点都另有按字数估算的兜底计时，由它决定停留多久。
                 console.warn('[audio] 本地音频播放失败，已跳过（不再合成）：', speechText, file);
-                if (typeof o.onDone === 'function') { try { o.onDone(); } catch (e) {} }
             };
 
             const playOne = () => {
@@ -333,10 +335,12 @@
                 : (o.kind === 'alphabet' ? (isZh ? 'pinyin' : 'alphabet') : '');
 
             // 没有本地录音的内容：不再回退浏览器合成，静默提示，等后续补 TTS 音频
+            // 缺录音时只静默，**不触发 onDone**：onDone 代表“念完了”，
+            // 缺录音却立刻回调会让换题提前到几百毫秒内，题面一闪而过。
+            // 各调用点自带的「按字数估算朗读时长」兜底计时负责保持正常的停留节奏。
             const silentMissing = (reason) => {
                 if (gen !== _speechGeneration) return;
                 console.warn('[audio] 缺少本地音频，已跳过（不再合成）：', reason, { text, lang, kind: o.kind });
-                if (typeof o.onDone === 'function') { try { o.onDone(); } catch (e) {} }
             };
 
             if (recordedKind) {
