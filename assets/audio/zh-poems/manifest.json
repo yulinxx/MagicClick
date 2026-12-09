@@ -1,0 +1,85 @@
+{
+  "schema": "v2",
+  "updated": "2026-12-08",
+  "base": "assets/audio/zh-poems/",
+  "voices": {
+    "female": "zh-CN-XiaoxiaoNeural",
+    "male": "zh-CN-YunxiaNeural"
+  },
+  "rate": "-15%",
+  "description": "Chinese poem pronunciations (学古诗).",
+  "sentences": {
+    "千山鸟飞绝。万径人踪灭。孤舟蓑笠翁。独钓寒江雪。": {
+      "female": "female/千山鸟飞绝.mp3",
+      "male": "male/千山鸟飞绝.mp3"
+    },
+    "天门中断楚江开。碧水东流至此回。两岸青山相对出。孤帆一片日边来。": {
+      "female": "female/天门中断楚江开.mp3",
+      "male": "male/天门中断楚江开.mp3"
+    },
+    "小娃撑小艇。偷采白莲回。不解藏踪迹。浮萍一道开。": {
+      "female": "female/小娃撑小艇.mp3",
+      "male": "male/小娃撑小艇.mp3"
+    },
+    "小时不识月。呼作白玉盘。又疑瑶台镜。飞在青云端。": {
+      "female": "female/小时不识月.mp3",
+      "male": "male/小时不识月.mp3"
+    },
+    "少小离家老大回。乡音无改鬓毛衰。儿童相见不相识。笑问客从何处来。": {
+      "female": "female/少小离家老大回.mp3",
+      "male": "male/少小离家老大回.mp3"
+    },
+    "床前明月光。疑是地上霜。举头望明月。低头思故乡。": {
+      "female": "female/床前明月光.mp3",
+      "male": "male/床前明月光.mp3"
+    },
+    "日照香炉生紫烟。遥看瀑布挂前川。飞流直下三千尺。疑是银河落九天。": {
+      "female": "female/日照香炉生紫烟.mp3",
+      "male": "male/日照香炉生紫烟.mp3"
+    },
+    "春眠不觉晓。处处闻啼鸟。夜来风雨声。花落知多少。": {
+      "female": "female/春眠不觉晓.mp3",
+      "male": "male/春眠不觉晓.mp3"
+    },
+    "月落乌啼霜满天。江枫渔火对愁眠。姑苏城外寒山寺。夜半钟声到客船。": {
+      "female": "female/月落乌啼霜满天.mp3",
+      "male": "male/月落乌啼霜满天.mp3"
+    },
+    "朝辞白帝彩云间。千里江陵一日还。两岸猿声啼不住。轻舟已过万重山。": {
+      "female": "female/朝辞白帝彩云间.mp3",
+      "male": "male/朝辞白帝彩云间.mp3"
+    },
+    "李白乘舟将欲行。忽闻岸上踏歌声。桃花潭水深千尺。不及汪伦送我情。": {
+      "female": "female/李白乘舟将欲行.mp3",
+      "male": "male/李白乘舟将欲行.mp3"
+    },
+    "牧童骑黄牛。歌声振林樾。意欲捕鸣蝉。忽然闭口立。": {
+      "female": "female/牧童骑黄牛.mp3",
+      "male": "male/牧童骑黄牛.mp3"
+    },
+    "白日依山尽。黄河入海流。欲穷千里目。更上一层楼。": {
+      "female": "female/白日依山尽.mp3",
+      "male": "male/白日依山尽.mp3"
+    },
+    "草长莺飞二月天。拂堤杨柳醉春烟。儿童散学归来早。忙趁东风放纸鸢。": {
+      "female": "female/草长莺飞二月天.mp3",
+      "male": "male/草长莺飞二月天.mp3"
+    },
+    "解落三秋叶。能开二月花。过江千尺浪。入竹万竿斜。": {
+      "female": "female/解落三秋叶.mp3",
+      "male": "male/解落三秋叶.mp3"
+    },
+    "远看山有色。近听水无声。春去花还在。人来鸟不惊。": {
+      "female": "female/远看山有色.mp3",
+      "male": "male/远看山有色.mp3"
+    },
+    "锄禾日当午。汗滴禾下土。谁知盘中餐。粒粒皆辛苦。": {
+      "female": "female/锄禾日当午.mp3",
+      "male": "male/锄禾日当午.mp3"
+    },
+    "鹅鹅鹅。曲项向天歌。白毛浮绿水。红掌拨清波。": {
+      "female": "female/鹅鹅鹅.mp3",
+      "male": "male/鹅鹅鹅.mp3"
+    }
+  }
+}

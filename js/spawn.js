@@ -33,10 +33,8 @@
          * 桌面窄窗（宽度大但高度更大）同样会得到纵向，视觉上依旧合理。
          */
         function isVerticalFlow() {
-            const vw = window.innerWidth;
-            const vh = window.innerHeight;
             // 严格按屏幕方向：竖屏自下而上，横屏自右向左；不设高度门槛。
-            return vh > vw;
+            return App.get('layout').isPortrait(window);
         }
         exports.isVerticalFlow = isVerticalFlow;
 
@@ -74,12 +72,12 @@
         function isPersistentHint() {
             const mode = state.get('currentMode');
             return !!(state.get('showHintAlways') || mode === 'math'
-                || mode === 'build' || mode === 'static-order');
+                || mode === 'build' || mode === 'static-order' || mode === 'pair-word');
         }
 
         /**
          * 顶部 header、题面、换一个和拼句槽位的真实下沿。
-         * 左上角的「听一听，找到」只是 2 秒后自动收起的瞬态提示：展开态在平板横屏
+         * 左上角的「听一听，找到」只是 10 秒后自动收起的瞬态提示：展开态在平板横屏
          * 可达近 300px，若按展开高度算安全区，会把整条飞行轨道压成同一行（泡泡互相遮挡），
          * 竖屏则会截短所有泡泡的上升距离。因此动态轨道只按收起态的紧凑卡片预留。
          */
@@ -1362,6 +1360,7 @@
 
         /** 清空舞台 */
         exports.clearFlyingItems = function () {
+            clearStaggerQueue();
             utils.$('flying-items').innerHTML = '';
             utils.$('effects-layer').innerHTML = '';
             state.all().flyingElements = [];

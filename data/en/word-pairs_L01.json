@@ -13,7 +13,8 @@
       "emoji": "🌭",
       "difficulty": 1,
       "blockedRight": [],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "热狗"
     },
     {
       "text": "sunset",
@@ -32,7 +33,8 @@
         "screen",
         "shine"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "日落"
     },
     {
       "text": "anthill",
@@ -41,7 +43,8 @@
       "emoji": "🐜",
       "difficulty": 1,
       "blockedRight": [],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "蚁丘"
     },
     {
       "text": "bedroom",
@@ -54,7 +57,8 @@
         "bath",
         "class",
         "play"
-      ]
+      ],
+      "zh": "卧室"
     },
     {
       "text": "beehive",
@@ -63,7 +67,8 @@
       "emoji": "🍯",
       "difficulty": 1,
       "blockedRight": [],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "蜂巢"
     },
     {
       "text": "cupcake",
@@ -74,7 +79,8 @@
       "blockedRight": [],
       "blockedLeft": [
         "pan"
-      ]
+      ],
+      "zh": "纸杯蛋糕"
     },
     {
       "text": "pancake",
@@ -85,7 +91,8 @@
       "blockedRight": [],
       "blockedLeft": [
         "cup"
-      ]
+      ],
+      "zh": "薄煎饼"
     },
     {
       "text": "popcorn",
@@ -94,7 +101,8 @@
       "emoji": "🍿",
       "difficulty": 1,
       "blockedRight": [],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "爆米花"
     },
     {
       "text": "seafood",
@@ -109,7 +117,8 @@
         "side",
         "weed"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "海鲜"
     },
     {
       "text": "sealion",
@@ -124,7 +133,8 @@
         "side",
         "weed"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "海狮"
     },
     {
       "text": "seaweed",
@@ -139,7 +149,8 @@
         "shell",
         "side"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "海藻"
     },
     {
       "text": "sunrise",
@@ -158,7 +169,8 @@
         "set",
         "shine"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "日出"
     },
     {
       "text": "firefly",
@@ -176,7 +188,8 @@
       "blockedLeft": [
         "butter",
         "dragon"
-      ]
+      ],
+      "zh": "萤火虫"
     },
     {
       "text": "ladybug",
@@ -185,7 +198,8 @@
       "emoji": "🐞",
       "difficulty": 1,
       "blockedRight": [],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "瓢虫"
     }
   ]
 }

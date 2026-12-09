@@ -1,0 +1,285 @@
+{
+  "schema": "v2",
+  "updated": "2026-12-08",
+  "base": "assets/audio/zh-idioms/",
+  "voices": {
+    "female": "zh-CN-XiaoxiaoNeural",
+    "male": "zh-CN-YunxiaNeural"
+  },
+  "rate": "-15%",
+  "description": "Chinese idiom pronunciations (学成语).",
+  "words": {
+    "一丝不苟": {
+      "female": "female/一丝不苟.mp3",
+      "male": "male/一丝不苟.mp3"
+    },
+    "一帆风顺": {
+      "female": "female/一帆风顺.mp3",
+      "male": "male/一帆风顺.mp3"
+    },
+    "一心一意": {
+      "female": "female/一心一意.mp3",
+      "male": "male/一心一意.mp3"
+    },
+    "一鸣惊人": {
+      "female": "female/一鸣惊人.mp3",
+      "male": "male/一鸣惊人.mp3"
+    },
+    "七上八下": {
+      "female": "female/七上八下.mp3",
+      "male": "male/七上八下.mp3"
+    },
+    "万事如意": {
+      "female": "female/万事如意.mp3",
+      "male": "male/万事如意.mp3"
+    },
+    "三心二意": {
+      "female": "female/三心二意.mp3",
+      "male": "male/三心二意.mp3"
+    },
+    "三顾茅庐": {
+      "female": "female/三顾茅庐.mp3",
+      "male": "male/三顾茅庐.mp3"
+    },
+    "专心致志": {
+      "female": "female/专心致志.mp3",
+      "male": "male/专心致志.mp3"
+    },
+    "丢三落四": {
+      "female": "female/丢三落四.mp3",
+      "male": "male/丢三落四.mp3"
+    },
+    "举一反三": {
+      "female": "female/举一反三.mp3",
+      "male": "male/举一反三.mp3"
+    },
+    "乐于助人": {
+      "female": "female/乐于助人.mp3",
+      "male": "male/乐于助人.mp3"
+    },
+    "九牛一毛": {
+      "female": "female/九牛一毛.mp3",
+      "male": "male/九牛一毛.mp3"
+    },
+    "五颜六色": {
+      "female": "female/五颜六色.mp3",
+      "male": "male/五颜六色.mp3"
+    },
+    "井底之蛙": {
+      "female": "female/井底之蛙.mp3",
+      "male": "male/井底之蛙.mp3"
+    },
+    "亡羊补牢": {
+      "female": "female/亡羊补牢.mp3",
+      "male": "male/亡羊补牢.mp3"
+    },
+    "任重道远": {
+      "female": "female/任重道远.mp3",
+      "male": "male/任重道远.mp3"
+    },
+    "兴高采烈": {
+      "female": "female/兴高采烈.mp3",
+      "male": "male/兴高采烈.mp3"
+    },
+    "刻舟求剑": {
+      "female": "female/刻舟求剑.mp3",
+      "male": "male/刻舟求剑.mp3"
+    },
+    "勤学苦练": {
+      "female": "female/勤学苦练.mp3",
+      "male": "male/勤学苦练.mp3"
+    },
+    "半途而废": {
+      "female": "female/半途而废.mp3",
+      "male": "male/半途而废.mp3"
+    },
+    "博大精深": {
+      "female": "female/博大精深.mp3",
+      "male": "male/博大精深.mp3"
+    },
+    "反复无常": {
+      "female": "female/反复无常.mp3",
+      "male": "male/反复无常.mp3"
+    },
+    "叶公好龙": {
+      "female": "female/叶公好龙.mp3",
+      "male": "male/叶公好龙.mp3"
+    },
+    "团结友爱": {
+      "female": "female/团结友爱.mp3",
+      "male": "male/团结友爱.mp3"
+    },
+    "坚定不移": {
+      "female": "female/坚定不移.mp3",
+      "male": "male/坚定不移.mp3"
+    },
+    "大惊小怪": {
+      "female": "female/大惊小怪.mp3",
+      "male": "male/大惊小怪.mp3"
+    },
+    "孜孜不倦": {
+      "female": "female/孜孜不倦.mp3",
+      "male": "male/孜孜不倦.mp3"
+    },
+    "守株待兔": {
+      "female": "female/守株待兔.mp3",
+      "male": "male/守株待兔.mp3"
+    },
+    "对牛弹琴": {
+      "female": "female/对牛弹琴.mp3",
+      "male": "male/对牛弹琴.mp3"
+    },
+    "小心翼翼": {
+      "female": "female/小心翼翼.mp3",
+      "male": "male/小心翼翼.mp3"
+    },
+    "废寝忘食": {
+      "female": "female/废寝忘食.mp3",
+      "male": "male/废寝忘食.mp3"
+    },
+    "循序渐进": {
+      "female": "female/循序渐进.mp3",
+      "male": "male/循序渐进.mp3"
+    },
+    "心想事成": {
+      "female": "female/心想事成.mp3",
+      "male": "male/心想事成.mp3"
+    },
+    "手不释卷": {
+      "female": "female/手不释卷.mp3",
+      "male": "male/手不释卷.mp3"
+    },
+    "拾金不昧": {
+      "female": "female/拾金不昧.mp3",
+      "male": "male/拾金不昧.mp3"
+    },
+    "持之以恒": {
+      "female": "female/持之以恒.mp3",
+      "male": "male/持之以恒.mp3"
+    },
+    "指鹿为马": {
+      "female": "female/指鹿为马.mp3",
+      "male": "male/指鹿为马.mp3"
+    },
+    "掩耳盗铃": {
+      "female": "female/掩耳盗铃.mp3",
+      "male": "male/掩耳盗铃.mp3"
+    },
+    "望梅止渴": {
+      "female": "female/望梅止渴.mp3",
+      "male": "male/望梅止渴.mp3"
+    },
+    "杯弓蛇影": {
+      "female": "female/杯弓蛇影.mp3",
+      "male": "male/杯弓蛇影.mp3"
+    },
+    "步步高升": {
+      "female": "female/步步高升.mp3",
+      "male": "male/步步高升.mp3"
+    },
+    "温故知新": {
+      "female": "female/温故知新.mp3",
+      "male": "male/温故知新.mp3"
+    },
+    "熟能生巧": {
+      "female": "female/熟能生巧.mp3",
+      "male": "male/熟能生巧.mp3"
+    },
+    "狐假虎威": {
+      "female": "female/狐假虎威.mp3",
+      "male": "male/狐假虎威.mp3"
+    },
+    "独具匠心": {
+      "female": "female/独具匠心.mp3",
+      "male": "male/独具匠心.mp3"
+    },
+    "画蛇添足": {
+      "female": "female/画蛇添足.mp3",
+      "male": "male/画蛇添足.mp3"
+    },
+    "画饼充饥": {
+      "female": "female/画饼充饥.mp3",
+      "male": "male/画饼充饥.mp3"
+    },
+    "画龙点睛": {
+      "female": "female/画龙点睛.mp3",
+      "male": "male/画龙点睛.mp3"
+    },
+    "粗心大意": {
+      "female": "female/粗心大意.mp3",
+      "male": "male/粗心大意.mp3"
+    },
+    "精益求精": {
+      "female": "female/精益求精.mp3",
+      "male": "male/精益求精.mp3"
+    },
+    "纸上谈兵": {
+      "female": "female/纸上谈兵.mp3",
+      "male": "male/纸上谈兵.mp3"
+    },
+    "聚精会神": {
+      "female": "female/聚精会神.mp3",
+      "male": "male/聚精会神.mp3"
+    },
+    "背水一战": {
+      "female": "female/背水一战.mp3",
+      "male": "male/背水一战.mp3"
+    },
+    "胸有成竹": {
+      "female": "female/胸有成竹.mp3",
+      "male": "male/胸有成竹.mp3"
+    },
+    "自相矛盾": {
+      "female": "female/自相矛盾.mp3",
+      "male": "male/自相矛盾.mp3"
+    },
+    "舍己为人": {
+      "female": "female/舍己为人.mp3",
+      "male": "male/舍己为人.mp3"
+    },
+    "虚怀若谷": {
+      "female": "female/虚怀若谷.mp3",
+      "male": "male/虚怀若谷.mp3"
+    },
+    "融会贯通": {
+      "female": "female/融会贯通.mp3",
+      "male": "male/融会贯通.mp3"
+    },
+    "见义勇为": {
+      "female": "female/见义勇为.mp3",
+      "male": "male/见义勇为.mp3"
+    },
+    "触类旁通": {
+      "female": "female/触类旁通.mp3",
+      "male": "male/触类旁通.mp3"
+    },
+    "迫不及待": {
+      "female": "female/迫不及待.mp3",
+      "male": "male/迫不及待.mp3"
+    },
+    "锲而不舍": {
+      "female": "female/锲而不舍.mp3",
+      "male": "male/锲而不舍.mp3"
+    },
+    "革故鼎新": {
+      "female": "female/革故鼎新.mp3",
+      "male": "male/革故鼎新.mp3"
+    },
+    "马到成功": {
+      "female": "female/马到成功.mp3",
+      "male": "male/马到成功.mp3"
+    },
+    "鸡飞狗跳": {
+      "female": "female/鸡飞狗跳.mp3",
+      "male": "male/鸡飞狗跳.mp3"
+    },
+    "鹤立鸡群": {
+      "female": "female/鹤立鸡群.mp3",
+      "male": "male/鹤立鸡群.mp3"
+    },
+    "龙腾虎跃": {
+      "female": "female/龙腾虎跃.mp3",
+      "male": "male/龙腾虎跃.mp3"
+    }
+  }
+}

@@ -16,7 +16,8 @@
       "blockedLeft": [
         "sand",
         "tool"
-      ]
+      ],
+      "zh": "邮箱"
     },
     {
       "text": "playpen",
@@ -29,7 +30,8 @@
         "mate",
         "room"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "游戏围栏"
     },
     {
       "text": "rainbow",
@@ -45,7 +47,8 @@
         "storm",
         "water"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "彩虹"
     },
     {
       "text": "sandbox",
@@ -60,7 +63,8 @@
       "blockedLeft": [
         "mail",
         "tool"
-      ]
+      ],
+      "zh": "沙箱"
     },
     {
       "text": "snowman",
@@ -78,7 +82,8 @@
       ],
       "blockedLeft": [
         "fire"
-      ]
+      ],
+      "zh": "雪人"
     },
     {
       "text": "toolbox",
@@ -90,7 +95,8 @@
       "blockedLeft": [
         "mail",
         "sand"
-      ]
+      ],
+      "zh": "工具箱"
     },
     {
       "text": "weekend",
@@ -99,7 +105,8 @@
       "emoji": "📅",
       "difficulty": 1,
       "blockedRight": [],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "周末"
     },
     {
       "text": "icecream",
@@ -108,7 +115,8 @@
       "emoji": "🍦",
       "difficulty": 1,
       "blockedRight": [],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "冰淇淋"
     },
     {
       "text": "keyboard",
@@ -122,7 +130,8 @@
       "blockedLeft": [
         "black",
         "snow"
-      ]
+      ],
+      "zh": "键盘"
     },
     {
       "text": "seahorse",
@@ -137,7 +146,8 @@
         "side",
         "weed"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "海马"
     },
     {
       "text": "seashell",
@@ -152,7 +162,8 @@
         "side",
         "weed"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "贝壳"
     },
     {
       "text": "sunlight",
@@ -176,7 +187,8 @@
         "moon",
         "night",
         "star"
-      ]
+      ],
+      "zh": "阳光"
     },
     {
       "text": "sunshine",
@@ -195,7 +207,8 @@
         "screen",
         "set"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "阳光"
     },
     {
       "text": "backpack",
@@ -204,7 +217,8 @@
       "emoji": "🎒",
       "difficulty": 1,
       "blockedRight": [],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "书包"
     }
   ]
 }

@@ -1,0 +1,4184 @@
+{
+  "schema": "v2",
+  "base": "assets/audio/zh-words/",
+  "words": {
+    "一下": {
+      "female": "female/一下.mp3",
+      "male": "male/一下.mp3"
+    },
+    "一半": {
+      "female": "female/一半.mp3",
+      "male": "male/一半.mp3"
+    },
+    "一旦": {
+      "female": "female/一旦.mp3",
+      "male": "male/一旦.mp3"
+    },
+    "一生": {
+      "female": "female/一生.mp3",
+      "male": "male/一生.mp3"
+    },
+    "一直": {
+      "female": "female/一直.mp3",
+      "male": "male/一直.mp3"
+    },
+    "一致": {
+      "female": "female/一致.mp3",
+      "male": "male/一致.mp3"
+    },
+    "一般": {
+      "female": "female/一般.mp3",
+      "male": "male/一般.mp3"
+    },
+    "一边": {
+      "female": "female/一边.mp3",
+      "male": "male/一边.mp3"
+    },
+    "一面": {
+      "female": "female/一面.mp3",
+      "male": "male/一面.mp3"
+    },
+    "上午": {
+      "female": "female/上午.mp3",
+      "male": "male/上午.mp3"
+    },
+    "上来": {
+      "female": "female/上来.mp3",
+      "male": "male/上来.mp3"
+    },
+    "上海": {
+      "female": "female/上海.mp3",
+      "male": "male/上海.mp3"
+    },
+    "上述": {
+      "female": "female/上述.mp3",
+      "male": "male/上述.mp3"
+    },
+    "上面": {
+      "female": "female/上面.mp3",
+      "male": "male/上面.mp3"
+    },
+    "下去": {
+      "female": "female/下去.mp3",
+      "male": "male/下去.mp3"
+    },
+    "下来": {
+      "female": "female/下来.mp3",
+      "male": "male/下来.mp3"
+    },
+    "不久": {
+      "female": "female/不久.mp3",
+      "male": "male/不久.mp3"
+    },
+    "不仅": {
+      "female": "female/不仅.mp3",
+      "male": "male/不仅.mp3"
+    },
+    "不但": {
+      "female": "female/不但.mp3",
+      "male": "male/不但.mp3"
+    },
+    "不再": {
+      "female": "female/不再.mp3",
+      "male": "male/不再.mp3"
+    },
+    "不可": {
+      "female": "female/不可.mp3",
+      "male": "male/不可.mp3"
+    },
+    "不得": {
+      "female": "female/不得.mp3",
+      "male": "male/不得.mp3"
+    },
+    "不断": {
+      "female": "female/不断.mp3",
+      "male": "male/不断.mp3"
+    },
+    "不知": {
+      "female": "female/不知.mp3",
+      "male": "male/不知.mp3"
+    },
+    "不管": {
+      "female": "female/不管.mp3",
+      "male": "male/不管.mp3"
+    },
+    "不足": {
+      "female": "female/不足.mp3",
+      "male": "male/不足.mp3"
+    },
+    "不过": {
+      "female": "female/不过.mp3",
+      "male": "male/不过.mp3"
+    },
+    "不错": {
+      "female": "female/不错.mp3",
+      "male": "male/不错.mp3"
+    },
+    "专业": {
+      "female": "female/专业.mp3",
+      "male": "male/专业.mp3"
+    },
+    "专家": {
+      "female": "female/专家.mp3",
+      "male": "male/专家.mp3"
+    },
+    "专门": {
+      "female": "female/专门.mp3",
+      "male": "male/专门.mp3"
+    },
+    "世界": {
+      "female": "female/世界.mp3",
+      "male": "male/世界.mp3"
+    },
+    "世纪": {
+      "female": "female/世纪.mp3",
+      "male": "male/世纪.mp3"
+    },
+    "业务": {
+      "female": "female/业务.mp3",
+      "male": "male/业务.mp3"
+    },
+    "东北": {
+      "female": "female/东北.mp3",
+      "male": "male/东北.mp3"
+    },
+    "东西": {
+      "female": "female/东西.mp3",
+      "male": "male/东西.mp3"
+    },
+    "严格": {
+      "female": "female/严格.mp3",
+      "male": "male/严格.mp3"
+    },
+    "严肃": {
+      "female": "female/严肃.mp3",
+      "male": "male/严肃.mp3"
+    },
+    "严重": {
+      "female": "female/严重.mp3",
+      "male": "male/严重.mp3"
+    },
+    "个人": {
+      "female": "female/个人.mp3",
+      "male": "male/个人.mp3"
+    },
+    "中央": {
+      "female": "female/中央.mp3",
+      "male": "male/中央.mp3"
+    },
+    "中学": {
+      "female": "female/中学.mp3",
+      "male": "male/中学.mp3"
+    },
+    "中心": {
+      "female": "female/中心.mp3",
+      "male": "male/中心.mp3"
+    },
+    "中间": {
+      "female": "female/中间.mp3",
+      "male": "male/中间.mp3"
+    },
+    "丰富": {
+      "female": "female/丰富.mp3",
+      "male": "male/丰富.mp3"
+    },
+    "为主": {
+      "female": "female/为主.mp3",
+      "male": "male/为主.mp3"
+    },
+    "主任": {
+      "female": "female/主任.mp3",
+      "male": "male/主任.mp3"
+    },
+    "主体": {
+      "female": "female/主体.mp3",
+      "male": "male/主体.mp3"
+    },
+    "主张": {
+      "female": "female/主张.mp3",
+      "male": "male/主张.mp3"
+    },
+    "主持": {
+      "female": "female/主持.mp3",
+      "male": "male/主持.mp3"
+    },
+    "主要": {
+      "female": "female/主要.mp3",
+      "male": "male/主要.mp3"
+    },
+    "主题": {
+      "female": "female/主题.mp3",
+      "male": "male/主题.mp3"
+    },
+    "举办": {
+      "female": "female/举办.mp3",
+      "male": "male/举办.mp3"
+    },
+    "举行": {
+      "female": "female/举行.mp3",
+      "male": "male/举行.mp3"
+    },
+    "义务": {
+      "female": "female/义务.mp3",
+      "male": "male/义务.mp3"
+    },
+    "之一": {
+      "female": "female/之一.mp3",
+      "male": "male/之一.mp3"
+    },
+    "之中": {
+      "female": "female/之中.mp3",
+      "male": "male/之中.mp3"
+    },
+    "之前": {
+      "female": "female/之前.mp3",
+      "male": "male/之前.mp3"
+    },
+    "之后": {
+      "female": "female/之后.mp3",
+      "male": "male/之后.mp3"
+    },
+    "之外": {
+      "female": "female/之外.mp3",
+      "male": "male/之外.mp3"
+    },
+    "乖乖": {
+      "female": "female/乖乖.mp3",
+      "male": "male/乖乖.mp3"
+    },
+    "也许": {
+      "female": "female/也许.mp3",
+      "male": "male/也许.mp3"
+    },
+    "习惯": {
+      "female": "female/习惯.mp3",
+      "male": "male/习惯.mp3"
+    },
+    "书架": {
+      "female": "female/书架.mp3",
+      "male": "male/书架.mp3"
+    },
+    "书法": {
+      "female": "female/书法.mp3",
+      "male": "male/书法.mp3"
+    },
+    "书记": {
+      "female": "female/书记.mp3",
+      "male": "male/书记.mp3"
+    },
+    "了解": {
+      "female": "female/了解.mp3",
+      "male": "male/了解.mp3"
+    },
+    "争取": {
+      "female": "female/争取.mp3",
+      "male": "male/争取.mp3"
+    },
+    "事业": {
+      "female": "female/事业.mp3",
+      "male": "male/事业.mp3"
+    },
+    "事件": {
+      "female": "female/事件.mp3",
+      "male": "male/事件.mp3"
+    },
+    "事实": {
+      "female": "female/事实.mp3",
+      "male": "male/事实.mp3"
+    },
+    "事情": {
+      "female": "female/事情.mp3",
+      "male": "male/事情.mp3"
+    },
+    "事故": {
+      "female": "female/事故.mp3",
+      "male": "male/事故.mp3"
+    },
+    "于是": {
+      "female": "female/于是.mp3",
+      "male": "male/于是.mp3"
+    },
+    "互相": {
+      "female": "female/互相.mp3",
+      "male": "male/互相.mp3"
+    },
+    "亚洲": {
+      "female": "female/亚洲.mp3",
+      "male": "male/亚洲.mp3"
+    },
+    "交换": {
+      "female": "female/交换.mp3",
+      "male": "male/交换.mp3"
+    },
+    "交流": {
+      "female": "female/交流.mp3",
+      "male": "male/交流.mp3"
+    },
+    "交通": {
+      "female": "female/交通.mp3",
+      "male": "male/交通.mp3"
+    },
+    "产业": {
+      "female": "female/产业.mp3",
+      "male": "male/产业.mp3"
+    },
+    "产品": {
+      "female": "female/产品.mp3",
+      "male": "male/产品.mp3"
+    },
+    "产生": {
+      "female": "female/产生.mp3",
+      "male": "male/产生.mp3"
+    },
+    "享受": {
+      "female": "female/享受.mp3",
+      "male": "male/享受.mp3"
+    },
+    "亲切": {
+      "female": "female/亲切.mp3",
+      "male": "male/亲切.mp3"
+    },
+    "亲自": {
+      "female": "female/亲自.mp3",
+      "male": "male/亲自.mp3"
+    },
+    "人口": {
+      "female": "female/人口.mp3",
+      "male": "male/人口.mp3"
+    },
+    "人员": {
+      "female": "female/人员.mp3",
+      "male": "male/人员.mp3"
+    },
+    "人士": {
+      "female": "female/人士.mp3",
+      "male": "male/人士.mp3"
+    },
+    "人家": {
+      "female": "female/人家.mp3",
+      "male": "male/人家.mp3"
+    },
+    "人才": {
+      "female": "female/人才.mp3",
+      "male": "male/人才.mp3"
+    },
+    "人物": {
+      "female": "female/人物.mp3",
+      "male": "male/人物.mp3"
+    },
+    "人生": {
+      "female": "female/人生.mp3",
+      "male": "male/人生.mp3"
+    },
+    "人类": {
+      "female": "female/人类.mp3",
+      "male": "male/人类.mp3"
+    },
+    "今后": {
+      "female": "female/今后.mp3",
+      "male": "male/今后.mp3"
+    },
+    "今日": {
+      "female": "female/今日.mp3",
+      "male": "male/今日.mp3"
+    },
+    "仍然": {
+      "female": "female/仍然.mp3",
+      "male": "male/仍然.mp3"
+    },
+    "从事": {
+      "female": "female/从事.mp3",
+      "male": "male/从事.mp3"
+    },
+    "从来": {
+      "female": "female/从来.mp3",
+      "male": "male/从来.mp3"
+    },
+    "从此": {
+      "female": "female/从此.mp3",
+      "male": "male/从此.mp3"
+    },
+    "从而": {
+      "female": "female/从而.mp3",
+      "male": "male/从而.mp3"
+    },
+    "代表": {
+      "female": "female/代表.mp3",
+      "male": "male/代表.mp3"
+    },
+    "以上": {
+      "female": "female/以上.mp3",
+      "male": "male/以上.mp3"
+    },
+    "以下": {
+      "female": "female/以下.mp3",
+      "male": "male/以下.mp3"
+    },
+    "以为": {
+      "female": "female/以为.mp3",
+      "male": "male/以为.mp3"
+    },
+    "以前": {
+      "female": "female/以前.mp3",
+      "male": "male/以前.mp3"
+    },
+    "以后": {
+      "female": "female/以后.mp3",
+      "male": "male/以后.mp3"
+    },
+    "以来": {
+      "female": "female/以来.mp3",
+      "male": "male/以来.mp3"
+    },
+    "仪式": {
+      "female": "female/仪式.mp3",
+      "male": "male/仪式.mp3"
+    },
+    "价值": {
+      "female": "female/价值.mp3",
+      "male": "male/价值.mp3"
+    },
+    "价格": {
+      "female": "female/价格.mp3",
+      "male": "male/价格.mp3"
+    },
+    "任何": {
+      "female": "female/任何.mp3",
+      "male": "male/任何.mp3"
+    },
+    "任务": {
+      "female": "female/任务.mp3",
+      "male": "male/任务.mp3"
+    },
+    "仿佛": {
+      "female": "female/仿佛.mp3",
+      "male": "male/仿佛.mp3"
+    },
+    "企业": {
+      "female": "female/企业.mp3",
+      "male": "male/企业.mp3"
+    },
+    "休息": {
+      "female": "female/休息.mp3",
+      "male": "male/休息.mp3"
+    },
+    "优秀": {
+      "female": "female/优秀.mp3",
+      "male": "male/优秀.mp3"
+    },
+    "会见": {
+      "female": "female/会见.mp3",
+      "male": "male/会见.mp3"
+    },
+    "会议": {
+      "female": "female/会议.mp3",
+      "male": "male/会议.mp3"
+    },
+    "伟大": {
+      "female": "female/伟大.mp3",
+      "male": "male/伟大.mp3"
+    },
+    "传播": {
+      "female": "female/传播.mp3",
+      "male": "male/传播.mp3"
+    },
+    "传统": {
+      "female": "female/传统.mp3",
+      "male": "male/传统.mp3"
+    },
+    "伯伯": {
+      "female": "female/伯伯.mp3",
+      "male": "male/伯伯.mp3"
+    },
+    "似乎": {
+      "female": "female/似乎.mp3",
+      "male": "male/似乎.mp3"
+    },
+    "似的": {
+      "female": "female/似的.mp3",
+      "male": "male/似的.mp3"
+    },
+    "位置": {
+      "female": "female/位置.mp3",
+      "male": "male/位置.mp3"
+    },
+    "体制": {
+      "female": "female/体制.mp3",
+      "male": "male/体制.mp3"
+    },
+    "体现": {
+      "female": "female/体现.mp3",
+      "male": "male/体现.mp3"
+    },
+    "体系": {
+      "female": "female/体系.mp3",
+      "male": "male/体系.mp3"
+    },
+    "体育": {
+      "female": "female/体育.mp3",
+      "male": "male/体育.mp3"
+    },
+    "体育场": {
+      "female": "female/体育场.mp3",
+      "male": "male/体育场.mp3"
+    },
+    "作业": {
+      "female": "female/作业.mp3",
+      "male": "male/作业.mp3"
+    },
+    "作为": {
+      "female": "female/作为.mp3",
+      "male": "male/作为.mp3"
+    },
+    "作品": {
+      "female": "female/作品.mp3",
+      "male": "male/作品.mp3"
+    },
+    "作战": {
+      "female": "female/作战.mp3",
+      "male": "male/作战.mp3"
+    },
+    "作者": {
+      "female": "female/作者.mp3",
+      "male": "male/作者.mp3"
+    },
+    "作风": {
+      "female": "female/作风.mp3",
+      "male": "male/作风.mp3"
+    },
+    "你们": {
+      "female": "female/你们.mp3",
+      "male": "male/你们.mp3"
+    },
+    "使得": {
+      "female": "female/使得.mp3",
+      "male": "male/使得.mp3"
+    },
+    "使用": {
+      "female": "female/使用.mp3",
+      "male": "male/使用.mp3"
+    },
+    "例如": {
+      "female": "female/例如.mp3",
+      "male": "male/例如.mp3"
+    },
+    "依据": {
+      "female": "female/依据.mp3",
+      "male": "male/依据.mp3"
+    },
+    "依法": {
+      "female": "female/依法.mp3",
+      "male": "male/依法.mp3"
+    },
+    "依然": {
+      "female": "female/依然.mp3",
+      "male": "male/依然.mp3"
+    },
+    "依靠": {
+      "female": "female/依靠.mp3",
+      "male": "male/依靠.mp3"
+    },
+    "促进": {
+      "female": "female/促进.mp3",
+      "male": "male/促进.mp3"
+    },
+    "保持": {
+      "female": "female/保持.mp3",
+      "male": "male/保持.mp3"
+    },
+    "保证": {
+      "female": "female/保证.mp3",
+      "male": "male/保证.mp3"
+    },
+    "保险": {
+      "female": "female/保险.mp3",
+      "male": "male/保险.mp3"
+    },
+    "保障": {
+      "female": "female/保障.mp3",
+      "male": "male/保障.mp3"
+    },
+    "信心": {
+      "female": "female/信心.mp3",
+      "male": "male/信心.mp3"
+    },
+    "信息": {
+      "female": "female/信息.mp3",
+      "male": "male/信息.mp3"
+    },
+    "修改": {
+      "female": "female/修改.mp3",
+      "male": "male/修改.mp3"
+    },
+    "值得": {
+      "female": "female/值得.mp3",
+      "male": "male/值得.mp3"
+    },
+    "停止": {
+      "female": "female/停止.mp3",
+      "male": "male/停止.mp3"
+    },
+    "健康": {
+      "female": "female/健康.mp3",
+      "male": "male/健康.mp3"
+    },
+    "儿子": {
+      "female": "female/儿子.mp3",
+      "male": "male/儿子.mp3"
+    },
+    "允许": {
+      "female": "female/允许.mp3",
+      "male": "male/允许.mp3"
+    },
+    "充分": {
+      "female": "female/充分.mp3",
+      "male": "male/充分.mp3"
+    },
+    "充满": {
+      "female": "female/充满.mp3",
+      "male": "male/充满.mp3"
+    },
+    "先后": {
+      "female": "female/先后.mp3",
+      "male": "male/先后.mp3"
+    },
+    "先生": {
+      "female": "female/先生.mp3",
+      "male": "male/先生.mp3"
+    },
+    "先进": {
+      "female": "female/先进.mp3",
+      "male": "male/先进.mp3"
+    },
+    "全体": {
+      "female": "female/全体.mp3",
+      "male": "male/全体.mp3"
+    },
+    "全国": {
+      "female": "female/全国.mp3",
+      "male": "male/全国.mp3"
+    },
+    "全球": {
+      "female": "female/全球.mp3",
+      "male": "male/全球.mp3"
+    },
+    "全部": {
+      "female": "female/全部.mp3",
+      "male": "male/全部.mp3"
+    },
+    "全面": {
+      "female": "female/全面.mp3",
+      "male": "male/全面.mp3"
+    },
+    "公共": {
+      "female": "female/公共.mp3",
+      "male": "male/公共.mp3"
+    },
+    "公开": {
+      "female": "female/公开.mp3",
+      "male": "male/公开.mp3"
+    },
+    "公民": {
+      "female": "female/公民.mp3",
+      "male": "male/公民.mp3"
+    },
+    "公路": {
+      "female": "female/公路.mp3",
+      "male": "male/公路.mp3"
+    },
+    "公里": {
+      "female": "female/公里.mp3",
+      "male": "male/公里.mp3"
+    },
+    "共同": {
+      "female": "female/共同.mp3",
+      "male": "male/共同.mp3"
+    },
+    "关于": {
+      "female": "female/关于.mp3",
+      "male": "male/关于.mp3"
+    },
+    "关心": {
+      "female": "female/关心.mp3",
+      "male": "male/关心.mp3"
+    },
+    "关注": {
+      "female": "female/关注.mp3",
+      "male": "male/关注.mp3"
+    },
+    "关键": {
+      "female": "female/关键.mp3",
+      "male": "male/关键.mp3"
+    },
+    "兴奋": {
+      "female": "female/兴奋.mp3",
+      "male": "male/兴奋.mp3"
+    },
+    "兴趣": {
+      "female": "female/兴趣.mp3",
+      "male": "male/兴趣.mp3"
+    },
+    "其他": {
+      "female": "female/其他.mp3",
+      "male": "male/其他.mp3"
+    },
+    "其实": {
+      "female": "female/其实.mp3",
+      "male": "male/其实.mp3"
+    },
+    "具体": {
+      "female": "female/具体.mp3",
+      "male": "male/具体.mp3"
+    },
+    "具有": {
+      "female": "female/具有.mp3",
+      "male": "male/具有.mp3"
+    },
+    "典型": {
+      "female": "female/典型.mp3",
+      "male": "male/典型.mp3"
+    },
+    "内容": {
+      "female": "female/内容.mp3",
+      "male": "male/内容.mp3"
+    },
+    "内部": {
+      "female": "female/内部.mp3",
+      "male": "male/内部.mp3"
+    },
+    "再次": {
+      "female": "female/再次.mp3",
+      "male": "male/再次.mp3"
+    },
+    "军事": {
+      "female": "female/军事.mp3",
+      "male": "male/军事.mp3"
+    },
+    "军队": {
+      "female": "female/军队.mp3",
+      "male": "male/军队.mp3"
+    },
+    "农业": {
+      "female": "female/农业.mp3",
+      "male": "male/农业.mp3"
+    },
+    "农村": {
+      "female": "female/农村.mp3",
+      "male": "male/农村.mp3"
+    },
+    "冲突": {
+      "female": "female/冲突.mp3",
+      "male": "male/冲突.mp3"
+    },
+    "决心": {
+      "female": "female/决心.mp3",
+      "male": "male/决心.mp3"
+    },
+    "决策": {
+      "female": "female/决策.mp3",
+      "male": "male/决策.mp3"
+    },
+    "几乎": {
+      "female": "female/几乎.mp3",
+      "male": "male/几乎.mp3"
+    },
+    "出去": {
+      "female": "female/出去.mp3",
+      "male": "male/出去.mp3"
+    },
+    "出发": {
+      "female": "female/出发.mp3",
+      "male": "male/出发.mp3"
+    },
+    "出口": {
+      "female": "female/出口.mp3",
+      "male": "male/出口.mp3"
+    },
+    "出席": {
+      "female": "female/出席.mp3",
+      "male": "male/出席.mp3"
+    },
+    "出版": {
+      "female": "female/出版.mp3",
+      "male": "male/出版.mp3"
+    },
+    "分别": {
+      "female": "female/分别.mp3",
+      "male": "male/分别.mp3"
+    },
+    "分子": {
+      "female": "female/分子.mp3",
+      "male": "male/分子.mp3"
+    },
+    "分析": {
+      "female": "female/分析.mp3",
+      "male": "male/分析.mp3"
+    },
+    "分类": {
+      "female": "female/分类.mp3",
+      "male": "male/分类.mp3"
+    },
+    "分配": {
+      "female": "female/分配.mp3",
+      "male": "male/分配.mp3"
+    },
+    "分钟": {
+      "female": "female/分钟.mp3",
+      "male": "male/分钟.mp3"
+    },
+    "切实": {
+      "female": "female/切实.mp3",
+      "male": "male/切实.mp3"
+    },
+    "刚刚": {
+      "female": "female/刚刚.mp3",
+      "male": "male/刚刚.mp3"
+    },
+    "创作": {
+      "female": "female/创作.mp3",
+      "male": "male/创作.mp3"
+    },
+    "创新": {
+      "female": "female/创新.mp3",
+      "male": "male/创新.mp3"
+    },
+    "利用": {
+      "female": "female/利用.mp3",
+      "male": "male/利用.mp3"
+    },
+    "利益": {
+      "female": "female/利益.mp3",
+      "male": "male/利益.mp3"
+    },
+    "别的": {
+      "female": "female/别的.mp3",
+      "male": "male/别的.mp3"
+    },
+    "刮风": {
+      "female": "female/刮风.mp3",
+      "male": "male/刮风.mp3"
+    },
+    "到底": {
+      "female": "female/到底.mp3",
+      "male": "male/到底.mp3"
+    },
+    "制定": {
+      "female": "female/制定.mp3",
+      "male": "male/制定.mp3"
+    },
+    "制度": {
+      "female": "female/制度.mp3",
+      "male": "male/制度.mp3"
+    },
+    "制造": {
+      "female": "female/制造.mp3",
+      "male": "male/制造.mp3"
+    },
+    "前来": {
+      "female": "female/前来.mp3",
+      "male": "male/前来.mp3"
+    },
+    "前面": {
+      "female": "female/前面.mp3",
+      "male": "male/前面.mp3"
+    },
+    "力量": {
+      "female": "female/力量.mp3",
+      "male": "male/力量.mp3"
+    },
+    "办事": {
+      "female": "female/办事.mp3",
+      "male": "male/办事.mp3"
+    },
+    "办理": {
+      "female": "female/办理.mp3",
+      "male": "male/办理.mp3"
+    },
+    "功能": {
+      "female": "female/功能.mp3",
+      "male": "male/功能.mp3"
+    },
+    "加上": {
+      "female": "female/加上.mp3",
+      "male": "male/加上.mp3"
+    },
+    "加以": {
+      "female": "female/加以.mp3",
+      "male": "male/加以.mp3"
+    },
+    "加入": {
+      "female": "female/加入.mp3",
+      "male": "male/加入.mp3"
+    },
+    "加大": {
+      "female": "female/加大.mp3",
+      "male": "male/加大.mp3"
+    },
+    "加工": {
+      "female": "female/加工.mp3",
+      "male": "male/加工.mp3"
+    },
+    "加强": {
+      "female": "female/加强.mp3",
+      "male": "male/加强.mp3"
+    },
+    "加快": {
+      "female": "female/加快.mp3",
+      "male": "male/加快.mp3"
+    },
+    "动作": {
+      "female": "female/动作.mp3",
+      "male": "male/动作.mp3"
+    },
+    "动物": {
+      "female": "female/动物.mp3",
+      "male": "male/动物.mp3"
+    },
+    "劳动": {
+      "female": "female/劳动.mp3",
+      "male": "male/劳动.mp3"
+    },
+    "势力": {
+      "female": "female/势力.mp3",
+      "male": "male/势力.mp3"
+    },
+    "包括": {
+      "female": "female/包括.mp3",
+      "male": "male/包括.mp3"
+    },
+    "北方": {
+      "female": "female/北方.mp3",
+      "male": "male/北方.mp3"
+    },
+    "区域": {
+      "female": "female/区域.mp3",
+      "male": "male/区域.mp3"
+    },
+    "医疗": {
+      "female": "female/医疗.mp3",
+      "male": "male/医疗.mp3"
+    },
+    "协议": {
+      "female": "female/协议.mp3",
+      "male": "male/协议.mp3"
+    },
+    "协调": {
+      "female": "female/协调.mp3",
+      "male": "male/协调.mp3"
+    },
+    "单位": {
+      "female": "female/单位.mp3",
+      "male": "male/单位.mp3"
+    },
+    "南京": {
+      "female": "female/南京.mp3",
+      "male": "male/南京.mp3"
+    },
+    "博士": {
+      "female": "female/博士.mp3",
+      "male": "male/博士.mp3"
+    },
+    "卫生": {
+      "female": "female/卫生.mp3",
+      "male": "male/卫生.mp3"
+    },
+    "印度": {
+      "female": "female/印度.mp3",
+      "male": "male/印度.mp3"
+    },
+    "印象": {
+      "female": "female/印象.mp3",
+      "male": "male/印象.mp3"
+    },
+    "即使": {
+      "female": "female/即使.mp3",
+      "male": "male/即使.mp3"
+    },
+    "即将": {
+      "female": "female/即将.mp3",
+      "male": "male/即将.mp3"
+    },
+    "压力": {
+      "female": "female/压力.mp3",
+      "male": "male/压力.mp3"
+    },
+    "原则": {
+      "female": "female/原则.mp3",
+      "male": "male/原则.mp3"
+    },
+    "原来": {
+      "female": "female/原来.mp3",
+      "male": "male/原来.mp3"
+    },
+    "参与": {
+      "female": "female/参与.mp3",
+      "male": "male/参与.mp3"
+    },
+    "参加": {
+      "female": "female/参加.mp3",
+      "male": "male/参加.mp3"
+    },
+    "及时": {
+      "female": "female/及时.mp3",
+      "male": "male/及时.mp3"
+    },
+    "友谊": {
+      "female": "female/友谊.mp3",
+      "male": "male/友谊.mp3"
+    },
+    "双方": {
+      "female": "female/双方.mp3",
+      "male": "male/双方.mp3"
+    },
+    "反应": {
+      "female": "female/反应.mp3",
+      "male": "male/反应.mp3"
+    },
+    "反映": {
+      "female": "female/反映.mp3",
+      "male": "male/反映.mp3"
+    },
+    "发出": {
+      "female": "female/发出.mp3",
+      "male": "male/发出.mp3"
+    },
+    "发挥": {
+      "female": "female/发挥.mp3",
+      "male": "male/发挥.mp3"
+    },
+    "发表": {
+      "female": "female/发表.mp3",
+      "male": "male/发表.mp3"
+    },
+    "叔叔": {
+      "female": "female/叔叔.mp3",
+      "male": "male/叔叔.mp3"
+    },
+    "取得": {
+      "female": "female/取得.mp3",
+      "male": "male/取得.mp3"
+    },
+    "受到": {
+      "female": "female/受到.mp3",
+      "male": "male/受到.mp3"
+    },
+    "受欢迎": {
+      "female": "female/受欢迎.mp3",
+      "male": "male/受欢迎.mp3"
+    },
+    "变成": {
+      "female": "female/变成.mp3",
+      "male": "male/变成.mp3"
+    },
+    "句子": {
+      "female": "female/句子.mp3",
+      "male": "male/句子.mp3"
+    },
+    "另外": {
+      "female": "female/另外.mp3",
+      "male": "male/另外.mp3"
+    },
+    "只好": {
+      "female": "female/只好.mp3",
+      "male": "male/只好.mp3"
+    },
+    "只是": {
+      "female": "female/只是.mp3",
+      "male": "male/只是.mp3"
+    },
+    "只要": {
+      "female": "female/只要.mp3",
+      "male": "male/只要.mp3"
+    },
+    "召开": {
+      "female": "female/召开.mp3",
+      "male": "male/召开.mp3"
+    },
+    "可可": {
+      "female": "female/可可.mp3",
+      "male": "male/可可.mp3"
+    },
+    "可是": {
+      "female": "female/可是.mp3",
+      "male": "male/可是.mp3"
+    },
+    "台湾": {
+      "female": "female/台湾.mp3",
+      "male": "male/台湾.mp3"
+    },
+    "台风": {
+      "female": "female/台风.mp3",
+      "male": "male/台风.mp3"
+    },
+    "吃饭": {
+      "female": "female/吃饭.mp3",
+      "male": "male/吃饭.mp3"
+    },
+    "各个": {
+      "female": "female/各个.mp3",
+      "male": "male/各个.mp3"
+    },
+    "各国": {
+      "female": "female/各国.mp3",
+      "male": "male/各国.mp3"
+    },
+    "各地": {
+      "female": "female/各地.mp3",
+      "male": "male/各地.mp3"
+    },
+    "各种": {
+      "female": "female/各种.mp3",
+      "male": "male/各种.mp3"
+    },
+    "各自": {
+      "female": "female/各自.mp3",
+      "male": "male/各自.mp3"
+    },
+    "合作": {
+      "female": "female/合作.mp3",
+      "male": "male/合作.mp3"
+    },
+    "合同": {
+      "female": "female/合同.mp3",
+      "male": "male/合同.mp3"
+    },
+    "合理": {
+      "female": "female/合理.mp3",
+      "male": "male/合理.mp3"
+    },
+    "同事": {
+      "female": "female/同事.mp3",
+      "male": "male/同事.mp3"
+    },
+    "同样": {
+      "female": "female/同样.mp3",
+      "male": "male/同样.mp3"
+    },
+    "名字": {
+      "female": "female/名字.mp3",
+      "male": "male/名字.mp3"
+    },
+    "后来": {
+      "female": "female/后来.mp3",
+      "male": "male/后来.mp3"
+    },
+    "后面": {
+      "female": "female/后面.mp3",
+      "male": "male/后面.mp3"
+    },
+    "否则": {
+      "female": "female/否则.mp3",
+      "male": "male/否则.mp3"
+    },
+    "听说": {
+      "female": "female/听说.mp3",
+      "male": "male/听说.mp3"
+    },
+    "吸引": {
+      "female": "female/吸引.mp3",
+      "male": "male/吸引.mp3"
+    },
+    "周围": {
+      "female": "female/周围.mp3",
+      "male": "male/周围.mp3"
+    },
+    "命令": {
+      "female": "female/命令.mp3",
+      "male": "male/命令.mp3"
+    },
+    "命运": {
+      "female": "female/命运.mp3",
+      "male": "male/命运.mp3"
+    },
+    "和平": {
+      "female": "female/和平.mp3",
+      "male": "male/和平.mp3"
+    },
+    "咱们": {
+      "female": "female/咱们.mp3",
+      "male": "male/咱们.mp3"
+    },
+    "品种": {
+      "female": "female/品种.mp3",
+      "male": "male/品种.mp3"
+    },
+    "哥哥": {
+      "female": "female/哥哥.mp3",
+      "male": "male/哥哥.mp3"
+    },
+    "哪里": {
+      "female": "female/哪里.mp3",
+      "male": "male/哪里.mp3"
+    },
+    "商业": {
+      "female": "female/商业.mp3",
+      "male": "male/商业.mp3"
+    },
+    "商品": {
+      "female": "female/商品.mp3",
+      "male": "male/商品.mp3"
+    },
+    "四川": {
+      "female": "female/四川.mp3",
+      "male": "male/四川.mp3"
+    },
+    "回去": {
+      "female": "female/回去.mp3",
+      "male": "male/回去.mp3"
+    },
+    "回收": {
+      "female": "female/回收.mp3",
+      "male": "male/回收.mp3"
+    },
+    "回来": {
+      "female": "female/回来.mp3",
+      "male": "male/回来.mp3"
+    },
+    "回答": {
+      "female": "female/回答.mp3",
+      "male": "male/回答.mp3"
+    },
+    "因素": {
+      "female": "female/因素.mp3",
+      "male": "male/因素.mp3"
+    },
+    "因而": {
+      "female": "female/因而.mp3",
+      "male": "male/因而.mp3"
+    },
+    "团结": {
+      "female": "female/团结.mp3",
+      "male": "male/团结.mp3"
+    },
+    "国内": {
+      "female": "female/国内.mp3",
+      "male": "male/国内.mp3"
+    },
+    "国外": {
+      "female": "female/国外.mp3",
+      "male": "male/国外.mp3"
+    },
+    "国有": {
+      "female": "female/国有.mp3",
+      "male": "male/国有.mp3"
+    },
+    "国民经济": {
+      "female": "female/国民经济.mp3",
+      "male": "male/国民经济.mp3"
+    },
+    "国际": {
+      "female": "female/国际.mp3",
+      "male": "male/国际.mp3"
+    },
+    "土地": {
+      "female": "female/土地.mp3",
+      "male": "male/土地.mp3"
+    },
+    "在于": {
+      "female": "female/在于.mp3",
+      "male": "male/在于.mp3"
+    },
+    "地上": {
+      "female": "female/地上.mp3",
+      "male": "male/地上.mp3"
+    },
+    "地下": {
+      "female": "female/地下.mp3",
+      "male": "male/地下.mp3"
+    },
+    "地位": {
+      "female": "female/地位.mp3",
+      "male": "male/地位.mp3"
+    },
+    "地区": {
+      "female": "female/地区.mp3",
+      "male": "male/地区.mp3"
+    },
+    "地方": {
+      "female": "female/地方.mp3",
+      "male": "male/地方.mp3"
+    },
+    "地球": {
+      "female": "female/地球.mp3",
+      "male": "male/地球.mp3"
+    },
+    "地震": {
+      "female": "female/地震.mp3",
+      "male": "male/地震.mp3"
+    },
+    "坚决": {
+      "female": "female/坚决.mp3",
+      "male": "male/坚决.mp3"
+    },
+    "坚持": {
+      "female": "female/坚持.mp3",
+      "male": "male/坚持.mp3"
+    },
+    "垃圾": {
+      "female": "female/垃圾.mp3",
+      "male": "male/垃圾.mp3"
+    },
+    "培训": {
+      "female": "female/培训.mp3",
+      "male": "male/培训.mp3"
+    },
+    "基地": {
+      "female": "female/基地.mp3",
+      "male": "male/基地.mp3"
+    },
+    "基层": {
+      "female": "female/基层.mp3",
+      "male": "male/基层.mp3"
+    },
+    "基本": {
+      "female": "female/基本.mp3",
+      "male": "male/基本.mp3"
+    },
+    "基础": {
+      "female": "female/基础.mp3",
+      "male": "male/基础.mp3"
+    },
+    "塑料": {
+      "female": "female/塑料.mp3",
+      "male": "male/塑料.mp3"
+    },
+    "增强": {
+      "female": "female/增强.mp3",
+      "male": "male/增强.mp3"
+    },
+    "增长": {
+      "female": "female/增长.mp3",
+      "male": "male/增长.mp3"
+    },
+    "声音": {
+      "female": "female/声音.mp3",
+      "male": "male/声音.mp3"
+    },
+    "处于": {
+      "female": "female/处于.mp3",
+      "male": "male/处于.mp3"
+    },
+    "处理": {
+      "female": "female/处理.mp3",
+      "male": "male/处理.mp3"
+    },
+    "复习": {
+      "female": "female/复习.mp3",
+      "male": "male/复习.mp3"
+    },
+    "外国": {
+      "female": "female/外国.mp3",
+      "male": "male/外国.mp3"
+    },
+    "多么": {
+      "female": "female/多么.mp3",
+      "male": "male/多么.mp3"
+    },
+    "多少": {
+      "female": "female/多少.mp3",
+      "male": "male/多少.mp3"
+    },
+    "多次": {
+      "female": "female/多次.mp3",
+      "male": "male/多次.mp3"
+    },
+    "多种": {
+      "female": "female/多种.mp3",
+      "male": "male/多种.mp3"
+    },
+    "大事": {
+      "female": "female/大事.mp3",
+      "male": "male/大事.mp3"
+    },
+    "大会": {
+      "female": "female/大会.mp3",
+      "male": "male/大会.mp3"
+    },
+    "大力": {
+      "female": "female/大力.mp3",
+      "male": "male/大力.mp3"
+    },
+    "大地": {
+      "female": "female/大地.mp3",
+      "male": "male/大地.mp3"
+    },
+    "大型": {
+      "female": "female/大型.mp3",
+      "male": "male/大型.mp3"
+    },
+    "大学": {
+      "female": "female/大学.mp3",
+      "male": "male/大学.mp3"
+    },
+    "大小": {
+      "female": "female/大小.mp3",
+      "male": "male/大小.mp3"
+    },
+    "大山": {
+      "female": "female/大山.mp3",
+      "male": "male/大山.mp3"
+    },
+    "大树": {
+      "female": "female/大树.mp3",
+      "male": "male/大树.mp3"
+    },
+    "大约": {
+      "female": "female/大约.mp3",
+      "male": "male/大约.mp3"
+    },
+    "大量": {
+      "female": "female/大量.mp3",
+      "male": "male/大量.mp3"
+    },
+    "大陆": {
+      "female": "female/大陆.mp3",
+      "male": "male/大陆.mp3"
+    },
+    "天下": {
+      "female": "female/天下.mp3",
+      "male": "male/天下.mp3"
+    },
+    "天气": {
+      "female": "female/天气.mp3",
+      "male": "male/天气.mp3"
+    },
+    "天津": {
+      "female": "female/天津.mp3",
+      "male": "male/天津.mp3"
+    },
+    "太阳能": {
+      "female": "female/太阳能.mp3",
+      "male": "male/太阳能.mp3"
+    },
+    "夫人": {
+      "female": "female/夫人.mp3",
+      "male": "male/夫人.mp3"
+    },
+    "奋斗": {
+      "female": "female/奋斗.mp3",
+      "male": "male/奋斗.mp3"
+    },
+    "女人": {
+      "female": "female/女人.mp3",
+      "male": "male/女人.mp3"
+    },
+    "女儿": {
+      "female": "female/女儿.mp3",
+      "male": "male/女儿.mp3"
+    },
+    "女士": {
+      "female": "female/女士.mp3",
+      "male": "male/女士.mp3"
+    },
+    "女子": {
+      "female": "female/女子.mp3",
+      "male": "male/女子.mp3"
+    },
+    "奶奶": {
+      "female": "female/奶奶.mp3",
+      "male": "male/奶奶.mp3"
+    },
+    "她们": {
+      "female": "female/她们.mp3",
+      "male": "male/她们.mp3"
+    },
+    "好像": {
+      "female": "female/好像.mp3",
+      "male": "male/好像.mp3"
+    },
+    "好处": {
+      "female": "female/好处.mp3",
+      "male": "male/好处.mp3"
+    },
+    "如今": {
+      "female": "female/如今.mp3",
+      "male": "male/如今.mp3"
+    },
+    "如此": {
+      "female": "female/如此.mp3",
+      "male": "male/如此.mp3"
+    },
+    "妇女": {
+      "female": "female/妇女.mp3",
+      "male": "male/妇女.mp3"
+    },
+    "妈妈": {
+      "female": "female/妈妈.mp3",
+      "male": "male/妈妈.mp3"
+    },
+    "妹妹": {
+      "female": "female/妹妹.mp3",
+      "male": "male/妹妹.mp3"
+    },
+    "始终": {
+      "female": "female/始终.mp3",
+      "male": "male/始终.mp3"
+    },
+    "姐姐": {
+      "female": "female/姐姐.mp3",
+      "male": "male/姐姐.mp3"
+    },
+    "姑姑": {
+      "female": "female/姑姑.mp3",
+      "male": "male/姑姑.mp3"
+    },
+    "姑娘": {
+      "female": "female/姑娘.mp3",
+      "male": "male/姑娘.mp3"
+    },
+    "委员": {
+      "female": "female/委员.mp3",
+      "male": "male/委员.mp3"
+    },
+    "威胁": {
+      "female": "female/威胁.mp3",
+      "male": "male/威胁.mp3"
+    },
+    "存在": {
+      "female": "female/存在.mp3",
+      "male": "male/存在.mp3"
+    },
+    "季节": {
+      "female": "female/季节.mp3",
+      "male": "male/季节.mp3"
+    },
+    "学术": {
+      "female": "female/学术.mp3",
+      "male": "male/学术.mp3"
+    },
+    "学者": {
+      "female": "female/学者.mp3",
+      "male": "male/学者.mp3"
+    },
+    "它们": {
+      "female": "female/它们.mp3",
+      "male": "male/它们.mp3"
+    },
+    "宇宙": {
+      "female": "female/宇宙.mp3",
+      "male": "male/宇宙.mp3"
+    },
+    "安排": {
+      "female": "female/安排.mp3",
+      "male": "male/安排.mp3"
+    },
+    "完全": {
+      "female": "female/完全.mp3",
+      "male": "male/完全.mp3"
+    },
+    "完善": {
+      "female": "female/完善.mp3",
+      "male": "male/完善.mp3"
+    },
+    "完成": {
+      "female": "female/完成.mp3",
+      "male": "male/完成.mp3"
+    },
+    "宗教": {
+      "female": "female/宗教.mp3",
+      "male": "male/宗教.mp3"
+    },
+    "官员": {
+      "female": "female/官员.mp3",
+      "male": "male/官员.mp3"
+    },
+    "宝宝": {
+      "female": "female/宝宝.mp3",
+      "male": "male/宝宝.mp3"
+    },
+    "实在": {
+      "female": "female/实在.mp3",
+      "male": "male/实在.mp3"
+    },
+    "实施": {
+      "female": "female/实施.mp3",
+      "male": "male/实施.mp3"
+    },
+    "实用": {
+      "female": "female/实用.mp3",
+      "male": "male/实用.mp3"
+    },
+    "实行": {
+      "female": "female/实行.mp3",
+      "male": "male/实行.mp3"
+    },
+    "实践": {
+      "female": "female/实践.mp3",
+      "male": "male/实践.mp3"
+    },
+    "实际": {
+      "female": "female/实际.mp3",
+      "male": "male/实际.mp3"
+    },
+    "实验": {
+      "female": "female/实验.mp3",
+      "male": "male/实验.mp3"
+    },
+    "客人": {
+      "female": "female/客人.mp3",
+      "male": "male/客人.mp3"
+    },
+    "客观": {
+      "female": "female/客观.mp3",
+      "male": "male/客观.mp3"
+    },
+    "宣传": {
+      "female": "female/宣传.mp3",
+      "male": "male/宣传.mp3"
+    },
+    "宣布": {
+      "female": "female/宣布.mp3",
+      "male": "male/宣布.mp3"
+    },
+    "宪法": {
+      "female": "female/宪法.mp3",
+      "male": "male/宪法.mp3"
+    },
+    "家庭": {
+      "female": "female/家庭.mp3",
+      "male": "male/家庭.mp3"
+    },
+    "家里": {
+      "female": "female/家里.mp3",
+      "male": "male/家里.mp3"
+    },
+    "密切": {
+      "female": "female/密切.mp3",
+      "male": "male/密切.mp3"
+    },
+    "寓言": {
+      "female": "female/寓言.mp3",
+      "male": "male/寓言.mp3"
+    },
+    "对待": {
+      "female": "female/对待.mp3",
+      "male": "male/对待.mp3"
+    },
+    "对方": {
+      "female": "female/对方.mp3",
+      "male": "male/对方.mp3"
+    },
+    "对象": {
+      "female": "female/对象.mp3",
+      "male": "male/对象.mp3"
+    },
+    "导致": {
+      "female": "female/导致.mp3",
+      "male": "male/导致.mp3"
+    },
+    "将军": {
+      "female": "female/将军.mp3",
+      "male": "male/将军.mp3"
+    },
+    "将来": {
+      "female": "female/将来.mp3",
+      "male": "male/将来.mp3"
+    },
+    "尊重": {
+      "female": "female/尊重.mp3",
+      "male": "male/尊重.mp3"
+    },
+    "小姐": {
+      "female": "female/小姐.mp3",
+      "male": "male/小姐.mp3"
+    },
+    "小学": {
+      "female": "female/小学.mp3",
+      "male": "male/小学.mp3"
+    },
+    "小时": {
+      "female": "female/小时.mp3",
+      "male": "male/小时.mp3"
+    },
+    "小河": {
+      "female": "female/小河.mp3",
+      "male": "male/小河.mp3"
+    },
+    "小组": {
+      "female": "female/小组.mp3",
+      "male": "male/小组.mp3"
+    },
+    "小草": {
+      "female": "female/小草.mp3",
+      "male": "male/小草.mp3"
+    },
+    "小说": {
+      "female": "female/小说.mp3",
+      "male": "male/小说.mp3"
+    },
+    "尚未": {
+      "female": "female/尚未.mp3",
+      "male": "male/尚未.mp3"
+    },
+    "尝试": {
+      "female": "female/尝试.mp3",
+      "male": "male/尝试.mp3"
+    },
+    "尤其": {
+      "female": "female/尤其.mp3",
+      "male": "male/尤其.mp3"
+    },
+    "就业": {
+      "female": "female/就业.mp3",
+      "male": "male/就业.mp3"
+    },
+    "就要": {
+      "female": "female/就要.mp3",
+      "male": "male/就要.mp3"
+    },
+    "尽管": {
+      "female": "female/尽管.mp3",
+      "male": "male/尽管.mp3"
+    },
+    "局面": {
+      "female": "female/局面.mp3",
+      "male": "male/局面.mp3"
+    },
+    "居民": {
+      "female": "female/居民.mp3",
+      "male": "male/居民.mp3"
+    },
+    "展开": {
+      "female": "female/展开.mp3",
+      "male": "male/展开.mp3"
+    },
+    "属于": {
+      "female": "female/属于.mp3",
+      "male": "male/属于.mp3"
+    },
+    "山东": {
+      "female": "female/山东.mp3",
+      "male": "male/山东.mp3"
+    },
+    "岛屿": {
+      "female": "female/岛屿.mp3",
+      "male": "male/岛屿.mp3"
+    },
+    "峡谷": {
+      "female": "female/峡谷.mp3",
+      "male": "male/峡谷.mp3"
+    },
+    "工业": {
+      "female": "female/工业.mp3",
+      "male": "male/工业.mp3"
+    },
+    "工具": {
+      "female": "female/工具.mp3",
+      "male": "male/工具.mp3"
+    },
+    "工程": {
+      "female": "female/工程.mp3",
+      "male": "male/工程.mp3"
+    },
+    "工资": {
+      "female": "female/工资.mp3",
+      "male": "male/工资.mp3"
+    },
+    "左右": {
+      "female": "female/左右.mp3",
+      "male": "male/左右.mp3"
+    },
+    "差异": {
+      "female": "female/差异.mp3",
+      "male": "male/差异.mp3"
+    },
+    "市场": {
+      "female": "female/市场.mp3",
+      "male": "male/市场.mp3"
+    },
+    "市场经济": {
+      "female": "female/市场经济.mp3",
+      "male": "male/市场经济.mp3"
+    },
+    "常常": {
+      "female": "female/常常.mp3",
+      "male": "male/常常.mp3"
+    },
+    "干旱": {
+      "female": "female/干旱.mp3",
+      "male": "male/干旱.mp3"
+    },
+    "平均": {
+      "female": "female/平均.mp3",
+      "male": "male/平均.mp3"
+    },
+    "平等": {
+      "female": "female/平等.mp3",
+      "male": "male/平等.mp3"
+    },
+    "平衡": {
+      "female": "female/平衡.mp3",
+      "male": "male/平衡.mp3"
+    },
+    "年代": {
+      "female": "female/年代.mp3",
+      "male": "male/年代.mp3"
+    },
+    "年轻": {
+      "female": "female/年轻.mp3",
+      "male": "male/年轻.mp3"
+    },
+    "年龄": {
+      "female": "female/年龄.mp3",
+      "male": "male/年龄.mp3"
+    },
+    "并且": {
+      "female": "female/并且.mp3",
+      "male": "male/并且.mp3"
+    },
+    "并非": {
+      "female": "female/并非.mp3",
+      "male": "male/并非.mp3"
+    },
+    "幸福": {
+      "female": "female/幸福.mp3",
+      "male": "male/幸福.mp3"
+    },
+    "广东": {
+      "female": "female/广东.mp3",
+      "male": "male/广东.mp3"
+    },
+    "广告": {
+      "female": "female/广告.mp3",
+      "male": "male/广告.mp3"
+    },
+    "广大": {
+      "female": "female/广大.mp3",
+      "male": "male/广大.mp3"
+    },
+    "广州": {
+      "female": "female/广州.mp3",
+      "male": "male/广州.mp3"
+    },
+    "广泛": {
+      "female": "female/广泛.mp3",
+      "male": "male/广泛.mp3"
+    },
+    "庆祝": {
+      "female": "female/庆祝.mp3",
+      "male": "male/庆祝.mp3"
+    },
+    "应当": {
+      "female": "female/应当.mp3",
+      "male": "male/应当.mp3"
+    },
+    "应用": {
+      "female": "female/应用.mp3",
+      "male": "male/应用.mp3"
+    },
+    "建立": {
+      "female": "female/建立.mp3",
+      "male": "male/建立.mp3"
+    },
+    "建筑": {
+      "female": "female/建筑.mp3",
+      "male": "male/建筑.mp3"
+    },
+    "建议": {
+      "female": "female/建议.mp3",
+      "male": "male/建议.mp3"
+    },
+    "建设": {
+      "female": "female/建设.mp3",
+      "male": "male/建设.mp3"
+    },
+    "开发": {
+      "female": "female/开发.mp3",
+      "male": "male/开发.mp3"
+    },
+    "开展": {
+      "female": "female/开展.mp3",
+      "male": "male/开展.mp3"
+    },
+    "开放": {
+      "female": "female/开放.mp3",
+      "male": "male/开放.mp3"
+    },
+    "引导": {
+      "female": "female/引导.mp3",
+      "male": "male/引导.mp3"
+    },
+    "引起": {
+      "female": "female/引起.mp3",
+      "male": "male/引起.mp3"
+    },
+    "引进": {
+      "female": "female/引进.mp3",
+      "male": "male/引进.mp3"
+    },
+    "弟弟": {
+      "female": "female/弟弟.mp3",
+      "male": "male/弟弟.mp3"
+    },
+    "强大": {
+      "female": "female/强大.mp3",
+      "male": "male/强大.mp3"
+    },
+    "强烈": {
+      "female": "female/强烈.mp3",
+      "male": "male/强烈.mp3"
+    },
+    "强调": {
+      "female": "female/强调.mp3",
+      "male": "male/强调.mp3"
+    },
+    "当代": {
+      "female": "female/当代.mp3",
+      "male": "male/当代.mp3"
+    },
+    "当前": {
+      "female": "female/当前.mp3",
+      "male": "male/当前.mp3"
+    },
+    "当地": {
+      "female": "female/当地.mp3",
+      "male": "male/当地.mp3"
+    },
+    "当年": {
+      "female": "female/当年.mp3",
+      "male": "male/当年.mp3"
+    },
+    "当然": {
+      "female": "female/当然.mp3",
+      "male": "male/当然.mp3"
+    },
+    "形势": {
+      "female": "female/形势.mp3",
+      "male": "male/形势.mp3"
+    },
+    "形式": {
+      "female": "female/形式.mp3",
+      "male": "male/形式.mp3"
+    },
+    "形成": {
+      "female": "female/形成.mp3",
+      "male": "male/形成.mp3"
+    },
+    "形象": {
+      "female": "female/形象.mp3",
+      "male": "male/形象.mp3"
+    },
+    "彻底": {
+      "female": "female/彻底.mp3",
+      "male": "male/彻底.mp3"
+    },
+    "往往": {
+      "female": "female/往往.mp3",
+      "male": "male/往往.mp3"
+    },
+    "德国": {
+      "female": "female/德国.mp3",
+      "male": "male/德国.mp3"
+    },
+    "心情": {
+      "female": "female/心情.mp3",
+      "male": "male/心情.mp3"
+    },
+    "心理": {
+      "female": "female/心理.mp3",
+      "male": "male/心理.mp3"
+    },
+    "心里": {
+      "female": "female/心里.mp3",
+      "male": "male/心里.mp3"
+    },
+    "必然": {
+      "female": "female/必然.mp3",
+      "male": "male/必然.mp3"
+    },
+    "忘记": {
+      "female": "female/忘记.mp3",
+      "male": "male/忘记.mp3"
+    },
+    "怎么": {
+      "female": "female/怎么.mp3",
+      "male": "male/怎么.mp3"
+    },
+    "怎样": {
+      "female": "female/怎样.mp3",
+      "male": "male/怎样.mp3"
+    },
+    "性质": {
+      "female": "female/性质.mp3",
+      "male": "male/性质.mp3"
+    },
+    "总是": {
+      "female": "female/总是.mp3",
+      "male": "male/总是.mp3"
+    },
+    "总理": {
+      "female": "female/总理.mp3",
+      "male": "male/总理.mp3"
+    },
+    "总结": {
+      "female": "female/总结.mp3",
+      "male": "male/总结.mp3"
+    },
+    "总统": {
+      "female": "female/总统.mp3",
+      "male": "male/总统.mp3"
+    },
+    "恢复": {
+      "female": "female/恢复.mp3",
+      "male": "male/恢复.mp3"
+    },
+    "患者": {
+      "female": "female/患者.mp3",
+      "male": "male/患者.mp3"
+    },
+    "情形": {
+      "female": "female/情形.mp3",
+      "male": "male/情形.mp3"
+    },
+    "情感": {
+      "female": "female/情感.mp3",
+      "male": "male/情感.mp3"
+    },
+    "情绪": {
+      "female": "female/情绪.mp3",
+      "male": "male/情绪.mp3"
+    },
+    "想象": {
+      "female": "female/想象.mp3",
+      "male": "male/想象.mp3"
+    },
+    "意义": {
+      "female": "female/意义.mp3",
+      "male": "male/意义.mp3"
+    },
+    "意思": {
+      "female": "female/意思.mp3",
+      "male": "male/意思.mp3"
+    },
+    "意见": {
+      "female": "female/意见.mp3",
+      "male": "male/意见.mp3"
+    },
+    "意识": {
+      "female": "female/意识.mp3",
+      "male": "male/意识.mp3"
+    },
+    "感到": {
+      "female": "female/感到.mp3",
+      "male": "male/感到.mp3"
+    },
+    "感受": {
+      "female": "female/感受.mp3",
+      "male": "male/感受.mp3"
+    },
+    "感情": {
+      "female": "female/感情.mp3",
+      "male": "male/感情.mp3"
+    },
+    "感觉": {
+      "female": "female/感觉.mp3",
+      "male": "male/感觉.mp3"
+    },
+    "感谢": {
+      "female": "female/感谢.mp3",
+      "male": "male/感谢.mp3"
+    },
+    "愿意": {
+      "female": "female/愿意.mp3",
+      "male": "male/愿意.mp3"
+    },
+    "慢慢": {
+      "female": "female/慢慢.mp3",
+      "male": "male/慢慢.mp3"
+    },
+    "成员": {
+      "female": "female/成员.mp3",
+      "male": "male/成员.mp3"
+    },
+    "成就": {
+      "female": "female/成就.mp3",
+      "male": "male/成就.mp3"
+    },
+    "成本": {
+      "female": "female/成本.mp3",
+      "male": "male/成本.mp3"
+    },
+    "成果": {
+      "female": "female/成果.mp3",
+      "male": "male/成果.mp3"
+    },
+    "成熟": {
+      "female": "female/成熟.mp3",
+      "male": "male/成熟.mp3"
+    },
+    "成立": {
+      "female": "female/成立.mp3",
+      "male": "male/成立.mp3"
+    },
+    "成绩": {
+      "female": "female/成绩.mp3",
+      "male": "male/成绩.mp3"
+    },
+    "或者": {
+      "female": "female/或者.mp3",
+      "male": "male/或者.mp3"
+    },
+    "战争": {
+      "female": "female/战争.mp3",
+      "male": "male/战争.mp3"
+    },
+    "战士": {
+      "female": "female/战士.mp3",
+      "male": "male/战士.mp3"
+    },
+    "战斗": {
+      "female": "female/战斗.mp3",
+      "male": "male/战斗.mp3"
+    },
+    "战略": {
+      "female": "female/战略.mp3",
+      "male": "male/战略.mp3"
+    },
+    "所以": {
+      "female": "female/所以.mp3",
+      "male": "male/所以.mp3"
+    },
+    "所在": {
+      "female": "female/所在.mp3",
+      "male": "male/所在.mp3"
+    },
+    "所有": {
+      "female": "female/所有.mp3",
+      "male": "male/所有.mp3"
+    },
+    "所谓": {
+      "female": "female/所谓.mp3",
+      "male": "male/所谓.mp3"
+    },
+    "手指": {
+      "female": "female/手指.mp3",
+      "male": "male/手指.mp3"
+    },
+    "手段": {
+      "female": "female/手段.mp3",
+      "male": "male/手段.mp3"
+    },
+    "打开": {
+      "female": "female/打开.mp3",
+      "male": "male/打开.mp3"
+    },
+    "打雷": {
+      "female": "female/打雷.mp3",
+      "male": "male/打雷.mp3"
+    },
+    "执法": {
+      "female": "female/执法.mp3",
+      "male": "male/执法.mp3"
+    },
+    "执行": {
+      "female": "female/执行.mp3",
+      "male": "male/执行.mp3"
+    },
+    "批准": {
+      "female": "female/批准.mp3",
+      "male": "male/批准.mp3"
+    },
+    "批评": {
+      "female": "female/批评.mp3",
+      "male": "male/批评.mp3"
+    },
+    "承担": {
+      "female": "female/承担.mp3",
+      "male": "male/承担.mp3"
+    },
+    "承认": {
+      "female": "female/承认.mp3",
+      "male": "male/承认.mp3"
+    },
+    "技术": {
+      "female": "female/技术.mp3",
+      "male": "male/技术.mp3"
+    },
+    "把握": {
+      "female": "female/把握.mp3",
+      "male": "male/把握.mp3"
+    },
+    "抓住": {
+      "female": "female/抓住.mp3",
+      "male": "male/抓住.mp3"
+    },
+    "投入": {
+      "female": "female/投入.mp3",
+      "male": "male/投入.mp3"
+    },
+    "投资": {
+      "female": "female/投资.mp3",
+      "male": "male/投资.mp3"
+    },
+    "报告": {
+      "female": "female/报告.mp3",
+      "male": "male/报告.mp3"
+    },
+    "报道": {
+      "female": "female/报道.mp3",
+      "male": "male/报道.mp3"
+    },
+    "担任": {
+      "female": "female/担任.mp3",
+      "male": "male/担任.mp3"
+    },
+    "担心": {
+      "female": "female/担心.mp3",
+      "male": "male/担心.mp3"
+    },
+    "拥有": {
+      "female": "female/拥有.mp3",
+      "male": "male/拥有.mp3"
+    },
+    "持续": {
+      "female": "female/持续.mp3",
+      "male": "male/持续.mp3"
+    },
+    "指出": {
+      "female": "female/指出.mp3",
+      "male": "male/指出.mp3"
+    },
+    "指导": {
+      "female": "female/指导.mp3",
+      "male": "male/指导.mp3"
+    },
+    "指挥": {
+      "female": "female/指挥.mp3",
+      "male": "male/指挥.mp3"
+    },
+    "按照": {
+      "female": "female/按照.mp3",
+      "male": "male/按照.mp3"
+    },
+    "挑战": {
+      "female": "female/挑战.mp3",
+      "male": "male/挑战.mp3"
+    },
+    "损失": {
+      "female": "female/损失.mp3",
+      "male": "male/损失.mp3"
+    },
+    "掌握": {
+      "female": "female/掌握.mp3",
+      "male": "male/掌握.mp3"
+    },
+    "探索": {
+      "female": "female/探索.mp3",
+      "male": "male/探索.mp3"
+    },
+    "接受": {
+      "female": "female/接受.mp3",
+      "male": "male/接受.mp3"
+    },
+    "接着": {
+      "female": "female/接着.mp3",
+      "male": "male/接着.mp3"
+    },
+    "接触": {
+      "female": "female/接触.mp3",
+      "male": "male/接触.mp3"
+    },
+    "推出": {
+      "female": "female/推出.mp3",
+      "male": "male/推出.mp3"
+    },
+    "推动": {
+      "female": "female/推动.mp3",
+      "male": "male/推动.mp3"
+    },
+    "推广": {
+      "female": "female/推广.mp3",
+      "male": "male/推广.mp3"
+    },
+    "推进": {
+      "female": "female/推进.mp3",
+      "male": "male/推进.mp3"
+    },
+    "措施": {
+      "female": "female/措施.mp3",
+      "male": "male/措施.mp3"
+    },
+    "描述": {
+      "female": "female/描述.mp3",
+      "male": "male/描述.mp3"
+    },
+    "提供": {
+      "female": "female/提供.mp3",
+      "male": "male/提供.mp3"
+    },
+    "操场": {
+      "female": "female/操场.mp3",
+      "male": "male/操场.mp3"
+    },
+    "收入": {
+      "female": "female/收入.mp3",
+      "male": "male/收入.mp3"
+    },
+    "改造": {
+      "female": "female/改造.mp3",
+      "male": "male/改造.mp3"
+    },
+    "改革": {
+      "female": "female/改革.mp3",
+      "male": "male/改革.mp3"
+    },
+    "放心": {
+      "female": "female/放心.mp3",
+      "male": "male/放心.mp3"
+    },
+    "政策": {
+      "female": "female/政策.mp3",
+      "male": "male/政策.mp3"
+    },
+    "效果": {
+      "female": "female/效果.mp3",
+      "male": "male/效果.mp3"
+    },
+    "效率": {
+      "female": "female/效率.mp3",
+      "male": "male/效率.mp3"
+    },
+    "效益": {
+      "female": "female/效益.mp3",
+      "male": "male/效益.mp3"
+    },
+    "敌人": {
+      "female": "female/敌人.mp3",
+      "male": "male/敌人.mp3"
+    },
+    "教室": {
+      "female": "female/教室.mp3",
+      "male": "male/教室.mp3"
+    },
+    "教师": {
+      "female": "female/教师.mp3",
+      "male": "male/教师.mp3"
+    },
+    "教练": {
+      "female": "female/教练.mp3",
+      "male": "male/教练.mp3"
+    },
+    "散文": {
+      "female": "female/散文.mp3",
+      "male": "male/散文.mp3"
+    },
+    "数据": {
+      "female": "female/数据.mp3",
+      "male": "male/数据.mp3"
+    },
+    "数量": {
+      "female": "female/数量.mp3",
+      "male": "male/数量.mp3"
+    },
+    "整个": {
+      "female": "female/整个.mp3",
+      "male": "male/整个.mp3"
+    },
+    "整体": {
+      "female": "female/整体.mp3",
+      "male": "male/整体.mp3"
+    },
+    "文件": {
+      "female": "female/文件.mp3",
+      "male": "male/文件.mp3"
+    },
+    "文字": {
+      "female": "female/文字.mp3",
+      "male": "male/文字.mp3"
+    },
+    "文明": {
+      "female": "female/文明.mp3",
+      "male": "male/文明.mp3"
+    },
+    "文章": {
+      "female": "female/文章.mp3",
+      "male": "male/文章.mp3"
+    },
+    "文艺": {
+      "female": "female/文艺.mp3",
+      "male": "male/文艺.mp3"
+    },
+    "斗争": {
+      "female": "female/斗争.mp3",
+      "male": "male/斗争.mp3"
+    },
+    "新闻": {
+      "female": "female/新闻.mp3",
+      "male": "male/新闻.mp3"
+    },
+    "方向": {
+      "female": "female/方向.mp3",
+      "male": "male/方向.mp3"
+    },
+    "方案": {
+      "female": "female/方案.mp3",
+      "male": "male/方案.mp3"
+    },
+    "方针": {
+      "female": "female/方针.mp3",
+      "male": "male/方针.mp3"
+    },
+    "旅游": {
+      "female": "female/旅游.mp3",
+      "male": "male/旅游.mp3"
+    },
+    "无法": {
+      "female": "female/无法.mp3",
+      "male": "male/无法.mp3"
+    },
+    "无论": {
+      "female": "female/无论.mp3",
+      "male": "male/无论.mp3"
+    },
+    "日子": {
+      "female": "female/日子.mp3",
+      "male": "male/日子.mp3"
+    },
+    "日期": {
+      "female": "female/日期.mp3",
+      "male": "male/日期.mp3"
+    },
+    "日益": {
+      "female": "female/日益.mp3",
+      "male": "male/日益.mp3"
+    },
+    "早已": {
+      "female": "female/早已.mp3",
+      "male": "male/早已.mp3"
+    },
+    "时代": {
+      "female": "female/时代.mp3",
+      "male": "male/时代.mp3"
+    },
+    "时刻": {
+      "female": "female/时刻.mp3",
+      "male": "male/时刻.mp3"
+    },
+    "时期": {
+      "female": "female/时期.mp3",
+      "male": "male/时期.mp3"
+    },
+    "明白": {
+      "female": "female/明白.mp3",
+      "male": "male/明白.mp3"
+    },
+    "明确": {
+      "female": "female/明确.mp3",
+      "male": "male/明确.mp3"
+    },
+    "星星": {
+      "female": "female/星星.mp3",
+      "male": "male/星星.mp3"
+    },
+    "是否": {
+      "female": "female/是否.mp3",
+      "male": "male/是否.mp3"
+    },
+    "显得": {
+      "female": "female/显得.mp3",
+      "male": "male/显得.mp3"
+    },
+    "显然": {
+      "female": "female/显然.mp3",
+      "male": "male/显然.mp3"
+    },
+    "显示": {
+      "female": "female/显示.mp3",
+      "male": "male/显示.mp3"
+    },
+    "显著": {
+      "female": "female/显著.mp3",
+      "male": "male/显著.mp3"
+    },
+    "普遍": {
+      "female": "female/普遍.mp3",
+      "male": "male/普遍.mp3"
+    },
+    "更为": {
+      "female": "female/更为.mp3",
+      "male": "male/更为.mp3"
+    },
+    "更加": {
+      "female": "female/更加.mp3",
+      "male": "male/更加.mp3"
+    },
+    "曾经": {
+      "female": "female/曾经.mp3",
+      "male": "male/曾经.mp3"
+    },
+    "最后": {
+      "female": "female/最后.mp3",
+      "male": "male/最后.mp3"
+    },
+    "最终": {
+      "female": "female/最终.mp3",
+      "male": "male/最终.mp3"
+    },
+    "最近": {
+      "female": "female/最近.mp3",
+      "male": "male/最近.mp3"
+    },
+    "有些": {
+      "female": "female/有些.mp3",
+      "male": "male/有些.mp3"
+    },
+    "有人": {
+      "female": "female/有人.mp3",
+      "male": "male/有人.mp3"
+    },
+    "有关": {
+      "female": "female/有关.mp3",
+      "male": "male/有关.mp3"
+    },
+    "有力": {
+      "female": "female/有力.mp3",
+      "male": "male/有力.mp3"
+    },
+    "有时": {
+      "female": "female/有时.mp3",
+      "male": "male/有时.mp3"
+    },
+    "有用": {
+      "female": "female/有用.mp3",
+      "male": "male/有用.mp3"
+    },
+    "服务": {
+      "female": "female/服务.mp3",
+      "male": "male/服务.mp3"
+    },
+    "期间": {
+      "female": "female/期间.mp3",
+      "male": "male/期间.mp3"
+    },
+    "未来": {
+      "female": "female/未来.mp3",
+      "male": "male/未来.mp3"
+    },
+    "本来": {
+      "female": "female/本来.mp3",
+      "male": "male/本来.mp3"
+    },
+    "本身": {
+      "female": "female/本身.mp3",
+      "male": "male/本身.mp3"
+    },
+    "机会": {
+      "female": "female/机会.mp3",
+      "male": "male/机会.mp3"
+    },
+    "机关": {
+      "female": "female/机关.mp3",
+      "male": "male/机关.mp3"
+    },
+    "机制": {
+      "female": "female/机制.mp3",
+      "male": "male/机制.mp3"
+    },
+    "机场": {
+      "female": "female/机场.mp3",
+      "male": "male/机场.mp3"
+    },
+    "机构": {
+      "female": "female/机构.mp3",
+      "male": "male/机构.mp3"
+    },
+    "权利": {
+      "female": "female/权利.mp3",
+      "male": "male/权利.mp3"
+    },
+    "权力": {
+      "female": "female/权力.mp3",
+      "male": "male/权力.mp3"
+    },
+    "材料": {
+      "female": "female/材料.mp3",
+      "male": "male/材料.mp3"
+    },
+    "条件": {
+      "female": "female/条件.mp3",
+      "male": "male/条件.mp3"
+    },
+    "来到": {
+      "female": "female/来到.mp3",
+      "male": "male/来到.mp3"
+    },
+    "来自": {
+      "female": "female/来自.mp3",
+      "male": "male/来自.mp3"
+    },
+    "构成": {
+      "female": "female/构成.mp3",
+      "male": "male/构成.mp3"
+    },
+    "某些": {
+      "female": "female/某些.mp3",
+      "male": "male/某些.mp3"
+    },
+    "标准": {
+      "female": "female/标准.mp3",
+      "male": "male/标准.mp3"
+    },
+    "标志": {
+      "female": "female/标志.mp3",
+      "male": "male/标志.mp3"
+    },
+    "标题": {
+      "female": "female/标题.mp3",
+      "male": "male/标题.mp3"
+    },
+    "树枝": {
+      "female": "female/树枝.mp3",
+      "male": "male/树枝.mp3"
+    },
+    "样子": {
+      "female": "female/样子.mp3",
+      "male": "male/样子.mp3"
+    },
+    "核心": {
+      "female": "female/核心.mp3",
+      "male": "male/核心.mp3"
+    },
+    "根据": {
+      "female": "female/根据.mp3",
+      "male": "male/根据.mp3"
+    },
+    "根本": {
+      "female": "female/根本.mp3",
+      "male": "male/根本.mp3"
+    },
+    "案件": {
+      "female": "female/案件.mp3",
+      "male": "male/案件.mp3"
+    },
+    "检查": {
+      "female": "female/检查.mp3",
+      "male": "male/检查.mp3"
+    },
+    "模式": {
+      "female": "female/模式.mp3",
+      "male": "male/模式.mp3"
+    },
+    "欢迎": {
+      "female": "female/欢迎.mp3",
+      "male": "male/欢迎.mp3"
+    },
+    "欧洲": {
+      "female": "female/欧洲.mp3",
+      "male": "male/欧洲.mp3"
+    },
+    "正常": {
+      "female": "female/正常.mp3",
+      "male": "male/正常.mp3"
+    },
+    "正式": {
+      "female": "female/正式.mp3",
+      "male": "male/正式.mp3"
+    },
+    "正文": {
+      "female": "female/正文.mp3",
+      "male": "male/正文.mp3"
+    },
+    "正确": {
+      "female": "female/正确.mp3",
+      "male": "male/正确.mp3"
+    },
+    "此外": {
+      "female": "female/此外.mp3",
+      "male": "male/此外.mp3"
+    },
+    "此时": {
+      "female": "female/此时.mp3",
+      "male": "male/此时.mp3"
+    },
+    "武器": {
+      "female": "female/武器.mp3",
+      "male": "male/武器.mp3"
+    },
+    "武装": {
+      "female": "female/武装.mp3",
+      "male": "male/武装.mp3"
+    },
+    "死亡": {
+      "female": "female/死亡.mp3",
+      "male": "male/死亡.mp3"
+    },
+    "段落": {
+      "female": "female/段落.mp3",
+      "male": "male/段落.mp3"
+    },
+    "母亲": {
+      "female": "female/母亲.mp3",
+      "male": "male/母亲.mp3"
+    },
+    "比例": {
+      "female": "female/比例.mp3",
+      "male": "male/比例.mp3"
+    },
+    "比如": {
+      "female": "female/比如.mp3",
+      "male": "male/比如.mp3"
+    },
+    "比赛": {
+      "female": "female/比赛.mp3",
+      "male": "male/比赛.mp3"
+    },
+    "比较": {
+      "female": "female/比较.mp3",
+      "male": "male/比较.mp3"
+    },
+    "毕业": {
+      "female": "female/毕业.mp3",
+      "male": "male/毕业.mp3"
+    },
+    "民主": {
+      "female": "female/民主.mp3",
+      "male": "male/民主.mp3"
+    },
+    "民族": {
+      "female": "female/民族.mp3",
+      "male": "male/民族.mp3"
+    },
+    "民间": {
+      "female": "female/民间.mp3",
+      "male": "male/民间.mp3"
+    },
+    "气候": {
+      "female": "female/气候.mp3",
+      "male": "male/气候.mp3"
+    },
+    "气氛": {
+      "female": "female/气氛.mp3",
+      "male": "male/气氛.mp3"
+    },
+    "水平": {
+      "female": "female/水平.mp3",
+      "male": "male/水平.mp3"
+    },
+    "永远": {
+      "female": "female/永远.mp3",
+      "male": "male/永远.mp3"
+    },
+    "沙滩": {
+      "female": "female/沙滩.mp3",
+      "male": "male/沙滩.mp3"
+    },
+    "河南": {
+      "female": "female/河南.mp3",
+      "male": "male/河南.mp3"
+    },
+    "治疗": {
+      "female": "female/治疗.mp3",
+      "male": "male/治疗.mp3"
+    },
+    "法制": {
+      "female": "female/法制.mp3",
+      "male": "male/法制.mp3"
+    },
+    "法国": {
+      "female": "female/法国.mp3",
+      "male": "male/法国.mp3"
+    },
+    "法律": {
+      "female": "female/法律.mp3",
+      "male": "male/法律.mp3"
+    },
+    "法规": {
+      "female": "female/法规.mp3",
+      "male": "male/法规.mp3"
+    },
+    "法院": {
+      "female": "female/法院.mp3",
+      "male": "male/法院.mp3"
+    },
+    "注意": {
+      "female": "female/注意.mp3",
+      "male": "male/注意.mp3"
+    },
+    "洪水": {
+      "female": "female/洪水.mp3",
+      "male": "male/洪水.mp3"
+    },
+    "流星": {
+      "female": "female/流星.mp3",
+      "male": "male/流星.mp3"
+    },
+    "测验": {
+      "female": "female/测验.mp3",
+      "male": "male/测验.mp3"
+    },
+    "海洋": {
+      "female": "female/海洋.mp3",
+      "male": "male/海洋.mp3"
+    },
+    "消息": {
+      "female": "female/消息.mp3",
+      "male": "male/消息.mp3"
+    },
+    "消费": {
+      "female": "female/消费.mp3",
+      "male": "male/消费.mp3"
+    },
+    "涉及": {
+      "female": "female/涉及.mp3",
+      "male": "male/涉及.mp3"
+    },
+    "深入": {
+      "female": "female/深入.mp3",
+      "male": "male/深入.mp3"
+    },
+    "深刻": {
+      "female": "female/深刻.mp3",
+      "male": "male/深刻.mp3"
+    },
+    "深深": {
+      "female": "female/深深.mp3",
+      "male": "male/深深.mp3"
+    },
+    "清楚": {
+      "female": "female/清楚.mp3",
+      "male": "male/清楚.mp3"
+    },
+    "温度": {
+      "female": "female/温度.mp3",
+      "male": "male/温度.mp3"
+    },
+    "温泉": {
+      "female": "female/温泉.mp3",
+      "male": "male/温泉.mp3"
+    },
+    "游泳池": {
+      "female": "female/游泳池.mp3",
+      "male": "male/游泳池.mp3"
+    },
+    "湖泊": {
+      "female": "female/湖泊.mp3",
+      "male": "male/湖泊.mp3"
+    },
+    "满意": {
+      "female": "female/满意.mp3",
+      "male": "male/满意.mp3"
+    },
+    "满足": {
+      "female": "female/满足.mp3",
+      "male": "male/满足.mp3"
+    },
+    "演出": {
+      "female": "female/演出.mp3",
+      "male": "male/演出.mp3"
+    },
+    "激动": {
+      "female": "female/激动.mp3",
+      "male": "male/激动.mp3"
+    },
+    "激烈": {
+      "female": "female/激烈.mp3",
+      "male": "male/激烈.mp3"
+    },
+    "瀑布": {
+      "female": "female/瀑布.mp3",
+      "male": "male/瀑布.mp3"
+    },
+    "火山": {
+      "female": "female/火山.mp3",
+      "male": "male/火山.mp3"
+    },
+    "热情": {
+      "female": "female/热情.mp3",
+      "male": "male/热情.mp3"
+    },
+    "热烈": {
+      "female": "female/热烈.mp3",
+      "male": "male/热烈.mp3"
+    },
+    "然后": {
+      "female": "female/然后.mp3",
+      "male": "male/然后.mp3"
+    },
+    "然而": {
+      "female": "female/然而.mp3",
+      "male": "male/然而.mp3"
+    },
+    "煤炭": {
+      "female": "female/煤炭.mp3",
+      "male": "male/煤炭.mp3"
+    },
+    "照片": {
+      "female": "female/照片.mp3",
+      "male": "male/照片.mp3"
+    },
+    "父亲": {
+      "female": "female/父亲.mp3",
+      "male": "male/父亲.mp3"
+    },
+    "父母": {
+      "female": "female/父母.mp3",
+      "male": "male/父母.mp3"
+    },
+    "爷爷": {
+      "female": "female/爷爷.mp3",
+      "male": "male/爷爷.mp3"
+    },
+    "爸爸": {
+      "female": "female/爸爸.mp3",
+      "male": "male/爸爸.mp3"
+    },
+    "物质": {
+      "female": "female/物质.mp3",
+      "male": "male/物质.mp3"
+    },
+    "特征": {
+      "female": "female/特征.mp3",
+      "male": "male/特征.mp3"
+    },
+    "特点": {
+      "female": "female/特点.mp3",
+      "male": "male/特点.mp3"
+    },
+    "特色": {
+      "female": "female/特色.mp3",
+      "male": "male/特色.mp3"
+    },
+    "犯罪": {
+      "female": "female/犯罪.mp3",
+      "male": "male/犯罪.mp3"
+    },
+    "状况": {
+      "female": "female/状况.mp3",
+      "male": "male/状况.mp3"
+    },
+    "状态": {
+      "female": "female/状态.mp3",
+      "male": "male/状态.mp3"
+    },
+    "猩猩": {
+      "female": "female/猩猩.mp3",
+      "male": "male/猩猩.mp3"
+    },
+    "环境": {
+      "female": "female/环境.mp3",
+      "male": "male/环境.mp3"
+    },
+    "现场": {
+      "female": "female/现场.mp3",
+      "male": "male/现场.mp3"
+    },
+    "现实": {
+      "female": "female/现实.mp3",
+      "male": "male/现实.mp3"
+    },
+    "现象": {
+      "female": "female/现象.mp3",
+      "male": "male/现象.mp3"
+    },
+    "玻璃": {
+      "female": "female/玻璃.mp3",
+      "male": "male/玻璃.mp3"
+    },
+    "班长": {
+      "female": "female/班长.mp3",
+      "male": "male/班长.mp3"
+    },
+    "理想": {
+      "female": "female/理想.mp3",
+      "male": "male/理想.mp3"
+    },
+    "理由": {
+      "female": "female/理由.mp3",
+      "male": "male/理由.mp3"
+    },
+    "理解": {
+      "female": "female/理解.mp3",
+      "male": "male/理解.mp3"
+    },
+    "理论": {
+      "female": "female/理论.mp3",
+      "male": "male/理论.mp3"
+    },
+    "甚至": {
+      "female": "female/甚至.mp3",
+      "male": "male/甚至.mp3"
+    },
+    "生产": {
+      "female": "female/生产.mp3",
+      "male": "male/生产.mp3"
+    },
+    "生命": {
+      "female": "female/生命.mp3",
+      "male": "male/生命.mp3"
+    },
+    "生存": {
+      "female": "female/生存.mp3",
+      "male": "male/生存.mp3"
+    },
+    "生态": {
+      "female": "female/生态.mp3",
+      "male": "male/生态.mp3"
+    },
+    "生物": {
+      "female": "female/生物.mp3",
+      "male": "male/生物.mp3"
+    },
+    "用于": {
+      "female": "female/用于.mp3",
+      "male": "male/用于.mp3"
+    },
+    "用户": {
+      "female": "female/用户.mp3",
+      "male": "male/用户.mp3"
+    },
+    "田野": {
+      "female": "female/田野.mp3",
+      "male": "male/田野.mp3"
+    },
+    "申请": {
+      "female": "female/申请.mp3",
+      "male": "male/申请.mp3"
+    },
+    "电力": {
+      "female": "female/电力.mp3",
+      "male": "male/电力.mp3"
+    },
+    "电子": {
+      "female": "female/电子.mp3",
+      "male": "male/电子.mp3"
+    },
+    "电影院": {
+      "female": "female/电影院.mp3",
+      "male": "male/电影院.mp3"
+    },
+    "电话": {
+      "female": "female/电话.mp3",
+      "male": "male/电话.mp3"
+    },
+    "男子": {
+      "female": "female/男子.mp3",
+      "male": "male/男子.mp3"
+    },
+    "画画": {
+      "female": "female/画画.mp3",
+      "male": "male/画画.mp3"
+    },
+    "留下": {
+      "female": "female/留下.mp3",
+      "male": "male/留下.mp3"
+    },
+    "痛苦": {
+      "female": "female/痛苦.mp3",
+      "male": "male/痛苦.mp3"
+    },
+    "百姓": {
+      "female": "female/百姓.mp3",
+      "male": "male/百姓.mp3"
+    },
+    "的确": {
+      "female": "female/的确.mp3",
+      "male": "male/的确.mp3"
+    },
+    "监督": {
+      "female": "female/监督.mp3",
+      "male": "male/监督.mp3"
+    },
+    "目光": {
+      "female": "female/目光.mp3",
+      "male": "male/目光.mp3"
+    },
+    "目前": {
+      "female": "female/目前.mp3",
+      "male": "male/目前.mp3"
+    },
+    "直到": {
+      "female": "female/直到.mp3",
+      "male": "male/直到.mp3"
+    },
+    "直接": {
+      "female": "female/直接.mp3",
+      "male": "male/直接.mp3"
+    },
+    "相互": {
+      "female": "female/相互.mp3",
+      "male": "male/相互.mp3"
+    },
+    "相似": {
+      "female": "female/相似.mp3",
+      "male": "male/相似.mp3"
+    },
+    "相关": {
+      "female": "female/相关.mp3",
+      "male": "male/相关.mp3"
+    },
+    "相同": {
+      "female": "female/相同.mp3",
+      "male": "male/相同.mp3"
+    },
+    "相应": {
+      "female": "female/相应.mp3",
+      "male": "male/相应.mp3"
+    },
+    "相当": {
+      "female": "female/相当.mp3",
+      "male": "male/相当.mp3"
+    },
+    "相比": {
+      "female": "female/相比.mp3",
+      "male": "male/相比.mp3"
+    },
+    "省份": {
+      "female": "female/省份.mp3",
+      "male": "male/省份.mp3"
+    },
+    "看来": {
+      "female": "female/看来.mp3",
+      "male": "male/看来.mp3"
+    },
+    "看见": {
+      "female": "female/看见.mp3",
+      "male": "male/看见.mp3"
+    },
+    "真实": {
+      "female": "female/真实.mp3",
+      "male": "male/真实.mp3"
+    },
+    "真正": {
+      "female": "female/真正.mp3",
+      "male": "male/真正.mp3"
+    },
+    "眼前": {
+      "female": "female/眼前.mp3",
+      "male": "male/眼前.mp3"
+    },
+    "矛盾": {
+      "female": "female/矛盾.mp3",
+      "male": "male/矛盾.mp3"
+    },
+    "知识": {
+      "female": "female/知识.mp3",
+      "male": "male/知识.mp3"
+    },
+    "石油": {
+      "female": "female/石油.mp3",
+      "male": "male/石油.mp3"
+    },
+    "确定": {
+      "female": "female/确定.mp3",
+      "male": "male/确定.mp3"
+    },
+    "确实": {
+      "female": "female/确实.mp3",
+      "male": "male/确实.mp3"
+    },
+    "社会主义": {
+      "female": "female/社会主义.mp3",
+      "male": "male/社会主义.mp3"
+    },
+    "社区": {
+      "female": "female/社区.mp3",
+      "male": "male/社区.mp3"
+    },
+    "祖国": {
+      "female": "female/祖国.mp3",
+      "male": "male/祖国.mp3"
+    },
+    "神话": {
+      "female": "female/神话.mp3",
+      "male": "male/神话.mp3"
+    },
+    "离开": {
+      "female": "female/离开.mp3",
+      "male": "male/离开.mp3"
+    },
+    "种子": {
+      "female": "female/种子.mp3",
+      "male": "male/种子.mp3"
+    },
+    "科学": {
+      "female": "female/科学.mp3",
+      "male": "male/科学.mp3"
+    },
+    "科技": {
+      "female": "female/科技.mp3",
+      "male": "male/科技.mp3"
+    },
+    "科研": {
+      "female": "female/科研.mp3",
+      "male": "male/科研.mp3"
+    },
+    "秩序": {
+      "female": "female/秩序.mp3",
+      "male": "male/秩序.mp3"
+    },
+    "称为": {
+      "female": "female/称为.mp3",
+      "male": "male/称为.mp3"
+    },
+    "程序": {
+      "female": "female/程序.mp3",
+      "male": "male/程序.mp3"
+    },
+    "程度": {
+      "female": "female/程度.mp3",
+      "male": "male/程度.mp3"
+    },
+    "稳定": {
+      "female": "female/稳定.mp3",
+      "male": "male/稳定.mp3"
+    },
+    "究竟": {
+      "female": "female/究竟.mp3",
+      "male": "male/究竟.mp3"
+    },
+    "空气": {
+      "female": "female/空气.mp3",
+      "male": "male/空气.mp3"
+    },
+    "空间": {
+      "female": "female/空间.mp3",
+      "male": "male/空间.mp3"
+    },
+    "突出": {
+      "female": "female/突出.mp3",
+      "male": "male/突出.mp3"
+    },
+    "突破": {
+      "female": "female/突破.mp3",
+      "male": "male/突破.mp3"
+    },
+    "立即": {
+      "female": "female/立即.mp3",
+      "male": "male/立即.mp3"
+    },
+    "立场": {
+      "female": "female/立场.mp3",
+      "male": "male/立场.mp3"
+    },
+    "竞争": {
+      "female": "female/竞争.mp3",
+      "male": "male/竞争.mp3"
+    },
+    "竞赛": {
+      "female": "female/竞赛.mp3",
+      "male": "male/竞赛.mp3"
+    },
+    "童话": {
+      "female": "female/童话.mp3",
+      "male": "male/童话.mp3"
+    },
+    "笔画": {
+      "female": "female/笔画.mp3",
+      "male": "male/笔画.mp3"
+    },
+    "笔记": {
+      "female": "female/笔记.mp3",
+      "male": "male/笔记.mp3"
+    },
+    "符合": {
+      "female": "female/符合.mp3",
+      "male": "male/符合.mp3"
+    },
+    "等等": {
+      "female": "female/等等.mp3",
+      "male": "male/等等.mp3"
+    },
+    "管理": {
+      "female": "female/管理.mp3",
+      "male": "male/管理.mp3"
+    },
+    "粮食": {
+      "female": "female/粮食.mp3",
+      "male": "male/粮食.mp3"
+    },
+    "精神": {
+      "female": "female/精神.mp3",
+      "male": "male/精神.mp3"
+    },
+    "系列": {
+      "female": "female/系列.mp3",
+      "male": "male/系列.mp3"
+    },
+    "系统": {
+      "female": "female/系统.mp3",
+      "male": "male/系统.mp3"
+    },
+    "素质": {
+      "female": "female/素质.mp3",
+      "male": "male/素质.mp3"
+    },
+    "繁荣": {
+      "female": "female/繁荣.mp3",
+      "male": "male/繁荣.mp3"
+    },
+    "红绿灯": {
+      "female": "female/红绿灯.mp3",
+      "male": "male/红绿灯.mp3"
+    },
+    "红花": {
+      "female": "female/红花.mp3",
+      "male": "male/红花.mp3"
+    },
+    "纪念": {
+      "female": "female/纪念.mp3",
+      "male": "male/纪念.mp3"
+    },
+    "纷纷": {
+      "female": "female/纷纷.mp3",
+      "male": "male/纷纷.mp3"
+    },
+    "组成": {
+      "female": "female/组成.mp3",
+      "male": "male/组成.mp3"
+    },
+    "终于": {
+      "female": "female/终于.mp3",
+      "male": "male/终于.mp3"
+    },
+    "经历": {
+      "female": "female/经历.mp3",
+      "male": "male/经历.mp3"
+    },
+    "经常": {
+      "female": "female/经常.mp3",
+      "male": "male/经常.mp3"
+    },
+    "经营": {
+      "female": "female/经营.mp3",
+      "male": "male/经营.mp3"
+    },
+    "经过": {
+      "female": "female/经过.mp3",
+      "male": "male/经过.mp3"
+    },
+    "经验": {
+      "female": "female/经验.mp3",
+      "male": "male/经验.mp3"
+    },
+    "结合": {
+      "female": "female/结合.mp3",
+      "male": "male/结合.mp3"
+    },
+    "结婚": {
+      "female": "female/结婚.mp3",
+      "male": "male/结婚.mp3"
+    },
+    "结构": {
+      "female": "female/结构.mp3",
+      "male": "male/结构.mp3"
+    },
+    "给予": {
+      "female": "female/给予.mp3",
+      "male": "male/给予.mp3"
+    },
+    "统一": {
+      "female": "female/统一.mp3",
+      "male": "male/统一.mp3"
+    },
+    "统计": {
+      "female": "female/统计.mp3",
+      "male": "male/统计.mp3"
+    },
+    "继续": {
+      "female": "female/继续.mp3",
+      "male": "male/继续.mp3"
+    },
+    "维护": {
+      "female": "female/维护.mp3",
+      "male": "male/维护.mp3"
+    },
+    "综合": {
+      "female": "female/综合.mp3",
+      "male": "male/综合.mp3"
+    },
+    "缺乏": {
+      "female": "female/缺乏.mp3",
+      "male": "male/缺乏.mp3"
+    },
+    "网络": {
+      "female": "female/网络.mp3",
+      "male": "male/网络.mp3"
+    },
+    "美元": {
+      "female": "female/美元.mp3",
+      "male": "male/美元.mp3"
+    },
+    "美好": {
+      "female": "female/美好.mp3",
+      "male": "male/美好.mp3"
+    },
+    "群众": {
+      "female": "female/群众.mp3",
+      "male": "male/群众.mp3"
+    },
+    "老人": {
+      "female": "female/老人.mp3",
+      "male": "male/老人.mp3"
+    },
+    "考察": {
+      "female": "female/考察.mp3",
+      "male": "male/考察.mp3"
+    },
+    "考试": {
+      "female": "female/考试.mp3",
+      "male": "male/考试.mp3"
+    },
+    "职业": {
+      "female": "female/职业.mp3",
+      "male": "male/职业.mp3"
+    },
+    "职工": {
+      "female": "female/职工.mp3",
+      "male": "male/职工.mp3"
+    },
+    "联合": {
+      "female": "female/联合.mp3",
+      "male": "male/联合.mp3"
+    },
+    "联系": {
+      "female": "female/联系.mp3",
+      "male": "male/联系.mp3"
+    },
+    "肯定": {
+      "female": "female/肯定.mp3",
+      "male": "male/肯定.mp3"
+    },
+    "背景": {
+      "female": "female/背景.mp3",
+      "male": "male/背景.mp3"
+    },
+    "胜利": {
+      "female": "female/胜利.mp3",
+      "male": "male/胜利.mp3"
+    },
+    "能够": {
+      "female": "female/能够.mp3",
+      "male": "male/能够.mp3"
+    },
+    "能源": {
+      "female": "female/能源.mp3",
+      "male": "male/能源.mp3"
+    },
+    "自我": {
+      "female": "female/自我.mp3",
+      "male": "male/自我.mp3"
+    },
+    "自然": {
+      "female": "female/自然.mp3",
+      "male": "male/自然.mp3"
+    },
+    "自由": {
+      "female": "female/自由.mp3",
+      "male": "male/自由.mp3"
+    },
+    "自觉": {
+      "female": "female/自觉.mp3",
+      "male": "male/自觉.mp3"
+    },
+    "自身": {
+      "female": "female/自身.mp3",
+      "male": "male/自身.mp3"
+    },
+    "至于": {
+      "female": "female/至于.mp3",
+      "male": "male/至于.mp3"
+    },
+    "至今": {
+      "female": "female/至今.mp3",
+      "male": "male/至今.mp3"
+    },
+    "至少": {
+      "female": "female/至少.mp3",
+      "male": "male/至少.mp3"
+    },
+    "舅舅": {
+      "female": "female/舅舅.mp3",
+      "male": "male/舅舅.mp3"
+    },
+    "舞台": {
+      "female": "female/舞台.mp3",
+      "male": "male/舞台.mp3"
+    },
+    "良好": {
+      "female": "female/良好.mp3",
+      "male": "male/良好.mp3"
+    },
+    "节目": {
+      "female": "female/节目.mp3",
+      "male": "male/节目.mp3"
+    },
+    "花园": {
+      "female": "female/花园.mp3",
+      "male": "male/花园.mp3"
+    },
+    "英国": {
+      "female": "female/英国.mp3",
+      "male": "male/英国.mp3"
+    },
+    "范围": {
+      "female": "female/范围.mp3",
+      "male": "male/范围.mp3"
+    },
+    "草原": {
+      "female": "female/草原.mp3",
+      "male": "male/草原.mp3"
+    },
+    "落后": {
+      "female": "female/落后.mp3",
+      "male": "male/落后.mp3"
+    },
+    "落实": {
+      "female": "female/落实.mp3",
+      "male": "male/落实.mp3"
+    },
+    "行业": {
+      "female": "female/行业.mp3",
+      "male": "male/行业.mp3"
+    },
+    "行为": {
+      "female": "female/行为.mp3",
+      "male": "male/行为.mp3"
+    },
+    "行动": {
+      "female": "female/行动.mp3",
+      "male": "male/行动.mp3"
+    },
+    "行政": {
+      "female": "female/行政.mp3",
+      "male": "male/行政.mp3"
+    },
+    "行星": {
+      "female": "female/行星.mp3",
+      "male": "male/行星.mp3"
+    },
+    "表明": {
+      "female": "female/表明.mp3",
+      "male": "male/表明.mp3"
+    },
+    "表演": {
+      "female": "female/表演.mp3",
+      "male": "male/表演.mp3"
+    },
+    "表现": {
+      "female": "female/表现.mp3",
+      "male": "male/表现.mp3"
+    },
+    "表达": {
+      "female": "female/表达.mp3",
+      "male": "male/表达.mp3"
+    },
+    "裁判": {
+      "female": "female/裁判.mp3",
+      "male": "male/裁判.mp3"
+    },
+    "西方": {
+      "female": "female/西方.mp3",
+      "male": "male/西方.mp3"
+    },
+    "西部": {
+      "female": "female/西部.mp3",
+      "male": "male/西部.mp3"
+    },
+    "观众": {
+      "female": "female/观众.mp3",
+      "male": "male/观众.mp3"
+    },
+    "观念": {
+      "female": "female/观念.mp3",
+      "male": "male/观念.mp3"
+    },
+    "规划": {
+      "female": "female/规划.mp3",
+      "male": "male/规划.mp3"
+    },
+    "规定": {
+      "female": "female/规定.mp3",
+      "male": "male/规定.mp3"
+    },
+    "规律": {
+      "female": "female/规律.mp3",
+      "male": "male/规律.mp3"
+    },
+    "规模": {
+      "female": "female/规模.mp3",
+      "male": "male/规模.mp3"
+    },
+    "规范": {
+      "female": "female/规范.mp3",
+      "male": "male/规范.mp3"
+    },
+    "觉得": {
+      "female": "female/觉得.mp3",
+      "male": "male/觉得.mp3"
+    },
+    "解决": {
+      "female": "female/解决.mp3",
+      "male": "male/解决.mp3"
+    },
+    "解放": {
+      "female": "female/解放.mp3",
+      "male": "male/解放.mp3"
+    },
+    "计划": {
+      "female": "female/计划.mp3",
+      "male": "male/计划.mp3"
+    },
+    "讨论": {
+      "female": "female/讨论.mp3",
+      "male": "male/讨论.mp3"
+    },
+    "训练": {
+      "female": "female/训练.mp3",
+      "male": "male/训练.mp3"
+    },
+    "记得": {
+      "female": "female/记得.mp3",
+      "male": "male/记得.mp3"
+    },
+    "讲话": {
+      "female": "female/讲话.mp3",
+      "male": "male/讲话.mp3"
+    },
+    "设备": {
+      "female": "female/设备.mp3",
+      "male": "male/设备.mp3"
+    },
+    "设施": {
+      "female": "female/设施.mp3",
+      "male": "male/设施.mp3"
+    },
+    "设立": {
+      "female": "female/设立.mp3",
+      "male": "male/设立.mp3"
+    },
+    "设计": {
+      "female": "female/设计.mp3",
+      "male": "male/设计.mp3"
+    },
+    "访问": {
+      "female": "female/访问.mp3",
+      "male": "male/访问.mp3"
+    },
+    "证明": {
+      "female": "female/证明.mp3",
+      "male": "male/证明.mp3"
+    },
+    "评价": {
+      "female": "female/评价.mp3",
+      "male": "male/评价.mp3"
+    },
+    "词典": {
+      "female": "female/词典.mp3",
+      "male": "male/词典.mp3"
+    },
+    "词语": {
+      "female": "female/词语.mp3",
+      "male": "male/词语.mp3"
+    },
+    "试验": {
+      "female": "female/试验.mp3",
+      "male": "male/试验.mp3"
+    },
+    "诗歌": {
+      "female": "female/诗歌.mp3",
+      "male": "male/诗歌.mp3"
+    },
+    "语言": {
+      "female": "female/语言.mp3",
+      "male": "male/语言.mp3"
+    },
+    "说话": {
+      "female": "female/说话.mp3",
+      "male": "male/说话.mp3"
+    },
+    "读者": {
+      "female": "female/读者.mp3",
+      "male": "male/读者.mp3"
+    },
+    "课本": {
+      "female": "female/课本.mp3",
+      "male": "male/课本.mp3"
+    },
+    "调整": {
+      "female": "female/调整.mp3",
+      "male": "male/调整.mp3"
+    },
+    "调查": {
+      "female": "female/调查.mp3",
+      "male": "male/调查.mp3"
+    },
+    "谈话": {
+      "female": "female/谈话.mp3",
+      "male": "male/谈话.mp3"
+    },
+    "负担": {
+      "female": "female/负担.mp3",
+      "male": "male/负担.mp3"
+    },
+    "负责": {
+      "female": "female/负责.mp3",
+      "male": "male/负责.mp3"
+    },
+    "财产": {
+      "female": "female/财产.mp3",
+      "male": "male/财产.mp3"
+    },
+    "财政": {
+      "female": "female/财政.mp3",
+      "male": "male/财政.mp3"
+    },
+    "责任": {
+      "female": "female/责任.mp3",
+      "male": "male/责任.mp3"
+    },
+    "质量": {
+      "female": "female/质量.mp3",
+      "male": "male/质量.mp3"
+    },
+    "贫困": {
+      "female": "female/贫困.mp3",
+      "male": "male/贫困.mp3"
+    },
+    "贯彻": {
+      "female": "female/贯彻.mp3",
+      "male": "male/贯彻.mp3"
+    },
+    "贷款": {
+      "female": "female/贷款.mp3",
+      "male": "male/贷款.mp3"
+    },
+    "贸易": {
+      "female": "female/贸易.mp3",
+      "male": "male/贸易.mp3"
+    },
+    "费用": {
+      "female": "female/费用.mp3",
+      "male": "male/费用.mp3"
+    },
+    "资本": {
+      "female": "female/资本.mp3",
+      "male": "male/资本.mp3"
+    },
+    "资格": {
+      "female": "female/资格.mp3",
+      "male": "male/资格.mp3"
+    },
+    "资金": {
+      "female": "female/资金.mp3",
+      "male": "male/资金.mp3"
+    },
+    "走向": {
+      "female": "female/走向.mp3",
+      "male": "male/走向.mp3"
+    },
+    "超过": {
+      "female": "female/超过.mp3",
+      "male": "male/超过.mp3"
+    },
+    "趋势": {
+      "female": "female/趋势.mp3",
+      "male": "male/趋势.mp3"
+    },
+    "距离": {
+      "female": "female/距离.mp3",
+      "male": "male/距离.mp3"
+    },
+    "路线": {
+      "female": "female/路线.mp3",
+      "male": "male/路线.mp3"
+    },
+    "身上": {
+      "female": "female/身上.mp3",
+      "male": "male/身上.mp3"
+    },
+    "身边": {
+      "female": "female/身边.mp3",
+      "male": "male/身边.mp3"
+    },
+    "转移": {
+      "female": "female/转移.mp3",
+      "male": "male/转移.mp3"
+    },
+    "达到": {
+      "female": "female/达到.mp3",
+      "male": "male/达到.mp3"
+    },
+    "过去": {
+      "female": "female/过去.mp3",
+      "male": "male/过去.mp3"
+    },
+    "过来": {
+      "female": "female/过来.mp3",
+      "male": "male/过来.mp3"
+    },
+    "过程": {
+      "female": "female/过程.mp3",
+      "male": "male/过程.mp3"
+    },
+    "运动": {
+      "female": "female/运动.mp3",
+      "male": "male/运动.mp3"
+    },
+    "运用": {
+      "female": "female/运用.mp3",
+      "male": "male/运用.mp3"
+    },
+    "运行": {
+      "female": "female/运行.mp3",
+      "male": "male/运行.mp3"
+    },
+    "运输": {
+      "female": "female/运输.mp3",
+      "male": "male/运输.mp3"
+    },
+    "这么": {
+      "female": "female/这么.mp3",
+      "male": "male/这么.mp3"
+    },
+    "进入": {
+      "female": "female/进入.mp3",
+      "male": "male/进入.mp3"
+    },
+    "进展": {
+      "female": "female/进展.mp3",
+      "male": "male/进展.mp3"
+    },
+    "进程": {
+      "female": "female/进程.mp3",
+      "male": "male/进程.mp3"
+    },
+    "连续": {
+      "female": "female/连续.mp3",
+      "male": "male/连续.mp3"
+    },
+    "追求": {
+      "female": "female/追求.mp3",
+      "male": "male/追求.mp3"
+    },
+    "适应": {
+      "female": "female/适应.mp3",
+      "male": "male/适应.mp3"
+    },
+    "选举": {
+      "female": "female/选举.mp3",
+      "male": "male/选举.mp3"
+    },
+    "逐步": {
+      "female": "female/逐步.mp3",
+      "male": "male/逐步.mp3"
+    },
+    "逐渐": {
+      "female": "female/逐渐.mp3",
+      "male": "male/逐渐.mp3"
+    },
+    "通知": {
+      "female": "female/通知.mp3",
+      "male": "male/通知.mp3"
+    },
+    "通过": {
+      "female": "female/通过.mp3",
+      "male": "male/通过.mp3"
+    },
+    "速度": {
+      "female": "female/速度.mp3",
+      "male": "male/速度.mp3"
+    },
+    "造成": {
+      "female": "female/造成.mp3",
+      "male": "male/造成.mp3"
+    },
+    "道德": {
+      "female": "female/道德.mp3",
+      "male": "male/道德.mp3"
+    },
+    "道理": {
+      "female": "female/道理.mp3",
+      "male": "male/道理.mp3"
+    },
+    "避免": {
+      "female": "female/避免.mp3",
+      "male": "male/避免.mp3"
+    },
+    "那个": {
+      "female": "female/那个.mp3",
+      "male": "male/那个.mp3"
+    },
+    "那么": {
+      "female": "female/那么.mp3",
+      "male": "male/那么.mp3"
+    },
+    "那些": {
+      "female": "female/那些.mp3",
+      "male": "male/那些.mp3"
+    },
+    "那时": {
+      "female": "female/那时.mp3",
+      "male": "male/那时.mp3"
+    },
+    "那样": {
+      "female": "female/那样.mp3",
+      "male": "male/那样.mp3"
+    },
+    "那里": {
+      "female": "female/那里.mp3",
+      "male": "male/那里.mp3"
+    },
+    "部分": {
+      "female": "female/部分.mp3",
+      "male": "male/部分.mp3"
+    },
+    "部长": {
+      "female": "female/部长.mp3",
+      "male": "male/部长.mp3"
+    },
+    "部门": {
+      "female": "female/部门.mp3",
+      "male": "male/部门.mp3"
+    },
+    "部队": {
+      "female": "female/部队.mp3",
+      "male": "male/部队.mp3"
+    },
+    "部首": {
+      "female": "female/部首.mp3",
+      "male": "male/部首.mp3"
+    },
+    "配合": {
+      "female": "female/配合.mp3",
+      "male": "male/配合.mp3"
+    },
+    "采取": {
+      "female": "female/采取.mp3",
+      "male": "male/采取.mp3"
+    },
+    "采用": {
+      "female": "female/采用.mp3",
+      "male": "male/采用.mp3"
+    },
+    "采访": {
+      "female": "female/采访.mp3",
+      "male": "male/采访.mp3"
+    },
+    "里面": {
+      "female": "female/里面.mp3",
+      "male": "male/里面.mp3"
+    },
+    "重大": {
+      "female": "female/重大.mp3",
+      "male": "male/重大.mp3"
+    },
+    "重庆": {
+      "female": "female/重庆.mp3",
+      "male": "male/重庆.mp3"
+    },
+    "重新": {
+      "female": "female/重新.mp3",
+      "male": "male/重新.mp3"
+    },
+    "重点": {
+      "female": "female/重点.mp3",
+      "male": "male/重点.mp3"
+    },
+    "重视": {
+      "female": "female/重视.mp3",
+      "male": "male/重视.mp3"
+    },
+    "金融": {
+      "female": "female/金融.mp3",
+      "male": "male/金融.mp3"
+    },
+    "针对": {
+      "female": "female/针对.mp3",
+      "male": "male/针对.mp3"
+    },
+    "钦佩": {
+      "female": "female/钦佩.mp3",
+      "male": "male/钦佩.mp3"
+    },
+    "销售": {
+      "female": "female/销售.mp3",
+      "male": "male/销售.mp3"
+    },
+    "错误": {
+      "female": "female/错误.mp3",
+      "male": "male/错误.mp3"
+    },
+    "长期": {
+      "female": "female/长期.mp3",
+      "male": "male/长期.mp3"
+    },
+    "长江": {
+      "female": "female/长江.mp3",
+      "male": "male/长江.mp3"
+    },
+    "闪电": {
+      "female": "female/闪电.mp3",
+      "male": "male/闪电.mp3"
+    },
+    "队伍": {
+      "female": "female/队伍.mp3",
+      "male": "male/队伍.mp3"
+    },
+    "防止": {
+      "female": "female/防止.mp3",
+      "male": "male/防止.mp3"
+    },
+    "阳光": {
+      "female": "female/阳光.mp3",
+      "male": "male/阳光.mp3"
+    },
+    "阴天": {
+      "female": "female/阴天.mp3",
+      "male": "male/阴天.mp3"
+    },
+    "阶段": {
+      "female": "female/阶段.mp3",
+      "male": "male/阶段.mp3"
+    },
+    "阻止": {
+      "female": "female/阻止.mp3",
+      "male": "male/阻止.mp3"
+    },
+    "附近": {
+      "female": "female/附近.mp3",
+      "male": "male/附近.mp3"
+    },
+    "限制": {
+      "female": "female/限制.mp3",
+      "male": "male/限制.mp3"
+    },
+    "除了": {
+      "female": "female/除了.mp3",
+      "male": "male/除了.mp3"
+    },
+    "随着": {
+      "female": "female/随着.mp3",
+      "male": "male/随着.mp3"
+    },
+    "难以": {
+      "female": "female/难以.mp3",
+      "male": "male/难以.mp3"
+    },
+    "集体": {
+      "female": "female/集体.mp3",
+      "male": "male/集体.mp3"
+    },
+    "集团": {
+      "female": "female/集团.mp3",
+      "male": "male/集团.mp3"
+    },
+    "雪天": {
+      "female": "female/雪天.mp3",
+      "male": "male/雪天.mp3"
+    },
+    "需求": {
+      "female": "female/需求.mp3",
+      "male": "male/需求.mp3"
+    },
+    "露水": {
+      "female": "female/露水.mp3",
+      "male": "male/露水.mp3"
+    },
+    "青年": {
+      "female": "female/青年.mp3",
+      "male": "male/青年.mp3"
+    },
+    "非常": {
+      "female": "female/非常.mp3",
+      "male": "male/非常.mp3"
+    },
+    "非洲": {
+      "female": "female/非洲.mp3",
+      "male": "male/非洲.mp3"
+    },
+    "面临": {
+      "female": "female/面临.mp3",
+      "male": "male/面临.mp3"
+    },
+    "面前": {
+      "female": "female/面前.mp3",
+      "male": "male/面前.mp3"
+    },
+    "面对": {
+      "female": "female/面对.mp3",
+      "male": "male/面对.mp3"
+    },
+    "面积": {
+      "female": "female/面积.mp3",
+      "male": "male/面积.mp3"
+    },
+    "项目": {
+      "female": "female/项目.mp3",
+      "male": "male/项目.mp3"
+    },
+    "顺利": {
+      "female": "female/顺利.mp3",
+      "male": "male/顺利.mp3"
+    },
+    "预习": {
+      "female": "female/预习.mp3",
+      "male": "male/预习.mp3"
+    },
+    "领域": {
+      "female": "female/领域.mp3",
+      "male": "male/领域.mp3"
+    },
+    "频繁": {
+      "female": "female/频繁.mp3",
+      "male": "male/频繁.mp3"
+    },
+    "风力": {
+      "female": "female/风力.mp3",
+      "male": "male/风力.mp3"
+    },
+    "风格": {
+      "female": "female/风格.mp3",
+      "male": "male/风格.mp3"
+    },
+    "食品": {
+      "female": "female/食品.mp3",
+      "male": "male/食品.mp3"
+    },
+    "首先": {
+      "female": "female/首先.mp3",
+      "male": "male/首先.mp3"
+    },
+    "首都": {
+      "female": "female/首都.mp3",
+      "male": "male/首都.mp3"
+    },
+    "香港": {
+      "female": "female/香港.mp3",
+      "male": "male/香港.mp3"
+    },
+    "马上": {
+      "female": "female/马上.mp3",
+      "male": "male/马上.mp3"
+    },
+    "高原": {
+      "female": "female/高原.mp3",
+      "male": "male/高原.mp3"
+    },
+    "高度": {
+      "female": "female/高度.mp3",
+      "male": "male/高度.mp3"
+    },
+    "高效": {
+      "female": "female/高效.mp3",
+      "male": "male/高效.mp3"
+    },
+    "高级": {
+      "female": "female/高级.mp3",
+      "male": "male/高级.mp3"
+    },
+    "高速公路": {
+      "female": "female/高速公路.mp3",
+      "male": "male/高速公路.mp3"
+    },
+    "黄河": {
+      "female": "female/黄河.mp3",
+      "male": "male/黄河.mp3"
+    }
+  },
+  "updated": "2026-12-08",
+  "voices": {
+    "female": "zh-CN-XiaoxiaoNeural",
+    "male": "zh-CN-YunxiaNeural"
+  },
+  "rate": "-15%"
+}

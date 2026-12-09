@@ -184,6 +184,838 @@
     "they do not have pets": {
       "female": "female/they-do-not-have-pets.mp3",
       "male": "male/they-do-not-have-pets.mp3"
+    },
+    "air pollution has become a serious problem in many cities": {
+      "female": "female/air-pollution-has-become-a-serious-problem-in-many-cities.mp3",
+      "male": "male/air-pollution-has-become-a-serious-problem-in-many-cities.mp3"
+    },
+    "although he was tired he kept on working": {
+      "female": "female/although-he-was-tired-he-kept-on-working.mp3",
+      "male": "male/although-he-was-tired-he-kept-on-working.mp3"
+    },
+    "although it was raining we decided to go hiking": {
+      "female": "female/although-it-was-raining-we-decided-to-go-hiking.mp3",
+      "male": "male/although-it-was-raining-we-decided-to-go-hiking.mp3"
+    },
+    "although the task was hard we finished it on time": {
+      "female": "female/although-the-task-was-hard-we-finished-it-on-time.mp3",
+      "male": "male/although-the-task-was-hard-we-finished-it-on-time.mp3"
+    },
+    "as far as i am concerned the most important thing is to keep trying": {
+      "female": "female/as-far-as-i-am-concerned-the-most-important-thing-is-to-keep-trying.mp3",
+      "male": "male/as-far-as-i-am-concerned-the-most-important-thing-is-to-keep-trying.mp3"
+    },
+    "as we all know hard work and persistence lead to success eventually": {
+      "female": "female/as-we-all-know-hard-work-and-persistence-lead-to-success-eventually.mp3",
+      "male": "male/as-we-all-know-hard-work-and-persistence-lead-to-success-eventually.mp3"
+    },
+    "can you open the window please": {
+      "female": "female/can-you-open-the-window-please.mp3",
+      "male": "male/can-you-open-the-window-please.mp3"
+    },
+    "compared with before our city has developed rapidly in many ways": {
+      "female": "female/compared-with-before-our-city-has-developed-rapidly-in-many-ways.mp3",
+      "male": "male/compared-with-before-our-city-has-developed-rapidly-in-many-ways.mp3"
+    },
+    "compared with traditional classrooms online learning has both advantages and disadvantages": {
+      "female": "female/compared-with-traditional-classrooms-online-learning-has-both-advantages-and-disadvantages.mp3",
+      "male": "male/compared-with-traditional-classrooms-online-learning-has-both-advantages-and-disadvantages.mp3"
+    },
+    "could you explain this question once again": {
+      "female": "female/could-you-explain-this-question-once-again.mp3",
+      "male": "male/could-you-explain-this-question-once-again.mp3"
+    },
+    "could you tell me where the nearest bank is": {
+      "female": "female/could-you-tell-me-where-the-nearest-bank-is.mp3",
+      "male": "male/could-you-tell-me-where-the-nearest-bank-is.mp3"
+    },
+    "environmental pollution has become a serious problem in many cities": {
+      "female": "female/environmental-pollution-has-become-a-serious-problem-in-many-cities.mp3",
+      "male": "male/environmental-pollution-has-become-a-serious-problem-in-many-cities.mp3"
+    },
+    "good friends always help each other in trouble": {
+      "female": "female/good-friends-always-help-each-other-in-trouble.mp3",
+      "male": "male/good-friends-always-help-each-other-in-trouble.mp3"
+    },
+    "goodbye": {
+      "female": "female/goodbye.mp3",
+      "male": "male/goodbye.mp3"
+    },
+    "had i known the truth i would have told you earlier": {
+      "female": "female/had-i-known-the-truth-i-would-have-told-you-earlier.mp3",
+      "male": "male/had-i-known-the-truth-i-would-have-told-you-earlier.mp3"
+    },
+    "he devoted his spare time to helping others in need": {
+      "female": "female/he-devoted-his-spare-time-to-helping-others-in-need.mp3",
+      "male": "male/he-devoted-his-spare-time-to-helping-others-in-need.mp3"
+    },
+    "he did not go to bed until he finished the book": {
+      "female": "female/he-did-not-go-to-bed-until-he-finished-the-book.mp3",
+      "male": "male/he-did-not-go-to-bed-until-he-finished-the-book.mp3"
+    },
+    "he did not stop until he finished the work": {
+      "female": "female/he-did-not-stop-until-he-finished-the-work.mp3",
+      "male": "male/he-did-not-stop-until-he-finished-the-work.mp3"
+    },
+    "he does his homework after dinner": {
+      "female": "female/he-does-his-homework-after-dinner.mp3",
+      "male": "male/he-does-his-homework-after-dinner.mp3"
+    },
+    "he gets up early every day": {
+      "female": "female/he-gets-up-early-every-day.mp3",
+      "male": "male/he-gets-up-early-every-day.mp3"
+    },
+    "he is the boy who helped me yesterday": {
+      "female": "female/he-is-the-boy-who-helped-me-yesterday.mp3",
+      "male": "male/he-is-the-boy-who-helped-me-yesterday.mp3"
+    },
+    "he is the man who helped me yesterday": {
+      "female": "female/he-is-the-man-who-helped-me-yesterday.mp3",
+      "male": "male/he-is-the-man-who-helped-me-yesterday.mp3"
+    },
+    "he likes to draw pictures": {
+      "female": "female/he-likes-to-draw-pictures.mp3",
+      "male": "male/he-likes-to-draw-pictures.mp3"
+    },
+    "he was late because he missed the bus": {
+      "female": "female/he-was-late-because-he-missed-the-bus.mp3",
+      "male": "male/he-was-late-because-he-missed-the-bus.mp3"
+    },
+    "he was late because the bus was slow": {
+      "female": "female/he-was-late-because-the-bus-was-slow.mp3",
+      "male": "male/he-was-late-because-the-bus-was-slow.mp3"
+    },
+    "hello": {
+      "female": "female/hello.mp3",
+      "male": "male/hello.mp3"
+    },
+    "i am excited about the school trip": {
+      "female": "female/i-am-excited-about-the-school-trip.mp3",
+      "male": "male/i-am-excited-about-the-school-trip.mp3"
+    },
+    "i am interested in learning about other cultures": {
+      "female": "female/i-am-interested-in-learning-about-other-cultures.mp3",
+      "male": "male/i-am-interested-in-learning-about-other-cultures.mp3"
+    },
+    "i am looking for my english book": {
+      "female": "female/i-am-looking-for-my-english-book.mp3",
+      "male": "male/i-am-looking-for-my-english-book.mp3"
+    },
+    "i am looking forward to hearing from you soon": {
+      "female": "female/i-am-looking-forward-to-hearing-from-you-soon.mp3",
+      "male": "male/i-am-looking-forward-to-hearing-from-you-soon.mp3"
+    },
+    "i am looking forward to the school trip": {
+      "female": "female/i-am-looking-forward-to-the-school-trip.mp3",
+      "male": "male/i-am-looking-forward-to-the-school-trip.mp3"
+    },
+    "i brush my teeth before bed": {
+      "female": "female/i-brush-my-teeth-before-bed.mp3",
+      "male": "male/i-brush-my-teeth-before-bed.mp3"
+    },
+    "i do my homework after dinner": {
+      "female": "female/i-do-my-homework-after-dinner.mp3",
+      "male": "male/i-do-my-homework-after-dinner.mp3"
+    },
+    "i go to school by bus": {
+      "female": "female/i-go-to-school-by-bus.mp3",
+      "male": "male/i-go-to-school-by-bus.mp3"
+    },
+    "i have learned english for three years": {
+      "female": "female/i-have-learned-english-for-three-years.mp3",
+      "male": "male/i-have-learned-english-for-three-years.mp3"
+    },
+    "i have studied english for two years": {
+      "female": "female/i-have-studied-english-for-two-years.mp3",
+      "male": "male/i-have-studied-english-for-two-years.mp3"
+    },
+    "i have two apples in my bag": {
+      "female": "female/i-have-two-apples-in-my-bag.mp3",
+      "male": "male/i-have-two-apples-in-my-bag.mp3"
+    },
+    "i help my mom clean the room": {
+      "female": "female/i-help-my-mom-clean-the-room.mp3",
+      "male": "male/i-help-my-mom-clean-the-room.mp3"
+    },
+    "i hope to visit beijing some day in the future": {
+      "female": "female/i-hope-to-visit-beijing-some-day-in-the-future.mp3",
+      "male": "male/i-hope-to-visit-beijing-some-day-in-the-future.mp3"
+    },
+    "i learned to swim when i was seven": {
+      "female": "female/i-learned-to-swim-when-i-was-seven.mp3",
+      "male": "male/i-learned-to-swim-when-i-was-seven.mp3"
+    },
+    "i like drawing pictures after class": {
+      "female": "female/i-like-drawing-pictures-after-class.mp3",
+      "male": "male/i-like-drawing-pictures-after-class.mp3"
+    },
+    "i often help my mother wash the dishes": {
+      "female": "female/i-often-help-my-mother-wash-the-dishes.mp3",
+      "male": "male/i-often-help-my-mother-wash-the-dishes.mp3"
+    },
+    "i prefer reading books to watching television": {
+      "female": "female/i-prefer-reading-books-to-watching-television.mp3",
+      "male": "male/i-prefer-reading-books-to-watching-television.mp3"
+    },
+    "i prefer reading to watching tv in my free time": {
+      "female": "female/i-prefer-reading-to-watching-tv-in-my-free-time.mp3",
+      "male": "male/i-prefer-reading-to-watching-tv-in-my-free-time.mp3"
+    },
+    "i take the bus to school": {
+      "female": "female/i-take-the-bus-to-school.mp3",
+      "male": "male/i-take-the-bus-to-school.mp3"
+    },
+    "i think this book is very interesting": {
+      "female": "female/i-think-this-book-is-very-interesting.mp3",
+      "male": "male/i-think-this-book-is-very-interesting.mp3"
+    },
+    "i think this story is very interesting": {
+      "female": "female/i-think-this-story-is-very-interesting.mp3",
+      "male": "male/i-think-this-story-is-very-interesting.mp3"
+    },
+    "i used to be afraid of speaking in public but now i am not": {
+      "female": "female/i-used-to-be-afraid-of-speaking-in-public-but-now-i-am-not.mp3",
+      "male": "male/i-used-to-be-afraid-of-speaking-in-public-but-now-i-am-not.mp3"
+    },
+    "i usually get up at seven": {
+      "female": "female/i-usually-get-up-at-seven.mp3",
+      "male": "male/i-usually-get-up-at-seven.mp3"
+    },
+    "i want to buy a new pen": {
+      "female": "female/i-want-to-buy-a-new-pen.mp3",
+      "male": "male/i-want-to-buy-a-new-pen.mp3"
+    },
+    "i was doing my homework when the phone rang": {
+      "female": "female/i-was-doing-my-homework-when-the-phone-rang.mp3",
+      "male": "male/i-was-doing-my-homework-when-the-phone-rang.mp3"
+    },
+    "i was reading when my friend called me": {
+      "female": "female/i-was-reading-when-my-friend-called-me.mp3",
+      "male": "male/i-was-reading-when-my-friend-called-me.mp3"
+    },
+    "i wear a coat when it is cold": {
+      "female": "female/i-wear-a-coat-when-it-is-cold.mp3",
+      "male": "male/i-wear-a-coat-when-it-is-cold.mp3"
+    },
+    "i would like a glass of milk": {
+      "female": "female/i-would-like-a-glass-of-milk.mp3",
+      "male": "male/i-would-like-a-glass-of-milk.mp3"
+    },
+    "if everyone helps others the world will be warmer and better": {
+      "female": "female/if-everyone-helps-others-the-world-will-be-warmer-and-better.mp3",
+      "male": "male/if-everyone-helps-others-the-world-will-be-warmer-and-better.mp3"
+    },
+    "if everyone makes a small effort the world will become a better place": {
+      "female": "female/if-everyone-makes-a-small-effort-the-world-will-become-a-better-place.mp3",
+      "male": "male/if-everyone-makes-a-small-effort-the-world-will-become-a-better-place.mp3"
+    },
+    "if i had enough time i would travel more": {
+      "female": "female/if-i-had-enough-time-i-would-travel-more.mp3",
+      "male": "male/if-i-had-enough-time-i-would-travel-more.mp3"
+    },
+    "if i have enough money i will travel around the world": {
+      "female": "female/if-i-have-enough-money-i-will-travel-around-the-world.mp3",
+      "male": "male/if-i-have-enough-money-i-will-travel-around-the-world.mp3"
+    },
+    "if it rains tomorrow we will stay at home": {
+      "female": "female/if-it-rains-tomorrow-we-will-stay-at-home.mp3",
+      "male": "male/if-it-rains-tomorrow-we-will-stay-at-home.mp3"
+    },
+    "if it rains we will stay at home": {
+      "female": "female/if-it-rains-we-will-stay-at-home.mp3",
+      "male": "male/if-it-rains-we-will-stay-at-home.mp3"
+    },
+    "if you keep trying you will surely succeed": {
+      "female": "female/if-you-keep-trying-you-will-surely-succeed.mp3",
+      "male": "male/if-you-keep-trying-you-will-surely-succeed.mp3"
+    },
+    "if you work hard you will make progress": {
+      "female": "female/if-you-work-hard-you-will-make-progress.mp3",
+      "male": "male/if-you-work-hard-you-will-make-progress.mp3"
+    },
+    "in my opinion reading is the best hobby": {
+      "female": "female/in-my-opinion-reading-is-the-best-hobby.mp3",
+      "male": "male/in-my-opinion-reading-is-the-best-hobby.mp3"
+    },
+    "in my opinion students should have more time to exercise": {
+      "female": "female/in-my-opinion-students-should-have-more-time-to-exercise.mp3",
+      "male": "male/in-my-opinion-students-should-have-more-time-to-exercise.mp3"
+    },
+    "it is essential that we protect wildlife before it is too late": {
+      "female": "female/it-is-essential-that-we-protect-wildlife-before-it-is-too-late.mp3",
+      "male": "male/it-is-essential-that-we-protect-wildlife-before-it-is-too-late.mp3"
+    },
+    "it is important for us to develop good habits when we are young": {
+      "female": "female/it-is-important-for-us-to-develop-good-habits-when-we-are-young.mp3",
+      "male": "male/it-is-important-for-us-to-develop-good-habits-when-we-are-young.mp3"
+    },
+    "it is important to be honest with friends": {
+      "female": "female/it-is-important-to-be-honest-with-friends.mp3",
+      "male": "male/it-is-important-to-be-honest-with-friends.mp3"
+    },
+    "it is necessary for teenagers to develop good habits early": {
+      "female": "female/it-is-necessary-for-teenagers-to-develop-good-habits-early.mp3",
+      "male": "male/it-is-necessary-for-teenagers-to-develop-good-habits-early.mp3"
+    },
+    "it is polite to wait in line in public places": {
+      "female": "female/it-is-polite-to-wait-in-line-in-public-places.mp3",
+      "male": "male/it-is-polite-to-wait-in-line-in-public-places.mp3"
+    },
+    "it is said that the new bridge will open soon": {
+      "female": "female/it-is-said-that-the-new-bridge-will-open-soon.mp3",
+      "male": "male/it-is-said-that-the-new-bridge-will-open-soon.mp3"
+    },
+    "it is said that the new library will open next month": {
+      "female": "female/it-is-said-that-the-new-library-will-open-next-month.mp3",
+      "male": "male/it-is-said-that-the-new-library-will-open-next-month.mp3"
+    },
+    "it is universally acknowledged that education plays a key role in personal development": {
+      "female": "female/it-is-universally-acknowledged-that-education-plays-a-key-role-in-personal-development.mp3",
+      "male": "male/it-is-universally-acknowledged-that-education-plays-a-key-role-in-personal-development.mp3"
+    },
+    "it is widely believed that education changes people's lives for the better": {
+      "female": "female/it-is-widely-believed-that-education-changes-people-s-lives-for-the-better.mp3",
+      "male": "male/it-is-widely-believed-that-education-changes-people-s-lives-for-the-better.mp3"
+    },
+    "it takes time to learn a foreign language well": {
+      "female": "female/it-takes-time-to-learn-a-foreign-language-well.mp3",
+      "male": "male/it-takes-time-to-learn-a-foreign-language-well.mp3"
+    },
+    "it was not until he lost his health that he realized its value": {
+      "female": "female/it-was-not-until-he-lost-his-health-that-he-realized-its-value.mp3",
+      "male": "male/it-was-not-until-he-lost-his-health-that-he-realized-its-value.mp3"
+    },
+    "it was not until then that i understood the truth fully": {
+      "female": "female/it-was-not-until-then-that-i-understood-the-truth-fully.mp3",
+      "male": "male/it-was-not-until-then-that-i-understood-the-truth-fully.mp3"
+    },
+    "learning a new language takes time and practice": {
+      "female": "female/learning-a-new-language-takes-time-and-practice.mp3",
+      "male": "male/learning-a-new-language-takes-time-and-practice.mp3"
+    },
+    "learning english well needs a lot of practice": {
+      "female": "female/learning-english-well-needs-a-lot-of-practice.mp3",
+      "male": "male/learning-english-well-needs-a-lot-of-practice.mp3"
+    },
+    "many students take part in after-school activities every week": {
+      "female": "female/many-students-take-part-in-after-school-activities-every-week.mp3",
+      "male": "male/many-students-take-part-in-after-school-activities-every-week.mp3"
+    },
+    "my brother is good at playing basketball": {
+      "female": "female/my-brother-is-good-at-playing-basketball.mp3",
+      "male": "male/my-brother-is-good-at-playing-basketball.mp3"
+    },
+    "my brother is taller than me": {
+      "female": "female/my-brother-is-taller-than-me.mp3",
+      "male": "male/my-brother-is-taller-than-me.mp3"
+    },
+    "my dad drives me to school": {
+      "female": "female/my-dad-drives-me-to-school.mp3",
+      "male": "male/my-dad-drives-me-to-school.mp3"
+    },
+    "my family goes to the beach every summer": {
+      "female": "female/my-family-goes-to-the-beach-every-summer.mp3",
+      "male": "male/my-family-goes-to-the-beach-every-summer.mp3"
+    },
+    "my father often goes to work by subway": {
+      "female": "female/my-father-often-goes-to-work-by-subway.mp3",
+      "male": "male/my-father-often-goes-to-work-by-subway.mp3"
+    },
+    "my father works in a hospital": {
+      "female": "female/my-father-works-in-a-hospital.mp3",
+      "male": "male/my-father-works-in-a-hospital.mp3"
+    },
+    "my favorite subject is science": {
+      "female": "female/my-favorite-subject-is-science.mp3",
+      "male": "male/my-favorite-subject-is-science.mp3"
+    },
+    "my favourite sport is playing table tennis": {
+      "female": "female/my-favourite-sport-is-playing-table-tennis.mp3",
+      "male": "male/my-favourite-sport-is-playing-table-tennis.mp3"
+    },
+    "my friend lives near the park": {
+      "female": "female/my-friend-lives-near-the-park.mp3",
+      "male": "male/my-friend-lives-near-the-park.mp3"
+    },
+    "my hometown has become much more beautiful": {
+      "female": "female/my-hometown-has-become-much-more-beautiful.mp3",
+      "male": "male/my-hometown-has-become-much-more-beautiful.mp3"
+    },
+    "my hometown has changed a lot in recent years": {
+      "female": "female/my-hometown-has-changed-a-lot-in-recent-years.mp3",
+      "male": "male/my-hometown-has-changed-a-lot-in-recent-years.mp3"
+    },
+    "my mother cooks breakfast for us": {
+      "female": "female/my-mother-cooks-breakfast-for-us.mp3",
+      "male": "male/my-mother-cooks-breakfast-for-us.mp3"
+    },
+    "my mother is a teacher": {
+      "female": "female/my-mother-is-a-teacher.mp3",
+      "male": "male/my-mother-is-a-teacher.mp3"
+    },
+    "my sister has a new bicycle": {
+      "female": "female/my-sister-has-a-new-bicycle.mp3",
+      "male": "male/my-sister-has-a-new-bicycle.mp3"
+    },
+    "my sister is younger than me": {
+      "female": "female/my-sister-is-younger-than-me.mp3",
+      "male": "male/my-sister-is-younger-than-me.mp3"
+    },
+    "no matter how busy he is he always reads books at night": {
+      "female": "female/no-matter-how-busy-he-is-he-always-reads-books-at-night.mp3",
+      "male": "male/no-matter-how-busy-he-is-he-always-reads-books-at-night.mp3"
+    },
+    "no matter how busy you are you should spare some time for reading": {
+      "female": "female/no-matter-how-busy-you-are-you-should-spare-some-time-for-reading.mp3",
+      "male": "male/no-matter-how-busy-you-are-you-should-spare-some-time-for-reading.mp3"
+    },
+    "no matter what happens we should never lose hope in ourselves": {
+      "female": "female/no-matter-what-happens-we-should-never-lose-hope-in-ourselves.mp3",
+      "male": "male/no-matter-what-happens-we-should-never-lose-hope-in-ourselves.mp3"
+    },
+    "not only does exercise keep us healthy but it also makes us happy": {
+      "female": "female/not-only-does-exercise-keep-us-healthy-but-it-also-makes-us-happy.mp3",
+      "male": "male/not-only-does-exercise-keep-us-healthy-but-it-also-makes-us-happy.mp3"
+    },
+    "not only does sport keep us healthy but it also builds character": {
+      "female": "female/not-only-does-sport-keep-us-healthy-but-it-also-builds-character.mp3",
+      "male": "male/not-only-does-sport-keep-us-healthy-but-it-also-builds-character.mp3"
+    },
+    "not until i failed did i realize the importance of preparation": {
+      "female": "female/not-until-i-failed-did-i-realize-the-importance-of-preparation.mp3",
+      "male": "male/not-until-i-failed-did-i-realize-the-importance-of-preparation.mp3"
+    },
+    "only by working together can we overcome the challenges ahead": {
+      "female": "female/only-by-working-together-can-we-overcome-the-challenges-ahead.mp3",
+      "male": "male/only-by-working-together-can-we-overcome-the-challenges-ahead.mp3"
+    },
+    "only by working together can we solve this problem successfully": {
+      "female": "female/only-by-working-together-can-we-solve-this-problem-successfully.mp3",
+      "male": "male/only-by-working-together-can-we-solve-this-problem-successfully.mp3"
+    },
+    "only then did i understand how much my parents had sacrificed for me": {
+      "female": "female/only-then-did-i-understand-how-much-my-parents-had-sacrificed-for-me.mp3",
+      "male": "male/only-then-did-i-understand-how-much-my-parents-had-sacrificed-for-me.mp3"
+    },
+    "please tell me how to get to the station": {
+      "female": "female/please-tell-me-how-to-get-to-the-station.mp3",
+      "male": "male/please-tell-me-how-to-get-to-the-station.mp3"
+    },
+    "please tell me the way to the museum": {
+      "female": "female/please-tell-me-the-way-to-the-museum.mp3",
+      "male": "male/please-tell-me-the-way-to-the-museum.mp3"
+    },
+    "reading every day improves your writing skills a lot": {
+      "female": "female/reading-every-day-improves-your-writing-skills-a-lot.mp3",
+      "male": "male/reading-every-day-improves-your-writing-skills-a-lot.mp3"
+    },
+    "reading widely can help you improve your writing skills": {
+      "female": "female/reading-widely-can-help-you-improve-your-writing-skills.mp3",
+      "male": "male/reading-widely-can-help-you-improve-your-writing-skills.mp3"
+    },
+    "she asked me whether i had finished my homework": {
+      "female": "female/she-asked-me-whether-i-had-finished-my-homework.mp3",
+      "male": "male/she-asked-me-whether-i-had-finished-my-homework.mp3"
+    },
+    "she asked whether i had finished the project on time": {
+      "female": "female/she-asked-whether-i-had-finished-the-project-on-time.mp3",
+      "male": "male/she-asked-whether-i-had-finished-the-project-on-time.mp3"
+    },
+    "she bought a new dress for the party": {
+      "female": "female/she-bought-a-new-dress-for-the-party.mp3",
+      "male": "male/she-bought-a-new-dress-for-the-party.mp3"
+    },
+    "she has already finished her science report": {
+      "female": "female/she-has-already-finished-her-science-report.mp3",
+      "male": "male/she-has-already-finished-her-science-report.mp3"
+    },
+    "she has already finished reading the novel": {
+      "female": "female/she-has-already-finished-reading-the-novel.mp3",
+      "male": "male/she-has-already-finished-reading-the-novel.mp3"
+    },
+    "she is good at playing the piano": {
+      "female": "female/she-is-good-at-playing-the-piano.mp3",
+      "male": "male/she-is-good-at-playing-the-piano.mp3"
+    },
+    "she plays the piano very well": {
+      "female": "female/she-plays-the-piano-very-well.mp3",
+      "male": "male/she-plays-the-piano-very-well.mp3"
+    },
+    "she reads a book every day": {
+      "female": "female/she-reads-a-book-every-day.mp3",
+      "male": "male/she-reads-a-book-every-day.mp3"
+    },
+    "she spoke so quickly that i could not follow": {
+      "female": "female/she-spoke-so-quickly-that-i-could-not-follow.mp3",
+      "male": "male/she-spoke-so-quickly-that-i-could-not-follow.mp3"
+    },
+    "she wants to be a doctor in the future": {
+      "female": "female/she-wants-to-be-a-doctor-in-the-future.mp3",
+      "male": "male/she-wants-to-be-a-doctor-in-the-future.mp3"
+    },
+    "she wants to be a doctor when she grows up": {
+      "female": "female/she-wants-to-be-a-doctor-when-she-grows-up.mp3",
+      "male": "male/she-wants-to-be-a-doctor-when-she-grows-up.mp3"
+    },
+    "she was so excited that she could not sleep": {
+      "female": "female/she-was-so-excited-that-she-could-not-sleep.mp3",
+      "male": "male/she-was-so-excited-that-she-could-not-sleep.mp3"
+    },
+    "she was so tired that she fell asleep at once": {
+      "female": "female/she-was-so-tired-that-she-fell-asleep-at-once.mp3",
+      "male": "male/she-was-so-tired-that-she-fell-asleep-at-once.mp3"
+    },
+    "she worked hard so that she could pass the exam": {
+      "female": "female/she-worked-hard-so-that-she-could-pass-the-exam.mp3",
+      "male": "male/she-worked-hard-so-that-she-could-pass-the-exam.mp3"
+    },
+    "the book on the shelf is about animals": {
+      "female": "female/the-book-on-the-shelf-is-about-animals.mp3",
+      "male": "male/the-book-on-the-shelf-is-about-animals.mp3"
+    },
+    "the book that i borrowed is very interesting": {
+      "female": "female/the-book-that-i-borrowed-is-very-interesting.mp3",
+      "male": "male/the-book-that-i-borrowed-is-very-interesting.mp3"
+    },
+    "the book which i borrowed from the library is very interesting": {
+      "female": "female/the-book-which-i-borrowed-from-the-library-is-very-interesting.mp3",
+      "male": "male/the-book-which-i-borrowed-from-the-library-is-very-interesting.mp3"
+    },
+    "the book which i read last week was wonderful": {
+      "female": "female/the-book-which-i-read-last-week-was-wonderful.mp3",
+      "male": "male/the-book-which-i-read-last-week-was-wonderful.mp3"
+    },
+    "the cat is on the bed": {
+      "female": "female/the-cat-is-on-the-bed.mp3",
+      "male": "male/the-cat-is-on-the-bed.mp3"
+    },
+    "the cat sleeps under the table": {
+      "female": "female/the-cat-sleeps-under-the-table.mp3",
+      "male": "male/the-cat-sleeps-under-the-table.mp3"
+    },
+    "the dog runs in the garden": {
+      "female": "female/the-dog-runs-in-the-garden.mp3",
+      "male": "male/the-dog-runs-in-the-garden.mp3"
+    },
+    "the environment will improve if we recycle more paper and glass": {
+      "female": "female/the-environment-will-improve-if-we-recycle-more-paper-and-glass.mp3",
+      "male": "male/the-environment-will-improve-if-we-recycle-more-paper-and-glass.mp3"
+    },
+    "the experience taught me that confidence matters most in difficult times": {
+      "female": "female/the-experience-taught-me-that-confidence-matters-most-in-difficult-times.mp3",
+      "male": "male/the-experience-taught-me-that-confidence-matters-most-in-difficult-times.mp3"
+    },
+    "the experience taught me that failure is the mother of success": {
+      "female": "female/the-experience-taught-me-that-failure-is-the-mother-of-success.mp3",
+      "male": "male/the-experience-taught-me-that-failure-is-the-mother-of-success.mp3"
+    },
+    "the film starts at seven in the evening": {
+      "female": "female/the-film-starts-at-seven-in-the-evening.mp3",
+      "male": "male/the-film-starts-at-seven-in-the-evening.mp3"
+    },
+    "the film was so touching that many people could not hold back their tears": {
+      "female": "female/the-film-was-so-touching-that-many-people-could-not-hold-back-their-tears.mp3",
+      "male": "male/the-film-was-so-touching-that-many-people-could-not-hold-back-their-tears.mp3"
+    },
+    "the government has taken action to protect the environment and reduce pollution": {
+      "female": "female/the-government-has-taken-action-to-protect-the-environment-and-reduce-pollution.mp3",
+      "male": "male/the-government-has-taken-action-to-protect-the-environment-and-reduce-pollution.mp3"
+    },
+    "the government has taken measures to reduce air pollution": {
+      "female": "female/the-government-has-taken-measures-to-reduce-air-pollution.mp3",
+      "male": "male/the-government-has-taken-measures-to-reduce-air-pollution.mp3"
+    },
+    "the great wall attracts many visitors every year": {
+      "female": "female/the-great-wall-attracts-many-visitors-every-year.mp3",
+      "male": "male/the-great-wall-attracts-many-visitors-every-year.mp3"
+    },
+    "the great wall is one of the wonders of the world": {
+      "female": "female/the-great-wall-is-one-of-the-wonders-of-the-world.mp3",
+      "male": "male/the-great-wall-is-one-of-the-wonders-of-the-world.mp3"
+    },
+    "the harder you work the more progress you will make": {
+      "female": "female/the-harder-you-work-the-more-progress-you-will-make.mp3",
+      "male": "male/the-harder-you-work-the-more-progress-you-will-make.mp3"
+    },
+    "the internet helps us find useful information quickly": {
+      "female": "female/the-internet-helps-us-find-useful-information-quickly.mp3",
+      "male": "male/the-internet-helps-us-find-useful-information-quickly.mp3"
+    },
+    "the internet makes it easier for us to learn new things": {
+      "female": "female/the-internet-makes-it-easier-for-us-to-learn-new-things.mp3",
+      "male": "male/the-internet-makes-it-easier-for-us-to-learn-new-things.mp3"
+    },
+    "the library is next to the playground": {
+      "female": "female/the-library-is-next-to-the-playground.mp3",
+      "male": "male/the-library-is-next-to-the-playground.mp3"
+    },
+    "the meeting will be put off until next monday": {
+      "female": "female/the-meeting-will-be-put-off-until-next-monday.mp3",
+      "male": "male/the-meeting-will-be-put-off-until-next-monday.mp3"
+    },
+    "the more carefully you prepare the more confident you will feel": {
+      "female": "female/the-more-carefully-you-prepare-the-more-confident-you-will-feel.mp3",
+      "male": "male/the-more-carefully-you-prepare-the-more-confident-you-will-feel.mp3"
+    },
+    "the more you practice the more confident you will become": {
+      "female": "female/the-more-you-practice-the-more-confident-you-will-become.mp3",
+      "male": "male/the-more-you-practice-the-more-confident-you-will-become.mp3"
+    },
+    "the more you read the more knowledge you gain": {
+      "female": "female/the-more-you-read-the-more-knowledge-you-gain.mp3",
+      "male": "male/the-more-you-read-the-more-knowledge-you-gain.mp3"
+    },
+    "the movie was so moving that many people cried at the end": {
+      "female": "female/the-movie-was-so-moving-that-many-people-cried-at-the-end.mp3",
+      "male": "male/the-movie-was-so-moving-that-many-people-cried-at-the-end.mp3"
+    },
+    "the museum is closed on monday morning": {
+      "female": "female/the-museum-is-closed-on-monday-morning.mp3",
+      "male": "male/the-museum-is-closed-on-monday-morning.mp3"
+    },
+    "the problem is so difficult that nobody can solve it alone": {
+      "female": "female/the-problem-is-so-difficult-that-nobody-can-solve-it-alone.mp3",
+      "male": "male/the-problem-is-so-difficult-that-nobody-can-solve-it-alone.mp3"
+    },
+    "the question is too difficult for us to answer alone": {
+      "female": "female/the-question-is-too-difficult-for-us-to-answer-alone.mp3",
+      "male": "male/the-question-is-too-difficult-for-us-to-answer-alone.mp3"
+    },
+    "the rule was explained clearly until we understood": {
+      "female": "female/the-rule-was-explained-clearly-until-we-understood.mp3",
+      "male": "male/the-rule-was-explained-clearly-until-we-understood.mp3"
+    },
+    "the scientist devoted all his life to finding a cure for the disease": {
+      "female": "female/the-scientist-devoted-all-his-life-to-finding-a-cure-for-the-disease.mp3",
+      "male": "male/the-scientist-devoted-all-his-life-to-finding-a-cure-for-the-disease.mp3"
+    },
+    "the scientist spent years researching the new medicine to save lives": {
+      "female": "female/the-scientist-spent-years-researching-the-new-medicine-to-save-lives.mp3",
+      "male": "male/the-scientist-spent-years-researching-the-new-medicine-to-save-lives.mp3"
+    },
+    "the sports meeting will be held next week": {
+      "female": "female/the-sports-meeting-will-be-held-next-week.mp3",
+      "male": "male/the-sports-meeting-will-be-held-next-week.mp3"
+    },
+    "the story took place in a small village": {
+      "female": "female/the-story-took-place-in-a-small-village.mp3",
+      "male": "male/the-story-took-place-in-a-small-village.mp3"
+    },
+    "the students are discussing the math problem": {
+      "female": "female/the-students-are-discussing-the-math-problem.mp3",
+      "male": "male/the-students-are-discussing-the-math-problem.mp3"
+    },
+    "the students are discussing the problem in groups": {
+      "female": "female/the-students-are-discussing-the-problem-in-groups.mp3",
+      "male": "male/the-students-are-discussing-the-problem-in-groups.mp3"
+    },
+    "the students are in the classroom": {
+      "female": "female/the-students-are-in-the-classroom.mp3",
+      "male": "male/the-students-are-in-the-classroom.mp3"
+    },
+    "the sun is shining brightly today": {
+      "female": "female/the-sun-is-shining-brightly-today.mp3",
+      "male": "male/the-sun-is-shining-brightly-today.mp3"
+    },
+    "the teacher asked us to finish the report": {
+      "female": "female/the-teacher-asked-us-to-finish-the-report.mp3",
+      "male": "male/the-teacher-asked-us-to-finish-the-report.mp3"
+    },
+    "the teacher asks us to read aloud": {
+      "female": "female/the-teacher-asks-us-to-read-aloud.mp3",
+      "male": "male/the-teacher-asks-us-to-read-aloud.mp3"
+    },
+    "the teacher encouraged us to speak english in class": {
+      "female": "female/the-teacher-encouraged-us-to-speak-english-in-class.mp3",
+      "male": "male/the-teacher-encouraged-us-to-speak-english-in-class.mp3"
+    },
+    "the teacher explained the rule again and again until we understood": {
+      "female": "female/the-teacher-explained-the-rule-again-and-again-until-we-understood.mp3",
+      "male": "male/the-teacher-explained-the-rule-again-and-again-until-we-understood.mp3"
+    },
+    "the teacher writes on the blackboard": {
+      "female": "female/the-teacher-writes-on-the-blackboard.mp3",
+      "male": "male/the-teacher-writes-on-the-blackboard.mp3"
+    },
+    "the tradition has been passed down for hundreds of years in our village": {
+      "female": "female/the-tradition-has-been-passed-down-for-hundreds-of-years-in-our-village.mp3",
+      "male": "male/the-tradition-has-been-passed-down-for-hundreds-of-years-in-our-village.mp3"
+    },
+    "the train arrives at the station at eight": {
+      "female": "female/the-train-arrives-at-the-station-at-eight.mp3",
+      "male": "male/the-train-arrives-at-the-station-at-eight.mp3"
+    },
+    "the train will arrive in ten minutes": {
+      "female": "female/the-train-will-arrive-in-ten-minutes.mp3",
+      "male": "male/the-train-will-arrive-in-ten-minutes.mp3"
+    },
+    "the weather is getting colder this week": {
+      "female": "female/the-weather-is-getting-colder-this-week.mp3",
+      "male": "male/the-weather-is-getting-colder-this-week.mp3"
+    },
+    "the weather is sunny today": {
+      "female": "female/the-weather-is-sunny-today.mp3",
+      "male": "male/the-weather-is-sunny-today.mp3"
+    },
+    "there are many books on the shelf": {
+      "female": "female/there-are-many-books-on-the-shelf.mp3",
+      "male": "male/there-are-many-books-on-the-shelf.mp3"
+    },
+    "there is a park near my home": {
+      "female": "female/there-is-a-park-near-my-home.mp3",
+      "male": "male/there-is-a-park-near-my-home.mp3"
+    },
+    "they are going to have a picnic tomorrow": {
+      "female": "female/they-are-going-to-have-a-picnic-tomorrow.mp3",
+      "male": "male/they-are-going-to-have-a-picnic-tomorrow.mp3"
+    },
+    "they are going to the zoo tomorrow": {
+      "female": "female/they-are-going-to-the-zoo-tomorrow.mp3",
+      "male": "male/they-are-going-to-the-zoo-tomorrow.mp3"
+    },
+    "traveling to different places helps us understand other cultures": {
+      "female": "female/traveling-to-different-places-helps-us-understand-other-cultures.mp3",
+      "male": "male/traveling-to-different-places-helps-us-understand-other-cultures.mp3"
+    },
+    "travelling around the world helps us understand cultures better": {
+      "female": "female/travelling-around-the-world-helps-us-understand-cultures-better.mp3",
+      "male": "male/travelling-around-the-world-helps-us-understand-cultures-better.mp3"
+    },
+    "we are going to plant trees on sunday": {
+      "female": "female/we-are-going-to-plant-trees-on-sunday.mp3",
+      "male": "male/we-are-going-to-plant-trees-on-sunday.mp3"
+    },
+    "we are good friends": {
+      "female": "female/we-are-good-friends.mp3",
+      "male": "male/we-are-good-friends.mp3"
+    },
+    "we are supposed to hand in our reports on friday": {
+      "female": "female/we-are-supposed-to-hand-in-our-reports-on-friday.mp3",
+      "male": "male/we-are-supposed-to-hand-in-our-reports-on-friday.mp3"
+    },
+    "we are supposed to make full use of every opportunity to improve ourselves": {
+      "female": "female/we-are-supposed-to-make-full-use-of-every-opportunity-to-improve-ourselves.mp3",
+      "male": "male/we-are-supposed-to-make-full-use-of-every-opportunity-to-improve-ourselves.mp3"
+    },
+    "we eat lunch at twelve o'clock": {
+      "female": "female/we-eat-lunch-at-twelve-o-clock.mp3",
+      "male": "male/we-eat-lunch-at-twelve-o-clock.mp3"
+    },
+    "we have four classes in the morning": {
+      "female": "female/we-have-four-classes-in-the-morning.mp3",
+      "male": "male/we-have-four-classes-in-the-morning.mp3"
+    },
+    "we have music class on friday": {
+      "female": "female/we-have-music-class-on-friday.mp3",
+      "male": "male/we-have-music-class-on-friday.mp3"
+    },
+    "we must arrive at the airport before six": {
+      "female": "female/we-must-arrive-at-the-airport-before-six.mp3",
+      "male": "male/we-must-arrive-at-the-airport-before-six.mp3"
+    },
+    "we need to protect animals in danger": {
+      "female": "female/we-need-to-protect-animals-in-danger.mp3",
+      "male": "male/we-need-to-protect-animals-in-danger.mp3"
+    },
+    "we ought to respect others even when we disagree with them strongly": {
+      "female": "female/we-ought-to-respect-others-even-when-we-disagree-with-them-strongly.mp3",
+      "male": "male/we-ought-to-respect-others-even-when-we-disagree-with-them-strongly.mp3"
+    },
+    "we play football after school": {
+      "female": "female/we-play-football-after-school.mp3",
+      "male": "male/we-play-football-after-school.mp3"
+    },
+    "we read books in the library": {
+      "female": "female/we-read-books-in-the-library.mp3",
+      "male": "male/we-read-books-in-the-library.mp3"
+    },
+    "we should be grateful to those who help us when needed": {
+      "female": "female/we-should-be-grateful-to-those-who-help-us-when-needed.mp3",
+      "male": "male/we-should-be-grateful-to-those-who-help-us-when-needed.mp3"
+    },
+    "we should finish our homework before dinner": {
+      "female": "female/we-should-finish-our-homework-before-dinner.mp3",
+      "male": "male/we-should-finish-our-homework-before-dinner.mp3"
+    },
+    "we should help our parents at home": {
+      "female": "female/we-should-help-our-parents-at-home.mp3",
+      "male": "male/we-should-help-our-parents-at-home.mp3"
+    },
+    "we should keep our classroom clean": {
+      "female": "female/we-should-keep-our-classroom-clean.mp3",
+      "male": "male/we-should-keep-our-classroom-clean.mp3"
+    },
+    "we should learn to deal with stress in a positive way": {
+      "female": "female/we-should-learn-to-deal-with-stress-in-a-positive-way.mp3",
+      "male": "male/we-should-learn-to-deal-with-stress-in-a-positive-way.mp3"
+    },
+    "we should learn to manage our time properly at school": {
+      "female": "female/we-should-learn-to-manage-our-time-properly-at-school.mp3",
+      "male": "male/we-should-learn-to-manage-our-time-properly-at-school.mp3"
+    },
+    "we should make the most of every learning opportunity we have": {
+      "female": "female/we-should-make-the-most-of-every-learning-opportunity-we-have.mp3",
+      "male": "male/we-should-make-the-most-of-every-learning-opportunity-we-have.mp3"
+    },
+    "we should not spend too much time online every day": {
+      "female": "female/we-should-not-spend-too-much-time-online-every-day.mp3",
+      "male": "male/we-should-not-spend-too-much-time-online-every-day.mp3"
+    },
+    "we should not spend too much time playing computer games": {
+      "female": "female/we-should-not-spend-too-much-time-playing-computer-games.mp3",
+      "male": "male/we-should-not-spend-too-much-time-playing-computer-games.mp3"
+    },
+    "we should protect the environment for future generations": {
+      "female": "female/we-should-protect-the-environment-for-future-generations.mp3",
+      "male": "male/we-should-protect-the-environment-for-future-generations.mp3"
+    },
+    "we should save water in our daily life": {
+      "female": "female/we-should-save-water-in-our-daily-life.mp3",
+      "male": "male/we-should-save-water-in-our-daily-life.mp3"
+    },
+    "we should think carefully before making a decision": {
+      "female": "female/we-should-think-carefully-before-making-a-decision.mp3",
+      "male": "male/we-should-think-carefully-before-making-a-decision.mp3"
+    },
+    "we sing songs together in music class": {
+      "female": "female/we-sing-songs-together-in-music-class.mp3",
+      "male": "male/we-sing-songs-together-in-music-class.mp3"
+    },
+    "we take notes carefully in every class": {
+      "female": "female/we-take-notes-carefully-in-every-class.mp3",
+      "male": "male/we-take-notes-carefully-in-every-class.mp3"
+    },
+    "we visited grandparents last summer holiday": {
+      "female": "female/we-visited-grandparents-last-summer-holiday.mp3",
+      "male": "male/we-visited-grandparents-last-summer-holiday.mp3"
+    },
+    "we visited the museum last weekend": {
+      "female": "female/we-visited-the-museum-last-weekend.mp3",
+      "male": "male/we-visited-the-museum-last-weekend.mp3"
+    },
+    "we were deeply moved by the story of the brave young man": {
+      "female": "female/we-were-deeply-moved-by-the-story-of-the-brave-young-man.mp3",
+      "male": "male/we-were-deeply-moved-by-the-story-of-the-brave-young-man.mp3"
+    },
+    "we were moved by the courage of the young girl": {
+      "female": "female/we-were-moved-by-the-courage-of-the-young-girl.mp3",
+      "male": "male/we-were-moved-by-the-courage-of-the-young-girl.mp3"
+    },
+    "what impressed me most was their courage and determination in difficulty": {
+      "female": "female/what-impressed-me-most-was-their-courage-and-determination-in-difficulty.mp3",
+      "male": "male/what-impressed-me-most-was-their-courage-and-determination-in-difficulty.mp3"
+    },
+    "whatever difficulties we may face we should never give up hope": {
+      "female": "female/whatever-difficulties-we-may-face-we-should-never-give-up-hope.mp3",
+      "male": "male/whatever-difficulties-we-may-face-we-should-never-give-up-hope.mp3"
+    },
+    "with the development of science our life has changed greatly": {
+      "female": "female/with-the-development-of-science-our-life-has-changed-greatly.mp3",
+      "male": "male/with-the-development-of-science-our-life-has-changed-greatly.mp3"
+    },
+    "with the development of technology our life has become more convenient": {
+      "female": "female/with-the-development-of-technology-our-life-has-become-more-convenient.mp3",
+      "male": "male/with-the-development-of-technology-our-life-has-become-more-convenient.mp3"
     }
   }
 }

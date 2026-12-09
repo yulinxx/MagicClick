@@ -167,7 +167,7 @@
                 'emojiScaleValue', 'tradMode', 'showHintAlways', 'playStyle',
                 'pairRelation',
                 'staticOrderStyle', 'orderedStyle', 'playVariant', 'showWordZh', 'showPinyin', 'speakAnswer',
-                'language', 'currentTopic', 'currentSkin', 'fighterMode',
+                'speakGender', 'language', 'currentTopic', 'currentSkin', 'fighterMode',
                 // v2.0/P1：关卡进度 / 易错词应跨局保留
                 'levelStars', 'levelBest', 'levelCleared', 'easyWords',
                 // 数学掌握度 / 错题队列 / 每日挑战跨局保留

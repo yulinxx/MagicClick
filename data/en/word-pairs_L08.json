@@ -17,7 +17,8 @@
         "black",
         "blue",
         "straw"
-      ]
+      ],
+      "zh": "树莓"
     },
     {
       "text": "sandpaper",
@@ -31,7 +32,8 @@
       ],
       "blockedLeft": [
         "news"
-      ]
+      ],
+      "zh": "砂纸"
     },
     {
       "text": "shipwreck",
@@ -42,7 +44,8 @@
       "blockedRight": [
         "yard"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "沉船"
     },
     {
       "text": "snowboard",
@@ -61,7 +64,8 @@
       "blockedLeft": [
         "black",
         "key"
-      ]
+      ],
+      "zh": "滑雪板"
     },
     {
       "text": "snowstorm",
@@ -79,7 +83,8 @@
       ],
       "blockedLeft": [
         "rain"
-      ]
+      ],
+      "zh": "暴风雪"
     },
     {
       "text": "softdrink",
@@ -88,7 +93,8 @@
       "emoji": "🥤",
       "difficulty": 2,
       "blockedRight": [],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "软饮料"
     },
     {
       "text": "telephone",
@@ -104,7 +110,8 @@
         "ear",
         "head",
         "smart"
-      ]
+      ],
+      "zh": "电话"
     },
     {
       "text": "telescope",
@@ -118,7 +125,8 @@
       ],
       "blockedLeft": [
         "micro"
-      ]
+      ],
+      "zh": "望远镜"
     },
     {
       "text": "beachball",
@@ -132,7 +140,8 @@
         "basket",
         "foot",
         "snow"
-      ]
+      ],
+      "zh": "沙滩球"
     },
     {
       "text": "paperback",
@@ -141,7 +150,8 @@
       "emoji": "📕",
       "difficulty": 2,
       "blockedRight": [],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "平装书"
     },
     {
       "text": "waterfall",
@@ -156,7 +166,8 @@
       "blockedLeft": [
         "rain",
         "snow"
-      ]
+      ],
+      "zh": "瀑布"
     },
     {
       "text": "schoolbus",
@@ -168,7 +179,8 @@
         "child",
         "teacher"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "校车"
     },
     {
       "text": "sportsday",
@@ -179,7 +191,8 @@
       "blockedRight": [],
       "blockedLeft": [
         "birth"
-      ]
+      ],
+      "zh": "运动会"
     },
     {
       "text": "bookkeeper",
@@ -193,7 +206,8 @@
         "shelf",
         "store"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "记账员"
     }
   ]
 }

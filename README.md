@@ -49,11 +49,14 @@ Vite 会自动探测并切换端口（如 5174、5175），终端会显示实际
 | `npm run grades` | 生成「幼儿园 → 初三」10 个年级：累计词池用 `sliceTo`；英语单词/句子/复合词、拼词语等用逐年级独立文件 |
 | `npm run check` | 校验数据（拼音、繁体、重复、数量、空填充） |
 | `npm run typecheck` | `tsc --noEmit` |
-| `npm test` | Node 内置测试（领域/数据单测） |
+| `npm test` | Node 内置测试（领域 / 数据 / 需求回归） |
+| `npm run test:requirements` | 当前功能 / 音频需求专项回归 |
 | `npm run e2e` | 先 `vite build`，再用无头 Chrome + CDP 跑真实点击 E2E |
+| `npm run verify` | **一键完整验证**：数据 + 单测 + 类型 + 构建 + E2E |
+| `npm run speech:missing` | 增量生成缺失语音（不覆盖已有录音） |
 | `npm run kid-scan` | 儿童可用性扫描（字号、热区、遮挡） |
 
-E2E 需要本机安装 Chrome；可用 `CHROME_PATH` 指定路径，`E2E_SERVE_ROOT` 可指定要托管的构建目录。CI 配置见 `.github/workflows/ci.yml`。
+E2E 需要本机安装 Chrome；会自动查找 Chrome / Chromium / Edge，也可用 `CHROME_PATH` 指定路径，`E2E_SERVE_ROOT` 可指定要托管的构建目录。CI 配置见 `.github/workflows/ci.yml`；完整说明见 [`docs/TESTING.md`](docs/TESTING.md)。
 
 ---
 
@@ -62,7 +65,7 @@ E2E 需要本机安装 Chrome；可用 `CHROME_PATH` 指定路径，`E2E_SERVE_R
 - **Vite 5**：开发服务器、生产构建、静态资源与 `data/` 拷贝。
 - **TypeScript（strict）**：`src/main.ts` 启动入口、`js/app.ts` 根命名空间；运行时仍保留 `window.App` / `App.register` 兼容层，便于逐步收敛为显式 `export`。
 - **原生 DOM / CSS**：无 React/Vue 等运行时框架。
-- **语音**：全部走本地预生成录音（`assets/audio/` 下的字母 / 英文单词 / 日常口语 / 中文拼音 MP3 + manifest），**字母、单词、口语、拼音各有男女两套**（`<kind>/{female,male}/`），设置项「发音音色」切换；缺失的条目静默跳过。**Web Audio API**：答对/答错音效（振荡器现场合成，无音频文件）。
+- **语音**：全部走本地预生成录音（`assets/audio/` 下的字母 / 英文单词 / 日常口语 / 中文汉字 / 词语 / 成语 / 词句 / 古诗 / 拼音 / 拼词语 MP3 + manifest），**各有男女两套**（`<kind>/{female,male}/`），设置项「发音音色」切换；英语 L1–L10、日常口语、复合词等录音已补齐，未覆盖的外部新增条目仍静默跳过。可用 `npm run speech:missing` 增量生成。**Web Audio API**：答对/答错音效（振荡器现场合成，无音频文件）。
 - **数据生成依赖**：`pinyin-pro`（拼音）、`opencc-js`（简繁）；只在 `npm run data` 时使用，不进入浏览器运行时。
 - **localStorage**：金币、设置、关卡进度、错词本等本地数据。
 - **GitHub Actions**：单测 + 数据校验 + 类型检查 + 构建，以及独立 E2E job。
@@ -189,7 +192,7 @@ MagicClick/
 
 ### 拼词语（`pair-word`）
 
-`zh-word-pairs` / `en-word-pairs` 主题（playType `word-pair`）固定走 `pair-word` 内核，**不被静态点选 / 随机玩法接管**，并支持**级数选择**。每条题目形如：
+`zh-word-pairs` / `en-word-pairs` 主题（playType `word-pair`）固定走 `pair-word` 内核，**不被静态点选 / 随机玩法接管**，并支持**级数选择 + 静态 / 动态切换**。每条题目形如：
 
 ```json
 { "text": "太阳", "pinyin": "tài yáng", "left": "太", "right": "阳",
@@ -197,8 +200,10 @@ MagicClick/
 ```
 
 - 中文：从已生成的两字词（`data/zh/words_L*.json`）拆成两个字；去掉两字相同（爸爸/妈妈…）与缺拼音的词；
-- 英文：`scripts/sources/en_compounds.tsv` 手工维护的儿童常见复合词（sun+flower=sunflower、hot+dog=hotdog…）；
+- 英文：`scripts/sources/en_compounds.tsv` 手工维护的儿童常见复合词（sun+flower=sunflower、hot+dog=hotdog…）；`scripts/sources/en_compound_zh.tsv` 提供中文释义；
 - `blockedLeft` / `blockedRight`：与本半还能凑成别的词的“另一半”，出题时不能当干扰项；
+- 干扰项过滤 + 每题清屏确保不会同时出现两个能组成不同正确词的选择（例如 `小鱼` / `小熊` 场景中 `鱼` / `熊` 不会同批出现）；
+- 答对后整个词发音一次；英语答对后显示 `zh` 中文意思；题面提示一直显示；
 - 数据由 `scripts/gen-word-pairs.cjs` 生成（`node scripts/gen-word-pairs.cjs`，或 `npm run data`）。
 
 ### 学汉字：答对后报组词
@@ -209,7 +214,7 @@ MagicClick/
 
 ### 学拼音：按标准拼音来拼读 + 答对后报相关词语
 
-- **语音播放按标准拼音来拼读**：题面朗读 `dataset.speakText` = 拼音本身（标准音节/声母/韵母，如 `en`、`ang`、`zhi`），**不读示例汉字**；音频缺失时的 TTS 回退（`audioFallback`）也只回退到“标准拼音文本”，不会回退成示例汉字（例如 pinyin「en」不会读成「mén」，pinyin「g」不会读成「gē」）。中文本地拼音音频 `assets/audio/zh-pinyin/` 按音节键查找，缺失则用系统语音读标准拼音。见 `modes.speakTextFor` + `game.updateTargetDisplay`（`standardPinyin`）。
+- **语音播放按标准拼音来拼读**：题面朗读 `dataset.speakText` = 拼音本身（标准音节/声母/韵母，如 `en`、`ang`、`zhi`），**不读示例汉字**；不会回退成示例汉字（例如 pinyin「en」不会读成「mén」，pinyin「g」不会读成「gē」）。中文本地拼音音频 `assets/audio/zh-pinyin/` 按音节键查找、每音节有男女两套，由 `scripts/gen-speech.py` 的标准拼音呼读音生成；缺失时不再使用浏览器系统语音，可用 `npm run speech:missing` 或重新运行 speech pipeline 补齐。见 `modes.speakTextFor` + `game.updateTargetDisplay`（`standardPinyin`）。 **学拼音位于中文首页首位；静态页面采用对称网格、末行居中、无随机错位。**
 - **答对后再报一个相关词语**：拼音答对后，从该拼音的 `words` 里**随机播放一个**，让小朋友知道这个拼音用于什么用途；每个拼音提供**多个**相关词（`scripts/gen-pinyin-words.cjs`，`node scripts/gen-pinyin-words.cjs`），报词在 success 音效后播放、换题顺延，不被下一题朗读打断。与学汉字报组词共用 `announceCharWord`。
 
 ### 静态玩法
@@ -254,7 +259,7 @@ MagicClick/
 - 快捷键：`Space` 暂停/继续，`R` 重听当前目标，`1–9` 按屏幕从左到右点选泡泡，`Esc` 先关弹层/设置、再切换暂停；退出统一走暂停面板的「返回菜单」或顶部「← 返回」（有进度时二次确认）。
 - 暂停面板（游戏内 ⏸️）：数量、速度、字号、飞行物大小 4 个滑块，以及继续 / 重开本关 / 返回菜单。
 - 设置面板（欢迎页或菜单的 ⚙️）：在暂停面板的基础上多出「题面常显 / 玩法变体 / 单词显示中文 / 显示拼音」。
-- 发音用**本地预生成音频**（`assets/audio/`：英文单词/字母/句子 + 中文拼音），不再使用浏览器合成语音；没有对应录音的内容会静默跳过，后续可自行生成 TTS 音频放入对应目录补全。
+- 发音用**本地预生成音频**（`assets/audio/`：英文单词 / 字母 / 句子 / 复合词 + 中文汉字 / 词语 / 成语 / 词句 / 古诗 / 拼音 / 拼词语），不再使用浏览器合成语音；没有对应录音的外部新增内容会静默跳过。运行 `npm run speech:missing` 可用 edge-tts 增量补齐。
 - 设置范围与默认值：
 
 | 设置 | 范围 | 默认 | 生效方式 |
@@ -263,8 +268,7 @@ MagicClick/
 | 飞行速度 | 1–5 | 3（中） | 即时 |
 | 文字大小 | 6–14 | 10 | 即时 |
 | 飞行物大小 | 8–30 | 20 | 即时 |
-| 中文声音 | 系统音色 | 自动 | 即时 |
-| 英文声音 | 系统音色 | 自动 | 即时 |
+| 发音音色 | 女声 / 男声 | 女声 | 即时 |
 | 题面常显 | 开/关 | 关 | 即时 |
 | 玩法（变体） | random / off / find / memory / odd / rush | random | 下一局 |
 | 单词显示中文 | 开/关 | 开 | 即时 |
@@ -277,8 +281,9 @@ MagicClick/
 
 ## 测试与 CI
 
-- `npm test`：46 项单测（判题、拼词语、数据与状态迁移等）。
-- `npm run e2e`：真实 Chrome 点击 94 项断言，覆盖：
+- `npm run verify`：一键运行数据校验、全部单测、类型检查、构建和完整 E2E。
+- `npm test`：领域 / 数据 / 状态迁移 + **11 组当前需求专项回归**；每组会展开多个断言。
+- `npm run e2e`：真实 Chrome 点击、拖拽、音频请求和布局断言，覆盖：
   - 首页 / 语言菜单 / 主题卡 / 级数选择器（含「幼儿园 → 初三」10 档 + 随机）；
   - 数学菜单与「九九乘法表」随机练习；
   - 动态点选、拼句、配对、拼词语；

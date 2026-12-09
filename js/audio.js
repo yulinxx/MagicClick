@@ -34,6 +34,14 @@
         let _pinyinManifestPromise = null;
         let _alphabetManifest = null;
         let _alphabetManifestPromise = null;
+        // 新增多目录 manifest（懒加载）
+        let _zhCharsManifest = null, _zhCharsManifestPromise = null;
+        let _zhWordsManifest = null, _zhWordsManifestPromise = null;
+        let _zhIdiomsManifest = null, _zhIdiomsManifestPromise = null;
+        let _zhPhrasesManifest = null, _zhPhrasesManifestPromise = null;
+        let _zhPoemsManifest = null, _zhPoemsManifestPromise = null;
+        let _zhNumbersManifest = null, _zhNumbersManifestPromise = null;
+        let _enWordPairsManifest = null, _enWordPairsManifestPromise = null;
         const _speechTimers = new Set();
 
         function clearSpeechTimers() {
@@ -124,6 +132,14 @@
         const SENTENCE_AUDIO_BASE = 'assets/audio/en-sentences/';
         const PINYIN_AUDIO_BASE = 'assets/audio/zh-pinyin/';
         const ALPHABET_AUDIO_BASE = 'assets/audio/en-alphabet/';
+        // 新增中文多目录（边缘-tts 全量生成后填充）
+        const ZH_CHARS_BASE = 'assets/audio/zh-chars/';
+        const ZH_WORDS_BASE = 'assets/audio/zh-words/';
+        const ZH_IDIOMS_BASE = 'assets/audio/zh-idioms/';
+        const ZH_PHRASES_BASE = 'assets/audio/zh-phrases/';
+        const ZH_POEMS_BASE = 'assets/audio/zh-poems/';
+        const ZH_NUMBERS_BASE = 'assets/audio/zh-numbers/';
+        const EN_WORD_PAIRS_BASE = 'assets/audio/en-word-pairs/';
 
         /** 字母录音清单（assets/audio/en-alphabet/manifest.json） */
         function loadAlphabetManifest() {
@@ -191,47 +207,144 @@
             return _pairWordManifestPromise;
         }
 
-        function localAudioFile(text, lang, kind) {
-            const pinyin = kind === 'pinyin';
-            const sentence = kind === 'sentence';
-            const englishWord = !pinyin && !sentence && kind === 'word';
-            // 学字母：录音 key 就是单个小写字母，有录音时不再依赖系统 TTS
-            if (kind === 'alphabet' && langPrefixOf(lang) === 'en') {
-                if (!_alphabetManifest) return '';
-                const key = String(text == null ? '' : text).trim().toLowerCase();
-                if (!/^[a-z]$/.test(key)) return '';
-                const file = resolveRecordedFile(_alphabetManifest[key]);
-                return file && /\.mp3$/i.test(file)
-                    ? ALPHABET_AUDIO_BASE + file : '';
+        // ====== 多目录统一加载 ======
+        // 每个目录的 manifest 里可能用 words / sentences / letters / pinyin 作为 key。
+        // 这里统一读取时取第一个存在的条目集合。
+        function _loadManifestImpl(baseUrl, varRef, promiseRef, label) {
+            if (promiseRef.value) return promiseRef.value;
+            promiseRef.value = fetch(baseUrl + 'manifest.json', { cache: 'force-cache' })
+                .then(r => {
+                    if (!r.ok) throw new Error(label + ' HTTP ' + r.status);
+                    return r.json();
+                })
+                .then(data => {
+                    varRef.value = {};
+                    if (data) {
+                        for (const k of ['words', 'sentences', 'letters', 'pinyin']) {
+                            if (data[k]) { varRef.value = data[k]; break; }
+                        }
+                    }
+                    return varRef.value;
+                })
+                .catch(err => {
+                    varRef.value = {};
+                    console.warn('[audio] ' + label + ' 录音清单加载失败，已静默跳过', err);
+                    return varRef.value;
+                });
+            return promiseRef.value;
+        }
+
+        function _mkLoader(varObj, promiseObj, base, label) {
+            return () => _loadManifestImpl(base, varObj, promiseObj, label);
+        }
+
+        // 用对象包装让函数内部能通过 .value 访问外部 var
+        var _zcv = { value: _zhCharsManifest }, _zcp = { value: _zhCharsManifestPromise };
+        var _zwv = { value: _zhWordsManifest }, _zwp = { value: _zhWordsManifestPromise };
+        var _ziv = { value: _zhIdiomsManifest }, _zip = { value: _zhIdiomsManifestPromise };
+        var _zpv = { value: _zhPhrasesManifest }, _zpp = { value: _zhPhrasesManifestPromise };
+        var _zov = { value: _zhPoemsManifest }, _zop = { value: _zhPoemsManifestPromise };
+        var _znv = { value: _zhNumbersManifest }, _znp = { value: _zhNumbersManifestPromise };
+        var _ewv = { value: _enWordPairsManifest }, _ewp = { value: _enWordPairsManifestPromise };
+
+        function loadZhChars() { return _mkLoader(_zcv, _zcp, ZH_CHARS_BASE, 'zh-chars')(); }
+        function loadZhWords() { return _mkLoader(_zwv, _zwp, ZH_WORDS_BASE, 'zh-words')(); }
+        function loadZhIdioms() { return _mkLoader(_ziv, _zip, ZH_IDIOMS_BASE, 'zh-idioms')(); }
+        function loadZhPhrases() { return _mkLoader(_zpv, _zpp, ZH_PHRASES_BASE, 'zh-phrases')(); }
+        function loadZhPoems() { return _mkLoader(_zov, _zop, ZH_POEMS_BASE, 'zh-poems')(); }
+        function loadZhNumbers() { return _mkLoader(_znv, _znp, ZH_NUMBERS_BASE, 'zh-numbers')(); }
+        function loadEnWordPairs() { return _mkLoader(_ewv, _ewp, EN_WORD_PAIRS_BASE, 'en-word-pairs')(); }
+
+        // 目录表：dirKey → { base, getManifest, load, manifestObj }
+        // manifestObj 是包装对象，让 getManifest 能读到最新值
+        const DIR_TABLE = {
+            'en-alphabet':    { base: ALPHABET_AUDIO_BASE,    getManifest: () => _alphabetManifest,     load: loadAlphabetManifest },
+            'en-words':       { base: WORD_AUDIO_BASE,         getManifest: () => _wordManifest,         load: () => loadAudioManifest('word') },
+            'en-sentences':   { base: SENTENCE_AUDIO_BASE,     getManifest: () => _sentenceManifest,     load: () => loadAudioManifest('sentence') },
+            'en-word-pairs':  { base: EN_WORD_PAIRS_BASE,      getManifest: () => _ewv.value,            load: loadEnWordPairs },
+            'zh-pinyin':      { base: PINYIN_AUDIO_BASE,       getManifest: () => _pinyinManifest,       load: () => loadAudioManifest('pinyin') },
+            'zh-word-pairs':  { base: PAIR_WORD_AUDIO_BASE,    getManifest: () => _pairWordManifest,     load: loadPairWordManifest },
+            'zh-chars':       { base: ZH_CHARS_BASE,           getManifest: () => _zcv.value,            load: loadZhChars },
+            'zh-words':       { base: ZH_WORDS_BASE,           getManifest: () => _zwv.value,            load: loadZhWords },
+            'zh-idioms':      { base: ZH_IDIOMS_BASE,          getManifest: () => _ziv.value,            load: loadZhIdioms },
+            'zh-phrases':     { base: ZH_PHRASES_BASE,         getManifest: () => _zpv.value,            load: loadZhPhrases },
+            'zh-poems':       { base: ZH_POEMS_BASE,           getManifest: () => _zov.value,            load: loadZhPoems },
+            'zh-numbers':     { base: ZH_NUMBERS_BASE,         getManifest: () => _znv.value,            load: loadZhNumbers },
+        };
+
+        /** 录音 manifest key：英文查找统一小写；其余保留大小写。 */
+        function recordedLookupKey(dirKey, text) {
+            const trimmed = String(text == null ? '' : text).trim();
+            if (dirKey === 'en-alphabet') return trimmed.toLowerCase();
+            if (dirKey === 'en-words' || dirKey === 'en-word-pairs' || dirKey === 'en-sentences') {
+                return trimmed.toLowerCase();
             }
-            if (langPrefixOf(lang) === 'en') {
-                if (!sentence && !englishWord) return '';
-                if (sentence && !_sentenceManifest) return '';
-                if (englishWord && !_wordManifest) return '';
-                const key = String(text == null ? '' : text).trim().replace(/\s+/g, ' ').toLowerCase();
-                if (!key) return '';
-                if (!sentence && !/^[a-z]+$/.test(key)) return '';
-                const entries = sentence ? _sentenceManifest : _wordManifest;
-                const base = sentence ? SENTENCE_AUDIO_BASE : WORD_AUDIO_BASE;
-                const file = resolveRecordedFile(entries && entries[key]);
-                return file && /\.(mp3|m4a)$/i.test(file)
-                    ? base + file : '';
+            return trimmed;
+        }
+
+        /** 根据 text + lang + explicitKind 返回候选目录数组（按优先级） */
+        function inferDirKeys(text, lang, explicitKind) {
+            const trimmed = String(text || '').trim();
+            if (!trimmed) return [];
+            const prefix = langPrefixOf(lang);
+            const out = [];
+
+            // 显式指定 kind：映射到目录
+            if (explicitKind) {
+                if (explicitKind === 'sentence') out.push(prefix === 'zh' ? 'zh-phrases' : 'en-sentences');
+                else if (explicitKind === 'word') {
+                    if (prefix === 'zh') out.push('zh-word-pairs');
+                    else if (prefix === 'en') { out.push('en-words'); out.push('en-word-pairs'); }
+                }
+                else if (explicitKind === 'alphabet') out.push(prefix === 'zh' ? 'zh-pinyin' : 'en-alphabet');
+                else if (explicitKind === 'pinyin') out.push('zh-pinyin');
             }
-            if (langPrefixOf(lang) === 'zh' && kind === 'word') {
-                if (!_pairWordManifest) return '';
-                const key = String(text == null ? '' : text).trim();
-                if (!key) return '';
-                const file = resolveRecordedFile(_pairWordManifest[key]);
-                return file && /\.(mp3|m4a)$/i.test(file)
-                    ? PAIR_WORD_AUDIO_BASE + file : '';
+
+            // 按特征追加候选（低优先级）
+            if (prefix === 'zh') {
+                const hasHanzi = /[\u4e00-\u9fff]/.test(trimmed);
+                const isAllDigits = /^-?\d+(\.\d+)?$/.test(trimmed);
+                const isAllHanzi = /^[\u4e00-\u9fff]+$/.test(trimmed);
+                const hasPunct = /[。！？，；：、]/.test(trimmed);
+                const len = trimmed.length;
+
+                if (isAllDigits) out.push('zh-numbers');
+                if (/^[a-zA-ZüÜ]+$/.test(trimmed)) out.push('zh-pinyin');
+                if (isAllHanzi && len === 1) out.push('zh-chars');
+                if (isAllHanzi && len >= 2 && len <= 3) { out.push('zh-word-pairs'); out.push('zh-words'); out.push('zh-chars'); }
+                if (isAllHanzi && len === 4 && !hasPunct) { out.push('zh-idioms'); out.push('zh-phrases'); out.push('zh-words'); }
+                if (isAllHanzi && len >= 5) { out.push('zh-phrases'); out.push('zh-poems'); }
+                if (hasHanzi && hasPunct) { out.push('zh-poems'); out.push('zh-phrases'); }
+            } else if (prefix === 'en') {
+                const wordCount = trimmed.split(/\s+/).filter(Boolean).length;
+                if (/^[A-Za-z]$/.test(trimmed)) out.push('en-alphabet');
+                if (/^[A-Za-z]+$/.test(trimmed)) { out.push('en-words'); out.push('en-word-pairs'); }
+                if (wordCount >= 2) out.push('en-sentences');
             }
-            if (langPrefixOf(lang) === 'zh' && pinyin) {
-                if (!_pinyinManifest) return '';
-                const key = String(text == null ? '' : text).trim().toLowerCase();
-                if (!key) return '';
-                const file = resolveRecordedFile(_pinyinManifest[key]);
-                return file && /\.(mp3|m4a)$/i.test(file)
-                    ? PINYIN_AUDIO_BASE + file : '';
+
+            // 去重，保持顺序
+            return [...new Set(out)];
+        }
+
+        /** 按 dirKeys 顺序查找本地音频文件（懒加载 manifest） */
+        async function findLocalAudio(text, lang, dirKeys) {
+            for (const dirKey of dirKeys) {
+                const entry = DIR_TABLE[dirKey];
+                if (!entry) continue;
+                const manifest = entry.getManifest();
+                if (!manifest) {
+                    try { await entry.load(); } catch (e) { continue; }
+                }
+                const m = entry.getManifest();
+                if (!m) continue;
+
+                const key = recordedLookupKey(dirKey, text);
+                let value = m[key];
+                if (!value) continue;
+                let file = resolveRecordedFile(value);
+                if (!file) continue;
+                if (!/\.(mp3|m4a)$/i.test(file)) continue;
+                return entry.base + file;
             }
             return '';
         }
@@ -292,7 +405,8 @@
                 };
                 audio.onplaying = () => { started = true; };
                 audio.onended = finish;
-                audio.onerror = fallback;
+                // 浏览器偶尔在 onended 之后补发 error / play rejection；已正常结束就不能再清空下一遍或 onDone。
+                audio.onerror = () => { if (settled) return; fallback(); };
                 // 日志里的文件名按各自目录前缀裁剪，方便诊断是哪一套录音在响
                 const logBase = kind === 'sentence' ? SENTENCE_AUDIO_BASE
                     : kind === 'pinyin' ? PINYIN_AUDIO_BASE
@@ -305,7 +419,7 @@
                 });
                 const playPromise = audio.play();
                 if (playPromise && typeof playPromise.catch === 'function') {
-                    playPromise.catch(fallback);
+                    playPromise.catch(() => { if (!settled) fallback(); });
                 }
                 // 某些 WebView 会让 play() 一直 pending 且不报错；不能因此永远不出声。
                 watchdog = setTimeout(() => {
@@ -328,43 +442,57 @@
             forceStopSpeaking();
             const gen = _speechGeneration;
 
-            // 本地音频优先级：英文 sentence / word / alphabet，中文拼音 alphabet
-            const isZh = langPrefixOf(lang) === 'zh';
-            const recordedKind = o.kind === 'sentence' ? 'sentence'
-                : o.kind === 'word' ? 'word'
-                : (o.kind === 'alphabet' ? (isZh ? 'pinyin' : 'alphabet') : '');
+            // 推断候选目录数组（按优先级轮询）
+            const dirKeys = inferDirKeys(text, lang, o.kind);
 
-            // 没有本地录音的内容：不再回退浏览器合成，静默提示，等后续补 TTS 音频
             // 缺录音时只静默，**不触发 onDone**：onDone 代表“念完了”，
             // 缺录音却立刻回调会让换题提前到几百毫秒内，题面一闪而过。
             // 各调用点自带的「按字数估算朗读时长」兜底计时负责保持正常的停留节奏。
             const silentMissing = (reason) => {
                 if (gen !== _speechGeneration) return;
-                console.warn('[audio] 缺少本地音频，已跳过（不再合成）：', reason, { text, lang, kind: o.kind });
+                console.warn('[audio] 缺少本地音频，已跳过（不再合成）：', reason, { text, lang, dirKeys });
             };
 
-            if (recordedKind) {
-                const startManifest = () => {
-                    if (gen !== _speechGeneration) return false;
-                    const file = localAudioFile(speechText, lang, recordedKind);
-                    if (file) return speakRecordedFile(text, lang, o, speechText, file, gen, recordedKind);
-                    return silentMissing('manifest 中无此条目');
-                };
-                const manifestReady = recordedKind === 'sentence' ? _sentenceManifest
-                    : recordedKind === 'word' ? (isZh ? _pairWordManifest : _wordManifest)
-                    : recordedKind === 'pinyin' ? _pinyinManifest
-                    : _alphabetManifest;
-                if (manifestReady) return startManifest();
-                const loadManifest = recordedKind === 'alphabet' ? loadAlphabetManifest
-                    : (recordedKind === 'word' && isZh) ? loadPairWordManifest
-                    : loadAudioManifest;
-                loadManifest(recordedKind).then(() => startManifest()).catch(() => {
-                    silentMissing('manifest 加载失败');
-                });
-                // 清单加载期间先返回 true；失败会静默提示，不会卡住出题流程。
-                return true;
+            if (!dirKeys.length) {
+                silentMissing('无法推断录音目录');
+                return false;
             }
-            return silentMissing('该内容无本地录音目录');
+
+            // 用第一个 dirKey 推 kind（用于 speakRecordedFile 的 gap 调整和日志）
+            const firstDir = dirKeys[0] || '';
+            const primaryKind = firstDir.includes('sentences')
+                || firstDir === 'zh-phrases' || firstDir === 'zh-poems' ? 'sentence'
+                : firstDir === 'zh-pinyin' || firstDir === 'en-alphabet' ? 'alphabet'
+                : 'word';
+
+            // 用 findLocalAudio 查（会懒加载 manifest）
+            const tryPlay = (file) => {
+                if (gen !== _speechGeneration) return false;
+                if (!file) { silentMissing('manifest 中无此条目（已查 ' + dirKeys.join(',') + '）'); return false; }
+                return speakRecordedFile(text, lang, o, speechText, file, gen, primaryKind);
+            };
+
+            // 同步快速路径：manifest 已加载的直接查
+            for (const dk of dirKeys) {
+                const entry = DIR_TABLE[dk];
+                if (entry && entry.getManifest()) {
+                    const m = entry.getManifest();
+                    const key = recordedLookupKey(dk, speechText);
+                    const value = m[key];
+                    if (value) {
+                        const file = resolveRecordedFile(value);
+                        if (file && /\.(mp3|m4a)$/i.test(file)) {
+                            return tryPlay(entry.base + file);
+                        }
+                    }
+                }
+            }
+
+            // 异步路径：manifest 还没加载 → 逐个懒加载后查
+            findLocalAudio(speechText, lang, dirKeys).then(file => tryPlay(file)).catch(() => {
+                silentMissing('manifest 加载失败');
+            });
+            return true;
         }
 
         function speakTwice(text, lang, opts) {

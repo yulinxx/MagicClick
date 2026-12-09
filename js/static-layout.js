@@ -28,9 +28,16 @@
 
         function isActiveMode(mode) {
             const m = mode || state.get('currentMode');
-            return m === 'static-find' || m === 'static-order';
+            if (m === 'static-find' || m === 'static-order') return true;
+            // 拼词语：只在静态呈现时接管舞台；动态仍走连续生成。
+            if (m === 'pair-word') return state.get('playStyle') === 'static';
+            return false;
         }
         exports.isActiveMode = isActiveMode;
+
+        function isPairWordStatic() {
+            return state.get('currentMode') === 'pair-word' && state.get('playStyle') === 'static';
+        }
 
         function game() { return App.get('game'); }
 
@@ -102,17 +109,9 @@
             return Math.max(1, edge);
         }
 
-        /** 在给定区域内选择行列组合，使单元格最小边最大（避免硬编码列数） */
+        /** 在给定区域内选择行列组合：复用全应用共享网格原语。 */
         function chooseGrid(n, areaW, areaH) {
-            let best = { cols: 1, rows: n, cellW: areaW, cellH: areaH, score: -1 };
-            for (let c = 1; c <= n; c++) {
-                const rows = Math.ceil(n / c);
-                const cellW = areaW / c;
-                const cellH = areaH / rows;
-                const score = Math.min(cellW, cellH);
-                if (score > best.score) best = { cols: c, rows, cellW, cellH, score };
-            }
-            return best;
+            return App.get('layout').chooseGrid(n, areaW, areaH);
         }
 
         /** 文本宽度估算 → 单个泡泡/token 的文字缩放系数（下限 0.6，避免长词溢出） */
@@ -268,7 +267,11 @@
             if (!ensureLayer()) return;
             clearLayerDom();
             const gs = utils.$('game-screen');
-            if (mode === 'static-order') {
+            if (mode === 'pair-word') {
+                gs?.classList.remove('static-order-mode');
+                gs?.classList.add('static-find-mode');
+                renderPairWordStaticBatch();
+            } else if (mode === 'static-order') {
                 gs?.classList.remove('static-find-mode');
                 gs?.classList.add('static-order-mode');
                 const staticModes = App.get('staticModes');
@@ -286,7 +289,7 @@
         // ================================================================
 
         function isVerticalPortrait() {
-            return typeof window !== 'undefined' && window.innerHeight > window.innerWidth;
+            return typeof window !== 'undefined' && App.get('layout').isPortrait(window);
         }
 
         function batchCount() {
@@ -298,7 +301,8 @@
                 && state.get('currentMode') === 'static-find'
                 && topic.id === 'zh-words'
                 && count < 6) count = 6;
-            return count;
+            // 固定点选页优先整齐的矩形 / 居中布局：把总数补到可对称成行的数量。
+            return App.get('layout').symmetricCount(count, FIND_MIN, FIND_MAX);
         }
 
         function createFindBubble(item) {
@@ -571,9 +575,11 @@
                 // resize 重排时复用同一方向，幅度按当前格子余量实时算（不会抖来抖去）。
                 // 用掉余量的 80%，相邻泡泡仍保留间隙 → 打破完美网格的呆板，又绝不重叠。
                 // 竖屏学词语等“明确要求对称”的六宫格关闭随机微抖；其它主题保留原有轻微变化。
-                const symmetricLayout = (state.get('currentTopic') || {}).id === 'zh-words'
+                const symmetricLayout = ((state.get('currentTopic') || {}).id === 'zh-words'
                     && isVerticalPortrait()
-                    && finalEls.length === 6;
+                    && finalEls.length === 6)
+                    || state.get('currentMode') === 'pair-word'
+                    || ((state.get('currentTopic') || {}).id === 'zh-pinyin' && state.get('currentMode') === 'static-find');
                 if (symmetricLayout) {
                     el._jx = 0;
                     el._jy = 0;
@@ -597,6 +603,24 @@
             ctx.size = finalSize;
             ctx.visibleEls = finalEls;
             ctx.grid = finalGrid;
+        }
+
+        /** 拼词语静态：固定铺出一个正确部分 + 已排除歧义的干扰项。 */
+        function renderPairWordStaticBatch() {
+            const modes = App.get('modes');
+            const items = (modes && typeof modes.pickBatch === 'function' ? modes.pickBatch() : null) || [];
+            if (!items.length || !_layer) return;
+            const topic = state.get('currentTopic') || {};
+            const ctx = { items, els: [], topicItems: (topic.items || []).slice() };
+            _findCtx = ctx;
+            items.forEach(item => {
+                const el = createFindBubble(item);
+                _layer.appendChild(el);
+                ctx.els.push(el);
+                state.all().flyingElements.push(el);
+            });
+            layoutFindBatch(ctx);
+            scheduleSettleLayout();
         }
 
         function renderFindBatch() {
@@ -918,7 +942,7 @@
                 ctx.board.classList.remove('tap-board--single-column');
             }
 
-            if (!tapBoardFits(ctx) && ctx.tokens.some(t => t.dataset.answer === '0' && t.isConnected)) {
+            if (!tapBoardFits(ctx) && !preferSixWordTokens() && ctx.tokens.some(t => t.dataset.answer === '0' && t.isConnected)) {
                 ctx.tokens = ctx.tokens.filter(t => {
                     if (t.dataset.answer === '0') {
                         t.remove();
@@ -1317,6 +1341,16 @@
             };
         }
 
+        /** 竖屏学词语静态题优先保留完整六 token，不因轻微越界丢弃可选项。 */
+        function preferSixWordTokens() {
+            const currentTopic = state.get('currentTopic') || {};
+            return currentTopic.id === 'zh-words'
+                && state.get('currentMode') === 'static-order'
+                && state.get('orderedStyle') !== 'dynamic'
+                && typeof window !== 'undefined'
+                && window.innerHeight > window.innerWidth;
+        }
+
         /** 排列面板与散落 token：优先 x2，放不下按统一档位降档，最后才移除干扰项 */
         function layoutOrderTokens(ctx) {
             if (!ctx || !ctx.panel) return;
@@ -1336,9 +1370,9 @@
 
             if (chosen === null) {
                 // 干扰项本身是可选的：先移除干扰 token，再在最低档做尺寸回落
-                removeDistractorTokens(ctx);
+                if (!preferSixWordTokens()) removeDistractorTokens(ctx);
                 chosen = lowest;
-                result = layoutOrderAttempt(ctx, lowest, true);
+                result = layoutOrderAttempt(ctx, lowest, !preferSixWordTokens());
             }
 
             ctx.tier = chosen;
@@ -1367,7 +1401,7 @@
             textEl.textContent = def.text;
             el.appendChild(textEl);
 
-            if (def.pinyin) {
+            if (def.pinyin && state.get('showPinyin') !== false) {
                 const py = document.createElement('span');
                 py.className = 'token-pinyin';
                 py.textContent = def.pinyin;
@@ -1811,14 +1845,14 @@
                 const chars = text.replace(/[。，！？、；：\s]/g, '').length;
                 schedule(goNext, Math.min(30000, 2500 + chars * 360));
             } else {
-                const sentenceOpts = state.get('language') === 'en' ? { kind: 'sentence' } : {};
-                audio.speakTwice(text, lang, Object.assign(sentenceOpts, { onDone: () => schedule(goNext, 700) }));
+                // 普通成语 / 词句组合 / 句子：整条播放一遍；不再第二遍重读。
+                audio.speakIdiom(text, lang, { onDone: () => schedule(goNext, 700) });
                 // 英语日常口语：完全答对后，**也提示中文意思**，让小朋友知道这句英语是什么意思
                 if (state.get('language') === 'en') showChineseMeaning(ctx);
                 const units = state.get('language') === 'en'
                     ? text.split(/\s+/).filter(Boolean).length
                     : text.replace(/\s/g, '').length;
-                schedule(goNext, Math.min(20000, 1200 + units * 650));
+                schedule(goNext, Math.min(20000, 1200 + units * (state.get('language') === 'en' ? 450 : 330)));
             }
         }
 

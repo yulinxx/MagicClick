@@ -19,7 +19,8 @@
         "truck",
         "work"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "消防车"
     },
     {
       "text": "sandcastle",
@@ -31,7 +32,8 @@
         "box",
         "paper"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "沙堡"
     },
     {
       "text": "television",
@@ -43,7 +45,8 @@
         "phone",
         "scope"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "电视"
     },
     {
       "text": "windscreen",
@@ -56,7 +59,8 @@
       ],
       "blockedLeft": [
         "sun"
-      ]
+      ],
+      "zh": "挡风玻璃"
     },
     {
       "text": "applejuice",
@@ -69,7 +73,8 @@
       ],
       "blockedLeft": [
         "orange"
-      ]
+      ],
+      "zh": "苹果汁"
     },
     {
       "text": "blackberry",
@@ -85,7 +90,8 @@
         "blue",
         "rasp",
         "straw"
-      ]
+      ],
+      "zh": "黑莓"
     },
     {
       "text": "grapefruit",
@@ -94,7 +100,8 @@
       "emoji": "🍇",
       "difficulty": 2,
       "blockedRight": [],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "葡萄柚"
     },
     {
       "text": "microscope",
@@ -105,7 +112,8 @@
       "blockedRight": [],
       "blockedLeft": [
         "tele"
-      ]
+      ],
+      "zh": "显微镜"
     },
     {
       "text": "smartphone",
@@ -118,7 +126,8 @@
         "ear",
         "head",
         "tele"
-      ]
+      ],
+      "zh": "智能手机"
     },
     {
       "text": "windowsill",
@@ -127,7 +136,8 @@
       "emoji": "🪟",
       "difficulty": 2,
       "blockedRight": [],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "窗台"
     },
     {
       "text": "orangejuice",
@@ -138,7 +148,8 @@
       "blockedRight": [],
       "blockedLeft": [
         "apple"
-      ]
+      ],
+      "zh": "橙汁"
     },
     {
       "text": "schoolchild",
@@ -150,7 +161,8 @@
         "bus",
         "teacher"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "学童"
     },
     {
       "text": "schoolteacher",
@@ -162,7 +174,8 @@
         "bus",
         "child"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "教师"
     },
     {
       "text": "daytime",
@@ -176,7 +189,8 @@
       ],
       "blockedLeft": [
         "night"
-      ]
+      ],
+      "zh": "白天"
     }
   ]
 }

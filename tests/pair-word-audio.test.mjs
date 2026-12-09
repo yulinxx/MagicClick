@@ -33,22 +33,24 @@ test('render.chineseMeaning: 取中文释义，不拿英文 meaning 冒充', () 
 test('拼词语成功：完整词 `kind=word` + 中文意思 `.sentence-zh` + `meaningZh`', () => {
     const game = fs.readFileSync(path.join(ROOT, 'js/game.js'), 'utf-8');
     const announce = game.slice(game.indexOf('function announcePairWord'), game.indexOf('/** 飞行物点击入口', game.indexOf('function announcePairWord')));
-    assert.ok(announce.includes('audio.speak(wordText, lang, { kind: \'word\' })'));
+    assert.ok(announce.includes('audio.speak(speakText, lang, { kind: \'word\' })'));
     assert.ok(announce.includes('renderPairWordSuccess(String(wordText), state.get(\'currentTarget\') || {})'));
     const renderSuccess = game.slice(game.indexOf('function renderPairWordSuccess'), game.indexOf('function announcePairWord'));
     assert.ok(renderSuccess.includes("className = 'sentence-zh sentence-zh-break pair-word-meaning'"));
     assert.ok(renderSuccess.includes('render.chineseMeaning(item || {})'));
 });
 
-test('中文拼词语本地录音：manifest + 完整词 `.m4a` 存在', () => {
+test('中文拼词语本地录音：manifest + 完整词 MP3 存在', () => {
     const base = path.join(ROOT, 'assets/audio/zh-word-pairs');
     const manifest = JSON.parse(fs.readFileSync(path.join(base, 'manifest.json'), 'utf-8'));
     const key = '阿姨';
-    const file = manifest.words[key];
-    assert.ok(file, 'manifest 中缺少完整词');
+    const entry = manifest.words[key];
+    assert.ok(entry, 'manifest 中缺少完整词');
+    // v2 格式：{ female: 'female/阿姨.mp3', male: 'male/阿姨.mp3' }
+    const file = typeof entry === 'string' ? entry : (entry.female || Object.values(entry)[0]);
+    assert.ok(file, 'manifest 中缺少文件路径');
     const abs = path.join(base, file);
-    assert.ok(fs.existsSync(abs));
-    assert.ok(fs.statSync(abs).size > 1000);
-    const hash = crypto.createHash('sha1').update(key).digest('hex') + '.m4a';
-    assert.equal(file, hash);
+    assert.ok(fs.existsSync(abs), '文件应存在: ' + abs);
+    assert.ok(fs.statSync(abs).size > 1000, '文件应 > 1KB');
+    assert.ok(/\.(mp3|m4a)$/i.test(file), '应为 mp3 或 m4a');
 });

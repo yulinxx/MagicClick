@@ -12,7 +12,9 @@
     "speech": "python3 scripts/gen-speech.py",
     "grades": "node scripts/grade-levels.cjs",
     "test": "node --test tests/**/*.test.mjs",
+    "test:requirements": "node --test tests/requirements-regression.test.mjs",
     "e2e": "vite build && node tests/static-modes-e2e.mjs",
+    "speech:missing": "python3 scripts/gen-missing-speech.py",
     "check": "node scripts/check-data.cjs",
     "serve": "vite",
     "dev": "vite",
@@ -20,7 +22,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "kid-scan": "node scripts/kid-scan.cjs",
-    "check-deps": "node scripts/check-deps.cjs"
+    "check-deps": "node scripts/check-deps.cjs",
+    "verify": "npm run check && npm test && npm run typecheck && npm run e2e"
   },
   "devDependencies": {
     "@types/node": "^20.19.43",

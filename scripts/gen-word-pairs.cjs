@@ -149,8 +149,22 @@ function genZhWordPairs() {
 }
 
 // ================= 英文 =================
+function readEnCompoundZh() {
+    const map = new Map();
+    const file = path.join(SRC, 'en_compound_zh.tsv');
+    if (!fs.existsSync(file)) return map;
+    for (const line of fs.readFileSync(file, 'utf-8').split(/\r?\n/)) {
+        const s = line.trim();
+        if (!s || s.startsWith('#')) continue;
+        const [word, zh] = s.split('\t').map(x => (x == null ? '' : x.trim()));
+        if (word && zh) map.set(word.toLowerCase(), zh);
+    }
+    return map;
+}
+
 function genEnWordPairs() {
     const file = path.join(SRC, 'en_compounds.tsv');
+    const enCompoundZh = readEnCompoundZh();
     const rows = [];
     if (fs.existsSync(file)) {
         for (const line of fs.readFileSync(file, 'utf-8').split(/\r?\n/)) {
@@ -172,13 +186,17 @@ function genEnWordPairs() {
     const list = Array.from(map.values()).sort((a, b) =>
         (a.difficulty - b.difficulty) || a.text.localeCompare(b.text));
 
-    const items = list.map(r => ({
-        text: r.text,
-        left: r.left,
-        right: r.right,
-        emoji: r.emoji,
-        ...(r.difficulty ? { difficulty: r.difficulty } : {})
-    }));
+    const items = list.map(r => {
+        const zh = enCompoundZh.get(String(r.text || '').toLowerCase()) || '';
+        return {
+            text: r.text,
+            left: r.left,
+            right: r.right,
+            emoji: r.emoji,
+            ...(zh ? { zh } : {}),
+            ...(r.difficulty ? { difficulty: r.difficulty } : {})
+        };
+    });
     computeBlocked(items);
 
     writeLevels('en', '拼词语', items, EN_PER_LEVEL, /*withPinyin*/ false);

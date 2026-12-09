@@ -102,7 +102,7 @@
                 && state.get('currentMode') === 'static-order'
                 && state.get('orderedStyle') !== 'dynamic'
                 && typeof window !== 'undefined'
-                && window.innerHeight > window.innerWidth;
+                && App.get('layout').isPortrait(window);
         }
 
         /** 构建一条排序题：答案 token（按序）+ 少量干扰 token */

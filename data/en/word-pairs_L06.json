@@ -17,7 +17,8 @@
       ],
       "blockedLeft": [
         "key"
-      ]
+      ],
+      "zh": "耳环"
     },
     {
       "text": "keyring",
@@ -30,7 +31,8 @@
       ],
       "blockedLeft": [
         "ear"
-      ]
+      ],
+      "zh": "钥匙圈"
     },
     {
       "text": "seaside",
@@ -45,7 +47,8 @@
         "shell",
         "weed"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "海边"
     },
     {
       "text": "sunbath",
@@ -64,7 +67,8 @@
         "set",
         "shine"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "日光浴"
     },
     {
       "text": "sundial",
@@ -83,7 +87,8 @@
         "set",
         "shine"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "日晷"
     },
     {
       "text": "fireman",
@@ -100,7 +105,8 @@
       ],
       "blockedLeft": [
         "snow"
-      ]
+      ],
+      "zh": "消防员"
     },
     {
       "text": "aircraft",
@@ -113,7 +119,8 @@
         "plane",
         "port"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "飞行器"
     },
     {
       "text": "airplane",
@@ -126,7 +133,8 @@
         "line",
         "port"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "飞机"
     },
     {
       "text": "earphone",
@@ -141,7 +149,8 @@
         "head",
         "smart",
         "tele"
-      ]
+      ],
+      "zh": "耳机"
     },
     {
       "text": "doorbell",
@@ -152,7 +161,8 @@
       "blockedRight": [
         "knob"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "门铃"
     },
     {
       "text": "doorknob",
@@ -163,7 +173,8 @@
       "blockedRight": [
         "bell"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "门把手"
     },
     {
       "text": "firework",
@@ -180,7 +191,8 @@
       ],
       "blockedLeft": [
         "home"
-      ]
+      ],
+      "zh": "烟花"
     },
     {
       "text": "moonbeam",
@@ -191,7 +203,8 @@
       "blockedRight": [
         "light"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "月光"
     },
     {
       "text": "rainboot",
@@ -207,7 +220,8 @@
         "storm",
         "water"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "雨靴"
     }
   ]
 }

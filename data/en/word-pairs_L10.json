@@ -23,7 +23,8 @@
         "set",
         "shine"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "晒伤"
     },
     {
       "text": "daydream",
@@ -35,7 +36,8 @@
         "light",
         "time"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "白日梦"
     },
     {
       "text": "daylight",
@@ -52,7 +54,8 @@
         "night",
         "star",
         "sun"
-      ]
+      ],
+      "zh": "日光"
     },
     {
       "text": "bookcase",
@@ -66,7 +69,8 @@
         "shelf",
         "store"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "书柜"
     },
     {
       "text": "sunscreen",
@@ -87,7 +91,8 @@
       ],
       "blockedLeft": [
         "wind"
-      ]
+      ],
+      "zh": "防晒霜"
     },
     {
       "text": "bookshelf",
@@ -101,7 +106,8 @@
         "mark",
         "store"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "书架"
     },
     {
       "text": "newspaper",
@@ -112,7 +118,8 @@
       "blockedRight": [],
       "blockedLeft": [
         "sand"
-      ]
+      ],
+      "zh": "报纸"
     },
     {
       "text": "rainwater",
@@ -130,7 +137,8 @@
       ],
       "blockedLeft": [
         "ground"
-      ]
+      ],
+      "zh": "雨水"
     },
     {
       "text": "nighttime",
@@ -143,7 +151,8 @@
       ],
       "blockedLeft": [
         "day"
-      ]
+      ],
+      "zh": "夜晚"
     },
     {
       "text": "nightlight",
@@ -159,7 +168,8 @@
         "moon",
         "star",
         "sun"
-      ]
+      ],
+      "zh": "夜灯"
     },
     {
       "text": "groundwater",
@@ -170,7 +180,8 @@
       "blockedRight": [],
       "blockedLeft": [
         "rain"
-      ]
+      ],
+      "zh": "地下水"
     },
     {
       "text": "waterfountain",
@@ -182,7 +193,8 @@
         "fall",
         "melon"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "喷泉"
     }
   ]
 }

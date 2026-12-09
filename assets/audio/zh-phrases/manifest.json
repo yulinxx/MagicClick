@@ -1,0 +1,617 @@
+{
+  "schema": "v2",
+  "updated": "2026-12-08",
+  "base": "assets/audio/zh-phrases/",
+  "voices": {
+    "female": "zh-CN-XiaoxiaoNeural",
+    "male": "zh-CN-YunxiaNeural"
+  },
+  "rate": "-15%",
+  "description": "Chinese short-phrase pronunciations (词句组合).",
+  "sentences": {
+    "一个人真正的强大来自内心的坚定": {
+      "female": "female/一个人真正的强大来自内心的坚定.mp3",
+      "male": "male/一个人真正的强大来自内心的坚定.mp3"
+    },
+    "一家人一起吃晚饭": {
+      "female": "female/一家人一起吃晚饭.mp3",
+      "male": "male/一家人一起吃晚饭.mp3"
+    },
+    "下雨了": {
+      "female": "female/下雨了.mp3",
+      "male": "male/下雨了.mp3"
+    },
+    "下雨天别忘了带伞": {
+      "female": "female/下雨天别忘了带伞.mp3",
+      "male": "male/下雨天别忘了带伞.mp3"
+    },
+    "下雨的时候我喜欢看书": {
+      "female": "female/下雨的时候我喜欢看书.mp3",
+      "male": "male/下雨的时候我喜欢看书.mp3"
+    },
+    "下雪了": {
+      "female": "female/下雪了.mp3",
+      "male": "male/下雪了.mp3"
+    },
+    "互联网让远方的朋友不再陌生": {
+      "female": "female/互联网让远方的朋友不再陌生.mp3",
+      "male": "male/互联网让远方的朋友不再陌生.mp3"
+    },
+    "他每天坚持跑步终于瘦了下来": {
+      "female": "female/他每天坚持跑步终于瘦了下来.mp3",
+      "male": "male/他每天坚持跑步终于瘦了下来.mp3"
+    },
+    "付出努力才能收获成功的喜悦": {
+      "female": "female/付出努力才能收获成功的喜悦.mp3",
+      "male": "male/付出努力才能收获成功的喜悦.mp3"
+    },
+    "传统文化里有许多宝贵的智慧": {
+      "female": "female/传统文化里有许多宝贵的智慧.mp3",
+      "male": "male/传统文化里有许多宝贵的智慧.mp3"
+    },
+    "保护动物就是保护我们自己": {
+      "female": "female/保护动物就是保护我们自己.mp3",
+      "male": "male/保护动物就是保护我们自己.mp3"
+    },
+    "保护环境是每个人的责任": {
+      "female": "female/保护环境是每个人的责任.mp3",
+      "male": "male/保护环境是每个人的责任.mp3"
+    },
+    "保持好奇心和独立思考才会不断进步": {
+      "female": "female/保持好奇心和独立思考才会不断进步.mp3",
+      "male": "male/保持好奇心和独立思考才会不断进步.mp3"
+    },
+    "公交车来了": {
+      "female": "female/公交车来了.mp3",
+      "male": "male/公交车来了.mp3"
+    },
+    "冬天地上白茫茫": {
+      "female": "female/冬天地上白茫茫.mp3",
+      "male": "male/冬天地上白茫茫.mp3"
+    },
+    "冬天很冷": {
+      "female": "female/冬天很冷.mp3",
+      "male": "male/冬天很冷.mp3"
+    },
+    "历史告诉我们和平需要每个人守护": {
+      "female": "female/历史告诉我们和平需要每个人守护.mp3",
+      "male": "male/历史告诉我们和平需要每个人守护.mp3"
+    },
+    "参观科技馆让我大开眼界": {
+      "female": "female/参观科技馆让我大开眼界.mp3",
+      "male": "male/参观科技馆让我大开眼界.mp3"
+    },
+    "只有脚踏实地才能实现心中的梦想": {
+      "female": "female/只有脚踏实地才能实现心中的梦想.mp3",
+      "male": "male/只有脚踏实地才能实现心中的梦想.mp3"
+    },
+    "合理安排时间才能提高学习效率": {
+      "female": "female/合理安排时间才能提高学习效率.mp3",
+      "male": "male/合理安排时间才能提高学习效率.mp3"
+    },
+    "同学之间要互相理解和包容": {
+      "female": "female/同学之间要互相理解和包容.mp3",
+      "male": "male/同学之间要互相理解和包容.mp3"
+    },
+    "同学们排着队走进教室": {
+      "female": "female/同学们排着队走进教室.mp3",
+      "male": "male/同学们排着队走进教室.mp3"
+    },
+    "图书馆里真安静": {
+      "female": "female/图书馆里真安静.mp3",
+      "male": "male/图书馆里真安静.mp3"
+    },
+    "坚持练习就一定会进步": {
+      "female": "female/坚持练习就一定会进步.mp3",
+      "male": "male/坚持练习就一定会进步.mp3"
+    },
+    "坚持练习的人最终会收获成功": {
+      "female": "female/坚持练习的人最终会收获成功.mp3",
+      "male": "male/坚持练习的人最终会收获成功.mp3"
+    },
+    "垃圾分类让环境变得更干净": {
+      "female": "female/垃圾分类让环境变得更干净.mp3",
+      "male": "male/垃圾分类让环境变得更干净.mp3"
+    },
+    "夏天很热": {
+      "female": "female/夏天很热.mp3",
+      "male": "male/夏天很热.mp3"
+    },
+    "夏天我们去游泳": {
+      "female": "female/夏天我们去游泳.mp3",
+      "male": "male/夏天我们去游泳.mp3"
+    },
+    "夏天的午后蝉在树上唱歌": {
+      "female": "female/夏天的午后蝉在树上唱歌.mp3",
+      "male": "male/夏天的午后蝉在树上唱歌.mp3"
+    },
+    "大风把树上的叶子吹下来了": {
+      "female": "female/大风把树上的叶子吹下来了.mp3",
+      "male": "male/大风把树上的叶子吹下来了.mp3"
+    },
+    "大鱼在水里": {
+      "female": "female/大鱼在水里.mp3",
+      "male": "male/大鱼在水里.mp3"
+    },
+    "天亮了": {
+      "female": "female/天亮了.mp3",
+      "male": "male/天亮了.mp3"
+    },
+    "天天向上": {
+      "female": "female/天天向上.mp3",
+      "male": "male/天天向上.mp3"
+    },
+    "天气预报说明天会下大雨": {
+      "female": "female/天气预报说明天会下大雨.mp3",
+      "male": "male/天气预报说明天会下大雨.mp3"
+    },
+    "天空蓝蓝的": {
+      "female": "female/天空蓝蓝的.mp3",
+      "male": "male/天空蓝蓝的.mp3"
+    },
+    "太阳出来了": {
+      "female": "female/太阳出来了.mp3",
+      "male": "male/太阳出来了.mp3"
+    },
+    "太阳升起来了": {
+      "female": "female/太阳升起来了.mp3",
+      "male": "male/太阳升起来了.mp3"
+    },
+    "失败并不可怕可怕的是不敢再试": {
+      "female": "female/失败并不可怕可怕的是不敢再试.mp3",
+      "male": "male/失败并不可怕可怕的是不敢再试.mp3"
+    },
+    "失败是成功路上最宝贵的财富之一": {
+      "female": "female/失败是成功路上最宝贵的财富之一.mp3",
+      "male": "male/失败是成功路上最宝贵的财富之一.mp3"
+    },
+    "失败是通往成功的垫脚石": {
+      "female": "female/失败是通往成功的垫脚石.mp3",
+      "male": "male/失败是通往成功的垫脚石.mp3"
+    },
+    "好习惯是送给未来的最好礼物": {
+      "female": "female/好习惯是送给未来的最好礼物.mp3",
+      "male": "male/好习惯是送给未来的最好礼物.mp3"
+    },
+    "好好学习": {
+      "female": "female/好好学习.mp3",
+      "male": "male/好好学习.mp3"
+    },
+    "妈妈在厨房做饭": {
+      "female": "female/妈妈在厨房做饭.mp3",
+      "male": "male/妈妈在厨房做饭.mp3"
+    },
+    "妈妈每天早早起床准备早餐": {
+      "female": "female/妈妈每天早早起床准备早餐.mp3",
+      "male": "male/妈妈每天早早起床准备早餐.mp3"
+    },
+    "妈妈给我讲故事": {
+      "female": "female/妈妈给我讲故事.mp3",
+      "male": "male/妈妈给我讲故事.mp3"
+    },
+    "妹妹喜欢画美丽的图画": {
+      "female": "female/妹妹喜欢画美丽的图画.mp3",
+      "male": "male/妹妹喜欢画美丽的图画.mp3"
+    },
+    "妹妹弹钢琴的时候特别专注": {
+      "female": "female/妹妹弹钢琴的时候特别专注.mp3",
+      "male": "male/妹妹弹钢琴的时候特别专注.mp3"
+    },
+    "学习历史能让我们懂得过去": {
+      "female": "female/学习历史能让我们懂得过去.mp3",
+      "male": "male/学习历史能让我们懂得过去.mp3"
+    },
+    "学习是为了成为更好的自己": {
+      "female": "female/学习是为了成为更好的自己.mp3",
+      "male": "male/学习是为了成为更好的自己.mp3"
+    },
+    "学会感恩的人更容易获得快乐": {
+      "female": "female/学会感恩的人更容易获得快乐.mp3",
+      "male": "male/学会感恩的人更容易获得快乐.mp3"
+    },
+    "学会独立思考和解决问题": {
+      "female": "female/学会独立思考和解决问题.mp3",
+      "male": "male/学会独立思考和解决问题.mp3"
+    },
+    "小明在操场上跑步": {
+      "female": "female/小明在操场上跑步.mp3",
+      "male": "male/小明在操场上跑步.mp3"
+    },
+    "小明每天走路去上学": {
+      "female": "female/小明每天走路去上学.mp3",
+      "male": "male/小明每天走路去上学.mp3"
+    },
+    "小狗跑很快": {
+      "female": "female/小狗跑很快.mp3",
+      "male": "male/小狗跑很快.mp3"
+    },
+    "小狗跑得快": {
+      "female": "female/小狗跑得快.mp3",
+      "male": "male/小狗跑得快.mp3"
+    },
+    "小猫在晒太阳": {
+      "female": "female/小猫在晒太阳.mp3",
+      "male": "male/小猫在晒太阳.mp3"
+    },
+    "小猫在睡觉": {
+      "female": "female/小猫在睡觉.mp3",
+      "male": "male/小猫在睡觉.mp3"
+    },
+    "小组讨论时每个人都要发言": {
+      "female": "female/小组讨论时每个人都要发言.mp3",
+      "male": "male/小组讨论时每个人都要发言.mp3"
+    },
+    "小鱼游来游去": {
+      "female": "female/小鱼游来游去.mp3",
+      "male": "male/小鱼游来游去.mp3"
+    },
+    "小鸟在唱歌": {
+      "female": "female/小鸟在唱歌.mp3",
+      "male": "male/小鸟在唱歌.mp3"
+    },
+    "小鸟飞了": {
+      "female": "female/小鸟飞了.mp3",
+      "male": "male/小鸟飞了.mp3"
+    },
+    "我亲亲妈妈": {
+      "female": "female/我亲亲妈妈.mp3",
+      "male": "male/我亲亲妈妈.mp3"
+    },
+    "我们唱歌": {
+      "female": "female/我们唱歌.mp3",
+      "male": "male/我们唱歌.mp3"
+    },
+    "我们在图书馆认真看书": {
+      "female": "female/我们在图书馆认真看书.mp3",
+      "male": "male/我们在图书馆认真看书.mp3"
+    },
+    "我们在操场做游戏": {
+      "female": "female/我们在操场做游戏.mp3",
+      "male": "male/我们在操场做游戏.mp3"
+    },
+    "我们拍拍手": {
+      "female": "female/我们拍拍手.mp3",
+      "male": "male/我们拍拍手.mp3"
+    },
+    "我们是朋友": {
+      "female": "female/我们是朋友.mp3",
+      "male": "male/我们是朋友.mp3"
+    },
+    "我们班有三十个同学": {
+      "female": "female/我们班有三十个同学.mp3",
+      "male": "male/我们班有三十个同学.mp3"
+    },
+    "我们班的同学都很友好": {
+      "female": "female/我们班的同学都很友好.mp3",
+      "male": "male/我们班的同学都很友好.mp3"
+    },
+    "我们要学会在压力下保持冷静": {
+      "female": "female/我们要学会在压力下保持冷静.mp3",
+      "male": "male/我们要学会在压力下保持冷静.mp3"
+    },
+    "我们要学会自己整理书包": {
+      "female": "female/我们要学会自己整理书包.mp3",
+      "male": "male/我们要学会自己整理书包.mp3"
+    },
+    "我们要按时完成每天的作业": {
+      "female": "female/我们要按时完成每天的作业.mp3",
+      "male": "male/我们要按时完成每天的作业.mp3"
+    },
+    "我们要爱护身边的一草一木": {
+      "female": "female/我们要爱护身边的一草一木.mp3",
+      "male": "male/我们要爱护身边的一草一木.mp3"
+    },
+    "我们跳舞": {
+      "female": "female/我们跳舞.mp3",
+      "male": "male/我们跳舞.mp3"
+    },
+    "我写完作业了": {
+      "female": "female/我写完作业了.mp3",
+      "male": "male/我写完作业了.mp3"
+    },
+    "我和同学一起玩": {
+      "female": "female/我和同学一起玩.mp3",
+      "male": "male/我和同学一起玩.mp3"
+    },
+    "我和朋友一起完成了手工制作": {
+      "female": "female/我和朋友一起完成了手工制作.mp3",
+      "male": "male/我和朋友一起完成了手工制作.mp3"
+    },
+    "我喜欢吃苹果": {
+      "female": "female/我喜欢吃苹果.mp3",
+      "male": "male/我喜欢吃苹果.mp3"
+    },
+    "我喜欢在图书馆安静地看书": {
+      "female": "female/我喜欢在图书馆安静地看书.mp3",
+      "male": "male/我喜欢在图书馆安静地看书.mp3"
+    },
+    "我家附近有一个公园": {
+      "female": "female/我家附近有一个公园.mp3",
+      "male": "male/我家附近有一个公园.mp3"
+    },
+    "我帮妈妈打扫房间": {
+      "female": "female/我帮妈妈打扫房间.mp3",
+      "male": "male/我帮妈妈打扫房间.mp3"
+    },
+    "我是小学生": {
+      "female": "female/我是小学生.mp3",
+      "male": "male/我是小学生.mp3"
+    },
+    "我每天去上学": {
+      "female": "female/我每天去上学.mp3",
+      "male": "male/我每天去上学.mp3"
+    },
+    "我每天坐地铁去上学": {
+      "female": "female/我每天坐地铁去上学.mp3",
+      "male": "male/我每天坐地铁去上学.mp3"
+    },
+    "我爱妈妈": {
+      "female": "female/我爱妈妈.mp3",
+      "male": "male/我爱妈妈.mp3"
+    },
+    "我爱爸爸": {
+      "female": "female/我爱爸爸.mp3",
+      "male": "male/我爱爸爸.mp3"
+    },
+    "我种下一颗种子": {
+      "female": "female/我种下一颗种子.mp3",
+      "male": "male/我种下一颗种子.mp3"
+    },
+    "我长大了": {
+      "female": "female/我长大了.mp3",
+      "male": "male/我长大了.mp3"
+    },
+    "操场上同学们在认真地做操": {
+      "female": "female/操场上同学们在认真地做操.mp3",
+      "male": "male/操场上同学们在认真地做操.mp3"
+    },
+    "教室的窗户又大又明亮": {
+      "female": "female/教室的窗户又大又明亮.mp3",
+      "male": "male/教室的窗户又大又明亮.mp3"
+    },
+    "教育的目的不是填满桶而是点燃火": {
+      "female": "female/教育的目的不是填满桶而是点燃火.mp3",
+      "male": "male/教育的目的不是填满桶而是点燃火.mp3"
+    },
+    "旅行让我们看到课本以外的世界": {
+      "female": "female/旅行让我们看到课本以外的世界.mp3",
+      "male": "male/旅行让我们看到课本以外的世界.mp3"
+    },
+    "时间不会因为任何人停留一刻": {
+      "female": "female/时间不会因为任何人停留一刻.mp3",
+      "male": "male/时间不会因为任何人停留一刻.mp3"
+    },
+    "星星亮晶晶": {
+      "female": "female/星星亮晶晶.mp3",
+      "male": "male/星星亮晶晶.mp3"
+    },
+    "星星眨眼睛": {
+      "female": "female/星星眨眼睛.mp3",
+      "male": "male/星星眨眼睛.mp3"
+    },
+    "星期天我们一家人去爬山": {
+      "female": "female/星期天我们一家人去爬山.mp3",
+      "male": "male/星期天我们一家人去爬山.mp3"
+    },
+    "春天来了": {
+      "female": "female/春天来了.mp3",
+      "male": "male/春天来了.mp3"
+    },
+    "春天来了花园里开满鲜花": {
+      "female": "female/春天来了花园里开满鲜花.mp3",
+      "male": "male/春天来了花园里开满鲜花.mp3"
+    },
+    "春天的花园开满五颜六色的花": {
+      "female": "female/春天的花园开满五颜六色的花.mp3",
+      "male": "male/春天的花园开满五颜六色的花.mp3"
+    },
+    "春天花儿都开了": {
+      "female": "female/春天花儿都开了.mp3",
+      "male": "male/春天花儿都开了.mp3"
+    },
+    "月亮圆又圆": {
+      "female": "female/月亮圆又圆.mp3",
+      "male": "male/月亮圆又圆.mp3"
+    },
+    "树上有小鸟窝": {
+      "female": "female/树上有小鸟窝.mp3",
+      "male": "male/树上有小鸟窝.mp3"
+    },
+    "校园真美丽": {
+      "female": "female/校园真美丽.mp3",
+      "male": "male/校园真美丽.mp3"
+    },
+    "每天坚持锻炼会让我们更健康": {
+      "female": "female/每天坚持锻炼会让我们更健康.mp3",
+      "male": "male/每天坚持锻炼会让我们更健康.mp3"
+    },
+    "每天运动一小时健康伴我成长": {
+      "female": "female/每天运动一小时健康伴我成长.mp3",
+      "male": "male/每天运动一小时健康伴我成长.mp3"
+    },
+    "池塘里有小鱼": {
+      "female": "female/池塘里有小鱼.mp3",
+      "male": "male/池塘里有小鱼.mp3"
+    },
+    "父母的爱常常藏在日常小事里": {
+      "female": "female/父母的爱常常藏在日常小事里.mp3",
+      "male": "male/父母的爱常常藏在日常小事里.mp3"
+    },
+    "爷爷经常带我去公园下棋": {
+      "female": "female/爷爷经常带我去公园下棋.mp3",
+      "male": "male/爷爷经常带我去公园下棋.mp3"
+    },
+    "爸爸带我去公园": {
+      "female": "female/爸爸带我去公园.mp3",
+      "male": "male/爸爸带我去公园.mp3"
+    },
+    "爸爸带我踢足球": {
+      "female": "female/爸爸带我踢足球.mp3",
+      "male": "male/爸爸带我踢足球.mp3"
+    },
+    "爸爸教我骑自行车": {
+      "female": "female/爸爸教我骑自行车.mp3",
+      "male": "male/爸爸教我骑自行车.mp3"
+    },
+    "珍惜时间努力实现自己的梦想": {
+      "female": "female/珍惜时间努力实现自己的梦想.mp3",
+      "male": "male/珍惜时间努力实现自己的梦想.mp3"
+    },
+    "白云飘啊飘": {
+      "female": "female/白云飘啊飘.mp3",
+      "male": "male/白云飘啊飘.mp3"
+    },
+    "真正的朋友会在你需要时伸出援手": {
+      "female": "female/真正的朋友会在你需要时伸出援手.mp3",
+      "male": "male/真正的朋友会在你需要时伸出援手.mp3"
+    },
+    "知识改变命运学习成就未来": {
+      "female": "female/知识改变命运学习成就未来.mp3",
+      "male": "male/知识改变命运学习成就未来.mp3"
+    },
+    "秋天丰收": {
+      "female": "female/秋天丰收.mp3",
+      "male": "male/秋天丰收.mp3"
+    },
+    "秋天树叶变黄了": {
+      "female": "female/秋天树叶变黄了.mp3",
+      "male": "male/秋天树叶变黄了.mp3"
+    },
+    "秋天的果园里飘着甜甜的香味": {
+      "female": "female/秋天的果园里飘着甜甜的香味.mp3",
+      "male": "male/秋天的果园里飘着甜甜的香味.mp3"
+    },
+    "科学家通过实验发现新知识": {
+      "female": "female/科学家通过实验发现新知识.mp3",
+      "male": "male/科学家通过实验发现新知识.mp3"
+    },
+    "科技创新正在改变人们的生活": {
+      "female": "female/科技创新正在改变人们的生活.mp3",
+      "male": "male/科技创新正在改变人们的生活.mp3"
+    },
+    "科技进步既带来机遇也带来挑战": {
+      "female": "female/科技进步既带来机遇也带来挑战.mp3",
+      "male": "male/科技进步既带来机遇也带来挑战.mp3"
+    },
+    "红绿灯指挥交通": {
+      "female": "female/红绿灯指挥交通.mp3",
+      "male": "male/红绿灯指挥交通.mp3"
+    },
+    "网络信息真假难辨我们要学会判断": {
+      "female": "female/网络信息真假难辨我们要学会判断.mp3",
+      "male": "male/网络信息真假难辨我们要学会判断.mp3"
+    },
+    "老师告诉我们写字要端正": {
+      "female": "female/老师告诉我们写字要端正.mp3",
+      "male": "male/老师告诉我们写字要端正.mp3"
+    },
+    "老师告诉我们要认真完成作业": {
+      "female": "female/老师告诉我们要认真完成作业.mp3",
+      "male": "male/老师告诉我们要认真完成作业.mp3"
+    },
+    "老师带我们参观博物馆": {
+      "female": "female/老师带我们参观博物馆.mp3",
+      "male": "male/老师带我们参观博物馆.mp3"
+    },
+    "老师教我们读书": {
+      "female": "female/老师教我们读书.mp3",
+      "male": "male/老师教我们读书.mp3"
+    },
+    "老师真好": {
+      "female": "female/老师真好.mp3",
+      "male": "male/老师真好.mp3"
+    },
+    "老师耐心地给我们讲这道题": {
+      "female": "female/老师耐心地给我们讲这道题.mp3",
+      "male": "male/老师耐心地给我们讲这道题.mp3"
+    },
+    "老师鼓励我们大胆说出自己的想法": {
+      "female": "female/老师鼓励我们大胆说出自己的想法.mp3",
+      "male": "male/老师鼓励我们大胆说出自己的想法.mp3"
+    },
+    "良好的习惯会陪伴我们一生": {
+      "female": "female/良好的习惯会陪伴我们一生.mp3",
+      "male": "male/良好的习惯会陪伴我们一生.mp3"
+    },
+    "节约用水要从身边的小事做起": {
+      "female": "female/节约用水要从身边的小事做起.mp3",
+      "male": "male/节约用水要从身边的小事做起.mp3"
+    },
+    "花儿开了": {
+      "female": "female/花儿开了.mp3",
+      "male": "male/花儿开了.mp3"
+    },
+    "花儿真好看": {
+      "female": "female/花儿真好看.mp3",
+      "male": "male/花儿真好看.mp3"
+    },
+    "袁隆平爷爷一生都在研究水稻": {
+      "female": "female/袁隆平爷爷一生都在研究水稻.mp3",
+      "male": "male/袁隆平爷爷一生都在研究水稻.mp3"
+    },
+    "读一本好书就像交一个好朋友": {
+      "female": "female/读一本好书就像交一个好朋友.mp3",
+      "male": "male/读一本好书就像交一个好朋友.mp3"
+    },
+    "读书让我们看到更大的世界": {
+      "female": "female/读书让我们看到更大的世界.mp3",
+      "male": "male/读书让我们看到更大的世界.mp3"
+    },
+    "读书让我们认识更大的世界": {
+      "female": "female/读书让我们认识更大的世界.mp3",
+      "male": "male/读书让我们认识更大的世界.mp3"
+    },
+    "这座城市近几年变化非常大": {
+      "female": "female/这座城市近几年变化非常大.mp3",
+      "male": "male/这座城市近几年变化非常大.mp3"
+    },
+    "这次比赛让我们懂得了团结的重要": {
+      "female": "female/这次比赛让我们懂得了团结的重要.mp3",
+      "male": "male/这次比赛让我们懂得了团结的重要.mp3"
+    },
+    "这部电影告诉我们坚持就会胜利": {
+      "female": "female/这部电影告诉我们坚持就会胜利.mp3",
+      "male": "male/这部电影告诉我们坚持就会胜利.mp3"
+    },
+    "遇到不会的问题要主动请教": {
+      "female": "female/遇到不会的问题要主动请教.mp3",
+      "male": "male/遇到不会的问题要主动请教.mp3"
+    },
+    "遇到困难也不要轻易放弃": {
+      "female": "female/遇到困难也不要轻易放弃.mp3",
+      "male": "male/遇到困难也不要轻易放弃.mp3"
+    },
+    "阅读和思考帮我们形成自己的观点": {
+      "female": "female/阅读和思考帮我们形成自己的观点.mp3",
+      "male": "male/阅读和思考帮我们形成自己的观点.mp3"
+    },
+    "阅读经典能让我们与伟大的心灵对话": {
+      "female": "female/阅读经典能让我们与伟大的心灵对话.mp3",
+      "male": "male/阅读经典能让我们与伟大的心灵对话.mp3"
+    },
+    "阅读课外书可以开阔我们的眼界": {
+      "female": "female/阅读课外书可以开阔我们的眼界.mp3",
+      "male": "male/阅读课外书可以开阔我们的眼界.mp3"
+    },
+    "随着科技的发展我们的生活越来越便利": {
+      "female": "female/随着科技的发展我们的生活越来越便利.mp3",
+      "male": "male/随着科技的发展我们的生活越来越便利.mp3"
+    },
+    "面对困难我们要保持乐观的心态": {
+      "female": "female/面对困难我们要保持乐观的心态.mp3",
+      "male": "male/面对困难我们要保持乐观的心态.mp3"
+    },
+    "面对困难要勇敢迎接挑战": {
+      "female": "female/面对困难要勇敢迎接挑战.mp3",
+      "male": "male/面对困难要勇敢迎接挑战.mp3"
+    },
+    "面对选择时我们要听从内心的声音": {
+      "female": "female/面对选择时我们要听从内心的声音.mp3",
+      "male": "male/面对选择时我们要听从内心的声音.mp3"
+    },
+    "风停了": {
+      "female": "female/风停了.mp3",
+      "male": "male/风停了.mp3"
+    }
+  }
+}

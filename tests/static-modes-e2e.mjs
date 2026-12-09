@@ -3,7 +3,7 @@
 // 运行：node tests/static-modes-e2e.mjs
 // 覆盖：静态点选固定/点错不换批/点对换批、静态拖拽排序（错序可重排）、触屏拖拽、动态玩法回归、控制台零错误。
 
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -12,7 +12,62 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SERVE_ROOT = process.env.E2E_SERVE_ROOT || path.join(ROOT, 'dist');
-const CHROME = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+
+function findChromeExecutable() {
+    const explicit = process.env.CHROME_PATH || process.env.CHROME_BIN || process.env.CHROMIUM_PATH || process.env.CHROME;
+    if (explicit) return explicit;
+
+    const platform = process.platform;
+    const home = os.homedir();
+    const candidates = [];
+    if (platform === 'win32') {
+        const localAppData = process.env.LOCALAPPDATA || path.join(home, 'AppData', 'Local');
+        const programFiles = process.env.PROGRAMFILES || 'C:\\Program Files';
+        const programFilesX86 = process.env['PROGRAMFILES(X86)'] || 'C:\\Program Files (x86)';
+        candidates.push(
+            path.join(programFiles, 'Google', 'Chrome', 'Application', 'chrome.exe'),
+            path.join(programFilesX86, 'Google', 'Chrome', 'Application', 'chrome.exe'),
+            path.join(localAppData, 'Google', 'Chrome', 'Application', 'chrome.exe'),
+            path.join(programFiles, 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
+            path.join(programFilesX86, 'Microsoft', 'Edge', 'Application', 'msedge.exe')
+        );
+    } else if (platform === 'darwin') {
+        candidates.push(
+            '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+            '/Applications/Chromium.app/Contents/MacOS/Chromium',
+            '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
+            path.join(home, 'Applications', 'Google Chrome.app', 'Contents', 'MacOS', 'Google Chrome')
+        );
+    } else {
+        candidates.push(
+            '/usr/bin/google-chrome',
+            '/usr/bin/google-chrome-stable',
+            '/usr/bin/chromium',
+            '/usr/bin/chromium-browser',
+            '/usr/bin/microsoft-edge',
+            '/snap/bin/chromium',
+            '/opt/google/chrome/chrome'
+        );
+    }
+    for (const candidate of candidates) {
+        if (candidate && fs.existsSync(candidate)) return candidate;
+    }
+
+    const commands = platform === 'win32'
+        ? ['chrome.exe', 'msedge.exe', 'chromium.exe']
+        : ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'microsoft-edge', 'chrome'];
+    const finder = platform === 'win32' ? 'where' : 'which';
+    for (const command of commands) {
+        try {
+            const output = execFileSync(finder, [command], { encoding: 'utf-8', stdio: ['ignore', 'pipe', 'ignore'] });
+            const first = output.split(/\r?\n/).map(line => line.trim()).find(line => line && fs.existsSync(line));
+            if (first) return first;
+        } catch {}
+    }
+    return candidates[0] || commands[0];
+}
+
+const CHROME = process.env.CHROME_PATH || findChromeExecutable();
 const HTTP_PORT = 8777;
 const CDP_PORT = 9333;
 const PAGE_URL = `http://127.0.0.1:${HTTP_PORT}/index.html`;

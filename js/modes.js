@@ -954,13 +954,13 @@
 
             // 随机玩法：仅对"找一找"类主题生效。math/pair/有序拼句已在上面返回，
             // 这里剩下的都是 find 型主题。
-            // 纯认读类主题（字母、单词、拼音、数字、汉字）禁用变体：
+            // 纯认读类主题（字母、单词、拼音、数字）禁用变体：
             //   memory 会把刚出现的字遮住变 ❓——认读类需要始终看得见目标文本；
             //   odd 所有干扰同一个字——学习阶段干扰多样性很重要；
             //   rush 6 秒倒计时——认读不是竞速，要慢慢看清。
             const variant = state.get('playVariant');
             const topicId = String((topic && topic.id) || '');
-            const noVariantTopics = /^(en-alphabet|en-words|en-common|zh-pinyin|zh-numbers|zh-chars|math)$/;
+            const noVariantTopics = /^(en-alphabet|en-words|en-common|zh-pinyin|zh-numbers|math)$/;
             if (!noVariantTopics.test(topicId) && variant && variant !== 'off' && variant !== 'find') {
                 const id = variant === 'random' ? pickRandomVariantId() : variant;
                 if (id && MODES[id]) return MODES[id];
