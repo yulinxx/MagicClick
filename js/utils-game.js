@@ -110,11 +110,16 @@
             const chars = state.get('phraseChars') || [];
             const pinyins = state.get('phrasePinyins') || [];
             const next = state.get('phraseNextIdx') || 0;
+            const render = App.get('render');
+            const esc = render && render.esc ? render.esc : (value => String(value == null ? '' : value));
+            const pinyinOn = render && render.pinyinEnabled ? render.pinyinEnabled() : state.get('showPinyin') !== false;
 
             panel.classList.toggle('phrase-panel-en', state.get('language') === 'en');
             panel.innerHTML = chars.map((c, i) => {
                 const cls = i < next ? 'done' : (i === next ? 'current' : 'pending');
-                return `<div class="phrase-slot ${cls}"><span class="slot-char">${c}</span><span class="slot-pinyin">${pinyins[i] || ''}</span></div>`;
+                const pinyin = pinyinOn && pinyins[i]
+                    ? `<span class="slot-pinyin">${esc(pinyins[i])}</span>` : '';
+                return `<div class="phrase-slot ${cls}"><span class="slot-char">${esc(c)}</span>${pinyin}</div>`;
             }).join('');
 
             const counter = document.createElement('div');
@@ -206,7 +211,7 @@
                     if (game && typeof game.runWhenActive === 'function') game.runWhenActive(runShow, 500);
                     else setTimeout(runShow, 500);
                 } else {
-                    // 普通词语/成语/句子：朗读两遍，念完再换题
+                    // 普通词语 / 成语 / 词句 / 句子：整条播放一遍，念完再换题（不重复第二遍）。
                     const spoken = state.get('language') === 'en' ? chars.join(' ') : chars.join('');
                     const schedule = (fn, ms) => (game && game.runWhenActive)
                         ? game.runWhenActive(fn, ms) : setTimeout(fn, ms);
@@ -216,15 +221,12 @@
                         advancedNext = true;
                         schedule(() => { if (game && game.pickNewTarget) game.pickNewTarget(); }, delay);
                     };
-                    audio.speakTwice(spoken, lang(), Object.assign(
-                        state.get('language') === 'en' ? { kind: 'sentence' } : {},
-                        { onDone: () => finishAndNext(700) }
-                    ));
-                    // 兜底：TTS 不可用 / 没有触发 onend 时，按字数估算两遍朗读时长
+                    audio.speakIdiom(spoken, lang(), { onDone: () => finishAndNext(700) });
+                    // 兜底：TTS 不可用 / 没有触发 onend 时，按字数估算单遍朗读时长
                     const units = state.get('language') === 'en'
                         ? spoken.split(/\s+/).filter(Boolean).length
                         : spoken.replace(/\s/g, '').length;
-                    finishAndNext(Math.min(20000, 1200 + units * (state.get('language') === 'en' ? 900 : 650)));
+                    finishAndNext(Math.min(20000, 1200 + units * (state.get('language') === 'en' ? 450 : 330)));
                 }
             } else {
                 // 继续下一个字：不额外朗读下一个字/提示，补发走随机延迟的成批补发

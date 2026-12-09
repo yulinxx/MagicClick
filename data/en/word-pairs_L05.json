@@ -16,7 +16,8 @@
       "blockedLeft": [
         "butter",
         "fire"
-      ]
+      ],
+      "zh": "蜻蜓"
     },
     {
       "text": "sunglasses",
@@ -35,7 +36,8 @@
         "set",
         "shine"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "太阳镜"
     },
     {
       "text": "playground",
@@ -48,7 +50,8 @@
         "pen",
         "room"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "操场"
     },
     {
       "text": "blackboard",
@@ -63,7 +66,8 @@
       "blockedLeft": [
         "key",
         "snow"
-      ]
+      ],
+      "zh": "黑板"
     },
     {
       "text": "strawberry",
@@ -76,7 +80,8 @@
         "black",
         "blue",
         "rasp"
-      ]
+      ],
+      "zh": "草莓"
     },
     {
       "text": "toothbrush",
@@ -88,7 +93,8 @@
         "ache",
         "paste"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "牙刷"
     },
     {
       "text": "toothpaste",
@@ -100,7 +106,8 @@
         "ache",
         "brush"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "牙膏"
     },
     {
       "text": "watermelon",
@@ -112,7 +119,8 @@
         "fall",
         "fountain"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "西瓜"
     },
     {
       "text": "basketball",
@@ -126,7 +134,8 @@
         "beach",
         "foot",
         "snow"
-      ]
+      ],
+      "zh": "篮球"
     },
     {
       "text": "friendship",
@@ -135,7 +144,8 @@
       "emoji": "🤝",
       "difficulty": 1,
       "blockedRight": [],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "友谊"
     },
     {
       "text": "grasshopper",
@@ -144,7 +154,8 @@
       "emoji": "🦗",
       "difficulty": 1,
       "blockedRight": [],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "蚱蜢"
     },
     {
       "text": "stomachache",
@@ -156,7 +167,8 @@
       "blockedLeft": [
         "head",
         "tooth"
-      ]
+      ],
+      "zh": "胃痛"
     },
     {
       "text": "airline",
@@ -169,7 +181,8 @@
         "plane",
         "port"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "航空公司"
     },
     {
       "text": "airport",
@@ -182,7 +195,8 @@
         "line",
         "plane"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "机场"
     }
   ]
 }

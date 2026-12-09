@@ -15,7 +15,8 @@
       "blockedRight": [],
       "blockedLeft": [
         "note"
-      ]
+      ],
+      "zh": "课本"
     },
     {
       "text": "applepie",
@@ -26,7 +27,8 @@
       "blockedRight": [
         "juice"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "苹果派"
     },
     {
       "text": "birthday",
@@ -37,7 +39,8 @@
       "blockedRight": [],
       "blockedLeft": [
         "sports"
-      ]
+      ],
+      "zh": "生日"
     },
     {
       "text": "honeybee",
@@ -46,7 +49,8 @@
       "emoji": "🐝",
       "difficulty": 1,
       "blockedRight": [],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "蜜蜂"
     },
     {
       "text": "sunflower",
@@ -65,7 +69,8 @@
         "set",
         "shine"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "向日葵"
     },
     {
       "text": "moonlight",
@@ -81,7 +86,8 @@
         "night",
         "star",
         "sun"
-      ]
+      ],
+      "zh": "月光"
     },
     {
       "text": "snowflake",
@@ -97,7 +103,8 @@
         "storm",
         "suit"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "雪花"
     },
     {
       "text": "starlight",
@@ -113,7 +120,8 @@
         "moon",
         "night",
         "sun"
-      ]
+      ],
+      "zh": "星光"
     },
     {
       "text": "blackbird",
@@ -127,7 +135,8 @@
       ],
       "blockedLeft": [
         "blue"
-      ]
+      ],
+      "zh": "黑鸟"
     },
     {
       "text": "classroom",
@@ -140,7 +149,8 @@
         "bath",
         "bed",
         "play"
-      ]
+      ],
+      "zh": "教室"
     },
     {
       "text": "horseshoe",
@@ -149,7 +159,8 @@
       "emoji": "🐎",
       "difficulty": 1,
       "blockedRight": [],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "马蹄铁"
     },
     {
       "text": "jellyfish",
@@ -161,7 +172,8 @@
       "blockedLeft": [
         "gold",
         "star"
-      ]
+      ],
+      "zh": "水母"
     },
     {
       "text": "toothache",
@@ -176,7 +188,8 @@
       "blockedLeft": [
         "head",
         "stomach"
-      ]
+      ],
+      "zh": "牙痛"
     },
     {
       "text": "butterfly",
@@ -188,7 +201,8 @@
       "blockedLeft": [
         "dragon",
         "fire"
-      ]
+      ],
+      "zh": "蝴蝶"
     }
   ]
 }

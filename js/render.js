@@ -4,6 +4,39 @@
 
     App.register('render', function (exports) {
 
+        /** 游戏背景少量浮动表情；纯装饰，不参与出题、碰撞或语音。 */
+        const AMBIENT_DECORATIONS = [
+            { emoji: '😊', slot: 'bottom-left', left: '4%', bottom: '8%', duration: '10s', delay: '-1s' },
+            { emoji: '🎈', slot: 'bottom-left-inner', left: '18%', bottom: '17%', duration: '12s', delay: '-4s' },
+            { emoji: '🌟', slot: 'middle', left: '46%', top: '48%', duration: '9s', delay: '-2s' },
+            { emoji: '🦋', slot: 'middle-right', left: '58%', bottom: '15%', duration: '11s', delay: '-5s' },
+            { emoji: '😄', slot: 'right-middle', right: '12%', top: '55%', duration: '10s', delay: '-3s' },
+            { emoji: '🌸', slot: 'bottom-right', right: '6%', bottom: '28%', duration: '13s', delay: '-6s' },
+        ];
+
+        /** 可复用 HTML：所有动态 / 静态 / 级数 / 横竖屏入口共享同一背景组件。 */
+        exports.ambientDecorHTML = function () {
+            return AMBIENT_DECORATIONS.map(item => {
+                const positions = ['left', 'right', 'top', 'bottom']
+                    .filter(key => item[key] != null)
+                    .map(key => `${key}:${item[key]}`)
+                    .join(';');
+                const style = `${positions};--ambient-duration:${item.duration};--ambient-delay:${item.delay}`;
+                return `<span class="ambient-emoji" data-slot="${esc(item.slot)}" style="${esc(style)}">${esc(item.emoji)}</span>`;
+            }).join('');
+        };
+
+        /** 挂载一次；不重建、不拦截点击、不影响飞行物或静态卡片布局。 */
+        exports.mountAmbientDecor = function (stage) {
+            if (!stage || stage.querySelector('.ambient-decor')) return null;
+            const layer = document.createElement('div');
+            layer.className = 'ambient-decor';
+            layer.setAttribute('aria-hidden', 'true');
+            layer.innerHTML = exports.ambientDecorHTML();
+            stage.insertBefore(layer, stage.firstChild || null);
+            return layer;
+        };
+
         /** HTML 转义，避免内容注入（数据可信但以后接 CMS） */
         function esc(s) {
             return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
@@ -29,19 +62,31 @@
 
         exports.esc = esc;
 
+        /** 全局「显示拼音」开关；未初始化时保持默认显示。 */
+        function pinyinEnabled() {
+            const state = App.get('state');
+            return !state || state.get('showPinyin') !== false;
+        }
+        exports.pinyinEnabled = pinyinEnabled;
+
         /**
          * 生成 <ruby> 带拼音的 HTML
          * @param {string} text 汉字/字符
          * @param {string} pinyin 拼音（空格分隔，或整体）
          */
         exports.makeRuby = function (text, pinyin) {
-            const chars = text.split('');
-            const pinyins = pinyin.trim().split(/\s+/);
+            const rawText = String(text == null ? '' : text);
+            if (!pinyinEnabled()) return esc(rawText);
+
+            const rawPinyin = String(pinyin == null ? '' : pinyin).trim();
+            if (!rawPinyin) return esc(rawText);
+            const chars = Array.from(rawText);
+            const pinyins = rawPinyin.split(/\s+/);
             if (chars.length === pinyins.length && chars.length > 0) {
                 // 每个字独立一个 <ruby>：显式 <rb> 汉字 + <rt> 拼音，避免只剩拼音/被压没
                 return chars.map((c, i) => `<ruby><rb>${esc(c)}</rb><rt>${esc(pinyins[i])}</rt></ruby>`).join('');
             }
-            return `<ruby><rb>${esc(text)}</rb><rt>${esc(pinyin)}</rt></ruby>`;
+            return `<ruby><rb>${esc(rawText)}</rb><rt>${esc(rawPinyin)}</rt></ruby>`;
         };
 
         /**
@@ -71,7 +116,7 @@
             const pinyins = String(pinyin == null ? '' : pinyin).trim().split(/\s+/).filter(Boolean);
             if (!chars.length) return '';
             const charHTML = chars.map(c => `<span class="bubble-ruby-char">${esc(c)}</span>`).join(' ');
-            if (!pinyins.length) {
+            if (!pinyins.length || !pinyinEnabled()) {
                 return `<span class="bubble-ruby">${charHTML}</span>`;
             }
             // 单行模式：汉字和拼音在同一行，中间用空格分隔
@@ -103,6 +148,7 @@
          * 朗读仍走 item.word（零/一/二），与本函数无关。
          */
         exports.displayPinyin = function (item) {
+            if (!pinyinEnabled()) return '';
             const state = App.get('state');
             const topic = state && state.get('currentTopic');
             if (topic && topic.id === 'zh-numbers') return '';
@@ -126,9 +172,10 @@
             if (isZh && pinyin && (!state || state.get('showPinyin') !== false)) {
                 return exports.makeBubbleRuby(displayText || item.text, pinyin);
             }
-            // 英文单词中文释义：默认显示，可关闭
-            const zh = (!isZh && item.zh && state && state.get('showWordZh') !== false)
-                ? `<span class="word-zh">${esc(item.zh)}</span>` : '';
+            // 英文单词中文释义：默认显示，可关闭；兼容常见中文释义字段，但不凭空造译。
+            const meaning = exports.chineseMeaning(item);
+            const zh = (!isZh && meaning && state && state.get('showWordZh') !== false)
+                ? `<span class="word-zh">${esc(meaning)}</span>` : '';
             if (zh) return `<span class="word-label">${text}${zh}</span>`;
             return `<span>${text}</span>`;
         };
@@ -146,8 +193,8 @@
         exports.renderHanziWithPinyin = function (char, pinyin) {
             const c = char || '';
             const p = pinyin || '';
-            const pinyinHtml = p ? `<span class="hanzi-pinyin">${p}</span>` : '';
-            return `<div class="hanzi-cell"><span class="hanzi-char">${c}</span>${pinyinHtml}</div>`;
+            const pinyinHtml = p && pinyinEnabled() ? `<span class="hanzi-pinyin">${esc(p)}</span>` : '';
+            return `<div class="hanzi-cell"><span class="hanzi-char">${esc(c)}</span>${pinyinHtml}</div>`;
         };
         window.renderHanziWithPinyin = exports.renderHanziWithPinyin;
 

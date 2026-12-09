@@ -3,6 +3,7 @@ import '../js/app';            // window.App + App.init
 import '../data.js';           // 种子 window.topicsByLanguage
 import '../js/data-loader.js'; // window.DataLoader
 import '../js/utils.js';
+import '../js/layout.js';
 import '../js/utils-game.js';
 import '../js/events.js';
 import '../js/skins/sky.js';

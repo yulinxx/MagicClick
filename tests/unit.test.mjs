@@ -248,17 +248,21 @@ test('英语录音：单词/常用词/口语一套音色一个格式，不再混
     const wordDir = path.join(ROOT, 'assets', 'audio', 'en-words');
     const words = JSON.parse(fs.readFileSync(path.join(wordDir, 'manifest.json'), 'utf-8')).words;
     const expectWords = new Set();
-    for (const f of ['words_L01.json', 'words_L02.json', 'words_L03.json', 'words_L04.json', 'common_L01.json']) {
+    for (let level = 1; level <= 10; level++) {
+        const f = `words_L${String(level).padStart(2, '0')}.json`;
         const data = JSON.parse(fs.readFileSync(path.join(DATA, 'en', f), 'utf-8'));
         data.items.forEach(it => expectWords.add(String(it.text).trim().toLowerCase()));
     }
+    const commonData = JSON.parse(fs.readFileSync(path.join(DATA, 'en', 'common_grade-pool.json'), 'utf-8'));
+    (commonData.items || commonData).forEach(it => expectWords.add(String(it.text).trim().toLowerCase()));
     assert.deepEqual(new Set(Object.keys(words)), expectWords);
     for (const [key, entry] of Object.entries(words)) {
         // v2 双音色：{ female: 'female/cat.mp3', male: 'male/cat.mp3' }
         assert.ok(entry && typeof entry === 'object' && !Array.isArray(entry), `${key} 应为 v2 双音色映射`);
         for (const voice of ['female', 'male']) {
             const file = entry[voice];
-            assert.equal(file, `${voice}/${key}.mp3`, `${key} 的 ${voice} 应为同名 mp3`);
+            const expectedNames = [`${voice}/${key}.mp3`, `${voice}/${key.replace(/\s+/g, '-')}.mp3`];
+            assert.ok(expectedNames.includes(file), `${key} 的 ${voice} 应为同名 mp3`);
             assert.ok(fs.existsSync(path.join(wordDir, file)), `缺少音频：${file}`);
         }
     }
@@ -279,7 +283,8 @@ test('英语录音：单词/常用词/口语一套音色一个格式，不再混
         assert.ok(entry && typeof entry === 'object' && !Array.isArray(entry), `${key} 应为 v2 双音色映射`);
         for (const voice of ['female', 'male']) {
             const file = entry[voice];
-            assert.equal(file, `${voice}/${key.replace(/ /g, '-')}.mp3`, `${key} 的 ${voice} 应为同名 mp3`);
+            const slug = key.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+            assert.equal(file, `${voice}/${slug}.mp3`, `${key} 的 ${voice} 应为同名 mp3`);
             assert.ok(fs.existsSync(path.join(sentDir, file)), `缺少音频：${file}`);
         }
     }
@@ -377,7 +382,9 @@ test('英语发音：已有本地音频有效，新增词条缺音频时静默�
     assert.ok(Object.keys(sentManifest.sentences).length >= 1);
 
     const audioSource = fs.readFileSync(path.join(ROOT, 'js', 'audio.js'), 'utf-8');
-    assert.ok(audioSource.includes("recordedKind === 'sentence'"));
+    // 源码检查：应保留本地音频映射与推断逻辑
+    assert.ok(audioSource.includes('inferDirKeys'));
+    assert.ok(audioSource.includes('findLocalAudio'));
     assert.ok(audioSource.includes("source: 'local-audio'"));
     assert.ok(!audioSource.includes('speakSystemText'), '已移除浏览器合成兜底');
     assert.ok(audioSource.includes('缺少本地音频，已跳过'), '缺音频时应静默提示');
@@ -398,7 +405,7 @@ test('英语发音：已有本地音频有效，新增词条缺音频时静默�
 test('动态泡泡：竖屏垂直、横屏水平，且皮肤动画不能覆盖上升方向', () => {
     const spawnSource = fs.readFileSync(path.join(ROOT, 'js', 'spawn.js'), 'utf-8');
     const verticalFn = spawnSource.slice(spawnSource.indexOf('function isVerticalFlow'), spawnSource.indexOf('exports.isVerticalFlow'));
-    assert.ok(verticalFn.includes('return vh > vw;'));
+    assert.ok(verticalFn.includes("App.get('layout').isPortrait(window);"));
     assert.ok(!verticalFn.includes('vh >= 400'));
     assert.ok(spawnSource.includes("flying.classList.add('flow-up')"));
     assert.ok(spawnSource.includes('fitFlyingEnglishLabel(flying)'));

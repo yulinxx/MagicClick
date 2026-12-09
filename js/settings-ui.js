@@ -158,8 +158,10 @@
             if (!state.get('gameActive')) return;
             if (field.after === 'refresh-labels') {
                 if (game && typeof game.refreshAuxLabels === 'function') game.refreshAuxLabels();
+                if (field.key === 'showPinyin' && game && typeof game.updateTargetDisplay === 'function') {
+                    game.updateTargetDisplay();
+                }
             } else if (field.after === 'refresh-target') {
-                if (!['static-order', 'build'].includes(state.get('currentMode'))) return;
                 if (game && typeof game.updateTargetDisplay === 'function') game.updateTargetDisplay();
                 if (checked) game?.showHint?.();
                 else game?.hideHint?.();

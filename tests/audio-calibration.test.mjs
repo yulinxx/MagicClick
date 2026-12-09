@@ -72,7 +72,7 @@ test('源码不再包含 Web Speech 合成实现，保留本地音频播放', ()
     assert.ok(!/speechSynthesis\.speak/.test(audioSource), '不应调用 speechSynthesis.speak');
     assert.ok(!/function (getVoiceOptionsFor|pickVoice|previewVoice|loadVoices|speakSystemText|mkUtterance)\b/.test(audioSource), '不应保留合成函数');
     assert.ok(/new Audio\(/.test(audioSource), '应保留本地音频播放');
-    assert.ok(/function localAudioFile/.test(audioSource), '应保留本地音频映射');
+    assert.ok(/function (findLocalAudio|inferDirKeys)/.test(audioSource), '应保留本地音频映射与推断');
     assert.ok(/缺少本地音频，已跳过/.test(audioSource), '缺音频时应静默提示');
 });
 

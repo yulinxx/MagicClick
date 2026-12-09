@@ -20,7 +20,8 @@
         "storm",
         "water"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "雨衣"
     },
     {
       "text": "rainfall",
@@ -39,7 +40,8 @@
       "blockedLeft": [
         "snow",
         "water"
-      ]
+      ],
+      "zh": "降雨"
     },
     {
       "text": "shipyard",
@@ -50,7 +52,8 @@
       "blockedRight": [
         "wreck"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "船厂"
     },
     {
       "text": "snowfall",
@@ -69,7 +72,8 @@
       "blockedLeft": [
         "rain",
         "water"
-      ]
+      ],
+      "zh": "降雪"
     },
     {
       "text": "snowsuit",
@@ -85,7 +89,8 @@
         "man",
         "storm"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "滑雪服"
     },
     {
       "text": "windmill",
@@ -96,7 +101,8 @@
       "blockedRight": [
         "screen"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "风车"
     },
     {
       "text": "blueberry",
@@ -111,7 +117,8 @@
         "black",
         "rasp",
         "straw"
-      ]
+      ],
+      "zh": "蓝莓"
     },
     {
       "text": "bookstore",
@@ -125,7 +132,8 @@
         "mark",
         "shelf"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "书店"
     },
     {
       "text": "fireplace",
@@ -140,7 +148,8 @@
         "truck",
         "work"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "壁炉"
     },
     {
       "text": "firetruck",
@@ -155,7 +164,8 @@
         "place",
         "work"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "消防车"
     },
     {
       "text": "headphone",
@@ -170,7 +180,8 @@
         "ear",
         "smart",
         "tele"
-      ]
+      ],
+      "zh": "耳机"
     },
     {
       "text": "milkshake",
@@ -179,7 +190,8 @@
       "emoji": "🥤",
       "difficulty": 2,
       "blockedRight": [],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "奶昔"
     },
     {
       "text": "pineapple",
@@ -188,7 +200,8 @@
       "emoji": "🍍",
       "difficulty": 2,
       "blockedRight": [],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "菠萝"
     },
     {
       "text": "rainstorm",
@@ -206,7 +219,8 @@
       ],
       "blockedLeft": [
         "snow"
-      ]
+      ],
+      "zh": "暴雨"
     }
   ]
 }

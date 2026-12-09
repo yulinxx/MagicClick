@@ -96,8 +96,16 @@
             // 组合成一个：每个主题一张卡；进游戏后用糖葫芦「🎚️级数」选择级别
             // hiddenInMenu 只隐藏入口，不删除主题、题库或直接进入能力；
             // 在最终渲染处统一过滤，覆盖 DataLoader / seed / math 等来源。
-            topics
-                .filter(topic => !topic.hiddenInMenu)
+            const visibleTopics = topics.filter(topic => !topic.hiddenInMenu);
+            if (lang === 'zh') {
+                // 学拼音放在中文首页首位；排序稳定，其它主题保持原有顺序。
+                visibleTopics.sort((a, b) => {
+                    const ap = a.id === 'zh-pinyin' || a.key === 'pinyin' || a.name === '学拼音' ? 0 : 1;
+                    const bp = b.id === 'zh-pinyin' || b.key === 'pinyin' || b.name === '学拼音' ? 0 : 1;
+                    return ap - bp;
+                });
+            }
+            visibleTopics
                 .forEach(topic => {
                     const entryLevel = levelService.entryLevelFor(topic);
                     const card = document.createElement('div');

@@ -503,8 +503,13 @@
         }
 
         /** 动态/静态 / 呈现方式开关的共用可见性与类型判定。 */
+        function isPairWordTopic(topic) {
+            return !!topic && (topic.playType === 'word-pair' || topic.type === 'word-pair');
+        }
+
         function playStyleSwitchInfo(topic) {
             const isOrder = isOrderTopic(topic);
+            const isPairWord = isPairWordTopic(topic);
             let modeId = state.get('currentMode');
             try {
                 if (topic && modes && typeof modes.resolveModeId === 'function') modeId = modes.resolveModeId(topic);
@@ -513,7 +518,8 @@
             return {
                 isOrder,
                 isFind,
-                visible: !!topic && !state.get('fighterMode') && (isOrder || isFind)
+                isPairWord,
+                visible: !!topic && !state.get('fighterMode') && (isOrder || isFind || isPairWord)
             };
         }
 
@@ -852,6 +858,8 @@
 
             // 根据 topic 自动 resolve 模式 + 初始化
             modes.initForTarget(target, topic);
+            // 拼词语必须唯一可判：清掉上一题残留选项，避免两个部分分别能组成别的词造成歧义。
+            if (state.get('currentMode') === 'pair-word') spawn.clearFlyingItems?.();
             // 换题时可能沿用上一句留下的同名飞行词，同样需要当前答案的回收保护。
             spawn.promoteCurrentNeed?.();
             // 限时冲刺：为本题重启倒计时（其它玩法内部会直接跳过）
@@ -1075,23 +1083,40 @@
             const popMs = reduce ? 0 : 180;
             const holdMs = reduce ? 60 : 240;
             const fadeMs = reduce ? 140 : 220;
-            const peak = reduce ? 1.08 : 1.35;
+            const desiredPeak = reduce ? 1.08 : 1.35;
+            // 所有点击放大共用同一边界保护：左右 / 上下边缘都不能把放大卡片推出屏幕。
+            const layout = App.get('layout');
+            const popFit = layout && typeof layout.computePopFit === 'function'
+                ? layout.computePopFit(el.getBoundingClientRect(), {
+                    left: 0,
+                    top: 0,
+                    width: window.innerWidth,
+                    height: window.innerHeight,
+                }, desiredPeak, 4)
+                : { scale: desiredPeak, translateX: 0, translateY: 0 };
+            const popScale = String(popFit.scale);
+            const popTranslate = `${Number(popFit.translateX || 0).toFixed(2)}px ${Number(popFit.translateY || 0).toFixed(2)}px`;
             const anims = [];
 
             if (typeof el.animate === 'function') {
                 try {
                     const pop = el.animate(
-                        [{ scale: '1' }, { scale: String(peak) }],
+                        [
+                            { scale: '1', translate: '0px 0px' },
+                            { scale: popScale, translate: popTranslate },
+                        ],
                         { duration: Math.max(1, popMs), easing: 'cubic-bezier(.2, 1.5, .4, 1)', fill: 'forwards' }
                     );
                     anims.push(pop);
                     _hitAnims.add(pop);
                 } catch (err) {
-                    el.style.scale = String(peak);
+                    el.style.scale = popScale;
+                    el.style.translate = popTranslate;
                 }
             } else {
                 // 旧浏览器无 WAAPI：退化为独立 scale 属性定格（仍不与 transform 动画冲突）
-                el.style.scale = String(peak);
+                el.style.scale = popScale;
+                el.style.translate = popTranslate;
             }
 
             const startFade = () => {
@@ -1224,7 +1249,10 @@
             }
             const meaning = render && typeof render.chineseMeaning === 'function'
                 ? render.chineseMeaning(item || {}) : '';
-            if (!meaning || !box) return;
+            if (!meaning || !box) {
+                hints.relayout?.();
+                return;
+            }
             const meaningEl = document.createElement('span');
             meaningEl.id = 'pair-word-meaning';
             meaningEl.className = 'sentence-zh sentence-zh-break pair-word-meaning';
@@ -1232,14 +1260,17 @@
             const replayBtn = document.getElementById('replay-btn');
             if (replayBtn && replayBtn.parentNode === box) box.insertBefore(meaningEl, replayBtn);
             else box.appendChild(meaningEl);
+            hints.relayout?.();
         }
 
         function announcePairWord() {
             if (state.get('currentMode') !== 'pair-word') return null;
             const wordText = state.get('pairWordText');
             if (!wordText) return null;
+            const speakText = state.get('pairWordSpeakText') || wordText;
             const lang = state.get('language') === 'en' ? 'en-US' : 'zh-CN';
             renderPairWordSuccess(String(wordText), state.get('currentTarget') || {});
+            if (utils.$('target-text')) utils.$('target-text').dataset.speakText = String(speakText);
             const speakDelay = 650;
             const charCount = Array.from(String(wordText)).length;
             // 英文按词长留余量；中文每字约 330ms
@@ -1247,7 +1278,7 @@
             const nextDelay = speakDelay + speakMs + 120;
             exports.runWhenActive(() => {
                 if (!state.get('gameActive') || state.get('paused')) return;
-                audio.speak(wordText, lang, { kind: 'word' });   // 拼词语：成功后整个词读一遍
+                audio.speak(speakText, lang, { kind: 'word' });   // 拼词语：成功后整个词读一遍
             }, speakDelay);
             return nextDelay;
         }
@@ -1297,7 +1328,14 @@
                     // 拼词语（三字词）：选中一个正确部分，还剩一个待选；不加分不扣分，继续选
                     effects.celebrateHit(element);
                     audio.playSound('success');
-                    popOutFlying(element);
+                    const staticLayout = App.get('staticLayout');
+                    if (staticLayout && staticLayout.isActiveMode()) {
+                        // 静态拼词语：换出本轮安全选项，只保留当前仍需选择的部分。
+                        staticLayout.clear();
+                        staticLayout.renderBatch();
+                    } else {
+                        popOutFlying(element);
+                    }
                     exports.runWhenActive(exports.updateTargetDisplay, 60);
                     break;
                 }
@@ -1386,6 +1424,7 @@
             const mode = state.get('currentMode');
             document.getElementById('pair-word-meaning')?.remove();   // 旧题中文意思不带到新题
             if (mode !== 'build') utils.$('target-display')?.style.removeProperty('top');
+            if (targetEl) targetEl.dataset.speakKind = '';   // 防止 match / pair-word 等早返回分支沿用上一题 kind
             const lang = state.get('language') === 'en' ? 'en-US' : 'zh-CN';
 
             // 顶部模式说明（始终跟随模式）
@@ -1641,12 +1680,13 @@
         exports.refreshAuxLabels = function () {
             const render = App.get('render');
             if (!render || !render.bubbleLabelHTML) return;
+            const pinyinOn = state.get('showPinyin') !== false;
+
             // 动态泡泡：find-card 的标签容器
             (state.get('flyingElements') || []).forEach(el => {
                 if (!el || !el.isConnected || !el._itemData) return;
                 const label = el.querySelector('.flying-label');
                 if (!label || label.classList.contains('phrase-single-char')) return; // 拼句/配对由专用逻辑渲染
-                if (el.classList.contains('memory-card')) return; // 记忆卡片的问号遮罩不改写
                 label.innerHTML = render.bubbleLabelHTML(el._itemData, el.dataset.itemText);
             });
             // 静态点选泡泡
@@ -1656,6 +1696,64 @@
                 if (!label || !item) return;
                 label.innerHTML = render.bubbleLabelHTML(item, el.dataset.itemText);
             });
+
+            // 动态拼句：槽位拼音与泡泡拼音共用同一个全局开关。
+            utils.qsa('#phrase-slot-panel .phrase-slot').forEach((slot, i) => {
+                let py = slot.querySelector('.slot-pinyin');
+                const shownPinyin = pinyinOn ? String((state.get('phrasePinyins') || [])[i] || '').trim() : '';
+                if (shownPinyin) {
+                    if (!py) {
+                        py = document.createElement('span');
+                        py.className = 'slot-pinyin';
+                        slot.appendChild(py);
+                    }
+                    py.textContent = shownPinyin;
+                } else if (py) {
+                    py.remove();
+                }
+            });
+
+            // 拼句 / 配对 / 记忆等 phrase-single-char：单独同步 .hanzi-pinyin，保留原有汉字与特殊题面。
+            utils.qsa('#flying-items .flying-label.phrase-single-char').forEach(label => {
+                const cell = label.querySelector('.hanzi-cell');
+                if (!cell) return;                         // 英文 token、数字、分数不是带拼音汉字卡
+                const outer = label.parentElement;
+                const item = (outer && outer._itemData) || null;
+                let py = cell.querySelector('.hanzi-pinyin');
+                const shownPinyin = pinyinOn && item && render.displayPinyin
+                    ? String(render.displayPinyin(item) || '').trim() : '';
+                if (shownPinyin) {
+                    if (!py) {
+                        py = document.createElement('span');
+                        py.className = 'hanzi-pinyin';
+                        cell.appendChild(py);
+                    }
+                    py.textContent = shownPinyin;
+                } else if (py) {
+                    py.remove();
+                }
+            });
+
+            // 有序拼句 token：根据 data-pinyin + 全局开关即时增删 `.token-pinyin`。
+            utils.qsa('#static-layer .static-token').forEach(el => {
+                let py = el.querySelector('.token-pinyin');
+                const shownPinyin = pinyinOn ? String(el.dataset.pinyin || '').trim() : '';
+                if (shownPinyin) {
+                    if (!py) {
+                        py = document.createElement('span');
+                        py.className = 'token-pinyin';
+                        el.appendChild(py);
+                    }
+                    py.textContent = shownPinyin;
+                } else if (py) {
+                    py.remove();
+                }
+            });
+
+            // 拼音显隐会改变卡片尺寸，重新测量静态 / 动态 / 槽位布局。
+            App.get('staticLayout')?.relayout?.();
+            App.get('spawn')?.reflowVisible?.();
+            hints.relayout?.();
         };
 
         /** 更新拼一拼槽位面板（委托 utilsGame，统一实现） */
@@ -1754,6 +1852,12 @@
                 if (text) audio.speak(text, lang, { kind: 'math' });
                 return;
             }
+            // 拼词语：重听当前完整词，而不只听题面的一个部分。
+            if (state.get('currentMode') === 'pair-word') {
+                const wordText = state.get('pairWordSpeakText') || state.get('pairWordText') || text;
+                if (wordText) audio.speak(wordText, lang, { kind: 'word' });
+                return;
+            }
             // 拼一拼 / 静态排序：重听整条成语、诗句或句子（用与显示一致的形态）
             if (state.get('currentMode') === 'build' || state.get('currentMode') === 'static-order') {
                 if (text) audio.speakIdiom(text, lang);
@@ -1839,6 +1943,8 @@
         }
 
         exports.init = function () {
+            // 统一背景装饰：仅装饰、低层级、不拦截交互；动态 / 静态 / 级数共用。
+            App.get('render')?.mountAmbientDecor?.(utils.$('stage'));
             rushTimer.configure({
                 onTimeout: () => {
                     // 超时：算一次失误，但沿用"跳过"流程不计入答对数，避免卡关

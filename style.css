@@ -1282,6 +1282,33 @@ input:checked + .switch-slider:before {
     to { transform: translateX(-200px); }
 }
 
+/* ====== 游戏背景少量动态表情（纯装饰，永远低于可点击内容） ====== */
+.ambient-decor {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 2;
+}
+.ambient-emoji {
+    position: absolute;
+    display: inline-block;
+    font-size: clamp(1rem, 2.2vw, 1.75rem);
+    line-height: 1;
+    opacity: 0.15;
+    filter: drop-shadow(0 4px 7px rgba(120, 150, 170, 0.14));
+    will-change: transform;
+    animation: ambientFloat var(--ambient-duration, 10s) ease-in-out infinite;
+    animation-delay: var(--ambient-delay, 0s);
+    user-select: none;
+}
+@keyframes ambientFloat {
+    0%, 100% { transform: translate3d(0, 0, 0) rotate(-4deg); }
+    50% { transform: translate3d(4px, -12px, 0) rotate(4deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ambient-emoji { animation: none !important; }
+}
 /* ====== 飞行物 ====== */
 .flying-item {
     position: absolute;

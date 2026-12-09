@@ -18,7 +18,8 @@
         "beach",
         "foot",
         "snow"
-      ]
+      ],
+      "zh": "棒球"
     },
     {
       "text": "bathroom",
@@ -31,7 +32,8 @@
         "bed",
         "class",
         "play"
-      ]
+      ],
+      "zh": "浴室"
     },
     {
       "text": "bluebird",
@@ -44,7 +46,8 @@
       ],
       "blockedLeft": [
         "black"
-      ]
+      ],
+      "zh": "蓝鸟"
     },
     {
       "text": "bookmark",
@@ -58,7 +61,8 @@
         "shelf",
         "store"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "书签"
     },
     {
       "text": "football",
@@ -72,7 +76,8 @@
         "basket",
         "beach",
         "snow"
-      ]
+      ],
+      "zh": "足球"
     },
     {
       "text": "goldfish",
@@ -84,7 +89,8 @@
       "blockedLeft": [
         "jelly",
         "star"
-      ]
+      ],
+      "zh": "金鱼"
     },
     {
       "text": "headache",
@@ -98,7 +104,8 @@
       "blockedLeft": [
         "stomach",
         "tooth"
-      ]
+      ],
+      "zh": "头痛"
     },
     {
       "text": "homework",
@@ -109,7 +116,8 @@
       "blockedRight": [],
       "blockedLeft": [
         "fire"
-      ]
+      ],
+      "zh": "作业"
     },
     {
       "text": "notebook",
@@ -120,7 +128,8 @@
       "blockedRight": [],
       "blockedLeft": [
         "text"
-      ]
+      ],
+      "zh": "笔记本"
     },
     {
       "text": "playmate",
@@ -133,7 +142,8 @@
         "pen",
         "room"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "玩伴"
     },
     {
       "text": "playroom",
@@ -150,7 +160,8 @@
         "bath",
         "bed",
         "class"
-      ]
+      ],
+      "zh": "游戏室"
     },
     {
       "text": "raindrop",
@@ -166,7 +177,8 @@
         "storm",
         "water"
       ],
-      "blockedLeft": []
+      "blockedLeft": [],
+      "zh": "雨滴"
     },
     {
       "text": "snowball",
@@ -187,7 +199,8 @@
         "basket",
         "beach",
         "foot"
-      ]
+      ],
+      "zh": "雪球"
     },
     {
       "text": "starfish",
@@ -201,7 +214,8 @@
       "blockedLeft": [
         "gold",
         "jelly"
-      ]
+      ],
+      "zh": "海星"
     }
   ]
 }

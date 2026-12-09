@@ -74,7 +74,7 @@ game.enterTopic() → state.currentTopic / config.LEVELS
 | `game` | 游戏状态机、答题分发、暂停/重开/结算/清理 |
 | `fighter` | 战斗机跟随、导弹、碰撞检测 |
 | `ui` | 屏幕切换、菜单、设置、暂停、级数选择器 |
-| `audio` | TTS、音效包、forceStop |
+| `audio` | 本地预生成录音（英语 / 中文 / 拼音 / 拼词语）、双音色、音效包、forceStop |
 | `effects` / `render` / `visuals` | 爆炸/庆祝/粒子、DOM 渲染、视觉辅助 |
 | `skins/*` | 天空、海洋、森林、太空、糖果、沙漠、雪地 |
 
@@ -192,11 +192,15 @@ percent  = round(accuracy × 100)
 
 ## 10. 测试与构建
 
-- `npm test`：`node --test tests/**/*.test.mjs`，8 项领域/数据单测。
-- `npm run e2e`：`vite build` 后用无头 Chrome + CDP 对 `dist` 跑真实点击，当前 31 项断言。
+- `npm run verify`：一键完整验证（check → test → typecheck → e2e，E2E 含 build）。
+- `npm test`：`node --test tests/**/*.test.mjs`，领域 / 数据 / 状态迁移 + 需求回归。
+- `npm run test:requirements`：专项需求回归。
+- `npm run e2e`：`vite build` 后用无头 Chrome + CDP 对 `dist` 跑真实点击、拖拽、音频请求与布局；Chrome / Chromium / Edge 自动发现，可用 `CHROME_PATH`。
 - `npm run check`：数据校验。
 - `npm run typecheck`：TS strict 检查。
+- `npm run speech:missing`：增量生成缺失英语 / 中文录音，不覆盖已有资产。
 - CI：`.github/workflows/ci.yml`，单测 + 数据 + 类型 + 构建，独立 E2E job。
+- 详细命令、覆盖矩阵与故障定位：[TESTING.md](TESTING.md)。
 
 E2E 覆盖包括：首页/语言菜单/主题卡、动态点选/拼句/配对、静态点选/拖拽/点击拼句、暂停/继续/重开/快捷键、简繁切换、设置滑块、战斗机模式、随机级切换呈现方式、静态玩法下开战斗机、控制台零错误。
 
