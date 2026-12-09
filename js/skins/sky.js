@@ -7,6 +7,7 @@
     App.skins.push({
         id: 'sky',
         name: '天空',
+        access: { minTier: 'free' },
         flying: ['✈️', '🛩️', '🛫', '🚁'],
         motion: ''
     });

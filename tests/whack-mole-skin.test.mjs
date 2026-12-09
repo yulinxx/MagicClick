@@ -15,17 +15,18 @@ test('打地鼠皮肤：注册 + 小动物 + 主入口加载', () => {
     assert.equal(skin.id, 'whack-mole');
     assert.equal(skin.name, '打地鼠');
     assert.equal(skin.motion, 'whack-mole-pop');
-    assert.equal(skin.whackMole, true);
+    assert.equal(skin.spawnPolicy?.whackMole, true);
+    assert.equal(skin.decor?.holes, true);
     assert.ok(skin.flying.length >= 8);
     for (const animal of ['🐹', '🐭', '🐿️', '🦔', '🐰', '🐻', '🐼', '🦊']) {
         assert.ok(skin.flying.includes(animal), `missing animal ${animal}`);
     }
-    assert.ok(read('src/main.ts').includes("import '../js/skins/whack-mole.js';"));
+    assert.ok(read('js/skin-packages.js').includes("import './skins/whack-mole.js';"));
 });
 
 test('打地鼠玩法：每只动物随机快慢 + 随机出现间隔 + 弹出落回，不改变判定', () => {
     const spawn = read('js/spawn.js');
-    assert.ok(spawn.includes('function isWhackMole(skin)'));
+    assert.ok(spawn.includes('function isWhackMole(skin)') || spawn.includes('resolveSkinPolicy(skin)'));
     assert.ok(spawn.includes("flying.classList.add('whack-mole-pop');"));
     assert.ok(spawn.includes('const whackMole = isWhackMole(skin);'));
     assert.ok(!spawn.includes("flying.classList.add('whack-mole-pop');\n                flying.classList.add('flow-down')"));
@@ -50,8 +51,8 @@ test('打地鼠玩法：每只动物随机快慢 + 随机出现间隔 + 弹出�
     // 少量固定土洞位置：一只动物 / 一个单词占一个洞，随机选空洞，不铺满草地。
     assert.ok(spawn.includes('const WHACK_HOLE_SLOTS = ['));
     assert.ok(spawn.includes('function pickWhackMoleSlot()'));
-    assert.ok(spawn.includes('exports.syncWhackHoles = function (enabled)'));
-    assert.ok(spawn.includes('WHACK_HOLE_SLOTS.forEach(slot =>'));
+    assert.ok(spawn.includes('exports.syncWhackHoles = function (enabled)')); // signature kept
+    assert.ok(spawn.includes('slots.forEach(slot =>'));
     assert.ok(spawn.includes("hole.style.left = slot.x + '%';"));
     assert.ok(spawn.includes("hole.style.top = slot.y + '%';"));
     assert.ok(spawn.includes('const hole = pickWhackMoleSlot();'));
@@ -73,7 +74,7 @@ test('打地鼠正确词：不做 currentTime 回卷，自然落回后随机重�
     assert.ok(spawn.includes("if (!el.classList.contains('flow-down') && !el.classList.contains('whack-mole-pop')) {"));
 
     const helperStart = spawn.indexOf('function respawnWhackMoleNeed');
-    const helperEnd = spawn.indexOf('/**\n         * 正确 token 原地回收', helperStart);
+    const helperEnd = spawn.indexOf('function scheduleNeedRecycle', helperStart);
     const helper = spawn.slice(helperStart, helperEnd > helperStart ? helperEnd : helperStart + 2500);
     assert.ok(!helper.includes('currentTime'), 'whack-mole recycle must not rewind currentTime');
     assert.ok(helper.includes('exports.spawnFlyingOne(needItem, durSec, skin, laneY, visualH, { startProgress: 0 });'));

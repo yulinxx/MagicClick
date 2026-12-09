@@ -7,6 +7,7 @@
     App.skins.push({
         id: 'fireworks',
         name: '烟花',
+        access: { minTier: 'free' },
         flying: ['🎆', '🎇', '✨', '🌟', '💫'],
         motion: 'firework-bloom'   // CSS：文字由小到大 + 烟花绽放粒子
     });

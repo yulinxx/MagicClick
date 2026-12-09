@@ -7,9 +7,10 @@
     App.skins.push({
         id: 'gloom-forest',
         name: '幽暗森林',
+        access: { minTier: 'free' },
         // 载体图标仍然会被皮肤 CSS 去色；森林里的东西只剩黑白灰。
         flying: ['🌲', '🌳', '🦉', '🦴', '🍂', '🕯️', '🌑', '🌕'],
         motion: 'scatter-free',
-        scatter: true
+        spawnPolicy: { scatter: true },
     });
 })();

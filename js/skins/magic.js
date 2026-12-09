@@ -6,6 +6,7 @@
     App.skins.push({
         id: 'magic',
         name: '魔法学院',
+        access: { minTier: 'free' },
         flying: ['🪄', '✨', '🔮', '🌟', '🧙'],
         motion: 'magic-glide'
     });

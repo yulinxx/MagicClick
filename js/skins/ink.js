@@ -7,6 +7,7 @@
     App.skins.push({
         id: 'ink',
         name: '水墨卷轴',
+        access: { minTier: 'free' },
         flying: ['🖌️', '🏔️', '🍃'],
         motion: 'ink-drift'
     });

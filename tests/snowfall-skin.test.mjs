@@ -33,7 +33,9 @@ test('落雪漂流：不改飞行中 --fly-rise，避免 CSS 动画终点变化�
 
 test('落雪漂流：少量独立雪花从上往下落，仅本皮肤显示，不拦截点击', () => {
     const game = fs.readFileSync(path.join(ROOT, 'js/game.js'), 'utf-8');
-    assert.ok(game.includes("spawn.syncSnowRain?.(skin.id === 'snowfall');"));
+    assert.ok(game.includes('spawn.applySkinDecor(skin);'));
+    const skinSource = fs.readFileSync(path.join(ROOT, 'js/skins/snowfall.js'), 'utf-8');
+    assert.ok(skinSource.includes("flow: 'down'"));
     const syncStart = spawn.indexOf('exports.syncSnowRain');
     const sync = spawn.slice(syncStart, syncStart + 1200);
     assert.ok(sync.includes("layer.className = 'snow-rain';"));

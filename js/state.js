@@ -45,6 +45,10 @@
             // 场景皮肤：random=每局随机；其它值为 js/skins/<id>.js 注册的皮肤 id
             skinChoice: { type: 'string', default: 'random', storage: 'funnytype_skin_choice' },
 
+            // ===== User entitlement (framework) =====
+            // free/plus/pro... extendable; gates skins/modes/levels via access.minTier
+            userTier: { type: 'string', default: 'free', storage: 'funnytype_user_tier' },
+
             // ===== 运行时状态（每次 startGame 重置）=====
             language: { type: 'string', default: null },
             currentTopic: { type: 'object', default: null },

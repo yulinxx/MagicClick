@@ -22,6 +22,11 @@
         const rushTimer = App.get('rushTimer');
         const teardown = App.get('teardown');
 
+        /** Runner resolution lives in modes (mode/runner registry). */
+        function isStaticRunner() {
+            return modes.resolveRunner(null, null).id === 'static';
+        }
+
         let _currentTarget = null;
         let _locked = false;   // 答对后锁定，等待下一题，防止重复计分
         let _selectedLevelId = null;   // 菜单选中的关卡档位（拼音/汉字等有多个档位时使用）
@@ -115,19 +120,16 @@
             // 不显示右下角皮肤徽章，避免遮挡太多元素 / 干扰
             utils.$('skin-badge')?.remove();
 
-            // 打地鼠：6 个固定土洞常驻，只有动物 / 单词来去。
-            spawn.syncWhackHoles?.(skin.id === 'whack-mole' || skin.whackMole === true);
-            // 落雪漂流：少量雪花持续下落。
-            spawn.syncSnowRain?.(skin.id === 'snowfall');
-            // 底部装饰：仅声明了 floor 的皮肤显示，每款动态不同。
-            spawn.syncSkinFloor?.(skin);
+            // Scene decor is declared by the skin package (decor/spawnPolicy).
+            spawn.applySkinDecor(skin);
 
             events.emit('skin:change', skin);
         }
 
         /** 设置面板即时换皮肤：传空 / random 表示重新随机一款 */
         exports.applySkinById = function (id) {
-            const skins = config.SKINS || [];
+            const access = App.get('access');
+            const skins = (config.SKINS || []).filter(s => !access || access.canUse(s));
             const skin = id ? skins.find(s => s.id === id) : null;
             applySkin(skin || (skins.length ? utils.randPick(skins) : null));
         };
@@ -829,16 +831,19 @@
             // 飞机只是飞行物的外观，不再绑定战斗机导弹玩法；玩法统一为直接点泡泡。
             state.set('fighterMode', false);
             const skins = config.SKINS || [];
+            const access = App.get('access');
+            const allowedSkins = access ? access.filterAllowed(skins) : skins;
+            const skinPool = allowedSkins.length ? allowedSkins : skins;
             let skinToApply = null;
             if (level && level.skinId && level.skinId !== 'default') {
-                skinToApply = skins.find(s => s.id === level.skinId) || null;
+                skinToApply = skinPool.find(s => s.id === level.skinId) || null;
             }
             // 用户在设置里锁定的场景优先于随机；关卡自带 skinId 仍最优先
             const skinPref = state.get('skinChoice');
             if (!skinToApply && skinPref && skinPref !== 'random') {
-                skinToApply = skins.find(s => s.id === skinPref) || null;
+                skinToApply = skinPool.find(s => s.id === skinPref) || null;
             }
-            if (!skinToApply && skins.length) skinToApply = utils.randPick(skins);
+            if (!skinToApply && skinPool.length) skinToApply = utils.randPick(skinPool);
             applySkin(skinToApply);
 
             // v2.9：每局刷新拓展玩法（找不同/限时随机），并在开局提示当前玩法
@@ -858,8 +863,7 @@
             syncOrderSwitch();
             syncModeBar();
             // 静态玩法不使用持续生成引擎：批次由 staticLayout 在 pickNewTarget 内重建
-            const staticLayout = App.get('staticLayout');
-            if (!(staticLayout && staticLayout.isActiveMode())) {
+            if (!isStaticRunner()) {
                 spawn.startContinuousSpawn();
                 requestAnimationFrame(() => {
                     if (state.get('gameActive') && !state.get('paused')) spawn.reflowVisible?.();
@@ -941,7 +945,7 @@
             exports.showSkipButton();
             // 静态玩法：新目标 → 重建整批（点选泡泡 / 排序槽位）
             const staticLayout = App.get('staticLayout');
-            if (staticLayout && staticLayout.isActiveMode()) {
+            if (isStaticRunner()) {
                 // 静态玩法不使用战斗机输入通道，避免两套点击/命中同时生效
                 if (state.get('fighterMode')) {
                     state.set('fighterMode', false);
@@ -1380,7 +1384,7 @@
                     popOutFlying(element);
                     // 静态点选仍按整批清屏（静态玩法不在本次动态流水改造范围）
                     const staticLayout = App.get('staticLayout');
-                    if (staticLayout && staticLayout.isActiveMode()) staticLayout.clear();
+                    if (isStaticRunner()) staticLayout.clear();
                     // 学汉字答对后随机报一个组词；读完再换题，避免被下一题朗读打断。
                     // 未触发（非单字 / 非汉字主题）时沿用默认 850ms。
                     const wordDelay = announceCharWord(item) || announcePairWord();
@@ -1402,7 +1406,7 @@
                     effects.celebrateHit(element);
                     audio.playSound('success');
                     const staticLayout = App.get('staticLayout');
-                    if (staticLayout && staticLayout.isActiveMode()) {
+                    if (isStaticRunner()) {
                         // 静态拼词语：换出本轮安全选项，只保留当前仍需选择的部分。
                         staticLayout.clear();
                         staticLayout.renderBatch();
@@ -1909,8 +1913,7 @@
             utils.$('pause-screen')?.classList.add('hidden');
             utils.$('settings-panel')?.classList.add('hidden');
             // 静态玩法没有生成循环；恢复时不要启动动态流水线
-            const staticLayout = App.get('staticLayout');
-            if (!(staticLayout && staticLayout.isActiveMode())) {
+            if (!isStaticRunner()) {
                 const orientationRefilled = spawn.resumeAfterOrientationChange?.();
                 spawn.startContinuousSpawn({ resupply: !!orientationRefilled });
             }

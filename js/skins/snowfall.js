@@ -8,8 +8,9 @@
     App.skins.push({
         id: 'snowfall',
         name: '❄️ 落雪漂流',
+        access: { minTier: 'free' },
         flying: ['❄️', '⛄', '🦌', '🧣', '🎿'],
         motion: 'snow-drift',
-        flow: 'down'
+        spawnPolicy: { flow: 'down' },
     });
 })();

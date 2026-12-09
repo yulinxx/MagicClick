@@ -133,8 +133,11 @@
         /** 当前主题的全部档位：[{label, level?, random?}]，随机档永远在末尾 */
         exports.optionsFor = function (topic) {
             if (!topic) return [];
-            if (topic.generator === 'math') return mathOptions(topic);
-            return normalOptions(topic);
+            const options = topic.generator === 'math' ? mathOptions(topic) : normalOptions(topic);
+            // Level packages may declare access.minTier; framework filters by user tier.
+            const access = App.get('access');
+            if (!access) return options;
+            return options.filter(o => !o.level || access.canUse(o.level));
         };
 
         /** 从菜单进入主题时使用第一档（非随机） */

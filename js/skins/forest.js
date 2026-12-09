@@ -6,8 +6,9 @@
     App.skins.push({
         id: 'forest',
         name: '森林',
+        access: { minTier: 'free' },
         flying: ['🐰', '🐻', '🦊', '🐿️', '🦌', '🐢'],
         motion: 'creature-hop',
-        floor: { items: ['🍄', '🌿', '🌾', '🍂'], motion: 'sway' }
+        decor: { floor: { items: ['🍄', '🌿', '🌾', '🍂'], motion: 'sway' } },
     });
 })();

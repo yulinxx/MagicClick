@@ -6,6 +6,7 @@
     App.skins.push({
         id: 'pixel',
         name: '像素游戏',
+        access: { minTier: 'free' },
         flying: ['👾', '🎮', '🕹️', '👻', '💎'],
         motion: 'creature-hop'
     });

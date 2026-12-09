@@ -16,12 +16,13 @@ test('幽暗森林皮肤：黑白灰乱形散落皮肤自注册，并从主入�
     const skin = App.skins[0];
     assert.equal(skin.id, 'gloom-forest');
     assert.equal(skin.name, '幽暗森林');
-    assert.equal(skin.scatter, true);
+    assert.equal(skin.spawnPolicy?.scatter, true);
     assert.equal(skin.motion, 'scatter-free');
     assert.ok(Array.isArray(skin.flying) && skin.flying.length > 0);
 
     const main = read('src/main.ts');
-    assert.ok(main.includes("import '../js/skins/gloom-forest.js';"));
+    assert.ok(main.includes("import '../js/skin-packages';"));
+    assert.ok(read('js/skin-packages.js').includes("import './skins/gloom-forest.js';"));
 });
 
 test('乱形散落：随机形状 / 随机落点 / 四面八方离场，不走车道夹取', () => {
@@ -78,7 +79,8 @@ test('乱形散落：随机形状 / 随机落点 / 四面八方离场，不走�
     assert.ok(css.includes(`${scope} .clouds::before`));
     assert.ok(css.includes(`${scope} .clouds::after`));
 
-    const sceneSection = css.slice(css.indexOf('/* ---------------------------------------------------------------\n   10. 幽暗森林'));
+    const marker = css.indexOf('10. ????');
+    const sceneSection = marker >= 0 ? css.slice(marker) : css;
     assert.ok(!sceneSection.includes('body:has(#game-screen.skin-gloom-forest'), 'scene skin must not restyle other pages');
     assert.ok(!sceneSection.includes('\nbody'), 'scene skin must stay scoped to game screen');
     assert.ok(sceneSection.includes('filter: grayscale(1);'));

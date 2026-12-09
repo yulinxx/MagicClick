@@ -120,8 +120,10 @@
                         // 选项来自 js/skins/*.js 的注册表，新增皮肤无需改这里
                         options: function () {
                             const skins = (App.get('config') && App.get('config').SKINS) || [];
+                            const access = App.get('access');
+                            const allowed = access ? access.filterAllowed(skins) : skins;
                             return [{ value: 'random', label: '🎲 每局随机' }]
-                                .concat(skins.map(s => ({ value: s.id, label: s.name || s.id })));
+                                .concat(allowed.map(s => ({ value: s.id, label: s.name || s.id })));
                         },
                         after: 'apply-skin', full: true
                     }

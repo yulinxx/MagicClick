@@ -7,6 +7,7 @@
     App.skins.push({
         id: 'origami',
         name: '折纸工坊',
+        access: { minTier: 'free' },
         flying: ['📄', '🔷', '✂️'],
         motion: 'paper-glide'
     });

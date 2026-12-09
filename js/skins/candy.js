@@ -6,8 +6,9 @@
     App.skins.push({
         id: 'candy',
         name: '糖果',
+        access: { minTier: 'free' },
         flying: ['🍬', '🍭', '🧁', '🍩', '🎀'],
         motion: 'creature-hop',
-        floor: { items: ['🍭', '🍬', '🍩'], motion: 'bounce' }
+        decor: { floor: { items: ['🍭', '🍬', '🍩'], motion: 'bounce' } },
     });
 })();
