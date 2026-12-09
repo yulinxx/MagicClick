@@ -7,6 +7,7 @@
     App.skins.push({
         id: 'neon',
         name: '霓虹夜市',
+        access: { minTier: 'free' },
         flying: ['🏮', '🌃', '✨'],
         motion: 'neon-float'
     });

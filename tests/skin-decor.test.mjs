@@ -19,12 +19,12 @@ function loadSkins() {
 
 test('底部装饰只给指定的 5 个皮肤，且每款动态不同', () => {
     const skins = loadSkins();
-    const withFloor = skins.filter(s => s.floor).map(s => ({ id: s.id, motion: s.floor.motion }));
+    const withFloor = skins.filter(s => s.decor && s.decor.floor).map(s => ({ id: s.id, motion: s.decor.floor.motion }));
     assert.deepEqual(withFloor.map(s => s.id).sort(), ['candy', 'desert', 'forest', 'jungle', 'ocean']);
     const motions = withFloor.map(s => s.motion);
     assert.equal(new Set(motions).size, motions.length, '每款底部动态应各不相同');
-    for (const s of skins.filter(s => s.floor)) {
-        assert.ok(s.floor.items.length >= 2, `${s.id} 底部装饰至少 2 种`);
+    for (const s of skins.filter(s => s.decor && s.decor.floor)) {
+        assert.ok(s.decor.floor.items.length >= 2, `${s.id} 底部装饰至少 2 种`);
     }
 });
 
@@ -34,7 +34,7 @@ test('底部装饰：纯装饰层、不拦截点击，并在 game 中随皮肤�
     const game = read('js/game.js');
     assert.ok(spawn.includes('exports.syncSkinFloor = function (skin)'));
     assert.ok(spawn.includes("layer.className = 'skin-floor skin-floor--' + floor.motion;"));
-    assert.ok(game.includes('spawn.syncSkinFloor?.(skin);'));
+    assert.ok(game.includes('spawn.applySkinDecor(skin);'));
     assert.ok(/\.skin-floor \{[^}]*pointer-events: none;/s.test(css));
     for (const m of ['rise', 'sway', 'roll', 'flutter', 'bounce']) {
         assert.ok(css.includes(`.skin-floor--${m} .skin-floor-item`), `missing motion ${m}`);

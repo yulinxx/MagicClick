@@ -40,25 +40,61 @@
 
         // 落雪主题：无论横竖屏都用「列车道 + 从上往下飘落」，不跟随默认横向/上升方向。
         let _snowfallActive = false;
-        function isSnowfall(skin) {
-            return !!(skin && skin.flow === 'down');
-        }
-        /** 打地鼠皮肤：保留原题目判定，只换动物弹出 + 随机快慢节奏。 */
-        function isWhackMole(skin) {
-            return !!(skin && (skin.whackMole === true || skin.motion === 'whack-mole-pop'));
-        }
-        // 少而清晰：只保留 6 个土洞；一只动物 / 一个单词占一个洞，不铺满整个草地。
+
+        // ===== Skin behavior policy (Step 1): decouple behavior from core =====
+        // Skins declare visuals/strategy; core consumes capabilities (no skin-id branches).
         const WHACK_HOLE_SLOTS = [
             { x: 16, y: 40 }, { x: 50, y: 40 }, { x: 84, y: 40 },
             { x: 16, y: 68 }, { x: 50, y: 68 }, { x: 84, y: 68 }
         ];
+        const DEFAULT_HOLE_SLOTS = WHACK_HOLE_SLOTS;
+        function asObj(v) { return (v && typeof v === 'object' && !Array.isArray(v)) ? v : null; }
+        function resolveSkinPolicy(skin) {
+            const src = skin || {};
+            const policy = asObj(src.spawnPolicy) || {};
+            const decor = asObj(src.decor) || {};
+            const motion = String(src.motion || '');
+            const flow = String(policy.flow || '');
+            const whack = asObj(policy.whackMole) || (policy.whackMole === true ? {} : null);
+            const scatter = policy.scatter === true;
+            const downFlow = flow === 'down';
+            const randomTiming = policy.randomTiming === true;
+            const holes = asObj(decor.holes) || (decor.holes === true ? {} : null);
+            const rain = asObj(decor.rain);
+            const floor = asObj(decor.floor);
+            const holeSlots = (holes && Array.isArray(holes.slots) && holes.slots.length) ? holes.slots
+                : ((whack && Array.isArray(whack.slots) && whack.slots.length) ? whack.slots : DEFAULT_HOLE_SLOTS);
+            return {
+                motion, downFlow, scatter, randomTiming,
+                whackMole: !!whack,
+                holeSlots,
+                decor: {
+                    holes: !!holes,
+                    holeSlots,
+                    rain: rain ? { type: String(rain.type || 'snow'), count: Number(rain.count) || 14 } : null,
+                    floor: (floor && Array.isArray(floor.items) && floor.items.length)
+                        ? { items: floor.items, motion: String(floor.motion || 'sway') }
+                        : null
+                }
+            };
+        }
+        function currentSkinObject() {
+            const skins = config.SKINS || [];
+            return skins.find(s => s.id === state.get('currentSkin')) || skins[0] || null;
+        }
+        function currentSkinPolicy() { return resolveSkinPolicy(currentSkinObject()); }
+
+        function isWhackMole(skin) { return resolveSkinPolicy(skin).whackMole; }
+
         function pickWhackMoleSlot() {
+            const policy = arguments[0] || currentSkinPolicy();
+            const slots = (policy && Array.isArray(policy.holeSlots) && policy.holeSlots.length) ? policy.holeSlots : WHACK_HOLE_SLOTS;
             const occupied = new Set((state.all().flyingElements || [])
                 .filter(el => el && el.isConnected && el.classList.contains('whack-mole-pop')
                     && !el.classList.contains('already-clicked'))
                 .map(el => el.dataset.whackSlot)
                 .filter(v => v != null));
-            const indexed = WHACK_HOLE_SLOTS.map((slot, index) => ({ slot, index }));
+            const indexed = slots.map((slot, index) => ({ slot, index }));
             const free = indexed.filter(item => !occupied.has(String(item.index)));
             const pool = free.length ? free : indexed;
             return pool[Math.floor(Math.random() * pool.length)];
@@ -68,11 +104,15 @@
             return pool[Math.floor(Math.random() * pool.length)] || '🐹';
         }
         exports.WHACK_HOLE_SLOTS = WHACK_HOLE_SLOTS;
-        /** 常驻土洞层：一只动物 / 一个单词对应一个洞；不随动物出现 / 消失而消失。 */
+
+        /** Resident hole layer: declared by skin decor.holes */
         exports.syncWhackHoles = function (enabled) {
+            const skin = arguments[1]; // optional; keeps legacy signature
             const stage = utils.$('stage');
             if (!stage) return;
             let layer = stage.querySelector('.whack-holes');
+            const policy = resolveSkinPolicy(skin || currentSkinObject());
+            const slots = (policy.decor && policy.decor.holeSlots) || WHACK_HOLE_SLOTS;
             if (!enabled) {
                 if (layer) layer.remove();
                 return;
@@ -83,8 +123,10 @@
                 layer.setAttribute('aria-hidden', 'true');
                 stage.insertBefore(layer, stage.firstChild || null);
             }
-            if (layer.childElementCount) return;
-            WHACK_HOLE_SLOTS.forEach(slot => {
+            if (layer.dataset.slotCount === String(slots.length) && layer.childElementCount) return;
+            layer.innerHTML = '';
+            layer.dataset.slotCount = String(slots.length);
+            slots.forEach(slot => {
                 const hole = document.createElement('span');
                 hole.className = 'whack-hole';
                 hole.style.left = slot.x + '%';
@@ -92,28 +134,27 @@
                 layer.appendChild(hole);
             });
         };
-        /** 皮肤底部装饰：只有声明了 skin.floor 的皮肤才显示；纯装饰，不拦截点击。 */
+        /** Bottom decor: declared by skin decor.floor */
         exports.syncSkinFloor = function (skin) {
             const stage = utils.$('stage');
             if (!stage) return;
             let layer = stage.querySelector('.skin-floor');
-            const floor = skin && skin.floor;
+            const floor = resolveSkinPolicy(skin).decor.floor;
             if (!floor || !Array.isArray(floor.items) || !floor.items.length) {
                 if (layer) layer.remove();
                 return;
             }
-            if (layer && layer.dataset.skin === skin.id) return;
+            if (layer && layer.dataset.skin === (skin && skin.id || '')) return;
             if (layer) layer.remove();
             layer = document.createElement('div');
             layer.className = 'skin-floor skin-floor--' + floor.motion;
-            layer.dataset.skin = skin.id;
+            layer.dataset.skin = (skin && skin.id) || '';
             layer.setAttribute('aria-hidden', 'true');
             const COUNT = 7;
             for (let i = 0; i < COUNT; i++) {
                 const item = document.createElement('span');
                 item.className = 'skin-floor-item';
                 item.textContent = floor.items[i % floor.items.length];
-                // 避开两侧控件角落：只在舞台中段 12%~88% 之间散布
                 item.style.left = (12 + (i + Math.random() * 0.6) * (76 / COUNT)).toFixed(1) + '%';
                 item.style.fontSize = (1.1 + Math.random() * 0.7).toFixed(2) + 'rem';
                 item.style.animationDuration = (4 + Math.random() * 4).toFixed(1) + 's';
@@ -123,12 +164,14 @@
             stage.insertBefore(layer, stage.firstChild || null);
         };
 
-        /** 落雪漂流：少量雪花从上往下落，纯装饰层（不拦截点击，位于飞行物之下）。 */
-        exports.syncSnowRain = function (enabled) {
+        /** Snowfall rain decor: declared by skin decor.rain */
+        exports.syncSnowRain = function (enabled, skin) {
             const stage = utils.$('stage');
             if (!stage) return;
             let layer = stage.querySelector('.snow-rain');
-            if (!enabled) {
+            const policy = resolveSkinPolicy(skin || currentSkinObject());
+            const rain = policy.decor.rain;
+            if (!enabled || !rain) {
                 if (layer) layer.remove();
                 return;
             }
@@ -140,10 +183,11 @@
             }
             if (layer.childElementCount) return;
             const FLAKES = 14;
-            for (let i = 0; i < FLAKES; i++) {
+            const flakeCount = Math.max(6, Number(rain.count) || FLAKES);
+            for (let i = 0; i < flakeCount; i++) {
                 const flake = document.createElement('span');
                 flake.className = 'snow-flake';
-                flake.textContent = i % 3 === 0 ? '❄' : (i % 3 === 1 ? '✻' : '•');
+                flake.textContent = i % 3 === 0 ? '❄' : (i % 3 === 1 ? '❅' : '❆');
                 flake.style.left = (Math.random() * 100).toFixed(1) + '%';
                 flake.style.fontSize = (0.7 + Math.random() * 0.9).toFixed(2) + 'rem';
                 flake.style.opacity = (0.45 + Math.random() * 0.45).toFixed(2);
@@ -153,12 +197,17 @@
                 layer.appendChild(flake);
             }
         };
-        function currentSkinObject() {
-            const skins = config.SKINS || [];
-            return skins.find(s => s.id === state.get('currentSkin')) || skins[0] || null;
-        }
+
+        /** Unified entry: apply scene decor declared by skin (core no longer knows skin ids). */
+        exports.applySkinDecor = function (skin) {
+            const policy = resolveSkinPolicy(skin);
+            exports.syncWhackHoles(!!policy.decor.holes, skin);
+            exports.syncSnowRain(!!(policy.decor.rain && policy.decor.rain.type === 'snow'), skin);
+            exports.syncSkinFloor(skin);
+        };
+
         function isWhackMoleActive() {
-            return isWhackMole(currentSkinObject());
+            return currentSkinPolicy().whackMole;
         }
         function isColumnFlow() {
             return isVerticalFlow() || _snowfallActive;
@@ -456,7 +505,8 @@
         function emitStaggered(emitters) {
             if (!emitters || !emitters.length) return;
             const gap = staggerGapMs();
-            const randomWhackTiming = isWhackMoleActive();
+            const _sp = currentSkinPolicy();
+            const randomWhackTiming = !!_sp.randomTiming;
             let accumulatedWhackGap = 0;
             _emitPending += emitters.length;
             emitters.forEach((emit, i) => {
@@ -565,7 +615,7 @@
             if (changed) _lastVerticalFlow = vertical;
             if (!state.get('gameActive')) return;
             // 静态网格由 static-layout 自己重排，不使用飞行轨道。
-            if (App.get('staticLayout')?.isActiveMode?.()) return;
+            if (App.get('modes')?.resolveRunner?.(null, null)?.id === 'static') return;
             if (state.get('paused')) {
                 // 暂停时先保留画面；继续游戏时清掉旧方向并补铺。
                 if (changed) _needsOrientationRefill = true;
@@ -587,7 +637,7 @@
         /** 开局/字体就绪后重新校正现有卡片：只修固定轴，不改变飞行动画进度。 */
         exports.reflowVisible = function () {
             // 静态网格由 static-layout 负责；不能用飞行卡夹取逻辑移动它。
-            if (App.get('staticLayout')?.isActiveMode?.()) return;
+            if (App.get('modes')?.resolveRunner?.(null, null)?.id === 'static') return;
             const vertical = isColumnFlow();
             (state.all().flyingElements || []).forEach(el => {
                 if (!el || !el.isConnected) return;
@@ -671,7 +721,7 @@
             const spawnBatchItems = (batch) => {
                 const { duration } = computeTiming();
                 const skin = currentSkin();
-                _snowfallActive = isSnowfall(skin);
+                { const __sp = resolveSkinPolicy(skin); _snowfallActive = !!__sp.downFlow; }
                 const vw = window.innerWidth;
                 const narrow = vw <= 600;
                 // 纵向模式：轨道沿水平方向排布，可用跨度是宽度而非高度，
@@ -765,7 +815,7 @@
                 }
                 const { duration } = computeTiming();
                 const skin = currentSkin();
-                _snowfallActive = isSnowfall(skin);
+                { const __sp = resolveSkinPolicy(skin); _snowfallActive = !!__sp.downFlow; }
                 const item = modes.pickSpawnItem();
                 if (!item) return;
                 const displayText = modes.getDisplayText(item);
@@ -1150,8 +1200,8 @@
             const durSec = Number(duration) > 0 ? Number(duration) : 10;
             const skins = (App.get('config') && App.get('config').SKINS) || [];
             const skin = skins.find(s => s.id === state.get('currentSkin'))
-                || skins.find(s => s.motion === 'whack-mole-pop')
-                || { id: 'whack-mole', motion: 'whack-mole-pop', flying: [] };
+                || skins.find(s => resolveSkinPolicy(s).whackMole)
+                || { id: 'whack-mole', motion: 'whack-mole-pop', flying: [], spawnPolicy: { whackMole: true } };
 
             if (flying._needRecycleTimer) {
                 clearTimeout(flying._needRecycleTimer);
@@ -1428,21 +1478,22 @@
             clampFlyingWithinViewport(flying, true);
         }
 
-        /** 生成单个飞行物 */
+        /** Spawn one flying item. */
         exports.spawnFlyingOne = function (item, duration, skin, laneY, visualH, options) {
             const displayText = modes.getDisplayText(item);
             const noEmoji = modes.shouldSkipEmoji(item);
-            const whackMole = isWhackMole(skin);
-            // emoji 为空（部分汉字/词语）时回退到皮肤默认图标，避免泡泡没有图标
-            // 打地鼠在 noEmoji 玩法也补一个小动物，确保「动物 + 单词」共享同一个土洞。
+            const policy = resolveSkinPolicy(skin);
+            const whackMole = isWhackMole(skin); // policy-driven (keeps contract name)
+            // emoji fallback to skin default icon; whack-mole keeps an animal even in noEmoji modes.
             const emoji = noEmoji
                 ? (whackMole ? pickWhackAnimal(skin) : '')
                 : App.get('visuals').resolveCarrierEmoji(item, skin && skin.flying);
 
-            _snowfallActive = isSnowfall(skin);
+            _snowfallActive = !!policy.downFlow;
             const snowfall = _snowfallActive;
 
-            const scatterFree = !!(skin && (skin.scatter === true || skin.motion === 'scatter-free'));
+            // Scatter skins: no lanes/fly-through; CSS handles random drop/exit.
+            const scatterFree = !!policy.scatter;
 
             const flying = document.createElement('div');
             flying.className = 'flying-item';

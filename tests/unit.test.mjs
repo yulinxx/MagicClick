@@ -243,24 +243,26 @@ test('英语字母：题卡保留例词，但朗读只能是字母本身（且�
     assert.ok(!audioSource.includes('one.toUpperCase()'));
 });
 
-test('英语录音：单词/常用词/口语一套音色一个格式，不再混入其它来源', () => {
-    // 发布版恢复 en-words / en-sentences L01 女声单音色（保留 manifest + note），缺音频年级运行时静默。
+test('英语录音：单词/常用词/口语本地双音色，清单完整', () => {
+    // 发布版 en-words / en-sentences 提供男女双音色；缺音频年级运行时静默。
     for (const [dir, table, samples] of [['en-words', 'words', ['cat', 'dog']], ['en-sentences', 'sentences', ['hello', 'good morning']]]) {
         const dirAbs = path.join(ROOT, 'assets', 'audio', dir);
         const m = JSON.parse(fs.readFileSync(path.join(dirAbs, 'manifest.json'), 'utf-8'));
         assert.equal(m.schema, 'v2', dir + ' 应为 v2 清单');
-        assert.ok(Object.keys(m[table]).length > 0, dir + ' 发布版应有 L01 female 音频条目');
-        assert.ok(m.note, dir + ' 应有说明 note');
-        assert.ok(m.voices && m.voices.female, dir + ' 应保留 female 音色声明');
-        assert.ok(!(m.voices && m.voices.male), dir + ' 不应保留 male 音色声明');
-        assert.ok(!fs.existsSync(path.join(dirAbs, 'male')), dir + ' 不应有 male 目录');
+        assert.ok(Object.keys(m[table]).length > 0, dir + ' 应有音频条目');
+        assert.ok(m.voices && m.voices.female, dir + ' 应有 female 音色声明');
+        assert.ok(m.voices && m.voices.male, dir + ' 应有 male 音色声明');
+        assert.ok(fs.existsSync(path.join(dirAbs, 'female')), dir + ' 应有 female 目录');
+        assert.ok(fs.existsSync(path.join(dirAbs, 'male')), dir + ' 应有 male 目录');
         for (const key of samples) {
             const entry = m[table][key];
-            assert.ok(entry && entry.female, `${dir}: 样本 ${key} 应为 {female}`);
-            assert.ok(!entry.male, `${dir}: 样本 ${key} 不应有 male`);
-            const abs = path.join(dirAbs, entry.female);
-            assert.ok(fs.existsSync(abs), `${dir}: 缺少 ${key} 录音`);
-            assert.ok(fs.statSync(abs).size > 800, `${dir}: ${key} 录音过小`);
+            assert.ok(entry && entry.female, `${dir}: 样本 ${key} 应有 female`);
+            assert.ok(entry && entry.male, `${dir}: 样本 ${key} 应有 male`);
+            for (const rel of [entry.female, entry.male]) {
+                const abs = path.join(dirAbs, rel);
+                assert.ok(fs.existsSync(abs), `${dir}: 缺少 ${key} 录音 ${rel}`);
+                assert.ok(fs.statSync(abs).size > 800, `${dir}: ${key} 录音过小 ${rel}`);
+            }
         }
     }
     // 题库仍保留（仅裁剪音频到 L01）
@@ -273,7 +275,7 @@ test('英语录音：单词/常用词/口语一套音色一个格式，不再混
     JSON.parse(fs.readFileSync(path.join(DATA, 'en', 'common_grade-pool.json'), 'utf-8'));
     assert.ok(expectWords.size >= 700, '英语词库应保留');
 
-    // 学字母：26 个字母都有 female 同名 mp3 录音（发布版仅 female，选 male 时运行时回退）
+    // 学字母：26 个字母都有 female / male 同名 mp3 录音
     const letterDir = path.join(ROOT, 'assets', 'audio', 'en-alphabet');
     const letters = JSON.parse(fs.readFileSync(path.join(letterDir, 'manifest.json'), 'utf-8')).letters;
     const expectLetters = 'abcdefghijklmnopqrstuvwxyz'.split('');
@@ -281,14 +283,17 @@ test('英语录音：单词/常用词/口语一套音色一个格式，不再混
     for (const ch of expectLetters) {
         const entry = letters[ch];
         assert.ok(entry && typeof entry === 'object' && !Array.isArray(entry), `${ch} 应为 v2 映射`);
-        assert.equal(entry.female, `female/${ch}.mp3`, `${ch} female 路径应为同名 mp3`);
-        assert.ok(fs.existsSync(path.join(letterDir, entry.female)), `缺少字母录音：${ch} female`);
+        for (const g of ['female', 'male']) {
+            assert.equal(entry[g], `${g}/${ch}.mp3`, `${ch} ${g} 路径应为同名 mp3`);
+            assert.ok(fs.existsSync(path.join(letterDir, entry[g])), `缺少字母录音：${ch} ${g}`);
+        }
     }
-    // 仅 female/ 子目录（male 已下线）；female/ 内只有 a–z.mp3
-    const subs = fs.readdirSync(letterDir).filter(x => fs.statSync(path.join(letterDir, x)).isDirectory());
-    assert.deepEqual(subs, ['female'], 'en-alphabet 应只有 female 子目录');
-    const stray = fs.readdirSync(path.join(letterDir, 'female')).filter(x => !/^[a-z]\.mp3$/i.test(x));
-    assert.deepEqual(stray, [], 'en-alphabet/female 里不应有其它文件');
+    const subs = fs.readdirSync(letterDir).filter(x => fs.statSync(path.join(letterDir, x)).isDirectory()).sort();
+    assert.deepEqual(subs, ['female', 'male'], 'en-alphabet 应有 female / male 子目录');
+    for (const g of ['female', 'male']) {
+        const stray = fs.readdirSync(path.join(letterDir, g)).filter(x => !/^[a-z]\.mp3$/i.test(x));
+        assert.deepEqual(stray, [], `en-alphabet/${g} 里不应有其它文件`);
+    }
 });
 
 test('英语发音：已有本地音频有效，新增词条缺音频时静默，并随发布目录复制', () => {
@@ -321,15 +326,18 @@ test('英语发音：已有本地音频有效，新增词条缺音频时静默�
         }
     }
 
-    // 发布版恢复 en-words / en-sentences L01 女声单音色；缺音频年级运行时静默，题库保留。
+    // 发布版 en-words / en-sentences 提供男女双音色；缺音频年级运行时静默，题库保留。
     const wordManifest = JSON.parse(fs.readFileSync(path.join(audioRoot, 'en-words', 'manifest.json'), 'utf-8'));
-    assert.ok(Object.keys(wordManifest.words).length > 0, 'en-words 发布版应有 L01 female 条目');
-    assert.ok(wordManifest.note, 'en-words 应有说明 note');
-    assert.ok(!(wordManifest.voices && wordManifest.voices.male), 'en-words 不应保留 male 声明');
+    assert.ok(Object.keys(wordManifest.words).length > 0, 'en-words 应有音频条目');
+    assert.ok(wordManifest.voices && wordManifest.voices.female, 'en-words 应有 female 声明');
+    assert.ok(wordManifest.voices && wordManifest.voices.male, 'en-words 应有 male 声明');
     const catEntry = wordManifest.words['cat'];
-    assert.ok(catEntry && catEntry.female, 'en-words cat 应为 {female}');
-    assert.ok(fs.existsSync(path.join(audioRoot, 'en-words', catEntry.female)), 'en-words cat 录音缺失');
-    assert.ok(fs.statSync(path.join(audioRoot, 'en-words', catEntry.female)).size > 800, 'en-words cat 录音过小');
+    assert.ok(catEntry && catEntry.female && catEntry.male, 'en-words cat 应有 female / male');
+    for (const rel of [catEntry.female, catEntry.male]) {
+        const abs = path.join(audioRoot, 'en-words', rel);
+        assert.ok(fs.existsSync(abs), 'en-words cat 录音缺失 ' + rel);
+        assert.ok(fs.statSync(abs).size > 800, 'en-words cat 录音过小 ' + rel);
+    }
     const actualWordKeys = new Set();
     for (let level = 1; level <= 10; level++) {
         readEn('words_L' + String(level).padStart(2, '0') + '.json').items.forEach(it => actualWordKeys.add(speechKey(it)));
@@ -343,13 +351,16 @@ test('英语发音：已有本地音频有效，新增词条缺音频时静默�
     assert.ok(actualWordKeys.size >= 700, '英语词库应保留');
 
     const sentManifest = JSON.parse(fs.readFileSync(path.join(audioRoot, 'en-sentences', 'manifest.json'), 'utf-8'));
-    assert.ok(Object.keys(sentManifest.sentences).length > 0, 'en-sentences 发布版应有 L01 female 条目');
-    assert.ok(sentManifest.note, 'en-sentences 应有说明 note');
-    assert.ok(!(sentManifest.voices && sentManifest.voices.male), 'en-sentences 不应保留 male 声明');
+    assert.ok(Object.keys(sentManifest.sentences).length > 0, 'en-sentences 应有音频条目');
+    assert.ok(sentManifest.voices && sentManifest.voices.female, 'en-sentences 应有 female 声明');
+    assert.ok(sentManifest.voices && sentManifest.voices.male, 'en-sentences 应有 male 声明');
     const helloEntry = sentManifest.sentences['hello'];
-    assert.ok(helloEntry && helloEntry.female, 'en-sentences hello 应为 {female}');
-    assert.ok(fs.existsSync(path.join(audioRoot, 'en-sentences', helloEntry.female)), 'en-sentences hello 录音缺失');
-    assert.ok(fs.statSync(path.join(audioRoot, 'en-sentences', helloEntry.female)).size > 800, 'en-sentences hello 录音过小');
+    assert.ok(helloEntry && helloEntry.female && helloEntry.male, 'en-sentences hello 应有 female / male');
+    for (const rel of [helloEntry.female, helloEntry.male]) {
+        const abs = path.join(audioRoot, 'en-sentences', rel);
+        assert.ok(fs.existsSync(abs), 'en-sentences hello 录音缺失 ' + rel);
+        assert.ok(fs.statSync(abs).size > 800, 'en-sentences hello 录音过小 ' + rel);
+    }
     const actualSentenceKeys = new Set();
     for (let level = 1; level <= 10; level++) {
         readEn('sentences_L' + String(level).padStart(2, '0') + '.json').items.forEach(it => actualSentenceKeys.add(speechKey(it)));
@@ -361,8 +372,8 @@ test('英语发音：已有本地音频有效，新增词条缺音频时静默�
     assert.ok(audioSource.includes('inferDirKeys'));
     assert.ok(audioSource.includes('findLocalAudio'));
     assert.ok(audioSource.includes("source: 'local-audio'"));
-    assert.ok(!audioSource.includes('speakSystemText'), '已移除浏览器合成兜底');
-    assert.ok(audioSource.includes('缺少本地音频，已跳过'), '缺音频时应静默提示');
+    assert.ok(audioSource.includes('speakWithTTS'), '缺本地音频时应回退浏览器语音合成');
+    assert.ok(audioSource.includes('缺少本地音频，回退语音合成'), '缺音频时应回退语音合成');
     const gameSource = fs.readFileSync(path.join(ROOT, 'js', 'game.js'), 'utf-8');
     assert.ok(gameSource.includes("topicId === 'en-words' || topicId === 'en-common'"));
     assert.ok(gameSource.includes("const sentenceSpeech = topicId === 'en-sentences'"));

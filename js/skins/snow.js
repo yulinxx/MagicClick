@@ -6,6 +6,7 @@
     App.skins.push({
         id: 'snow',
         name: '雪地',
+        access: { minTier: 'free' },
         flying: ['⛄', '🐧', '🦌', '❄️', '🐻‍❄️'],
         motion: 'creature-hop'
     });

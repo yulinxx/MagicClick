@@ -6,8 +6,9 @@
     App.skins.push({
         id: 'desert',
         name: '沙漠',
+        access: { minTier: 'free' },
         flying: ['🐫', '🦎', '🦂', '🪨', '🌵'],
         motion: 'creature-walk',
-        floor: { items: ['🌵', '🪨', '🌵'], motion: 'roll' }
+        decor: { floor: { items: ['🌵', '🪨', '🌵'], motion: 'roll' } },
     });
 })();

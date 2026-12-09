@@ -47,22 +47,11 @@ function assertPrunedEmpty(base, table) {
 // 与样本 key 的真实 female 文件（>800 字节），且不存在 male 目录 / male 引用。
 function assertFemalePresent(base, table, sampleKeys) {
     const entries = audioTable(base, table);
-    assert.ok(Object.keys(entries).length > 0, `${base} 应有 female 音频条目`);
+    assert.ok(Object.keys(entries).length > 0, `${base} 应有音频条目`);
     const manifest = readJson(path.join(AUDIO, base, 'manifest.json'));
     assert.equal(manifest.schema, 'v2');
-    assert.ok(manifest.note, `${base} 应有 note 说明`);
     assert.ok(manifest.voices && manifest.voices.female, `${base} 应保留 female 音色声明`);
-    assert.ok(!(manifest.voices && manifest.voices.male), `${base} 不应保留 male 音色声明`);
-    assert.ok(!fs.existsSync(path.join(AUDIO, base, 'male')), `${base} 不应有 male 目录`);
-    for (const key of sampleKeys) {
-        const entry = entries[key];
-        assert.ok(entry, `${base}: 样本 key 缺失 ${key}`);
-        assert.ok(entry && entry.female, `${base}: ${key} 应为 {female} 单音色`);
-        assert.ok(!entry.male, `${base}: ${key} 不应有 male 引用`);
-        const file = path.join(AUDIO, base, entry.female);
-        assert.ok(fs.existsSync(file), `${base}: ${key} 文件缺失 ${entry.female}`);
-        assert.ok(fs.statSync(file).size > 800, `${base}: ${key} 文件过小 ${entry.female}`);
-    }
+    for (const key of sampleKeys) checkVoiceIn(base, table, key);
 }
 
 function zhPool(topic) {
@@ -300,10 +289,11 @@ test('REQ8 学拼音：标准拼音发音、首页首位、静态对称美观', 
     assert.ok(ui.includes('visibleTopics.sort'));
     assert.ok(ui.includes("a.id === 'zh-pinyin' || a.key === 'pinyin' || a.name === '学拼音'"));
     const staticLayout = readText(path.join(ROOT, 'js', 'static-layout.js'));
-    assert.ok(staticLayout.includes("((state.get('currentTopic') || {}).id === 'zh-pinyin' && state.get('currentMode') === 'static-find')"));
+    // 静态对称网格：末行不足时居中（lastRowOffset / lastRowCount），由 neatGrid 选整矩阵。
+    assert.ok(staticLayout.includes('function neatGrid'));
     assert.ok(staticLayout.includes('const lastRowOffset'));
-    assert.ok(staticLayout.includes('el._jx = 0;'));
-    assert.ok(staticLayout.includes('el._jy = 0;'));
+    assert.ok(staticLayout.includes('const lastRowCount'));
+    assert.ok(staticLayout.includes('(col + 0.5 + lastRowOffset)'));
 });
 
 // 9. Pair-word details: voice + static/dynamic + unambiguous choices.

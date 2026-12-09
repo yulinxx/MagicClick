@@ -40,19 +40,20 @@ test('拼词语成功：完整词 `kind=word` + 中文意思 `.sentence-zh` + `m
     assert.ok(renderSuccess.includes('render.chineseMeaning(item || {})'));
 });
 
-test('中文拼词语本地录音：发布版恢复 L01 女声单音色，清单 v2 + 说明', () => {
+test('中文拼词语本地录音：发布版男女双音色，清单 v2 完整', () => {
     const base = path.join(ROOT, 'assets/audio/zh-word-pairs');
     const manifest = JSON.parse(fs.readFileSync(path.join(base, 'manifest.json'), 'utf-8'));
     assert.equal(manifest.schema, 'v2', '应为 v2 清单');
-    assert.ok(Object.keys(manifest.words).length > 0, 'zh-word-pairs 发布版应有 L01 female 音频条目');
-    assert.ok(manifest.note, '清单应带说明 note');
+    assert.ok(Object.keys(manifest.words).length > 0, 'zh-word-pairs 应有音频条目');
     assert.ok(manifest.voices && manifest.voices.female, '应保留 female 音色声明');
-    assert.ok(!(manifest.voices && manifest.voices.male), '不应保留 male 音色声明');
-    assert.ok(!fs.existsSync(path.join(base, 'male')), '不应有 male 目录');
+    assert.ok(manifest.voices && manifest.voices.male, '应保留 male 音色声明');
+    assert.ok(fs.existsSync(path.join(base, 'female')), '应有 female 目录');
+    assert.ok(fs.existsSync(path.join(base, 'male')), '应有 male 目录');
     const entry = manifest.words['阿姨'];
-    assert.ok(entry && entry.female, '阿姨 应为 {female} 单音色');
-    assert.ok(!entry.male, '阿姨 不应有 male');
-    const abs = path.join(base, entry.female);
-    assert.ok(fs.existsSync(abs), '阿姨 录音缺失');
-    assert.ok(fs.statSync(abs).size > 800, '阿姨 录音过小');
+    assert.ok(entry && entry.female && entry.male, '阿姨 应有 female / male 两个文件');
+    for (const rel of [entry.female, entry.male]) {
+        const abs = path.join(base, rel);
+        assert.ok(fs.existsSync(abs), '阿姨 录音缺失 ' + rel);
+        assert.ok(fs.statSync(abs).size > 800, '阿姨 录音过小 ' + rel);
+    }
 });

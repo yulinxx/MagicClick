@@ -6,6 +6,7 @@
     App.skins.push({
         id: 'space',
         name: '太空',
+        access: { minTier: 'free' },
         flying: ['🚀', '🛸', '🪐', '🌙', '⭐'],
         motion: 'creature-fly'
     });

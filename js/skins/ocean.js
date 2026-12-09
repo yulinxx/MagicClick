@@ -6,8 +6,9 @@
     App.skins.push({
         id: 'ocean',
         name: '海洋',
+        access: { minTier: 'free' },
         flying: ['🚢', '⛵', '🛳️', '🐟', '🐬'],
         motion: 'creature-swim',
-        floor: { items: ['🫧', '🐚', '🫧', '🪸'], motion: 'rise' }
+        decor: { floor: { items: ['🫧', '🐚', '🫧', '🪸'], motion: 'rise' } },
     });
 })();

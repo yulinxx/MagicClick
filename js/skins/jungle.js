@@ -6,8 +6,9 @@
     App.skins.push({
         id: 'jungle',
         name: '丛林探险',
+        access: { minTier: 'free' },
         flying: ['🦜', '🐵', '🦁', '🐘', '🦋'],
         motion: 'creature-hop',
-        floor: { items: ['🌺', '🌿', '🌴'], motion: 'flutter' }
+        decor: { floor: { items: ['🌺', '🌿', '🌴'], motion: 'flutter' } },
     });
 })();

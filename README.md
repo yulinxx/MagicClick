@@ -65,7 +65,7 @@ E2E 需要本机安装 Chrome；会自动查找 Chrome / Chromium / Edge，也�
 - **Vite 5**：开发服务器、生产构建、静态资源与 `data/` 拷贝。
 - **TypeScript（strict）**：`src/main.ts` 启动入口、`js/app.ts` 根命名空间；运行时仍保留 `window.App` / `App.register` 兼容层，便于逐步收敛为显式 `export`。
 - **原生 DOM / CSS**：无 React/Vue 等运行时框架。
-- **语音**：全部走本地预生成录音（`assets/audio/` 下的字母 / 英文单词 / 日常口语 / 中文汉字 / 词语 / 成语 / 词句 / 古诗 / 拼音 / 拼词语 MP3 + manifest）。当前发布档位：`en-words`、`en-sentences`、`en-word-pairs`、`zh-words`、`zh-word-pairs` 保留男女双音色；`en-alphabet`、`zh-chars`、`zh-idioms`、`zh-phrases`、`zh-poems`、`zh-pinyin` 仅发布女声（选男声时自动回退）。设置项「发音音色」切换；未覆盖的外部新增条目仍静默跳过。可用 `npm run speech:missing` 增量生成。**Web Audio API**：答对/答错音效（振荡器现场合成，无音频文件）。
+- **语音**：全部走本地预生成录音（`assets/audio/` 下的字母 / 英文单词 / 日常口语 / 中文汉字 / 词语 / 成语 / 词句 / 古诗 / 拼音 / 拼词语 MP3 + manifest）。当前发布档位：全部 11 个音频目录均提供男女双音色（`female/` + `male/`，manifest v2）；某一性别缺文件时自动回退到另一性别。设置项「发音音色」切换；未覆盖的外部新增条目会回退浏览器语音合成。可用 `npm run speech:missing` 增量生成。**Web Audio API**：答对/答错音效（振荡器现场合成，无音频文件）。
 - **数据生成依赖**：`pinyin-pro`（拼音）、`opencc-js`（简繁）；只在 `npm run data` 时使用，不进入浏览器运行时。
 - **localStorage**：金币、设置、关卡进度、错词本等本地数据。
 - **GitHub Actions**：单测 + 数据校验 + 类型检查 + 构建，以及独立 E2E job。
@@ -257,7 +257,7 @@ MagicClick/
 - 快捷键：`Space` 暂停/继续，`R` 重听当前目标，`1–9` 按屏幕从左到右点选泡泡，`Esc` 先关弹层/设置、再切换暂停；退出统一走暂停面板的「返回菜单」或顶部「← 返回」（有进度时二次确认）。
 - 暂停面板（游戏内 ⏸️）：数量、速度、字号、飞行物大小 4 个滑块，以及继续 / 重开本关 / 返回菜单。
 - 设置面板（欢迎页或菜单的 ⚙️）：在暂停面板的基础上多出「题面常显 / 玩法变体 / 单词显示中文 / 显示拼音」。
-- 发音用**本地预生成音频**（`assets/audio/`：英文单词 / 字母 / 句子 / 复合词 + 中文汉字 / 词语 / 成语 / 词句 / 古诗 / 拼音 / 拼词语），不再使用浏览器合成语音；没有对应录音的外部新增内容会静默跳过。运行 `npm run speech:missing` 可用 edge-tts 增量补齐。
+- 发音用**本地预生成音频**（`assets/audio/`：英文单词 / 字母 / 句子 / 复合词 + 中文汉字 / 词语 / 成语 / 词句 / 古诗 / 拼音 / 拼词语），本地录音优先；没有对应录音的外部新增内容会回退浏览器语音合成。运行 `npm run speech:missing` 可用 edge-tts 增量补齐。
 - 设置范围与默认值：
 
 | 设置 | 范围 | 默认 | 生效方式 |
@@ -345,7 +345,7 @@ npm.cmd run preview   # 等价于启动 vite preview，默认 http://127.0.0.1:4
 | 想做什么 | 改哪里 |
 |----------|--------|
 | 加内容主题 | `data/manifest.json` + `scripts/generate-data.cjs` 的数据映射；主题卡由 manifest 自动生成 |
-| 加本地发音 | 把 mp3 放进 `assets/audio/<kind>/` 并更新该目录的 `manifest.json`（`npm run speech` 可批量生成字母 / 拼音的男女双音色）；缺失的条目静默跳过 |
+| 加本地发音 | 把 mp3 放进 `assets/audio/<kind>/` 并更新该目录的 `manifest.json`（`npm run speech` 可批量生成字母 / 拼音的男女双音色）；缺失的条目回退浏览器合成 |
 | 加皮肤 | `js/skins/` 新建并注册，`style.css` 补动画/配色（只改装饰层，不要改控件尺寸与字族）。皮肤只需给 `--accent` / `--accent2` / `--ink`：HUD 描边（`--hud-ring`）固定，题面框底色按色相自动压深，都不用逐个皮肤写 |
 | 调过关标准 | 关卡 `targetTotal` / `passRate`；星级阈值在 `config.STAR_RULES` |
 | 调飞行速度 | `config.SPEED_MAP`、`config.BUBBLE_SPEED` |

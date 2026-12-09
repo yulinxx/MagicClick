@@ -7,9 +7,10 @@
     App.skins.push({
         id: 'whack-mole',
         name: '打地鼠',
+        access: { minTier: 'free' },
         flying: ['🐹', '🐭', '🐿️', '🦔', '🐰', '🐻', '🐼', '🦊', '🐶', '🐱'],
         motion: 'whack-mole-pop',
-        whackMole: true,
-        randomTiming: true
+        spawnPolicy: { whackMole: true, randomTiming: true },
+        decor: { holes: true }
     });
 })();

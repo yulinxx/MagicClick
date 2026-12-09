@@ -446,7 +446,10 @@ const PAGE_HELPERS = `window.__ftest = {
       || (mode === 'static-order' && !xInside(r))
       || (mode === 'static-order' && (r.top < sr.top - 1 || r.bottom > sr.bottom + 1))
     )).map(r => ({ text: r.text, left: r.left, right: r.right, top: r.top, bottom: r.bottom }));
-    const target = document.getElementById('target-text');
+    const phraseSource = isBuild
+      ? document.querySelector('#phrase-slot-panel .phrase-source-text')
+      : null;
+    const target = phraseSource || document.getElementById('target-text');
     const tr = target.getBoundingClientRect();
     const panels = [...document.querySelectorAll('.tap-progress-panel, #static-order-panel, #phrase-slot-panel')]
       .filter(el => visible(el)).map(el => el.getBoundingClientRect());
@@ -656,6 +659,9 @@ async function main() {
         await cdp.eval(`(async () => { if (window.App && App.ready) await App.ready(); })()`);
         await cdp.eval(PAGE_HELPERS);
         await cdp.eval(`localStorage.removeItem('funnytype_play_style'); App.get('state').loadPrefs();`);
+        // Deterministic skin: random skins (snowfall/ink/...) change motion direction and would
+        // make vertical/horizontal layout assertions flaky.
+        await cdp.eval(`App.get('state').savePref('skinChoice', 'sky');`);
 
         // ---- 0. 首页英语/中文按钮 ----
         await cdp.eval(`App.get('ui').goHome()`); await sleep(120);
@@ -1218,24 +1224,29 @@ async function main() {
             toggle.dispatchEvent(new Event('change', { bubbles: true }));
             await new Promise(r => setTimeout(r, 350));
             const panel = document.getElementById('phrase-slot-panel');
-            const tr = td.getBoundingClientRect(), pr = panel.getBoundingClientRect();
+            const source = panel.querySelector('.phrase-source-hint');
+            const sourceText = panel.querySelector('.phrase-source-text');
+            const sr = source ? source.getBoundingClientRect() : null;
+            const pr = panel.getBoundingClientRect();
             const chars = (st.get('phraseChars') || []).join('');
-            const shown = document.getElementById('target-text').textContent.trim();
-            const visible = tr.width > 0 && tr.height > 0 && getComputedStyle(td).display !== 'none';
-            const belowPanel = tr.top >= pr.bottom - 2 && tr.left >= pr.left - 2;
+            const shown = sourceText ? sourceText.textContent.trim() : '';
+            const visible = !!source && sr.width > 0 && sr.height > 0
+                && !source.classList.contains('hint-hidden');
+            const inPanel = !!source && panel.contains(source) && sr.top >= pr.top - 2 && sr.bottom <= pr.bottom + 2;
             toggle.checked = false;
             toggle.dispatchEvent(new Event('change', { bubbles: true }));
             await new Promise(r => setTimeout(r, 300));
-            const immediateHidden = getComputedStyle(td).display === 'none';
+            const immediateHidden = !source || source.classList.contains('hint-hidden')
+                || source.getBoundingClientRect().height === 0;
             g.exitGame();
             st.savePref('showHintAlways', false);
             st.savePref('playStyle','static');
-            return { mode: st.get('currentMode'), hiddenDisplay, shown, chars, visible, belowPanel, immediateHidden,
-                targetTop: Math.round(tr.top), panelBottom: Math.round(pr.bottom) };
+            return { mode: st.get('currentMode'), hiddenDisplay, shown, chars, visible, inPanel, immediateHidden,
+                targetTop: sr ? Math.round(sr.top) : 0, panelTop: Math.round(pr.top), panelBottom: Math.round(pr.bottom) };
         })()`);
         check('动态拼一拼：常显当前词句，不遮挡槽位，开关即时生效',
             buildHintInfo.mode === 'build' && buildHintInfo.hiddenDisplay === 'none'
-            && buildHintInfo.shown === buildHintInfo.chars && buildHintInfo.visible && buildHintInfo.belowPanel
+            && buildHintInfo.shown === buildHintInfo.chars && buildHintInfo.visible && buildHintInfo.inPanel
             && buildHintInfo.immediateHidden,
             buildHintInfo);
 
@@ -1550,6 +1561,8 @@ async function main() {
             const out = {};
             await __ftest.enter('zh', 'zh-chars');
             await new Promise(r => setTimeout(r, 500));
+            App.get('hints').relayout();
+            await new Promise(r => setTimeout(r, 300));
             out.chars = __ftest.fighterInfo();
             out.charsLayout = __ftest.wordLayout();
             g.exitGame();
@@ -1797,6 +1810,8 @@ async function main() {
                 await __ftest.enter('en', 'en-common');
                 await new Promise(r => setTimeout(r, 600));
                 document.getElementById('target-display').classList.remove('hint-hidden');
+                App.get('hints').relayout();
+                await new Promise(r => setTimeout(r, 350));
             })()`);
             const common = await cdp.eval('__ftest.wordLayout()');
             check(`英文月份/星期 ${width}×${height}：长词完整且无底部遮挡`,

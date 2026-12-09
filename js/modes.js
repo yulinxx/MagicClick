@@ -900,10 +900,11 @@
         };
 
         /** 拓展玩法元信息（给 UI 提示 / 随机池使用） */
+        // Variant registry (extensible). Gated by access.minTier.
         exports.PLAY_VARIANTS = [
-            { id: 'find', name: '找一找', hint: '听一听，点出目标' },
-            { id: 'odd', name: '火眼金睛', hint: '找出和其他不一样的那个' },
-            { id: 'rush', name: '限时冲刺', hint: '每题 6 秒，快！点出目标' }
+            { id: 'find', name: '找一找', hint: '听一听，点出目标', access: { minTier: 'free' } },
+            { id: 'odd', name: '火眼金睛', hint: '找出和其他不一样的那个', access: { minTier: 'free' } },
+            { id: 'rush', name: '限时冲刺', hint: '每题 6 秒，快！点出目标', access: { minTier: 'free' } }
         ];
         exports.isPlayVariant = function (id) {
             return exports.PLAY_VARIANTS.some(v => v.id === id);
@@ -913,63 +914,44 @@
         };
         exports.RUSH_SECONDS = 6;
 
-        // =============== 对外 API ===============
+        // =============== Mode / Runner resolution (Step 2) ===============
 
-        function resolveMode(topic) {
-            // 拼词语：专属主题固定走 pair-word 内核，不被静态玩法 / 随机玩法接管
-            if (topic && (topic.playType === 'word-pair' || topic.type === 'word-pair')) {
-                return MODES['pair-word'];
-            }
-            // 数学题固定走 math 内核，不能被静态玩法接管
-            if (topic && (topic.generator === 'math' || topic.type === 'math' || topic.playType === 'math')) {
-                return MODES.math || MODES.find;
-            }
-            // 英语对话：A 说一句、选正确的 B 回应；由 static-layout 接管整屏面板
-            if (topic && (topic.playType === 'dialogue' || topic.playMode === 'dialogue' || topic.type === 'dialogue')) {
-                const dialogue = App.get('dialogue');
-                if (dialogue && typeof dialogue.getMode === 'function') return dialogue.getMode();
-            }
-            // 静态玩法优先：主题显式 playMode 或玩家选择静态呈现时，交给 staticModes 解析
-            const staticModes = App.get('staticModes');
-            if (staticModes && typeof staticModes.resolve === 'function') {
-                const staticMode = staticModes.resolve(topic);
-                if (staticMode) return staticMode;
-            }
-            if (MODES.match.detect(topic)) return MODES.match;
-            if (MODES.build.detect(topic)) return MODES.build;
+        // Runner = how items are presented/interacted (dynamic stream vs static layout).
+        // Mode = question/rule/judgement. Both are resolved centrally here.
+        const RUNNERS = {
+            dynamic: { id: 'dynamic', label: '动态' },
+            static:  { id: 'static',  label: '静态' }
+        };
+        exports.registerRunner = function (runner) {
+            if (runner && runner.id) RUNNERS[runner.id] = runner;
+        };
+        exports.getRunner = function (id) { return RUNNERS[id] || RUNNERS.dynamic; };
 
-            // 随机玩法：仅对"找一找"类主题生效。math/pair/有序拼句已在上面返回，
-            // 这里剩下的都是 find 型主题。
-            // 纯认读类主题（字母、单词、拼音、数字）禁用变体：
-            //   odd 所有干扰同一个字——学习阶段干扰多样性很重要；
-            //   rush 6 秒倒计时——认读不是竞速，要慢慢看清。
-            // 老存档里若还留着已下线的 'memory'，按经典找一找处理。
-            const rawVariant = state.get('playVariant');
-            const variant = (rawVariant === 'off' || exports.isPlayVariant(rawVariant)) ? rawVariant : 'find';
-            const topicId = String((topic && topic.id) || '');
-            const noVariantTopics = /^(en-alphabet|en-words|en-common|zh-pinyin|zh-numbers|math)$/;
-            if (!noVariantTopics.test(topicId) && variant && variant !== 'off' && variant !== 'find') {
-                const id = variant === 'random' ? pickRandomVariantId() : variant;
-                if (id && MODES[id]) return MODES[id];
-            }
-            return MODES.find;
+        function resolveRunner(topic, mode) {
+            const modeId = (mode && mode.id) || state.get('currentMode') || 'find';
+            if (modeId === 'static-find' || modeId === 'static-order' || modeId === 'dialogue') return RUNNERS.static;
+            if (modeId === 'pair-word') return state.get('playStyle') === 'static' ? RUNNERS.static : RUNNERS.dynamic;
+            if (state.get('fighterMode')) return RUNNERS.dynamic;
+            return RUNNERS.dynamic;
         }
+        exports.resolveRunner = resolveRunner;
 
-        /**
-         * 每局随机一个拓展玩法。用会话内缓存保证同一局所有题目玩法一致；
-         * 由 game.startGame 调用 beginVariantSession() 刷新缓存。
-         */
         let _sessionVariantId = null;
-        function pickRandomVariantId() {
-            if (_sessionVariantId) return _sessionVariantId;
-            const pool = exports.PLAY_VARIANTS.filter(v => v.id !== 'find');
-            const picked = pool[Math.floor(Math.random() * pool.length)];
-            _sessionVariantId = picked ? picked.id : 'find';
-            return _sessionVariantId;
-        }
+
+        /** 当前用户选择的拓展玩法（random 由会话缓存决定具体变体）。 */
         function currentVariantPref() {
             const variant = state.get('playVariant');
             return (variant === 'off' || exports.isPlayVariant(variant)) ? variant : 'find';
+        }
+
+        /** 每局随机一个拓展玩法；只在当前用户等级可用池中抽取。 */
+        function pickRandomVariantId() {
+            if (_sessionVariantId) return _sessionVariantId;
+            const access = App.get('access');
+            const pool = exports.PLAY_VARIANTS.filter(v => v.id !== 'find' && (!access || access.canUse(v)));
+            const picked = pool[Math.floor(Math.random() * pool.length)];
+            _sessionVariantId = picked ? picked.id : 'find';
+            return _sessionVariantId;
         }
         exports.beginVariantSession = function () {
             const variant = currentVariantPref();
@@ -984,7 +966,55 @@
             return variant;
         };
 
-        /** 静态玩法注册入口：modes-static.js 借此把 static-find / static-order 并入统一注册表 */
+        /**
+         * Resolve the mode for a topic:
+         * dedicated semantic modes → static layout resolver → match/build → play variant → find.
+         */
+        function resolveMode(topic) {
+            // 拼词语：专属主题固定走 pair-word 内核
+            if (topic && (topic.playType === 'word-pair' || topic.type === 'word-pair')) {
+                return MODES['pair-word'];
+            }
+            // 数学题固定走 math 内核
+            if (topic && (topic.generator === 'math' || topic.type === 'math' || topic.playType === 'math')) {
+                return MODES.math || MODES.find;
+            }
+            // 英语对话：由 static-layout 接管整屏面板
+            if (topic && (topic.playType === 'dialogue' || topic.playMode === 'dialogue' || topic.type === 'dialogue')) {
+                const dialogue = App.get('dialogue');
+                if (dialogue && typeof dialogue.getMode === 'function') return dialogue.getMode();
+            }
+            // 静态玩法优先：交给 staticModes 解析（返回 null 表示继续动态）
+            const staticModes = App.get('staticModes');
+            if (staticModes && typeof staticModes.resolve === 'function') {
+                const staticMode = staticModes.resolve(topic);
+                if (staticMode) return staticMode;
+            }
+            if (MODES.match && MODES.match.detect(topic)) return MODES.match;
+            if (MODES.build && MODES.build.detect(topic)) return MODES.build;
+
+            // 拓展玩法变体（按用户等级过滤）
+            const rawVariant = state.get('playVariant');
+            const variant = (rawVariant === 'off' || exports.isPlayVariant(rawVariant)) ? rawVariant : 'find';
+            const topicId = String((topic && topic.id) || '');
+            const noVariantTopics = /^(en-alphabet|en-words|en-common|zh-pinyin|zh-numbers|math)$/;
+            if (!noVariantTopics.test(topicId) && variant && variant !== 'off' && variant !== 'find') {
+                const id = variant === 'random' ? pickRandomVariantId() : variant;
+                const access = App.get('access');
+                if (id && MODES[id] && (!access || access.canUse(exports.getVariantMeta(id) || { id }))) return MODES[id];
+            }
+            return MODES.find;
+        }
+        exports.resolveMode = resolveMode;
+
+        /** Single entry: resolve { mode, runner } for a topic. */
+        exports.resolve = function (topic) {
+            const mode = resolveMode(topic);
+            const runner = resolveRunner(topic, mode);
+            return { mode, runner };
+        };
+
+        /** Static mode registration (modes-static.js). */
         exports.registerMode = function (mode) {
             if (mode && mode.id) MODES[mode.id] = normalizeMode(mode);
         };

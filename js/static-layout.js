@@ -1354,6 +1354,29 @@
             rows = Math.ceil(n / cols);
             cellH = Math.max(1, areaHeight / rows);
 
+            // 收敛兜底：个别 token（如拼音换行的「朋友」）可能比 cellH 还高。
+            // 两轮 fit 循环不足以收敛时继续等比缩小，避免相邻两行上下重叠。
+            if (allowShrink) {
+                for (let guard = 0; guard < 8; guard++) {
+                    let maxW = 0;
+                    let maxH = 0;
+                    ctx.tokenEls.forEach(el => {
+                        maxW = Math.max(maxW, el.offsetWidth);
+                        maxH = Math.max(maxH, el.offsetHeight);
+                    });
+                    if (maxW <= cellW * 0.96 && maxH <= cellH * 0.96) break;
+                    const factor = Math.min(
+                        cellW * 0.96 / Math.max(1, maxW),
+                        cellH * 0.96 / Math.max(1, maxH),
+                        0.94
+                    );
+                    const next = Math.max(minTouch, Math.floor(size * factor));
+                    if (next >= size) break;
+                    size = next;
+                    applyAll();
+                }
+            }
+
             const renderedCount = ctx.tokenEls.length;
             const totalRows = Math.max(1, Math.ceil(renderedCount / cols));
             const lastRowIndex = totalRows - 1;

@@ -665,7 +665,7 @@
             if (found) return found;
             // 兜底：classic
             return {
-                id: 'classic', name: '经典', masterVolume: 0.8, unlocked: true,
+                id: 'classic', name: '经典', masterVolume: 0.8, access: { minTier: 'free' },
                 sounds: {
                     shoot: { type: 'osc', wave: 'sawtooth', f0: 800, f1: 200, dur: 0.15, vol: 0.15 },
                     hit: { type: 'osc', wave: 'triangle', notes: [523, 659, 784], step: 0.09, dur: 0.28, vol: 0.3 },

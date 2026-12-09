@@ -63,13 +63,13 @@
             motion: 'creature-fly'
         };
 
-        /** 音效包 — v2.6 SoundPack 驱动（unlocked=false 表示会员解锁） */
+        /** 音效包（由 access.minTier 控制可用性；框架按用户等级过滤） */
         exports.SOUND_PACKS = [
             {
                 id: 'classic',
                 name: '经典',
                 masterVolume: 0.8,
-                unlocked: true,
+                access: { minTier: 'free' },
                 sounds: {
                     shoot:   { type: 'osc', wave: 'sawtooth', f0: 800, f1: 200, dur: 0.15, vol: 0.15 },
                     hit:     { type: 'osc', wave: 'triangle', notes: [523, 659, 784], step: 0.09, dur: 0.28, vol: 0.3 },
@@ -81,7 +81,7 @@
                 }
             },
             {
-                id: 'space', name: '星际', masterVolume: 0.8, unlocked: false,
+                id: 'space', name: '星际', masterVolume: 0.8, access: { minTier: 'free' },
                 sounds: {
                     shoot:   { type: 'osc', wave: 'sawtooth', f0: 600, f1: 300, dur: 0.2, vol: 0.16 },
                     hit:     { type: 'osc', wave: 'triangle', notes: [440, 554, 659], step: 0.09, dur: 0.3, vol: 0.32 },
@@ -93,7 +93,7 @@
                 }
             },
             {
-                id: 'ocean', name: '海洋', masterVolume: 0.8, unlocked: false,
+                id: 'ocean', name: '海洋', masterVolume: 0.8, access: { minTier: 'free' },
                 sounds: {
                     shoot:   { type: 'osc', wave: 'sine', f0: 500, f1: 250, dur: 0.18, vol: 0.16 },
                     hit:     { type: 'osc', wave: 'triangle', notes: [392, 523, 659], step: 0.09, dur: 0.28, vol: 0.3 },
@@ -105,7 +105,7 @@
                 }
             },
             {
-                id: 'candy', name: '糖果', masterVolume: 0.8, unlocked: false,
+                id: 'candy', name: '糖果', masterVolume: 0.8, access: { minTier: 'free' },
                 sounds: {
                     shoot:   { type: 'osc', wave: 'square', f0: 900, f1: 300, dur: 0.14, vol: 0.14 },
                     hit:     { type: 'osc', wave: 'triangle', notes: [587, 880, 1046], step: 0.09, dur: 0.28, vol: 0.3 },
