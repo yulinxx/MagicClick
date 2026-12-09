@@ -112,18 +112,11 @@ test('数学题：第 5 级题池包含分饼实验室题', () => {
     assert.ok(pizza.choices.every(c => c.frac), '分饼题选项必须是分数');
 });
 
-test('数学题：天平缺数题可还原并出现在题池', () => {
+test('数学题：题池只保留拼图 / 分饼两类面板题', () => {
     const gen = loadMathGen();
-    for (let level = 1; level <= 4; level++) {
-        const q = gen.makeQuestion(level, { form: 'balance' });
-        assert.equal(q.form, 'balance');
-        assert.equal(q.skill, 'balance');
-        assert.ok(q.balance && q.balance.left.includes('?'));
-        assert.equal(q.choices.length, 4);
-        assert.ok(q.choices.some(c => gen.isCorrect(q, c)));
-    }
     const pool = gen.buildPool(2, 5, 24);
-    assert.ok(pool.slice(0, 10).some(q => q.form === 'balance'), '前 10 题应包含天平题');
+    assert.ok(!pool.some(q => q.form === 'balance'), '天平题已下线，题池不应再出现');
+    assert.ok(pool.every(q => !q.form || ['puzzle', 'pizza'].includes(q.form)));
 });
 
 test('数学题：错题星球复用原题快照', () => {
@@ -256,12 +249,6 @@ test('数学题：小数与分数控制在小学/初中口算范围', () => {
             assert.ok(Math.abs(q.a) <= 99.9 && Math.abs(q.b) <= 99.9,
                 `加减法在 100 以内: ${q.prompt}`);
         }
-    }
-
-    // 天平题即使 4 级也只做整数四则，不叠加负数/多位小数
-    for (let i = 0; i < 50; i++) {
-        const q = gen.makeQuestion(4, { form: 'balance' });
-        assert.match(q.answer, /^-?\d+$/, `天平答案为整数: ${q.prompt}`);
     }
 
     // 5 级分数：真分数结果，分母只使用小分母或好通分组合

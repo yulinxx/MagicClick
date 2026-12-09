@@ -1,0 +1,301 @@
+{
+  "schema": "dialogue-v1",
+  "language": "en",
+  "topic": "dialogues",
+  "level": 3,
+  "label": "英语对话 · 二年级",
+  "playType": "dialogue",
+  "playMode": "dialogue",
+  "items": [
+    {
+      "id": "d03-01",
+      "text": "到校问好",
+      "scene": "到校问好",
+      "emoji": "🏫",
+      "level": 3,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Good morning, Miss Li.",
+          "zh": "早上好，李老师。"
+        },
+        {
+          "speaker": "B",
+          "text": "Good morning, Tom.",
+          "zh": "早上好，汤姆。"
+        },
+        {
+          "speaker": "A",
+          "text": "May I come in?",
+          "zh": "我可以进来吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Yes, please.",
+          "zh": "可以，请进。"
+        }
+      ]
+    },
+    {
+      "id": "d03-02",
+      "text": "借用文具",
+      "scene": "借用文具",
+      "emoji": "📏",
+      "level": 3,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Excuse me, can I use your ruler?",
+          "zh": "打扰一下，我可以用你的尺子吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Sure. Here you are.",
+          "zh": "当然。给你。"
+        },
+        {
+          "speaker": "A",
+          "text": "Thank you.",
+          "zh": "谢谢你。"
+        },
+        {
+          "speaker": "B",
+          "text": "You're welcome.",
+          "zh": "不客气。"
+        }
+      ]
+    },
+    {
+      "id": "d03-03",
+      "text": "学校午餐",
+      "scene": "学校午餐",
+      "emoji": "🍱",
+      "level": 3,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "What do you want for lunch?",
+          "zh": "午餐你想吃什么？"
+        },
+        {
+          "speaker": "B",
+          "text": "I want rice and chicken.",
+          "zh": "我想吃米饭和鸡肉。"
+        },
+        {
+          "speaker": "A",
+          "text": "Would you like some soup?",
+          "zh": "你想喝点汤吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Yes, please.",
+          "zh": "好的，请给我一些。"
+        }
+      ]
+    },
+    {
+      "id": "d03-04",
+      "text": "今天天气",
+      "scene": "今天天气",
+      "emoji": "🌤️",
+      "level": 3,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "How's the weather today?",
+          "zh": "今天天气怎么样？"
+        },
+        {
+          "speaker": "B",
+          "text": "It's sunny and warm.",
+          "zh": "今天晴朗又温暖。"
+        },
+        {
+          "speaker": "A",
+          "text": "Let's go to the park.",
+          "zh": "我们去公园吧。"
+        },
+        {
+          "speaker": "B",
+          "text": "Great!",
+          "zh": "太好了！"
+        }
+      ]
+    },
+    {
+      "id": "d03-05",
+      "text": "寻找英语书",
+      "scene": "寻找英语书",
+      "emoji": "📕",
+      "level": 3,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Where is my English book?",
+          "zh": "我的英语书在哪里？"
+        },
+        {
+          "speaker": "B",
+          "text": "It's on the desk.",
+          "zh": "它在桌子上。"
+        },
+        {
+          "speaker": "A",
+          "text": "Oh, I see it.",
+          "zh": "哦，我看到它了。"
+        },
+        {
+          "speaker": "B",
+          "text": "Don't be late.",
+          "zh": "别迟到了。"
+        }
+      ]
+    },
+    {
+      "id": "d03-06",
+      "text": "美术课",
+      "scene": "美术课",
+      "emoji": "🎨",
+      "level": 3,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "What are you drawing?",
+          "zh": "你在画什么？"
+        },
+        {
+          "speaker": "B",
+          "text": "I'm drawing a rainbow.",
+          "zh": "我在画彩虹。"
+        },
+        {
+          "speaker": "A",
+          "text": "It's beautiful!",
+          "zh": "它真漂亮！"
+        },
+        {
+          "speaker": "B",
+          "text": "Thank you.",
+          "zh": "谢谢你。"
+        }
+      ]
+    },
+    {
+      "id": "d03-07",
+      "text": "体育课",
+      "scene": "体育课",
+      "emoji": "🏃",
+      "level": 3,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Can you jump high?",
+          "zh": "你能跳得高吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Yes, I can.",
+          "zh": "是的，我能。"
+        },
+        {
+          "speaker": "A",
+          "text": "Let's have a race.",
+          "zh": "我们来比赛吧。"
+        },
+        {
+          "speaker": "B",
+          "text": "Ready, go!",
+          "zh": "准备好了，跑！"
+        }
+      ]
+    },
+    {
+      "id": "d03-08",
+      "text": "放学一起走",
+      "scene": "放学一起走",
+      "emoji": "🎒",
+      "level": 3,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "School is over.",
+          "zh": "放学了。"
+        },
+        {
+          "speaker": "B",
+          "text": "Let's go home together.",
+          "zh": "我们一起回家吧。"
+        },
+        {
+          "speaker": "A",
+          "text": "OK. Where is your bag?",
+          "zh": "好的。你的书包在哪里？"
+        },
+        {
+          "speaker": "B",
+          "text": "It's in the classroom.",
+          "zh": "它在教室里。"
+        }
+      ]
+    },
+    {
+      "id": "d03-09",
+      "text": "值日打扫",
+      "scene": "值日打扫",
+      "emoji": "🧹",
+      "level": 3,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Can you help me clean the blackboard?",
+          "zh": "你能帮我擦黑板吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Sure.",
+          "zh": "当然可以。"
+        },
+        {
+          "speaker": "A",
+          "text": "Thank you for your help.",
+          "zh": "谢谢你的帮助。"
+        },
+        {
+          "speaker": "B",
+          "text": "You're welcome.",
+          "zh": "不客气。"
+        }
+      ]
+    },
+    {
+      "id": "d03-10",
+      "text": "图书馆借书",
+      "scene": "图书馆借书",
+      "emoji": "📚",
+      "level": 3,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "May I borrow this book?",
+          "zh": "我可以借这本书吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Yes, you may.",
+          "zh": "可以，你可以借。"
+        },
+        {
+          "speaker": "A",
+          "text": "How long can I keep it?",
+          "zh": "我可以借多久？"
+        },
+        {
+          "speaker": "B",
+          "text": "For two weeks.",
+          "zh": "两周。"
+        }
+      ]
+    }
+  ]
+}

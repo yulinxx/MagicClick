@@ -38,6 +38,133 @@
         }
         exports.isVerticalFlow = isVerticalFlow;
 
+        // 落雪主题：无论横竖屏都用「列车道 + 从上往下飘落」，不跟随默认横向/上升方向。
+        let _snowfallActive = false;
+        function isSnowfall(skin) {
+            return !!(skin && skin.flow === 'down');
+        }
+        /** 打地鼠皮肤：保留原题目判定，只换动物弹出 + 随机快慢节奏。 */
+        function isWhackMole(skin) {
+            return !!(skin && (skin.whackMole === true || skin.motion === 'whack-mole-pop'));
+        }
+        // 少而清晰：只保留 6 个土洞；一只动物 / 一个单词占一个洞，不铺满整个草地。
+        const WHACK_HOLE_SLOTS = [
+            { x: 16, y: 40 }, { x: 50, y: 40 }, { x: 84, y: 40 },
+            { x: 16, y: 68 }, { x: 50, y: 68 }, { x: 84, y: 68 }
+        ];
+        function pickWhackMoleSlot() {
+            const occupied = new Set((state.all().flyingElements || [])
+                .filter(el => el && el.isConnected && el.classList.contains('whack-mole-pop')
+                    && !el.classList.contains('already-clicked'))
+                .map(el => el.dataset.whackSlot)
+                .filter(v => v != null));
+            const indexed = WHACK_HOLE_SLOTS.map((slot, index) => ({ slot, index }));
+            const free = indexed.filter(item => !occupied.has(String(item.index)));
+            const pool = free.length ? free : indexed;
+            return pool[Math.floor(Math.random() * pool.length)];
+        }
+        function pickWhackAnimal(skin) {
+            const pool = (skin && Array.isArray(skin.flying) ? skin.flying : []).filter(Boolean);
+            return pool[Math.floor(Math.random() * pool.length)] || '🐹';
+        }
+        exports.WHACK_HOLE_SLOTS = WHACK_HOLE_SLOTS;
+        /** 常驻土洞层：一只动物 / 一个单词对应一个洞；不随动物出现 / 消失而消失。 */
+        exports.syncWhackHoles = function (enabled) {
+            const stage = utils.$('stage');
+            if (!stage) return;
+            let layer = stage.querySelector('.whack-holes');
+            if (!enabled) {
+                if (layer) layer.remove();
+                return;
+            }
+            if (!layer) {
+                layer = document.createElement('div');
+                layer.className = 'whack-holes';
+                layer.setAttribute('aria-hidden', 'true');
+                stage.insertBefore(layer, stage.firstChild || null);
+            }
+            if (layer.childElementCount) return;
+            WHACK_HOLE_SLOTS.forEach(slot => {
+                const hole = document.createElement('span');
+                hole.className = 'whack-hole';
+                hole.style.left = slot.x + '%';
+                hole.style.top = slot.y + '%';
+                layer.appendChild(hole);
+            });
+        };
+        /** 皮肤底部装饰：只有声明了 skin.floor 的皮肤才显示；纯装饰，不拦截点击。 */
+        exports.syncSkinFloor = function (skin) {
+            const stage = utils.$('stage');
+            if (!stage) return;
+            let layer = stage.querySelector('.skin-floor');
+            const floor = skin && skin.floor;
+            if (!floor || !Array.isArray(floor.items) || !floor.items.length) {
+                if (layer) layer.remove();
+                return;
+            }
+            if (layer && layer.dataset.skin === skin.id) return;
+            if (layer) layer.remove();
+            layer = document.createElement('div');
+            layer.className = 'skin-floor skin-floor--' + floor.motion;
+            layer.dataset.skin = skin.id;
+            layer.setAttribute('aria-hidden', 'true');
+            const COUNT = 7;
+            for (let i = 0; i < COUNT; i++) {
+                const item = document.createElement('span');
+                item.className = 'skin-floor-item';
+                item.textContent = floor.items[i % floor.items.length];
+                // 避开两侧控件角落：只在舞台中段 12%~88% 之间散布
+                item.style.left = (12 + (i + Math.random() * 0.6) * (76 / COUNT)).toFixed(1) + '%';
+                item.style.fontSize = (1.1 + Math.random() * 0.7).toFixed(2) + 'rem';
+                item.style.animationDuration = (4 + Math.random() * 4).toFixed(1) + 's';
+                item.style.animationDelay = (-Math.random() * 8).toFixed(1) + 's';
+                layer.appendChild(item);
+            }
+            stage.insertBefore(layer, stage.firstChild || null);
+        };
+
+        /** 落雪漂流：少量雪花从上往下落，纯装饰层（不拦截点击，位于飞行物之下）。 */
+        exports.syncSnowRain = function (enabled) {
+            const stage = utils.$('stage');
+            if (!stage) return;
+            let layer = stage.querySelector('.snow-rain');
+            if (!enabled) {
+                if (layer) layer.remove();
+                return;
+            }
+            if (!layer) {
+                layer = document.createElement('div');
+                layer.className = 'snow-rain';
+                layer.setAttribute('aria-hidden', 'true');
+                stage.insertBefore(layer, stage.firstChild || null);
+            }
+            if (layer.childElementCount) return;
+            const FLAKES = 14;
+            for (let i = 0; i < FLAKES; i++) {
+                const flake = document.createElement('span');
+                flake.className = 'snow-flake';
+                flake.textContent = i % 3 === 0 ? '❄' : (i % 3 === 1 ? '✻' : '•');
+                flake.style.left = (Math.random() * 100).toFixed(1) + '%';
+                flake.style.fontSize = (0.7 + Math.random() * 0.9).toFixed(2) + 'rem';
+                flake.style.opacity = (0.45 + Math.random() * 0.45).toFixed(2);
+                flake.style.setProperty('--flake-sway', ((Math.random() * 2 - 1) * 26).toFixed(1) + 'px');
+                flake.style.animationDuration = (9 + Math.random() * 8).toFixed(1) + 's';
+                flake.style.animationDelay = (-Math.random() * 14).toFixed(1) + 's';
+                layer.appendChild(flake);
+            }
+        };
+        function currentSkinObject() {
+            const skins = config.SKINS || [];
+            return skins.find(s => s.id === state.get('currentSkin')) || skins[0] || null;
+        }
+        function isWhackMoleActive() {
+            return isWhackMole(currentSkinObject());
+        }
+        function isColumnFlow() {
+            return isVerticalFlow() || _snowfallActive;
+        }
+        exports.isColumnFlow = isColumnFlow;
+
         function isRendered(el) {
             if (!el || !el.isConnected) return false;
             const cs = getComputedStyle(el);
@@ -127,6 +254,19 @@
         // 最近生成的卡片实测高度/宽度：估算值往往偏大，会把可用轨道算得比实际更窄。
         let _measuredVisualH = 0;
         let _measuredVisualW = 0;
+
+        // ====== 幽暗森林等「乱形散落」皮肤：文字框随机形状 + 随机落点 + 四面八方离场 ======
+        // 每个形状对应 style-skins.css 中的 .chaos-shape-N；数量与 CSS 保持一致。
+        const SCATTER_SHAPE_COUNT = 14;
+        exports.SCATTER_SHAPE_COUNT = SCATTER_SHAPE_COUNT;
+
+        // 黑白 + 多档灰阶：每张随机纸片独立抽底色；文字色在 CSS 里配对。
+        const SCATTER_TONE_CLASSES = [
+            '', 'chaos-inverted',
+            'chaos-gray-1', 'chaos-gray-2', 'chaos-gray-3', 'chaos-gray-4',
+            'chaos-gray-5', 'chaos-gray-6', 'chaos-gray-7', 'chaos-gray-8'
+        ];
+        exports.SCATTER_TONE_CLASSES = SCATTER_TONE_CLASSES;
 
         function laneVisualH(estimate) {
             return _measuredVisualH > 0 ? Math.min(estimate, Math.max(48, _measuredVisualH)) : estimate;
@@ -316,6 +456,8 @@
         function emitStaggered(emitters) {
             if (!emitters || !emitters.length) return;
             const gap = staggerGapMs();
+            const randomWhackTiming = isWhackMoleActive();
+            let accumulatedWhackGap = 0;
             _emitPending += emitters.length;
             emitters.forEach((emit, i) => {
                 const fire = () => {
@@ -327,6 +469,15 @@
                     else _emitPending = Math.max(0, _emitPending - 1);
                     return;
                 }
+                let delayMs;
+                if (randomWhackTiming) {
+                    const factors = [0.35, 0.5, 0.72, 0.95, 1.25, 1.55, 1.9, 2.25];
+                    const factor = factors[Math.floor(Math.random() * factors.length)];
+                    accumulatedWhackGap += Math.round(gap * factor);
+                    delayMs = accumulatedWhackGap;
+                } else {
+                    delayMs = i * gap;
+                }
                 const timer = setTimeout(() => {
                     const idx = _staggerTimers.indexOf(timer);
                     if (idx >= 0) _staggerTimers.splice(idx, 1);
@@ -335,7 +486,7 @@
                         return;
                     }
                     fire();
-                }, i * gap);
+                }, delayMs);
                 _staggerTimers.push(timer);
             });
         }
@@ -409,7 +560,7 @@
         }
 
         function handleOrientationChange() {
-            const vertical = isVerticalFlow();
+            const vertical = isColumnFlow();
             const changed = vertical !== _lastVerticalFlow;
             if (changed) _lastVerticalFlow = vertical;
             if (!state.get('gameActive')) return;
@@ -437,7 +588,7 @@
         exports.reflowVisible = function () {
             // 静态网格由 static-layout 负责；不能用飞行卡夹取逻辑移动它。
             if (App.get('staticLayout')?.isActiveMode?.()) return;
-            const vertical = isVerticalFlow();
+            const vertical = isColumnFlow();
             (state.all().flyingElements || []).forEach(el => {
                 if (!el || !el.isConnected) return;
                 fitFlyingLabelHeight(el);
@@ -486,8 +637,10 @@
             const count = state.get('itemCount');
             const modeId = state.get('currentMode');
             // 拼一拼 / 配一配 / 数学 的字卡更高，屏上数量适当减少，避免叠在一起
-            const effectiveCount = (modeId === 'build' || modeId === 'match' || modeId === 'math')
+            let effectiveCount = (modeId === 'build' || modeId === 'match' || modeId === 'math')
                 ? Math.min(count, 4) : count;
+            // 打地鼠：少而清晰，最多同时占满 6 个土洞。
+            if (isWhackMoleActive()) effectiveCount = Math.min(effectiveCount, WHACK_HOLE_SLOTS.length);
             // 屏上数 ≈ effectiveCount → spawnsPerSec = count / duration
             const spawnsPerSec = utils.clamp(effectiveCount / duration, 0.5, 15);
             return {
@@ -518,11 +671,12 @@
             const spawnBatchItems = (batch) => {
                 const { duration } = computeTiming();
                 const skin = currentSkin();
+                _snowfallActive = isSnowfall(skin);
                 const vw = window.innerWidth;
                 const narrow = vw <= 600;
                 // 纵向模式：轨道沿水平方向排布，可用跨度是宽度而非高度，
                 // 因此安全边距与轨道间距要按 X 计算，复用同一套避让逻辑。
-                const vertical = isVerticalFlow();
+                const vertical = isColumnFlow();
                 const bubbleTextScale = bubbleMetrics.textScale(utils.$('game-screen') || document.documentElement);
                 // 英文按词拼句是紧凑横条（实测约 38px），不能沿用中文大字卡的
                 // 100~155px 估算；估太高会让轨道只剩 2 条，整批泡泡挤在同一位置。
@@ -594,6 +748,12 @@
                 // 错开发射进行中：持续生成的本拍跳过，避免与补发/铺底撞在同一时刻叠出两个泡泡。
                 // 来自错开队列自身的发射（fromStagger）不受此限，确保队列里的每一个都如期出生。
                 if (!fromStagger && _emitPending > 0) return;
+                // 打地鼠：只保留 6 个洞位，不在整个草地铺满。
+                if (isWhackMoleActive()) {
+                    const liveCount = (state.all().flyingElements || []).filter(el =>
+                        el && el.isConnected && !el.classList.contains('already-clicked')).length;
+                    if (liveCount >= WHACK_HOLE_SLOTS.length) return;
+                }
                 // 动态拼句：正确 token 缺场时只排"随机延迟的成批补发"，不单独补正确项
                 const batch = modes.pickBatch ? modes.pickBatch() : null;
                 if (batch && batch.length) { scheduleBatch(); return; }
@@ -605,6 +765,7 @@
                 }
                 const { duration } = computeTiming();
                 const skin = currentSkin();
+                _snowfallActive = isSnowfall(skin);
                 const item = modes.pickSpawnItem();
                 if (!item) return;
                 const displayText = modes.getDisplayText(item);
@@ -626,7 +787,7 @@
                 // ===== 轨道位置（避免重叠 + 保证整个飞行物可见）=====
                 // 横屏：Y 是垂直轨道；竖屏纵向：同一变量改为水平列位置，逻辑对称复用。
                 const vw = window.innerWidth;
-                const vertical = isVerticalFlow();
+                const vertical = isColumnFlow();
                 const narrow = vw <= 600;
                 const noEmojiMode = state.get('currentMode') === 'build'
                     || state.get('currentMode') === 'match'
@@ -676,6 +837,15 @@
             scheduleNext();
         };
 
+        /** 打地鼠：每只动物出来的时间随机，有快有慢；其它皮肤沿用原节奏。 */
+        function nextSpawnIntervalMs() {
+            const base = computeTiming().intervalMs;
+            if (!isWhackMoleActive()) return base;
+            const factors = [0.35, 0.5, 0.72, 0.95, 1.25, 1.55, 1.9, 2.25];
+            const factor = factors[Math.floor(Math.random() * factors.length)];
+            return utils.clamp(Math.round(base * factor), 120, 3200);
+        }
+
         /** 递归调度而非固定 setInterval — 每拍重算间隔，数量/速度实时调整无需重启本局 */
         function scheduleNext() {
             if (_spawnTimer) clearTimeout(_spawnTimer);
@@ -684,7 +854,7 @@
                 if (!state.get('gameActive') || state.get('paused') || !tickSpawn) return;
                 tickSpawn();
                 scheduleNext();
-            }, computeTiming().intervalMs);
+            }, nextSpawnIntervalMs());
         }
 
         /** 停止持续生成 */
@@ -877,6 +1047,8 @@
                 });
 
                 if (best && bestD <= TOLERANCE) {
+                    // 这次点击会被“容错命中”转成答题点击；不要再叠加空白烟花。
+                    e._mcSkipBlankSparks = true;
                     const item = best._itemData || { text: best.dataset.itemText, emoji: '' };
                     game.handleFlyingClick(best, item, best.dataset.itemText);
                 }
@@ -899,7 +1071,7 @@
             const els = state.all().flyingElements || [];
             // 纵向模式下 laneY 代表列位置(%)，同轨判断要换成水平方向，
             // 否则所有列都会被当成"同一轨道"而被互相限速。
-            const vertical = isVerticalFlow();
+            const vertical = isColumnFlow();
             const span = vertical ? window.innerWidth : window.innerHeight;
             const D = vertical ? (window.innerHeight + 200) : (window.innerWidth + 200);   // 与 CSS 关键帧总位移一致
             els.forEach(el => {
@@ -924,10 +1096,83 @@
         }
 
         /**
+         * 落雪皮肤的正确词不做 currentTime 回卷（会让下落位置瞬间往上跳）。
+         * 等它自然到底后，移除旧词，从顶部投放一份新的正确词；屏上始终保留可点 token，
+         * 也不会把已经下落的词硬拉回之前的位置。
+         */
+        function respawnSnowfallNeed(flying, item, duration, displayText) {
+            if (!flying || !flying.isConnected || flying.classList.contains('already-clicked')) return;
+            if (!state.get('gameActive') || state.get('paused')) return;
+            if (state.get('currentMode') !== 'build') return;
+            const chars = state.get('phraseChars') || [];
+            if (chars[state.get('phraseNextIdx') || 0] !== displayText) return;
+
+            const original = flying._itemData || item || {};
+            const needItem = Object.assign({}, original, { _isBuildChar: true, _isNeed: true });
+            const parsedLaneY = Number(flying.dataset.topPct);
+            const laneY = isFinite(parsedLaneY) ? parsedLaneY : 50;
+            const parsedVisualH = Number(flying.dataset.visualH);
+            const visualH = isFinite(parsedVisualH) && parsedVisualH > 0 ? parsedVisualH : 100;
+            const durSec = Number(duration) > 0 ? Number(duration) : 10;
+
+            const configModule = App.get('config');
+            const skins = (configModule && configModule.SKINS) || [];
+            const skin = skins.find(s => s.id === state.get('currentSkin'))
+                || skins.find(s => s.flow === 'down')
+                || { id: 'snowfall', motion: 'snow-drift', flow: 'down', flying: [] };
+
+            if (flying._needRecycleTimer) {
+                clearTimeout(flying._needRecycleTimer);
+                flying._needRecycleTimer = null;
+            }
+            const els = state.all().flyingElements || [];
+            const idx = els.indexOf(flying);
+            if (idx >= 0) els.splice(idx, 1);
+            if (flying.parentNode) flying.parentNode.removeChild(flying);
+
+            exports.spawnFlyingOne(needItem, durSec, skin, laneY, visualH, { startProgress: 0 });
+        }
+
+        /** 打地鼠：正确词自然落回后，从随机地洞重新弹出；不做 currentTime 回卷。 */
+        function respawnWhackMoleNeed(flying, item, duration, displayText) {
+            if (!flying || !flying.isConnected || flying.classList.contains('already-clicked')) return;
+            if (!state.get('gameActive') || state.get('paused')) return;
+            if (state.get('currentMode') !== 'build') return;
+            const chars = state.get('phraseChars') || [];
+            if (chars[state.get('phraseNextIdx') || 0] !== displayText) return;
+
+            const original = flying._itemData || item || {};
+            const needItem = Object.assign({}, original, { _isBuildChar: true, _isNeed: true });
+            const parsedLaneY = Number(flying.dataset.topPct);
+            const laneY = isFinite(parsedLaneY) ? parsedLaneY : 50;
+            const parsedVisualH = Number(flying.dataset.visualH);
+            const visualH = isFinite(parsedVisualH) && parsedVisualH > 0 ? parsedVisualH : 100;
+            const durSec = Number(duration) > 0 ? Number(duration) : 10;
+            const skins = (App.get('config') && App.get('config').SKINS) || [];
+            const skin = skins.find(s => s.id === state.get('currentSkin'))
+                || skins.find(s => s.motion === 'whack-mole-pop')
+                || { id: 'whack-mole', motion: 'whack-mole-pop', flying: [] };
+
+            if (flying._needRecycleTimer) {
+                clearTimeout(flying._needRecycleTimer);
+                flying._needRecycleTimer = null;
+            }
+            const els = state.all().flyingElements || [];
+            const idx = els.indexOf(flying);
+            if (idx >= 0) els.splice(idx, 1);
+            if (flying.parentNode) flying.parentNode.removeChild(flying);
+
+            exports.spawnFlyingOne(needItem, durSec, skin, laneY, visualH, { startProgress: 0 });
+        }
+
+        /**
          * 正确 token 原地回收：在可见寿命 65% 处跳回 12% 继续飞（同一元素、同一 DOM 位置）。
          * 屏上始终保留一份可点，且不会产生"最新出现的那个必对"的新泡泡。
+         * 落雪主题不走此函数：避免向上回卷，改由 respawnSnowfallNeed 自然交接。
          */
         function scheduleNeedRecycle(el, displayText, bornProgress, duration) {
+            // 打地鼠不做 currentTime 回卷；等自然落回后由 respawnWhackMoleNeed 重新弹出。
+            if (el.classList.contains('whack-mole-pop')) return;
             const RECYCLE_AT = 0.65;
             const delay = Math.max(200, (RECYCLE_AT - bornProgress) * duration * 1000);
             el._needRecycleTimer = setTimeout(() => {
@@ -975,6 +1220,9 @@
          */
         function clampFlyingWithinViewport(el, vertical) {
             if (!el || !el.isConnected || el.classList.contains('already-clicked')) return;
+            // 乱形散落 / 打地鼠皮肤：保留随机落点，不强行拉回共享轨道。
+            if (el.classList.contains('scatter-free')) return;
+            if (el.classList.contains('whack-mole-pop')) return;
             const b = flyingBounds(el);
             if (!isFinite(b.left) || !isFinite(b.right) || b.right <= b.left) return;
             const pad = 6;
@@ -995,7 +1243,8 @@
                     // offsetLeft 是未应用 transform 的布局坐标；b.vr.left 含飞行动画位移。
                     el.style.left = (el.offsetLeft + dx) + 'px';
                 }
-                updateVerticalFlightRange(el);
+                if (el.classList.contains('flow-down')) updateSnowfallFlightRange(el);
+                else updateVerticalFlightRange(el);
                 return;
             }
 
@@ -1049,12 +1298,75 @@
             if (!withCarrier && state.get('currentMode') === 'build') {
                 labelEl.classList.add('phrase-word-en');
             }
+            const prop = withCarrier ? '--find-label-fit' : '--phrase-text-fit';
+            const floor = withCarrier ? 0.42 : 0.45;
+
+            if (flying.classList.contains('scatter-free')) {
+                // 幽暗森林等乱形皮肤：英文单词绝不换行；按「真实内容宽度」单行缩小。
+                // 通用 fitTextToWidth 在 flex 卡片上测不到子 span 的溢出，这里测量真正的文字节点。
+                let contentEl = null;
+                for (const child of Array.from(labelEl.children)) {
+                    if (child.tagName !== 'SPAN') continue;
+                    if (child.classList.contains('word-zh')) continue;
+                    contentEl = child;
+                    break;
+                }
+                if (!contentEl) contentEl = labelEl.querySelector('.word-label') || labelEl.querySelector('span');
+                if (contentEl) {
+                    const labelStyle = getComputedStyle(labelEl);
+                    const padLeft = parseFloat(labelStyle.paddingLeft) || 0;
+                    const padRight = parseFloat(labelStyle.paddingRight) || 0;
+                    const availableForContent = Math.max(24, labelEl.clientWidth - padLeft - padRight);
+                    visuals.fitTextToWidth(contentEl, availableForContent, {
+                        floor: 0.12,
+                        property: prop,
+                        target: flying
+                    });
+                    // scrollWidth 是整数；再按真实布局宽度做一次 0.5% 收尾，消掉 1~3px 溢出。
+                    const fittedScale = parseFloat(flying.style.getPropertyValue(prop)) || 1;
+                    const actualContentWidth = contentEl.offsetWidth;
+                    if (actualContentWidth > availableForContent + 0.5) {
+                        const corrected = fittedScale * (availableForContent / actualContentWidth) * 0.995;
+                        flying.style.setProperty(prop, Math.max(0.05, corrected).toFixed(3));
+                    }
+                    return;
+                }
+            }
+
             const available = Math.max(72, sr.width - (withCarrier ? 112 : 52));
-            visuals.fitTextToWidth(labelEl, available, {
-                floor: withCarrier ? 0.42 : 0.45,
-                property: withCarrier ? '--find-label-fit' : '--phrase-text-fit',
-                target: flying
-            });
+            visuals.fitTextToWidth(labelEl, available, { floor, property: prop, target: flying });
+        }
+
+        /** 落雪主题：从顶部题面下方出生，像雪花一样向下飘，终点停在底部控件上方。 */
+        function placeSnowfallStart(flying) {
+            if (!flying || !flying.isConnected) return;
+            const b = flyingBounds(flying);
+            const visibleH = b.bottom - b.top;
+            if (!(visibleH > 0)) return;
+            const topLimit = b.sr.top + topSafePx() + 10;
+            const baseOuterTop = offsetParentTop(flying) + (parseFloat(flying.style.top) || 0);
+            const visibleOffset = b.top - baseOuterTop;
+            const startTop = topLimit - offsetParentTop(flying) - visibleOffset;
+            flying.style.top = startTop + 'px';
+            updateSnowfallFlightRange(flying, true);
+            flying.dataset.flowStartTop = String(Math.round(startTop));
+        }
+
+        /** 落雪下落距离：只走题面下沿到底部控件上沿之间的安全区。
+         *  `--fly-rise` 是 CSS 动画的终点；出生后不能在飞行中重写，否则当前帧可能瞬间往上跳。
+         */
+        function updateSnowfallFlightRange(flying, force) {
+            if (!flying || !flying.isConnected) return;
+            if (!force && flying.style.getPropertyValue('--fly-rise')) return;
+            const b = flyingBounds(flying);
+            const visibleH = b.bottom - b.top;
+            if (!(visibleH > 0)) return;
+            const parsedTop = parseFloat(flying.style.top);
+            const baseOuterTop = isFinite(parsedTop) ? offsetParentTop(flying) + parsedTop : b.vr.top;
+            const visibleTop = baseOuterTop + (b.top - baseOuterTop);
+            const bottomLimit = b.sr.top + b.sr.height - bottomSafePx() - 8;
+            const fall = Math.max(24, bottomLimit - visibleH - visibleTop);
+            flying.style.setProperty('--fly-rise', fall.toFixed(1) + 'px');
         }
 
         /** 竖屏从底部控件上方出生，避免穿过开关/提示条时长时间被遮住。 */
@@ -1094,7 +1406,9 @@
         }
 
         function centerVerticalFlying(flying, laneY) {
-            if (!isVerticalFlow()) return;
+            if (!isColumnFlow()) return;
+            if (flying.classList.contains('scatter-free')) return;
+            if (flying.classList.contains('whack-mole-pop')) return;
             const b = flyingBounds(flying);
             const width = b.right - b.left;
             if (width > 0) {
@@ -1118,31 +1432,82 @@
         exports.spawnFlyingOne = function (item, duration, skin, laneY, visualH, options) {
             const displayText = modes.getDisplayText(item);
             const noEmoji = modes.shouldSkipEmoji(item);
+            const whackMole = isWhackMole(skin);
             // emoji 为空（部分汉字/词语）时回退到皮肤默认图标，避免泡泡没有图标
-            const emoji = noEmoji ? '' : App.get('visuals').resolveCarrierEmoji(item, skin && skin.flying);
+            // 打地鼠在 noEmoji 玩法也补一个小动物，确保「动物 + 单词」共享同一个土洞。
+            const emoji = noEmoji
+                ? (whackMole ? pickWhackAnimal(skin) : '')
+                : App.get('visuals').resolveCarrierEmoji(item, skin && skin.flying);
+
+            _snowfallActive = isSnowfall(skin);
+            const snowfall = _snowfallActive;
+
+            const scatterFree = !!(skin && (skin.scatter === true || skin.motion === 'scatter-free'));
 
             const flying = document.createElement('div');
             flying.className = 'flying-item';
-            if (skin.motion && !noEmoji) flying.classList.add(skin.motion);
+            if (scatterFree) {
+                flying.classList.add('scatter-free');
+            } else if (whackMole) {
+                flying.classList.add('whack-mole-pop');
+            } else if (skin && skin.motion && !noEmoji) {
+                flying.classList.add(skin.motion);
+            }
 
             // 竖屏纵向模式：laneY 被当作「列位置(%)」使用，泡泡从底部升起。
-            // 横屏保持原样：left 固定在屏外右侧，laneY 是垂直轨道。
-            const vertical = isVerticalFlow();
+            // 落雪主题：laneY 同样是列位置，但出生点在顶部题面下方，卡片像雪一样飘落。
+            // 横屏普通皮肤保持原样：left 固定在屏外右侧，laneY 是垂直轨道。
+            const vertical = isColumnFlow();
             flying.dataset.laneY = String(laneY);           // 供 pickLaneY 避让屏上泡泡
             flying.dataset.verticalFlow = String(!!vertical);
-            if (vertical) flying.classList.add('flow-up');
+            if (!scatterFree && !whackMole) {
+                if (snowfall) flying.classList.add('flow-down');
+                else if (vertical) flying.classList.add('flow-up');
+            }
             // 同轨已有未入场的泡泡时，向屏幕外侧顺延一个卡位，避免整批叠在出生点。
-            const cardSize = laneCardSize(visualH, vertical);
-            const queued = spawnQueueIndex(laneY, vertical, cardSize);
+            const cardSize = (scatterFree || whackMole) ? 0 : laneCardSize(visualH, vertical);
+            const queued = (scatterFree || whackMole) ? 0 : spawnQueueIndex(laneY, vertical, cardSize);
             // 排队只控制「何时露出」，不再把卡片挪到屏幕外：位置始终合法，
             // 同时只有一张露出，视觉上依次入场，不会整批叠在同一个出生点。
             const queuePx = 0;
             flying.dataset.spawnQueuePx = String(queuePx);
-            flying.style.left = vertical ? (laneY + '%') : `calc(100% + ${queuePx}px)`;
-            flying.style.top = vertical ? '100%' : (laneY + '%');
+            if (scatterFree) {
+                // 幽暗森林：出生点在屏幕上随机，不绑定共享车道；离场向量另存 CSS 变量。
+                flying.style.left = (4 + Math.random() * 82).toFixed(2) + '%';
+                flying.style.top = (8 + Math.random() * 76).toFixed(2) + '%';
+                const angle = Math.random() * Math.PI * 2;   // 四面八方：任意角度
+                const span = Math.max(window.innerWidth, window.innerHeight, 320);
+                const distance = span * (0.35 + Math.random() * 0.95);
+                flying.style.setProperty('--scatter-dx', (Math.cos(angle) * distance).toFixed(1) + 'px');
+                flying.style.setProperty('--scatter-dy', (Math.sin(angle) * distance).toFixed(1) + 'px');
+                flying.style.setProperty('--scatter-in-rot', ((Math.random() * 2 - 1) * 24).toFixed(1) + 'deg');
+                flying.style.setProperty('--scatter-mid-rot', ((Math.random() * 2 - 1) * 12).toFixed(1) + 'deg');
+                flying.style.setProperty('--scatter-out-rot', ((Math.random() * 2 - 1) * 720).toFixed(1) + 'deg');
+                flying.style.setProperty('--scatter-in-scale', (0.35 + Math.random() * 0.45).toFixed(3));
+                flying.style.setProperty('--scatter-out-scale', (0.15 + Math.random() * 1.1).toFixed(3));
+            } else if (whackMole) {
+                // 打地鼠：一只动物 / 一个单词占一个土洞；随机抽空洞，不铺满草地。
+                const hole = pickWhackMoleSlot();
+                const slot = hole.slot;
+                flying.dataset.whackSlot = String(hole.index);
+                flying.style.left = slot.x.toFixed(2) + '%';
+                flying.style.top = slot.y.toFixed(2) + '%';
+                flying.style.setProperty('--whack-tilt', ((Math.random() * 2 - 1) * 12).toFixed(1) + 'deg');
+                flying.style.setProperty('--whack-pop', (0.92 + Math.random() * 0.28).toFixed(3));
+            } else {
+                flying.style.left = vertical ? (laneY + '%') : `calc(100% + ${queuePx}px)`;
+                flying.style.top = snowfall ? '0%' : (vertical ? '100%' : (laneY + '%'));
+            }
             // 单次生成可带寿命系数：成批补发的干扰项寿命更短，避免快速作答时泡泡堆积
             const durFactor = options && Number(options.durationFactor);
-            const durSec = duration * (isFinite(durFactor) && durFactor > 0 ? durFactor : 1);
+            let durSec = duration * (isFinite(durFactor) && durFactor > 0 ? durFactor : 1);
+            if (whackMole) {
+                // 每只动物独立随机快慢：弹出、停留、落回的整段节奏不同。
+                const factors = [0.45, 0.62, 0.78, 0.95, 1.15, 1.4, 1.75, 2.15];
+                const factor = factors[Math.floor(Math.random() * factors.length)];
+                durSec *= factor;
+                flying.dataset.whackTiming = String(factor);
+            }
             flying.style.animationDuration = durSec + 's';
             // 负延迟 = 出生即已在途中：动态拼句补出"当前该点的 token"时用它，
             // 保证补出的泡泡立刻出现在屏内可点，而不是从屏幕外慢慢飘进来。
@@ -1210,6 +1575,32 @@
                 flying.appendChild(label);
             }
 
+            if (whackMole) {
+                // 土洞常驻在 `.stage::before`；一只动物 / 一个单词放入其中一个固定洞位。
+                if (noEmoji) {
+                    const emojiEl = document.createElement('span');
+                    emojiEl.className = 'flying-emoji';
+                    const carrierHTML = App.get('visuals').renderCarrier(emoji);
+                    if (carrierHTML) emojiEl.innerHTML = carrierHTML;
+                    else emojiEl.textContent = emoji;
+                    const labelEl = flying.querySelector('.flying-label');
+                    if (labelEl) flying.insertBefore(emojiEl, labelEl);
+                    else flying.appendChild(emojiEl);
+                }
+            }
+
+            if (scatterFree) {
+                // 每张文字框抽一种「乱七八糟」的形状；黑 / 白 / 多档灰阶在 CSS 里随机配对。
+                const labelEl = flying.querySelector('.flying-label');
+                if (labelEl) {
+                    const shapeIndex = Math.floor(Math.random() * SCATTER_SHAPE_COUNT);
+                    labelEl.classList.add('chaos-shape-' + shapeIndex);
+                    const toneClasses = SCATTER_TONE_CLASSES;
+                    const tone = toneClasses[Math.floor(Math.random() * toneClasses.length)];
+                    if (tone) labelEl.classList.add(tone);
+                }
+            }
+
             const flyId = ++state.all().globalFlyingCounter;
             flying.dataset.flyId = flyId;
             flying.dataset.topPct = laneY;
@@ -1253,9 +1644,14 @@
             };
             fitFlyingEnglishLabel(flying);
             fitFlyingLabelHeight(flying);
-            centerVerticalFlying(flying, laneY);
-            if (vertical) placeVerticalStart(flying);
-            else clampFlyingWithinViewport(flying, false);
+            if (scatterFree || whackMole) {
+                // 位置已随机落在屏幕上 / 土洞区域，不走车道避让 / 纵向吸附 / 夹取。
+            } else {
+                centerVerticalFlying(flying, laneY);
+                if (snowfall) placeSnowfallStart(flying);
+                else if (vertical) placeVerticalStart(flying);
+                else clampFlyingWithinViewport(flying, false);
+            }
             rememberHeight();
             // 排队卡片先按实测尺寸完成定位/测量，再暂时隐藏；到点露出时前一张已入场拉开距离。
             if (queued > 0) {
@@ -1293,6 +1689,16 @@
                     && !flying.classList.contains('already-clicked')
                     && chars[nextIdx] === displayText;
                 if (stillNeeded && state.get('gameActive') && !state.get('paused')) {
+                    // 打地鼠：自然落回后移除旧词，从随机地洞重新弹出；绝不回卷 currentTime。
+                    if (flying.classList.contains('whack-mole-pop')) {
+                        respawnWhackMoleNeed(flying, item, durSec, displayText);
+                        return;
+                    }
+                    // 落雪：自然下落到底后移除旧词，从顶部投放新词；绝不把 currentTime 回卷到更早位置。
+                    if (flying.classList.contains('flow-down')) {
+                        respawnSnowfallNeed(flying, item, durSec, displayText);
+                        return;
+                    }
                     // 正确 token 原地回收重飞：同一个元素、同一 DOM 位置，从右侧重新进入。
                     // 这样屏上始终有一份可点，又不会凭空产生"最新那个必对"的新泡泡。
                     const anims = flying.getAnimations ? flying.getAnimations() : [];
@@ -1320,9 +1726,12 @@
                 if (flying.parentNode) flying.parentNode.removeChild(flying);
             });
 
-            // 正确 token 启动"原地回收"循环（非正确泡泡按飞行寿命自然回收）
+            // 正确 token 启动回收（非正确泡泡按飞行寿命自然回收）；
+            // 落雪不走 currentTime 回卷，等 animationend 再从顶部交接；打地鼠等自然落回再重新弹出。
             if (item && item._isNeed) {
-                scheduleNeedRecycle(flying, displayText, bornProgress, durSec);
+                if (!flying.classList.contains('flow-down') && !flying.classList.contains('whack-mole-pop')) {
+                    scheduleNeedRecycle(flying, displayText, bornProgress, durSec);
+                }
             }
         };
 
@@ -1351,10 +1760,14 @@
                 const animations = el.getAnimations ? el.getAnimations() : [];
                 const timing = animations[0]?.effect?.getTiming?.();
                 const duration = Number(timing?.duration) > 0 ? Number(timing.duration) / 1000 : 10;
-                const currentMs = Number(animations[0]?.currentTime) || 0;
-                const progress = utils.clamp(currentMs / (duration * 1000), 0, 0.6);
                 if (el._needRecycleTimer) clearTimeout(el._needRecycleTimer);
-                scheduleNeedRecycle(el, el.dataset.itemText, progress, duration);
+                // 落雪不做 65% → 12% 回卷；等自然到底后从顶部交接。
+                // 打地鼠不回卷 currentTime；等自然落回后从随机地洞重新弹出。
+                if (!el.classList.contains('flow-down') && !el.classList.contains('whack-mole-pop')) {
+                    const currentMs = Number(animations[0]?.currentTime) || 0;
+                    const progress = utils.clamp(currentMs / (duration * 1000), 0, 0.6);
+                    scheduleNeedRecycle(el, el.dataset.itemText, progress, duration);
+                }
             });
         };
 

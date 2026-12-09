@@ -78,6 +78,24 @@ test('word-pairs: 每条都是可正确组合成词语的部分（两字词 2 �
     }
 });
 
+test('word-pairs: 英语 text 由左右两半组成、多词复合词用标准空格写法、且都带中文释义', () => {
+    const all = readLevels('en', TOPIC_KEY).flat();
+    assert.ok(all.length > 0);
+    for (const it of all) {
+        const joined = String(it.text || '').replace(/\s+/g, '').toLowerCase();
+        assert.equal(joined, (String(it.left) + String(it.right)).toLowerCase(), `text 与 left+right 不一致: ${it.text}`);
+        assert.ok(/[\u4e00-\u9fa5]/.test(String(it.zh || '')), `缺中文释义: ${it.text}`);
+    }
+    // 开放复合词必须是两词分写（sea lion / ice cream / water fountain…），
+    // 不允许再退回 sealion / icecream 这类不规范连写。
+    const spaced = all.filter(it => /\s/.test(it.text));
+    assert.ok(spaced.length >= 10, `分写复合词数量异常: ${spaced.length}`);
+    for (const it of spaced) {
+        assert.equal(it.text, it.text.trim(), `首尾空白: ${it.text}`);
+        assert.ok(!/\s{2,}/.test(it.text), `多余空白: ${it.text}`);
+    }
+});
+
 test('word-pairs: 干扰黑名单不含自身另一半，且与题面凑成词的不被排除误用', () => {
     for (const lang of ['zh', 'en']) {
         const levels = readLevels(lang, TOPIC_KEY);

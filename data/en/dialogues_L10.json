@@ -1,0 +1,256 @@
+{
+  "schema": "dialogue-v1",
+  "language": "en",
+  "topic": "dialogues",
+  "level": 10,
+  "label": "英语对话 · 初三",
+  "playType": "dialogue",
+  "playMode": "dialogue",
+  "items": [
+    {
+      "id": "d10-01",
+      "text": "未来梦想",
+      "scene": "未来梦想",
+      "emoji": "👩‍⚕️",
+      "level": 10,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "What do you want to be in the future?",
+          "zh": "你将来想做什么？"
+        },
+        {
+          "speaker": "B",
+          "text": "I want to be a doctor.",
+          "zh": "我想当一名医生。"
+        },
+        {
+          "speaker": "A",
+          "text": "Why do you choose that?",
+          "zh": "你为什么选择这个？"
+        },
+        {
+          "speaker": "B",
+          "text": "Because I want to help people.",
+          "zh": "因为我想帮助别人。"
+        },
+        {
+          "speaker": "A",
+          "text": "It's a hard job.",
+          "zh": "这是一份辛苦的工作。"
+        },
+        {
+          "speaker": "B",
+          "text": "I know, but I'm ready.",
+          "zh": "我知道，但我准备好了。"
+        },
+        {
+          "speaker": "A",
+          "text": "I believe you can do it.",
+          "zh": "我相信你能做到。"
+        },
+        {
+          "speaker": "B",
+          "text": "Thank you for your support.",
+          "zh": "谢谢你的支持。"
+        }
+      ]
+    },
+    {
+      "id": "d10-02",
+      "text": "讨论手机",
+      "scene": "讨论手机",
+      "emoji": "📱",
+      "level": 10,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Do you think students should use mobile phones at school?",
+          "zh": "你认为学生应该在学校使用手机吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "I don't think so.",
+          "zh": "我认为不应该。"
+        },
+        {
+          "speaker": "A",
+          "text": "Why not?",
+          "zh": "为什么不应该？"
+        },
+        {
+          "speaker": "B",
+          "text": "They may distract us from studying.",
+          "zh": "它们可能会让我们学习分心。"
+        },
+        {
+          "speaker": "A",
+          "text": "But phones are useful for learning.",
+          "zh": "但是手机对学习很有用。"
+        },
+        {
+          "speaker": "B",
+          "text": "We can use them after class.",
+          "zh": "我们可以在课后使用。"
+        },
+        {
+          "speaker": "A",
+          "text": "That's a good point.",
+          "zh": "说得有道理。"
+        },
+        {
+          "speaker": "B",
+          "text": "We need to use them wisely.",
+          "zh": "我们需要明智地使用它们。"
+        }
+      ]
+    },
+    {
+      "id": "d10-03",
+      "text": "学习压力",
+      "scene": "学习压力",
+      "emoji": "📚",
+      "level": 10,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "You look tired these days.",
+          "zh": "你最近看起来很累。"
+        },
+        {
+          "speaker": "B",
+          "text": "I have too much homework.",
+          "zh": "我作业太多了。"
+        },
+        {
+          "speaker": "A",
+          "text": "How do you deal with it?",
+          "zh": "你怎么应对？"
+        },
+        {
+          "speaker": "B",
+          "text": "I make a plan every day.",
+          "zh": "我每天制定计划。"
+        },
+        {
+          "speaker": "A",
+          "text": "That's a good habit.",
+          "zh": "这是个好习惯。"
+        },
+        {
+          "speaker": "B",
+          "text": "It really helps me.",
+          "zh": "它真的帮了我很多。"
+        },
+        {
+          "speaker": "A",
+          "text": "Don't forget to rest.",
+          "zh": "别忘了休息。"
+        },
+        {
+          "speaker": "B",
+          "text": "I will. Thank you.",
+          "zh": "我会的。谢谢你。"
+        }
+      ]
+    },
+    {
+      "id": "d10-04",
+      "text": "毕业计划",
+      "scene": "毕业计划",
+      "emoji": "🎓",
+      "level": 10,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "What are you going to do after graduation?",
+          "zh": "毕业后你打算做什么？"
+        },
+        {
+          "speaker": "B",
+          "text": "I'm going to a senior high school.",
+          "zh": "我打算上高中。"
+        },
+        {
+          "speaker": "A",
+          "text": "Which school do you want to go to?",
+          "zh": "你想去哪所学校？"
+        },
+        {
+          "speaker": "B",
+          "text": "I want to go to No. 1 High School.",
+          "zh": "我想去第一中学。"
+        },
+        {
+          "speaker": "A",
+          "text": "Is it far from your home?",
+          "zh": "它离你家远吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "No, it's near.",
+          "zh": "不远，很近。"
+        },
+        {
+          "speaker": "A",
+          "text": "Good luck with your exam!",
+          "zh": "祝你考试顺利！"
+        },
+        {
+          "speaker": "B",
+          "text": "Thank you.",
+          "zh": "谢谢你。"
+        }
+      ]
+    },
+    {
+      "id": "d10-05",
+      "text": "环保行动",
+      "scene": "环保行动",
+      "emoji": "♻️",
+      "level": 10,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "What can we do to reduce waste?",
+          "zh": "我们能做什么来减少浪费？"
+        },
+        {
+          "speaker": "B",
+          "text": "We can use fewer plastic bags.",
+          "zh": "我们可以少用塑料袋。"
+        },
+        {
+          "speaker": "A",
+          "text": "And we can recycle old books.",
+          "zh": "我们还可以回收旧书。"
+        },
+        {
+          "speaker": "B",
+          "text": "That's a good idea.",
+          "zh": "这是个好主意。"
+        },
+        {
+          "speaker": "A",
+          "text": "Will you join the school clean-up?",
+          "zh": "你会参加学校大扫除吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Yes, I will.",
+          "zh": "是的，我会。"
+        },
+        {
+          "speaker": "A",
+          "text": "Let's protect our city together.",
+          "zh": "我们一起保护我们的城市吧。"
+        },
+        {
+          "speaker": "B",
+          "text": "We can make a difference.",
+          "zh": "我们可以有所作为。"
+        }
+      ]
+    }
+  ]
+}

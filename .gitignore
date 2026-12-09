@@ -12,3 +12,8 @@ index.classic.html.bak
 .trae/
 .trae-html-share-packages/
 .screenshots/
+.workbuddy-ai/
+
+# Python 本地字节码缓存
+__pycache__/
+*.py[cod]

@@ -7,6 +7,7 @@
         id: 'desert',
         name: '沙漠',
         flying: ['🐫', '🦎', '🦂', '🪨', '🌵'],
-        motion: 'creature-walk'
+        motion: 'creature-walk',
+        floor: { items: ['🌵', '🪨', '🌵'], motion: 'roll' }
     });
 })();

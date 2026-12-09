@@ -107,7 +107,7 @@
         };
 
         /**
-         * 泡泡里的中文词：汉字横排成一行，拼音整行放在下一行。
+         * 泡泡里的中文词：两排结构——上排拼音、下排汉字（学汉字单字时天然上下对齐）。
          * 不能直接复用 makeRuby —— .flying-label 是纵向 flex，多个 <ruby>
          * 会各自成为 flex item，把「广 播」竖着摞起来，拼音也被夹在字之间。
          */
@@ -115,16 +115,19 @@
             const chars = Array.from(String(text == null ? '' : text));
             const pinyins = String(pinyin == null ? '' : pinyin).trim().split(/\s+/).filter(Boolean);
             if (!chars.length) return '';
-            const charHTML = chars.map(c => `<span class="bubble-ruby-char">${esc(c)}</span>`).join(' ');
+            const charHTML = chars.map(c => `<span class="bubble-ruby-char">${esc(c)}</span>`).join('');
             if (!pinyins.length || !pinyinEnabled()) {
-                return `<span class="bubble-ruby">${charHTML}</span>`;
+                return `<span class="bubble-ruby bubble-ruby--chars-only"><span class="bubble-ruby-chars">${charHTML}</span></span>`;
             }
-            // 单行模式：汉字和拼音在同一行，中间用空格分隔
-            // 逐字拼音数量匹配时每个拼音独立一格，和上方汉字一一对应；
-            // 否则整串拼音作为一行显示，不丢掉任何注音。
-            const pinyinHTML = (pinyins.length === chars.length ? pinyins : [pinyins.join(' ')])
-                .map(p => `<span class="bubble-ruby-pinyin-item">${esc(p)}</span>`).join(' ');
-            return `<span class="bubble-ruby">${charHTML} ${pinyinHTML}</span>`;
+            // 逐字拼音数量匹配时用网格按列对齐：每个拼音正对下方汉字；
+            // 数量不匹配时整串拼音独占上排，不丢掉任何注音。
+            const matched = pinyins.length === chars.length;
+            const pinyinHTML = (matched ? pinyins : [pinyins.join(' ')])
+                .map(p => `<span class="bubble-ruby-pinyin-item">${esc(p)}</span>`).join('');
+            const cls = matched ? 'bubble-ruby' : 'bubble-ruby bubble-ruby--mismatch';
+            return `<span class="${cls}" style="--ruby-cols:${matched ? chars.length : 1}">`
+                + `<span class="bubble-ruby-pinyin">${pinyinHTML}</span>`
+                + `<span class="bubble-ruby-chars">${charHTML}</span></span>`;
         };
 
         /**

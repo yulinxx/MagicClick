@@ -1,0 +1,391 @@
+{
+  "schema": "dialogue-v1",
+  "language": "en",
+  "topic": "dialogues",
+  "level": 2,
+  "label": "英语对话 · 一年级",
+  "playType": "dialogue",
+  "playMode": "dialogue",
+  "items": [
+    {
+      "id": "d02-01",
+      "text": "介绍妈妈",
+      "scene": "介绍妈妈",
+      "emoji": "👩",
+      "level": 2,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Who is she?",
+          "zh": "她是谁？"
+        },
+        {
+          "speaker": "B",
+          "text": "She is my mom.",
+          "zh": "她是我妈妈。"
+        }
+      ]
+    },
+    {
+      "id": "d02-02",
+      "text": "介绍爸爸",
+      "scene": "介绍爸爸",
+      "emoji": "👨",
+      "level": 2,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Who is he?",
+          "zh": "他是谁？"
+        },
+        {
+          "speaker": "B",
+          "text": "He is my dad.",
+          "zh": "他是我爸爸。"
+        }
+      ]
+    },
+    {
+      "id": "d02-03",
+      "text": "兄弟姐妹",
+      "scene": "兄弟姐妹",
+      "emoji": "👦",
+      "level": 2,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Do you have a brother?",
+          "zh": "你有兄弟吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Yes, I have one brother.",
+          "zh": "是的，我有一个兄弟。"
+        }
+      ]
+    },
+    {
+      "id": "d02-04",
+      "text": "介绍宠物",
+      "scene": "介绍宠物",
+      "emoji": "🐕",
+      "level": 2,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Do you have a pet?",
+          "zh": "你有宠物吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Yes, I have a dog.",
+          "zh": "是的，我有一只狗。"
+        }
+      ]
+    },
+    {
+      "id": "d02-05",
+      "text": "寻找老师",
+      "scene": "寻找老师",
+      "emoji": "🏫",
+      "level": 2,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Where is the teacher?",
+          "zh": "老师在哪里？"
+        },
+        {
+          "speaker": "B",
+          "text": "She is in the classroom.",
+          "zh": "她在教室里。"
+        }
+      ]
+    },
+    {
+      "id": "d02-06",
+      "text": "询问时间",
+      "scene": "询问时间",
+      "emoji": "⏰",
+      "level": 2,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "What time is it?",
+          "zh": "几点了？"
+        },
+        {
+          "speaker": "B",
+          "text": "It's eight o'clock.",
+          "zh": "八点了。"
+        }
+      ]
+    },
+    {
+      "id": "d02-07",
+      "text": "该上学了",
+      "scene": "该上学了",
+      "emoji": "🎒",
+      "level": 2,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "It is time for school.",
+          "zh": "该上学了。"
+        },
+        {
+          "speaker": "B",
+          "text": "Let's go!",
+          "zh": "我们走吧！"
+        }
+      ]
+    },
+    {
+      "id": "d02-08",
+      "text": "今天课程",
+      "scene": "今天课程",
+      "emoji": "📖",
+      "level": 2,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "What class do you have?",
+          "zh": "你有什么课？"
+        },
+        {
+          "speaker": "B",
+          "text": "I have English class.",
+          "zh": "我有英语课。"
+        }
+      ]
+    },
+    {
+      "id": "d02-09",
+      "text": "确认文具",
+      "scene": "确认文具",
+      "emoji": "🖊️",
+      "level": 2,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Is this your pen?",
+          "zh": "这是你的钢笔吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Yes, it is.",
+          "zh": "是的，它是。"
+        }
+      ]
+    },
+    {
+      "id": "d02-10",
+      "text": "借用尺子",
+      "scene": "借用尺子",
+      "emoji": "📏",
+      "level": 2,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Can I use your ruler?",
+          "zh": "我可以用你的尺子吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Sure, here you are.",
+          "zh": "当然，给你。"
+        }
+      ]
+    },
+    {
+      "id": "d02-11",
+      "text": "喜欢的颜色",
+      "scene": "喜欢的颜色",
+      "emoji": "🔵",
+      "level": 2,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "What's your favorite color?",
+          "zh": "你最喜欢什么颜色？"
+        },
+        {
+          "speaker": "B",
+          "text": "My favorite color is blue.",
+          "zh": "我最喜欢的颜色是蓝色。"
+        }
+      ]
+    },
+    {
+      "id": "d02-12",
+      "text": "食物喜好",
+      "scene": "食物喜好",
+      "emoji": "🥛",
+      "level": 2,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Do you like milk?",
+          "zh": "你喜欢牛奶吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "No, I don't.",
+          "zh": "不，我不喜欢。"
+        }
+      ]
+    },
+    {
+      "id": "d02-13",
+      "text": "会游泳吗",
+      "scene": "会游泳吗",
+      "emoji": "🏊",
+      "level": 2,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Can you swim?",
+          "zh": "你会游泳吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Yes, I can.",
+          "zh": "是的，我会。"
+        }
+      ]
+    },
+    {
+      "id": "d02-14",
+      "text": "看见什么",
+      "scene": "看见什么",
+      "emoji": "🐦",
+      "level": 2,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "What can you see?",
+          "zh": "你能看见什么？"
+        },
+        {
+          "speaker": "B",
+          "text": "I can see a bird.",
+          "zh": "我能看见一只鸟。"
+        }
+      ]
+    },
+    {
+      "id": "d02-15",
+      "text": "数书本",
+      "scene": "数书本",
+      "emoji": "📚",
+      "level": 2,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "How many books are there?",
+          "zh": "那里有几本书？"
+        },
+        {
+          "speaker": "B",
+          "text": "There are five books.",
+          "zh": "有五本书。"
+        }
+      ]
+    },
+    {
+      "id": "d02-16",
+      "text": "寻找小猫",
+      "scene": "寻找小猫",
+      "emoji": "🐈",
+      "level": 2,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Where is the cat?",
+          "zh": "猫在哪里？"
+        },
+        {
+          "speaker": "B",
+          "text": "It's under the table.",
+          "zh": "它在桌子下面。"
+        }
+      ]
+    },
+    {
+      "id": "d02-17",
+      "text": "心情怎么样",
+      "scene": "心情怎么样",
+      "emoji": "😄",
+      "level": 2,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Are you happy?",
+          "zh": "你开心吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Yes, I am.",
+          "zh": "是的，我很开心。"
+        }
+      ]
+    },
+    {
+      "id": "d02-18",
+      "text": "今天天气",
+      "scene": "今天天气",
+      "emoji": "☀️",
+      "level": 2,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Is it sunny today?",
+          "zh": "今天是晴天吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Yes, it is.",
+          "zh": "是的，今天是。"
+        }
+      ]
+    },
+    {
+      "id": "d02-19",
+      "text": "午餐想吃什么",
+      "scene": "午餐想吃什么",
+      "emoji": "🍚",
+      "level": 2,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "What do you want for lunch?",
+          "zh": "午餐你想吃什么？"
+        },
+        {
+          "speaker": "B",
+          "text": "I want rice and chicken.",
+          "zh": "我想吃米饭和鸡肉。"
+        }
+      ]
+    },
+    {
+      "id": "d02-20",
+      "text": "睡前道晚安",
+      "scene": "睡前道晚安",
+      "emoji": "🌙",
+      "level": 2,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Good night, Mom.",
+          "zh": "晚安，妈妈。"
+        },
+        {
+          "speaker": "B",
+          "text": "Good night, dear.",
+          "zh": "晚安，宝贝。"
+        }
+      ]
+    }
+  ]
+}

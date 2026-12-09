@@ -1880,9 +1880,9 @@ async function main() {
           };
         })()`);
         const newSkins = ['magic', 'pixel', 'underwater', 'jungle'];
-        const newVariants = ['memory', 'odd', 'rush'];
+        const newVariants = ['odd', 'rush'];
         check('新增 4 款皮肤已注册', newSkins.every(id => featureInfo.skins.includes(id)), featureInfo.skins);
-        check('新增 3 种玩法已注册', newVariants.every(id => featureInfo.variants.includes(id)), featureInfo.variants);
+        check('新增 2 种玩法已注册', newVariants.every(id => featureInfo.variants.includes(id)), featureInfo.variants);
         check('辅助标签即时刷新接口存在', featureInfo.hasRefresh, featureInfo.hasRefresh);
 
         // 学单词泡泡：默认显示中文，关闭后消失

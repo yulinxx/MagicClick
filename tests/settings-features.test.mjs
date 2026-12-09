@@ -68,6 +68,10 @@ test('显示拼音：中文泡泡 / 汉字卡 / 题面 / 拼句均受 showPinyin
     assert.match(bubbleOn, /bubble-ruby-pinyin-item/);
     assert.match(bubbleOn, /tài/);
     assert.match(bubbleOn, /yáng/);
+    // 两排结构：上排拼音、下排汉字，且每个拼音与下方汉字逐列对齐
+    assert.ok(bubbleOn.indexOf('class="bubble-ruby-pinyin"') < bubbleOn.indexOf('class="bubble-ruby-chars"'),
+        '拼音排应在汉字排之前');
+    assert.match(bubbleOn, /--ruby-cols:2/);
     assert.doesNotMatch(bubbleOff, /bubble-ruby-pinyin-item/);
     assert.match(bubbleOff, /太阳/);
 
@@ -138,7 +142,7 @@ test('重开本关不重置发音音色；已保存设置继续生效', () => {
 });
 
 test('题面常显：开启后 find / match / pair-word / 拼句 / 静态与高等级题目都保持题面', () => {
-    for (const mode of ['find', 'memory', 'odd', 'rush', 'match', 'pair-word', 'build', 'static-find', 'static-order']) {
+    for (const mode of ['find', 'odd', 'rush', 'match', 'pair-word', 'build', 'static-find', 'static-order']) {
         const classes = new Set(['hint-hidden']);
         const { hints } = loadHints({
             showHintAlways: true,
@@ -171,4 +175,16 @@ test('题面常显：关闭后高等级题目仍可隐藏；数学题面始终�
     assert.equal(math.classes.has('hint-hidden'), false);
     math.hints.hideHint();
     assert.equal(math.classes.has('hint-hidden'), false);
+});
+
+test('记忆翻翻玩法已下线：注册、设置项与状态枚举均不再提供 memory', () => {
+    const modes = fs.readFileSync(path.join(ROOT, 'js', 'modes.js'), 'utf8');
+    assert.doesNotMatch(modes, /MODES\.memory\s*=/);
+    assert.doesNotMatch(modes, /id:\s*'memory'/);
+    const schema = fs.readFileSync(path.join(ROOT, 'js', 'settings-schema.js'), 'utf8');
+    assert.doesNotMatch(schema, /value:\s*'memory'/);
+    const state = fs.readFileSync(path.join(ROOT, 'js', 'state.js'), 'utf8');
+    assert.doesNotMatch(state, /'memory'/);
+    const css = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8');
+    assert.doesNotMatch(css, /memory-card|memoryReveal/);
 });

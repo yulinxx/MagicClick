@@ -1,0 +1,245 @@
+{
+  "schema": "dialogue-v1",
+  "language": "en",
+  "topic": "dialogues",
+  "level": 7,
+  "label": "英语对话 · 六年级",
+  "playType": "dialogue",
+  "playMode": "dialogue",
+  "items": [
+    {
+      "id": "d07-01",
+      "text": "邀请看电影",
+      "scene": "邀请看电影",
+      "emoji": "🎬",
+      "level": 7,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Would you like to see a movie with me?",
+          "zh": "你想和我一起看电影吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "I'd love to. When?",
+          "zh": "我很愿意。什么时候？"
+        },
+        {
+          "speaker": "A",
+          "text": "How about Saturday afternoon?",
+          "zh": "星期六下午怎么样？"
+        },
+        {
+          "speaker": "B",
+          "text": "That sounds good.",
+          "zh": "听起来不错。"
+        },
+        {
+          "speaker": "A",
+          "text": "Let's meet at 3 p.m.",
+          "zh": "我们下午三点见吧。"
+        },
+        {
+          "speaker": "B",
+          "text": "OK, see you then.",
+          "zh": "好的，到时候见。"
+        }
+      ]
+    },
+    {
+      "id": "d07-02",
+      "text": "讨论爱好",
+      "scene": "讨论爱好",
+      "emoji": "📖",
+      "level": 7,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "What do you like doing in your free time?",
+          "zh": "你空闲时间喜欢做什么？"
+        },
+        {
+          "speaker": "B",
+          "text": "I enjoy reading stories.",
+          "zh": "我喜欢读故事。"
+        },
+        {
+          "speaker": "A",
+          "text": "What kind of stories?",
+          "zh": "哪种故事？"
+        },
+        {
+          "speaker": "B",
+          "text": "Adventure stories.",
+          "zh": "冒险故事。"
+        },
+        {
+          "speaker": "A",
+          "text": "I like them, too.",
+          "zh": "我也喜欢。"
+        },
+        {
+          "speaker": "B",
+          "text": "We can trade books.",
+          "zh": "我们可以交换书看。"
+        }
+      ]
+    },
+    {
+      "id": "d07-03",
+      "text": "保护环境",
+      "scene": "保护环境",
+      "emoji": "🌍",
+      "level": 7,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "What should we do to protect the environment?",
+          "zh": "我们应该怎么做来保护环境？"
+        },
+        {
+          "speaker": "B",
+          "text": "We should recycle paper and bottles.",
+          "zh": "我们应该回收纸张和瓶子。"
+        },
+        {
+          "speaker": "A",
+          "text": "And we can walk to school.",
+          "zh": "我们还可以走路去学校。"
+        },
+        {
+          "speaker": "B",
+          "text": "Yes, that's good for the earth.",
+          "zh": "是的，那对地球有好处。"
+        },
+        {
+          "speaker": "A",
+          "text": "Let's start today.",
+          "zh": "我们从今天开始吧。"
+        },
+        {
+          "speaker": "B",
+          "text": "Good idea.",
+          "zh": "好主意。"
+        }
+      ]
+    },
+    {
+      "id": "d07-04",
+      "text": "学习建议",
+      "scene": "学习建议",
+      "emoji": "📚",
+      "level": 7,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "I'm worried about my English test.",
+          "zh": "我担心我的英语考试。"
+        },
+        {
+          "speaker": "B",
+          "text": "Don't worry. You can practice every day.",
+          "zh": "别担心。你可以每天练习。"
+        },
+        {
+          "speaker": "A",
+          "text": "What should I do first?",
+          "zh": "我应该先做什么？"
+        },
+        {
+          "speaker": "B",
+          "text": "Listen and read more.",
+          "zh": "多听多读。"
+        },
+        {
+          "speaker": "A",
+          "text": "Thank you for your advice.",
+          "zh": "谢谢你的建议。"
+        },
+        {
+          "speaker": "B",
+          "text": "You're welcome.",
+          "zh": "不客气。"
+        }
+      ]
+    },
+    {
+      "id": "d07-05",
+      "text": "暑假计划",
+      "scene": "暑假计划",
+      "emoji": "🏊",
+      "level": 7,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "What are you going to do in the summer holiday?",
+          "zh": "暑假你打算做什么？"
+        },
+        {
+          "speaker": "B",
+          "text": "I'm going to learn swimming.",
+          "zh": "我打算学游泳。"
+        },
+        {
+          "speaker": "A",
+          "text": "That sounds great.",
+          "zh": "听起来很棒。"
+        },
+        {
+          "speaker": "B",
+          "text": "Would you like to join me?",
+          "zh": "你想和我一起吗？"
+        },
+        {
+          "speaker": "A",
+          "text": "Yes, I'd love to.",
+          "zh": "是的，我很愿意。"
+        },
+        {
+          "speaker": "B",
+          "text": "Let's sign up together.",
+          "zh": "我们一起报名吧。"
+        }
+      ]
+    },
+    {
+      "id": "d07-06",
+      "text": "约定时间",
+      "scene": "约定时间",
+      "emoji": "⏰",
+      "level": 7,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Are you free this Sunday?",
+          "zh": "这个星期天你有空吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Yes, I am.",
+          "zh": "是的，我有空。"
+        },
+        {
+          "speaker": "A",
+          "text": "Let's visit the science museum.",
+          "zh": "我们去参观科技馆吧。"
+        },
+        {
+          "speaker": "B",
+          "text": "Good idea.",
+          "zh": "好主意。"
+        },
+        {
+          "speaker": "A",
+          "text": "When shall we meet?",
+          "zh": "我们什么时候见？"
+        },
+        {
+          "speaker": "B",
+          "text": "At nine in the morning.",
+          "zh": "早上九点。"
+        }
+      ]
+    }
+  ]
+}

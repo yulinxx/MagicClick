@@ -51,7 +51,7 @@ function installBrowser(App, opts = {}) {
     globalThis.App = App;
 }
 
-test('已移除浏览器合成：无本地音频时静默不抛错', async () => {
+test('无合成环境下缺本地音频时静默不抛错', async () => {
     const App = makeApp();
     installBrowser(App); // fetch 抛错、无 Audio：模拟没有任何本地录音
     const audio = App.get('audio');
@@ -67,13 +67,13 @@ test('已移除浏览器合成：无本地音频时静默不抛错', async () =>
     audio.forceStop();
 });
 
-test('源码不再包含 Web Speech 合成实现，保留本地音频播放', () => {
-    assert.ok(!/SpeechSynthesisUtterance/.test(audioSource), '不应创建合成 utterance');
-    assert.ok(!/speechSynthesis\.speak/.test(audioSource), '不应调用 speechSynthesis.speak');
-    assert.ok(!/function (getVoiceOptionsFor|pickVoice|previewVoice|loadVoices|speakSystemText|mkUtterance)\b/.test(audioSource), '不应保留合成函数');
+test('源码保留本地音频优先，并在缺录音时回退浏览器语音合成', () => {
     assert.ok(/new Audio\(/.test(audioSource), '应保留本地音频播放');
     assert.ok(/function (findLocalAudio|inferDirKeys)/.test(audioSource), '应保留本地音频映射与推断');
-    assert.ok(/缺少本地音频，已跳过/.test(audioSource), '缺音频时应静默提示');
+    assert.ok(/SpeechSynthesisUtterance/.test(audioSource), '缺录音时应能创建合成 utterance 兜底');
+    assert.ok(/speechSynthesis/.test(audioSource), '缺录音时应调用 speechSynthesis 兜底');
+    assert.ok(/speakWithTTS/.test(audioSource), '应存在 speakWithTTS 兜底函数');
+    assert.ok(/缺少本地音频，回退语音合成/.test(audioSource), '缺音频时应回退语音合成提示');
 });
 
 test('缺本地音频时不触发 onDone，交给调用方兜底计时保持停留节奏', async () => {

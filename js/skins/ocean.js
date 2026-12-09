@@ -7,6 +7,7 @@
         id: 'ocean',
         name: '海洋',
         flying: ['🚢', '⛵', '🛳️', '🐟', '🐬'],
-        motion: 'creature-swim'
+        motion: 'creature-swim',
+        floor: { items: ['🫧', '🐚', '🫧', '🪸'], motion: 'rise' }
     });
 })();

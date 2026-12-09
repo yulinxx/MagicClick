@@ -7,7 +7,7 @@
   "playType": "word-pair",
   "items": [
     {
-      "text": "fireengine",
+      "text": "fire engine",
       "left": "fire",
       "right": "engine",
       "emoji": "🚒",
@@ -63,7 +63,7 @@
       "zh": "挡风玻璃"
     },
     {
-      "text": "applejuice",
+      "text": "apple juice",
       "left": "apple",
       "right": "juice",
       "emoji": "🧃",
@@ -140,7 +140,7 @@
       "zh": "窗台"
     },
     {
-      "text": "orangejuice",
+      "text": "orange juice",
       "left": "orange",
       "right": "juice",
       "emoji": "🧃",

@@ -114,23 +114,54 @@
             const esc = render && render.esc ? render.esc : (value => String(value == null ? '' : value));
             const pinyinOn = render && render.pinyinEnabled ? render.pinyinEnabled() : state.get('showPinyin') !== false;
 
-            panel.classList.toggle('phrase-panel-en', state.get('language') === 'en');
-            panel.innerHTML = chars.map((c, i) => {
+            const english = state.get('language') === 'en';
+            panel.classList.toggle('phrase-panel-en', english);
+
+            // ======== 原词 / 拼音：唯一一套题面提示；与 `.target-display` 互斥 ========
+            let source = panel.querySelector('.phrase-source-hint');
+            if (!source) {
+                source = document.createElement('div');
+                source.className = 'phrase-source-hint';
+                const sourceText = document.createElement('span');
+                sourceText.className = 'phrase-source-text';
+                const sourcePinyin = document.createElement('span');
+                sourcePinyin.className = 'phrase-source-pinyin';
+                source.appendChild(sourceText);
+                source.appendChild(sourcePinyin);
+                panel.insertBefore(source, panel.firstChild);
+            }
+            const currentTarget = state.get('currentTarget') || {};
+            const modes = App.get('modes');
+            let sourceText = '';
+            if (modes && typeof modes.displayTextFor === 'function') {
+                try { sourceText = modes.displayTextFor(currentTarget) || ''; } catch (e) {}
+            }
+            if (!sourceText) sourceText = currentTarget.text || chars.join(english ? ' ' : '');
+            source.querySelector('.phrase-source-text').textContent = String(sourceText || '');
+            const sourcePinyinEl = source.querySelector('.phrase-source-pinyin');
+            sourcePinyinEl.textContent = pinyinOn
+                ? String(currentTarget.pinyin || pinyins.join(english ? ' ' : ' ') || '')
+                : '';
+            sourcePinyinEl.style.display = sourcePinyinEl.textContent ? '' : 'none';
+
+            // ======== 答题进度槽位：不参与自动淡化 ========
+            let slotsWrap = panel.querySelector('.phrase-slots');
+            if (!slotsWrap) {
+                slotsWrap = document.createElement('div');
+                slotsWrap.className = 'phrase-slots';
+                panel.appendChild(slotsWrap);
+            }
+            slotsWrap.innerHTML = chars.map((c, i) => {
                 const cls = i < next ? 'done' : (i === next ? 'current' : 'pending');
                 const pinyin = pinyinOn && pinyins[i]
                     ? `<span class="slot-pinyin">${esc(pinyins[i])}</span>` : '';
                 return `<div class="phrase-slot ${cls}"><span class="slot-char">${esc(c)}</span>${pinyin}</div>`;
             }).join('');
 
-            const counter = document.createElement('div');
-            counter.className = 'phrase-counter';
-            counter.textContent = `⭐ ${next}/${chars.length}`;
-            panel.appendChild(counter);
-
-            // 常显题面已经带大朗读按钮时，槽位面板不再重复放一个大按钮；
-            // 矮屏上这两个按钮会把词卡区域挤没。隐藏题面时仍保留独立重听入口。
-            if (!state.get('showHintAlways')) {
-                const replay = document.createElement('button');
+            // ======== 所有提示都保留一个语音播放按钮 ========
+            let replay = panel.querySelector('.build-replay-btn');
+            if (!replay) {
+                replay = document.createElement('button');
                 replay.type = 'button';
                 replay.className = 'build-replay-btn';
                 replay.textContent = '🔊';
@@ -185,6 +216,7 @@
             if (advancedLine && game && typeof game.updateTargetDisplay === 'function') {
                 game.updateTargetDisplay();
             }
+            if (advancedLine && game && typeof game.showHint === 'function') game.showHint();
 
             if (advancedLine) {
                 // 换句不清零整题进度：锁定上一句、展示并念出下一句；只报当前目标

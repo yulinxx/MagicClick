@@ -130,7 +130,7 @@ game-screen
 
 ### static-find
 
-- 每批固定网格摆放 `clamp(itemCount, 4, 12)` 个泡泡，必含目标。
+- 每批按当前舞台大小，从 cols × rows 整矩阵（4–12 个）中选取最接近 `itemCount` 的数量，放得下才用；严格居中对称摆放（无随机抖动），必含目标。
 - 不启动 `spawn`，无位移动画。
 - 点对：复用 `game.handleFlyingClick` 计分，整批清空，850ms 后换题。
 - 点错：累计错误、抖动/重听，不换目标、不清屏。

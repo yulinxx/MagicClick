@@ -1,0 +1,247 @@
+{
+  "schema": "dialogue-v1",
+  "language": "en",
+  "topic": "dialogues",
+  "level": 11,
+  "label": "英语对话 · 高中",
+  "playType": "dialogue",
+  "playMode": "dialogue",
+  "items": [
+    {
+      "id": "d11-01",
+      "text": "高中生活",
+      "scene": "高中生活",
+      "emoji": "🏫",
+      "level": 11,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "What do you think of high school life?",
+          "zh": "你觉得高中生活怎么样？"
+        },
+        {
+          "speaker": "B",
+          "text": "It's busy but interesting.",
+          "zh": "很忙，但很有趣。"
+        },
+        {
+          "speaker": "A",
+          "text": "What is the biggest challenge?",
+          "zh": "最大的挑战是什么？"
+        },
+        {
+          "speaker": "B",
+          "text": "There is too much homework.",
+          "zh": "作业太多了。"
+        },
+        {
+          "speaker": "A",
+          "text": "How do you deal with it?",
+          "zh": "你怎样应对？"
+        },
+        {
+          "speaker": "B",
+          "text": "I make a plan every day.",
+          "zh": "我每天制定计划。"
+        },
+        {
+          "speaker": "A",
+          "text": "That's a good habit.",
+          "zh": "这是个好习惯。"
+        },
+        {
+          "speaker": "B",
+          "text": "It really helps me.",
+          "zh": "它真的帮了我很多。"
+        },
+        {
+          "speaker": "A",
+          "text": "Do you have time for hobbies?",
+          "zh": "你有时间发展爱好吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "I play basketball on weekends.",
+          "zh": "我周末打篮球。"
+        }
+      ]
+    },
+    {
+      "id": "d11-02",
+      "text": "城市与乡村",
+      "scene": "城市与乡村",
+      "emoji": "🏙️",
+      "level": 11,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Do you prefer city life or country life?",
+          "zh": "你更喜欢城市生活还是乡村生活？"
+        },
+        {
+          "speaker": "B",
+          "text": "I prefer country life.",
+          "zh": "我更喜欢乡村生活。"
+        },
+        {
+          "speaker": "A",
+          "text": "Why?",
+          "zh": "为什么？"
+        },
+        {
+          "speaker": "B",
+          "text": "The air is fresh and it's quiet.",
+          "zh": "空气清新，而且很安静。"
+        },
+        {
+          "speaker": "A",
+          "text": "But there are fewer shops.",
+          "zh": "但是商店比较少。"
+        },
+        {
+          "speaker": "B",
+          "text": "That's true.",
+          "zh": "确实如此。"
+        },
+        {
+          "speaker": "A",
+          "text": "Which one is better for you?",
+          "zh": "哪一个更适合你？"
+        },
+        {
+          "speaker": "B",
+          "text": "I think both have good points.",
+          "zh": "我觉得两者都有优点。"
+        },
+        {
+          "speaker": "A",
+          "text": "Would you like to live in the city?",
+          "zh": "你想住在城市里吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Maybe when I am older.",
+          "zh": "也许等我年纪大一些吧。"
+        }
+      ]
+    },
+    {
+      "id": "d11-03",
+      "text": "科技与学习",
+      "scene": "科技与学习",
+      "emoji": "💻",
+      "level": 11,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "How does technology help your study?",
+          "zh": "科技如何帮助你的学习？"
+        },
+        {
+          "speaker": "B",
+          "text": "I use apps to learn English.",
+          "zh": "我用应用程序学英语。"
+        },
+        {
+          "speaker": "A",
+          "text": "Do you think online classes are useful?",
+          "zh": "你觉得网课有用吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Yes, they are convenient.",
+          "zh": "有用，它们很方便。"
+        },
+        {
+          "speaker": "A",
+          "text": "But they can be distracting.",
+          "zh": "但它们也可能让人分心。"
+        },
+        {
+          "speaker": "B",
+          "text": "I agree. We need self-control.",
+          "zh": "我同意。我们需要自控力。"
+        },
+        {
+          "speaker": "A",
+          "text": "What do you use most often?",
+          "zh": "你最常用什么？"
+        },
+        {
+          "speaker": "B",
+          "text": "I use my computer for research.",
+          "zh": "我用电脑查资料。"
+        },
+        {
+          "speaker": "A",
+          "text": "That's a useful skill.",
+          "zh": "这是一项有用的技能。"
+        },
+        {
+          "speaker": "B",
+          "text": "I think so, too.",
+          "zh": "我也这么认为。"
+        }
+      ]
+    },
+    {
+      "id": "d11-04",
+      "text": "职业规划",
+      "scene": "职业规划",
+      "emoji": "🧑‍🔬",
+      "level": 11,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "What kind of job do you want in the future?",
+          "zh": "你将来想做什么工作？"
+        },
+        {
+          "speaker": "B",
+          "text": "I want to work in medicine.",
+          "zh": "我想从事医学工作。"
+        },
+        {
+          "speaker": "A",
+          "text": "Why medicine?",
+          "zh": "为什么选择医学？"
+        },
+        {
+          "speaker": "B",
+          "text": "I want to help sick people.",
+          "zh": "我想帮助生病的人。"
+        },
+        {
+          "speaker": "A",
+          "text": "It requires a lot of study.",
+          "zh": "这需要大量学习。"
+        },
+        {
+          "speaker": "B",
+          "text": "I know, but I'm interested in it.",
+          "zh": "我知道，但我对它很感兴趣。"
+        },
+        {
+          "speaker": "A",
+          "text": "What will you do first?",
+          "zh": "你首先会做什么？"
+        },
+        {
+          "speaker": "B",
+          "text": "I will study science hard.",
+          "zh": "我会努力学习科学。"
+        },
+        {
+          "speaker": "A",
+          "text": "I hope your dream comes true.",
+          "zh": "我希望你的梦想成真。"
+        },
+        {
+          "speaker": "B",
+          "text": "Thank you very much.",
+          "zh": "非常感谢你。"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,391 @@
+{
+  "schema": "dialogue-v1",
+  "language": "en",
+  "topic": "dialogues",
+  "level": 1,
+  "label": "英语对话 · 幼儿园",
+  "playType": "dialogue",
+  "playMode": "dialogue",
+  "items": [
+    {
+      "id": "d01-01",
+      "text": "初次见面",
+      "scene": "初次见面",
+      "emoji": "🤝",
+      "level": 1,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Hello!",
+          "zh": "你好！"
+        },
+        {
+          "speaker": "B",
+          "text": "Hi!",
+          "zh": "嗨！"
+        }
+      ]
+    },
+    {
+      "id": "d01-02",
+      "text": "早上问好",
+      "scene": "早上问好",
+      "emoji": "🌅",
+      "level": 1,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Good morning!",
+          "zh": "早上好！"
+        },
+        {
+          "speaker": "B",
+          "text": "Good morning!",
+          "zh": "早上好！"
+        }
+      ]
+    },
+    {
+      "id": "d01-03",
+      "text": "询问名字",
+      "scene": "询问名字",
+      "emoji": "🙋",
+      "level": 1,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "What's your name?",
+          "zh": "你叫什么名字？"
+        },
+        {
+          "speaker": "B",
+          "text": "My name is Tom.",
+          "zh": "我叫汤姆。"
+        }
+      ]
+    },
+    {
+      "id": "d01-04",
+      "text": "询问年龄",
+      "scene": "询问年龄",
+      "emoji": "🎂",
+      "level": 1,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "How old are you?",
+          "zh": "你几岁了？"
+        },
+        {
+          "speaker": "B",
+          "text": "I'm five.",
+          "zh": "我五岁。"
+        }
+      ]
+    },
+    {
+      "id": "d01-05",
+      "text": "见面问候",
+      "scene": "见面问候",
+      "emoji": "😊",
+      "level": 1,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "How are you?",
+          "zh": "你好吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "I'm fine, thank you.",
+          "zh": "我很好，谢谢你。"
+        }
+      ]
+    },
+    {
+      "id": "d01-06",
+      "text": "介绍朋友",
+      "scene": "介绍朋友",
+      "emoji": "👧",
+      "level": 1,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "This is my friend, Lucy.",
+          "zh": "这是我的朋友露西。"
+        },
+        {
+          "speaker": "B",
+          "text": "Nice to meet you.",
+          "zh": "很高兴认识你。"
+        }
+      ]
+    },
+    {
+      "id": "d01-07",
+      "text": "一起玩",
+      "scene": "一起玩",
+      "emoji": "⚽",
+      "level": 1,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Can I play with you?",
+          "zh": "我可以和你一起玩吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Sure! Let's go.",
+          "zh": "当然！走吧。"
+        }
+      ]
+    },
+    {
+      "id": "d01-08",
+      "text": "表示感谢",
+      "scene": "表示感谢",
+      "emoji": "🙏",
+      "level": 1,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Thank you very much.",
+          "zh": "非常感谢你。"
+        },
+        {
+          "speaker": "B",
+          "text": "You're welcome.",
+          "zh": "不客气。"
+        }
+      ]
+    },
+    {
+      "id": "d01-09",
+      "text": "表示歉意",
+      "scene": "表示歉意",
+      "emoji": "🙇",
+      "level": 1,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "I'm sorry.",
+          "zh": "对不起。"
+        },
+        {
+          "speaker": "B",
+          "text": "That's all right.",
+          "zh": "没关系。"
+        }
+      ]
+    },
+    {
+      "id": "d01-10",
+      "text": "放学道别",
+      "scene": "放学道别",
+      "emoji": "👋",
+      "level": 1,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Goodbye!",
+          "zh": "再见！"
+        },
+        {
+          "speaker": "B",
+          "text": "See you tomorrow!",
+          "zh": "明天见！"
+        }
+      ]
+    },
+    {
+      "id": "d01-11",
+      "text": "认识颜色",
+      "scene": "认识颜色",
+      "emoji": "🎨",
+      "level": 1,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "What color is it?",
+          "zh": "它是什么颜色的？"
+        },
+        {
+          "speaker": "B",
+          "text": "It's red.",
+          "zh": "它是红色的。"
+        }
+      ]
+    },
+    {
+      "id": "d01-12",
+      "text": "数一数",
+      "scene": "数一数",
+      "emoji": "🍎",
+      "level": 1,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "How many apples?",
+          "zh": "有几个苹果？"
+        },
+        {
+          "speaker": "B",
+          "text": "Three apples.",
+          "zh": "三个苹果。"
+        }
+      ]
+    },
+    {
+      "id": "d01-13",
+      "text": "表达喜好",
+      "scene": "表达喜好",
+      "emoji": "🐱",
+      "level": 1,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Do you like cats?",
+          "zh": "你喜欢猫吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Yes, I do.",
+          "zh": "是的，我喜欢。"
+        }
+      ]
+    },
+    {
+      "id": "d01-14",
+      "text": "辨认动物",
+      "scene": "辨认动物",
+      "emoji": "🐶",
+      "level": 1,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Is it a dog?",
+          "zh": "它是一只狗吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "No, it's a cat.",
+          "zh": "不，它是一只猫。"
+        }
+      ]
+    },
+    {
+      "id": "d01-15",
+      "text": "认识物品",
+      "scene": "认识物品",
+      "emoji": "📚",
+      "level": 1,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "What's this?",
+          "zh": "这是什么？"
+        },
+        {
+          "speaker": "B",
+          "text": "It's a book.",
+          "zh": "这是一本书。"
+        }
+      ]
+    },
+    {
+      "id": "d01-16",
+      "text": "寻找书包",
+      "scene": "寻找书包",
+      "emoji": "🎒",
+      "level": 1,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Where is my bag?",
+          "zh": "我的书包在哪里？"
+        },
+        {
+          "speaker": "B",
+          "text": "It's on the chair.",
+          "zh": "它在椅子上。"
+        }
+      ]
+    },
+    {
+      "id": "d01-17",
+      "text": "肚子饿了",
+      "scene": "肚子饿了",
+      "emoji": "🍞",
+      "level": 1,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "I'm hungry.",
+          "zh": "我饿了。"
+        },
+        {
+          "speaker": "B",
+          "text": "Have some bread.",
+          "zh": "吃些面包吧。"
+        }
+      ]
+    },
+    {
+      "id": "d01-18",
+      "text": "想喝水",
+      "scene": "想喝水",
+      "emoji": "💧",
+      "level": 1,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Can I have some water?",
+          "zh": "我可以喝点水吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Here you are.",
+          "zh": "给你。"
+        }
+      ]
+    },
+    {
+      "id": "d01-19",
+      "text": "睡前道晚安",
+      "scene": "睡前道晚安",
+      "emoji": "🌙",
+      "level": 1,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Good night!",
+          "zh": "晚安！"
+        },
+        {
+          "speaker": "B",
+          "text": "Good night, Mom.",
+          "zh": "晚安，妈妈。"
+        }
+      ]
+    },
+    {
+      "id": "d01-20",
+      "text": "发出邀请",
+      "scene": "发出邀请",
+      "emoji": "🏃",
+      "level": 1,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Let's play football!",
+          "zh": "我们踢足球吧！"
+        },
+        {
+          "speaker": "B",
+          "text": "Great idea!",
+          "zh": "好主意！"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,256 @@
+{
+  "schema": "dialogue-v1",
+  "language": "en",
+  "topic": "dialogues",
+  "level": 8,
+  "label": "英语对话 · 初一",
+  "playType": "dialogue",
+  "playMode": "dialogue",
+  "items": [
+    {
+      "id": "d08-01",
+      "text": "新学期新同学",
+      "scene": "新学期新同学",
+      "emoji": "🏫",
+      "level": 8,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Hi, are you new here?",
+          "zh": "嗨，你是新来的吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Yes, I'm new in this school.",
+          "zh": "是的，我是这所学校的新生。"
+        },
+        {
+          "speaker": "A",
+          "text": "What's your name?",
+          "zh": "你叫什么名字？"
+        },
+        {
+          "speaker": "B",
+          "text": "I'm Jack.",
+          "zh": "我叫杰克。"
+        },
+        {
+          "speaker": "A",
+          "text": "Nice to meet you.",
+          "zh": "很高兴认识你。"
+        },
+        {
+          "speaker": "B",
+          "text": "Nice to meet you, too.",
+          "zh": "我也很高兴认识你。"
+        },
+        {
+          "speaker": "A",
+          "text": "Let me show you around.",
+          "zh": "我带你四处看看吧。"
+        },
+        {
+          "speaker": "B",
+          "text": "Thank you so much.",
+          "zh": "非常感谢你。"
+        }
+      ]
+    },
+    {
+      "id": "d08-02",
+      "text": "学校社团",
+      "scene": "学校社团",
+      "emoji": "♟️",
+      "level": 8,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Which club would you like to join?",
+          "zh": "你想参加哪个社团？"
+        },
+        {
+          "speaker": "B",
+          "text": "I'd like to join the chess club.",
+          "zh": "我想参加象棋社团。"
+        },
+        {
+          "speaker": "A",
+          "text": "Can you play chess?",
+          "zh": "你会下象棋吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Yes, a little.",
+          "zh": "会一点。"
+        },
+        {
+          "speaker": "A",
+          "text": "We meet every Friday.",
+          "zh": "我们每周五活动。"
+        },
+        {
+          "speaker": "B",
+          "text": "Great!",
+          "zh": "太好了！"
+        },
+        {
+          "speaker": "A",
+          "text": "See you on Friday.",
+          "zh": "星期五见。"
+        },
+        {
+          "speaker": "B",
+          "text": "See you.",
+          "zh": "再见。"
+        }
+      ]
+    },
+    {
+      "id": "d08-03",
+      "text": "暑假经历",
+      "scene": "暑假经历",
+      "emoji": "🏖️",
+      "level": 8,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "How was your summer holiday?",
+          "zh": "你的暑假过得怎么样？"
+        },
+        {
+          "speaker": "B",
+          "text": "It was wonderful.",
+          "zh": "非常棒。"
+        },
+        {
+          "speaker": "A",
+          "text": "Where did you go?",
+          "zh": "你去哪里了？"
+        },
+        {
+          "speaker": "B",
+          "text": "I went to the beach with my family.",
+          "zh": "我和家人去了海滩。"
+        },
+        {
+          "speaker": "A",
+          "text": "What did you do there?",
+          "zh": "你们在那里做了什么？"
+        },
+        {
+          "speaker": "B",
+          "text": "We swam and played volleyball.",
+          "zh": "我们游泳、打排球。"
+        },
+        {
+          "speaker": "A",
+          "text": "That sounds fun.",
+          "zh": "听起来很有趣。"
+        },
+        {
+          "speaker": "B",
+          "text": "It really was.",
+          "zh": "确实很有趣。"
+        }
+      ]
+    },
+    {
+      "id": "d08-04",
+      "text": "帮助同学",
+      "scene": "帮助同学",
+      "emoji": "🔍",
+      "level": 8,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "You look worried. What is wrong?",
+          "zh": "你看起来很着急。怎么了？"
+        },
+        {
+          "speaker": "B",
+          "text": "I can't find my notebook.",
+          "zh": "我找不到我的笔记本了。"
+        },
+        {
+          "speaker": "A",
+          "text": "Did you look in your bag?",
+          "zh": "你在书包里找过了吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Yes, but it isn't there.",
+          "zh": "找过了，但不在那里。"
+        },
+        {
+          "speaker": "A",
+          "text": "Maybe it's on the teacher's desk.",
+          "zh": "也许在讲台上。"
+        },
+        {
+          "speaker": "B",
+          "text": "Let me check.",
+          "zh": "让我看看。"
+        },
+        {
+          "speaker": "A",
+          "text": "I'll help you.",
+          "zh": "我来帮你。"
+        },
+        {
+          "speaker": "B",
+          "text": "Thanks a lot.",
+          "zh": "多谢了。"
+        }
+      ]
+    },
+    {
+      "id": "d08-05",
+      "text": "食堂吃饭",
+      "scene": "食堂吃饭",
+      "emoji": "🍽️",
+      "level": 8,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "What would you like to eat?",
+          "zh": "你想吃什么？"
+        },
+        {
+          "speaker": "B",
+          "text": "I'd like some noodles.",
+          "zh": "我想吃面条。"
+        },
+        {
+          "speaker": "A",
+          "text": "Do you want some vegetables?",
+          "zh": "你想要一些蔬菜吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Yes, please.",
+          "zh": "好的，请给我一些。"
+        },
+        {
+          "speaker": "A",
+          "text": "Where shall we sit?",
+          "zh": "我们坐在哪里？"
+        },
+        {
+          "speaker": "B",
+          "text": "Near the window.",
+          "zh": "靠窗吧。"
+        },
+        {
+          "speaker": "A",
+          "text": "That table is free.",
+          "zh": "那张桌子是空的。"
+        },
+        {
+          "speaker": "B",
+          "text": "Let's go.",
+          "zh": "走吧。"
+        }
+      ]
+    }
+  ]
+}

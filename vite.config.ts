@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 const DATA_DIR = fileURLToPath(new URL('./data', import.meta.url));
 const TWEMOJI_DIR = fileURLToPath(new URL('./assets/twemoji', import.meta.url));
 const AUDIO_DIR = fileURLToPath(new URL('./assets/audio', import.meta.url));
+const FONTS_DIR = fileURLToPath(new URL('./assets/fonts', import.meta.url));
 
 /**
  * data/ 是运行时按需加载的内容目录；twemoji 与 audio 的路径由运行时拼接，
@@ -28,6 +29,11 @@ function copyRuntimeAssetsPlugin(): Plugin {
             cpSync(DATA_DIR, path.join(outDir, 'data'), { recursive: true, filter: withoutDsStore });
             cpSync(TWEMOJI_DIR, path.join(outDir, 'assets', 'twemoji'), { recursive: true, filter: withoutDsStore });
             cpSync(AUDIO_DIR, path.join(outDir, 'assets', 'audio'), { recursive: true, filter: withoutDsStore });
+            // 字体本体由 Vite 输出；许可证明确随发布物保留。
+            cpSync(path.join(FONTS_DIR, 'OFL.txt'), path.join(outDir, 'assets', 'fonts', 'OFL.txt'));
+            cpSync(path.join(FONTS_DIR, 'licenses'), path.join(outDir, 'assets', 'fonts', 'licenses'), {
+                recursive: true, filter: withoutDsStore
+            });
         }
     };
 }
