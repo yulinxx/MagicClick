@@ -4119,3 +4119,375 @@ body { min-height: 100dvh; }
     color: var(--ink-on-light);
     font: inherit;
 }
+
+/* ================================================================
+   英语「对话」玩法（js/dialogue.js）
+   整屏固定面板：场景标题 + 已完成对话 + 当前 A 的题面 + B 的候选项。
+   不使用飞行泡泡，也不显示拼音。
+   ================================================================ */
+
+#game-screen.dialogue-mode .target-display {
+    display: none !important;
+}
+
+.dialogue-panel {
+    position: absolute;
+    left: 50%;
+    top: 62px;
+    bottom: 66px;
+    transform: translateX(-50%);
+    width: min(940px, calc(100% - 20px));
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 16px 16px;
+    box-sizing: border-box;
+    pointer-events: auto;
+    overflow: hidden;
+    color: var(--ink-on-light, #3b2a1a);
+    background: rgba(255, 255, 255, 0.94);
+    border: 3px solid #FFE6A6;
+    border-radius: 26px;
+    box-shadow: 0 10px 0 rgba(255, 255, 255, 0.45), 0 18px 34px rgba(120, 95, 70, 0.2);
+    backdrop-filter: blur(6px);
+}
+
+.dialogue-panel--empty {
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    color: var(--ink-on-light, #3b2a1a);
+}
+
+.dialogue-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    flex: 0 0 auto;
+}
+
+.dialogue-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    font-weight: 900;
+    font-size: 1.02rem;
+}
+
+.dialogue-title-emoji {
+    font-size: 1.25rem;
+    line-height: 1;
+}
+
+.dialogue-title-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dialogue-progress {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #FFF3D6;
+    border: 2px solid #FFE0A0;
+    font-size: 0.82rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.dialogue-replay {
+    margin-left: auto;
+    min-height: 38px;
+    padding: 5px 13px;
+    border: 2px solid #BFE3FF;
+    border-radius: 999px;
+    background: #EAF6FF;
+    color: #1B5E91;
+    font: inherit;
+    font-weight: 800;
+    font-size: 0.86rem;
+    cursor: pointer;
+    box-shadow: 0 3px 0 rgba(150, 190, 220, 0.35);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.dialogue-replay:hover { transform: translateY(-1px); }
+.dialogue-replay:active { transform: translateY(1px); box-shadow: none; }
+
+/* ---- 已完成对话记录 ---- */
+.dialogue-history {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 8px 10px;
+    border-radius: 18px;
+    background: #F8FBFF;
+    border: 2px dashed #D8E8F5;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+}
+
+.dialogue-history--empty {
+    align-items: center;
+    justify-content: center;
+    color: #7890A3;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.dialogue-turn {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    max-width: 100%;
+}
+
+.dialogue-turn--b {
+    flex-direction: row-reverse;
+}
+
+.dialogue-avatar {
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #FFF3D6;
+    border: 2px solid #FFE0A0;
+    font-size: 0.96rem;
+}
+
+.dialogue-turn--b .dialogue-avatar {
+    background: #EAF6FF;
+    border-color: #BFE3FF;
+}
+
+.dialogue-bubble {
+    min-width: 0;
+    max-width: min(78%, 640px);
+    padding: 6px 11px;
+    border-radius: 16px;
+    background: #FFF8E8;
+    border: 2px solid #FFE6A6;
+}
+
+.dialogue-turn--b .dialogue-bubble {
+    background: #EDF8FF;
+    border-color: #CDE8FA;
+}
+
+.dialogue-en {
+    font-size: 0.98rem;
+    font-weight: 800;
+    line-height: 1.32;
+    overflow-wrap: anywhere;
+}
+
+.dialogue-zh {
+    margin-top: 2px;
+    color: #6D7F8D;
+    font-size: 0.82rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+/* ---- 当前 A 的题面 ---- */
+.dialogue-prompt {
+    flex: 0 0 auto;
+    padding: 10px 14px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #FFF6DE 0%, #FFEFC6 100%);
+    border: 3px solid #FFD98A;
+    box-shadow: 0 4px 0 rgba(240, 205, 130, 0.28);
+}
+
+.dialogue-prompt-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 3px;
+}
+
+.dialogue-speaker,
+.dialogue-option-badge {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #FF9E6D;
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 900;
+    line-height: 1;
+}
+
+.dialogue-prompt-label {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #9C6A28;
+}
+
+.dialogue-prompt-en {
+    font-size: clamp(1.05rem, 2.4vw, 1.42rem);
+    font-weight: 900;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.dialogue-prompt-zh {
+    margin-top: 3px;
+    color: #8A6A3D;
+    font-size: 0.88rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+/* ---- 选项 ---- */
+.dialogue-options {
+    flex: 0 0 auto;
+}
+
+.dialogue-options-label {
+    margin-bottom: 5px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: #607D8B;
+}
+
+.dialogue-option-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 7px;
+}
+
+.dialogue-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    width: 100%;
+    min-height: 48px;
+    padding: 8px 11px;
+    box-sizing: border-box;
+    text-align: left;
+    color: var(--ink-on-light, #3b2a1a);
+    background: #FFFFFF;
+    border: 3px solid #D9E7F2;
+    border-radius: 16px;
+    font: inherit;
+    cursor: pointer;
+    box-shadow: 0 4px 0 rgba(170, 195, 215, 0.3);
+    transition: transform 0.1s ease, border-color 0.1s ease, box-shadow 0.1s ease, background 0.1s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.dialogue-option:hover:not(:disabled) {
+    transform: translateY(-1px);
+    border-color: #9CCEF0;
+}
+
+.dialogue-option:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: 0 2px 0 rgba(170, 195, 215, 0.3);
+}
+
+.dialogue-option:disabled {
+    cursor: default;
+    opacity: 0.72;
+}
+
+.dialogue-option-badge {
+    margin-top: 1px;
+    background: #74B9E8;
+}
+
+.dialogue-option-body {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.dialogue-option-en {
+    font-size: 0.94rem;
+    font-weight: 800;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.dialogue-option-zh {
+    color: #6D7F8D;
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.dialogue-option.is-wrong {
+    background: #FFF0F0;
+    border-color: #FF9E9E;
+    color: #B23A3A;
+}
+
+.dialogue-option.is-wrong .dialogue-option-badge {
+    background: #E57373;
+}
+
+.dialogue-option.is-correct {
+    background: #EDFFF2;
+    border-color: #72D08D;
+    color: #1F6C3B;
+    box-shadow: 0 4px 0 rgba(114, 208, 141, 0.35);
+}
+
+.dialogue-option.is-correct .dialogue-option-badge {
+    background: #46B96A;
+}
+
+@media (max-width: 640px) {
+    .dialogue-panel {
+        top: 56px;
+        bottom: 60px;
+        width: calc(100% - 12px);
+        padding: 10px 11px 12px;
+        gap: 8px;
+        border-radius: 20px;
+    }
+
+    .dialogue-title { font-size: 0.94rem; }
+    .dialogue-progress { font-size: 0.74rem; padding: 2px 8px; }
+    .dialogue-replay { min-height: 34px; font-size: 0.78rem; padding: 4px 10px; }
+    .dialogue-history { padding: 6px 7px; gap: 6px; }
+    .dialogue-bubble { max-width: 84%; padding: 5px 9px; }
+    .dialogue-en { font-size: 0.9rem; }
+    .dialogue-zh,
+    .dialogue-option-zh { font-size: 0.76rem; }
+    .dialogue-prompt { padding: 8px 10px; }
+    .dialogue-option-list { grid-template-columns: 1fr; gap: 6px; }
+    .dialogue-option { min-height: 44px; padding: 7px 9px; }
+    .dialogue-option-en { font-size: 0.88rem; }
+}
+
+@media (max-height: 640px) {
+    .dialogue-panel {
+        top: 52px;
+        bottom: 52px;
+        gap: 7px;
+        padding: 9px 12px 10px;
+    }
+    .dialogue-history { min-height: 0; padding: 5px 8px; }
+    .dialogue-prompt { padding: 7px 11px; }
+    .dialogue-prompt-en { font-size: 1.02rem; }
+    .dialogue-options-label { margin-bottom: 3px; }
+    .dialogue-option { min-height: 42px; padding: 6px 10px; }
+}
+
