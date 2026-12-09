@@ -5,6 +5,11 @@
     App.register('effects', function (exports, App) {
         const utils = App.get('utils');
 
+        /** 随机选一种反馈；每次触发都重新掷随机数。 */
+        function pickRandom(list) {
+            return list[Math.floor(Math.random() * list.length)];
+        }
+
         /** 取飞行物的可见矩形（拆字/反义词模式容器 0 尺寸，需用下方标签） */
         function visibleRect(element) {
             let r = element.getBoundingClientRect();
@@ -49,7 +54,7 @@
             { emojis: ['🍬', '🍭', '🧁'], count: 8, size: 2.2, spread: 100 }   // 糖果甜点
         ];
         exports.celebrateHit = function (element) {
-            burstAt(element, HIT_STYLES[Math.floor(Math.random() * HIT_STYLES.length)]);
+            burstAt(element, pickRandom(HIT_STYLES));
         };
 
         /** 💥 命中错误 — 每次随机选一种失败效果 */
@@ -61,9 +66,79 @@
             { emojis: ['😢', '💧'], count: 5, size: 2.3, spread: 70 }          // 眼泪
         ];
         exports.showFail = function (element) {
-            burstAt(element, FAIL_STYLES[Math.floor(Math.random() * FAIL_STYLES.length)]);
+            burstAt(element, pickRandom(FAIL_STYLES));
             exports.shakeScreen();
         };
+
+        // ================================================================
+        //  点击空白：少量、短促的小烟花；不拦截点击，不覆盖内容
+        // ================================================================
+
+        /** 从任意视口坐标放出一小把粒子。 */
+        function burstAtPoint(clientX, clientY, style) {
+            if (!document.body) return;
+            const x = Number.isFinite(clientX) ? clientX : window.innerWidth / 2;
+            const y = Number.isFinite(clientY) ? clientY : window.innerHeight / 2;
+            const count = Math.max(1, Number(style.count) || 4);
+
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => {
+                    if (!document.body) return;
+                    const c = document.createElement('div');
+                    c.className = 'mc-blank-spark';
+                    c.textContent = style.emojis[i % style.emojis.length];
+                    const angle = (Math.PI * 2 * i) / count + Math.random() * 0.55;
+                    const dist = style.spread * (0.5 + Math.random() * 0.55);
+                    c.style.cssText = `position:fixed;left:${x}px;top:${y}px;`
+                        + `font-size:${style.size}rem;z-index:1000;pointer-events:none;`
+                        + `--tx:${Math.round(Math.cos(angle) * dist)}px;--ty:${Math.round(Math.sin(angle) * dist)}px;`
+                        + `animation:burstOut 0.7s cubic-bezier(0.2,0.8,0.3,1) forwards;`;
+                    document.body.appendChild(c);
+                    setTimeout(() => c.remove(), 760);
+                }, i * 22);
+            }
+        }
+
+        /** 每次随机一种“轻烟花”；数量比答题反馈更少。 */
+        const BLANK_SPARK_STYLES = [
+            { emojis: ['✨', '⭐', '🌟'], count: 4, size: 1.05, spread: 36 }, // 星光
+            { emojis: ['🎊', '🎉', '🎈'], count: 5, size: 1.1, spread: 42 },  // 派对
+            { emojis: ['💖', '💕', '💫'], count: 4, size: 1.0, spread: 34 },  // 爱心
+            { emojis: ['🫧', '🌈', '🎈'], count: 4, size: 1.05, spread: 38 }, // 泡泡
+            { emojis: ['🍬', '🍭', '🧁'], count: 4, size: 1.0, spread: 34 },  // 糖果
+            { emojis: ['🎆', '🎇', '✨'], count: 5, size: 1.05, spread: 42 }  // 小烟花
+        ];
+
+        exports.showBlankFireworks = function (clientX, clientY) {
+            burstAtPoint(clientX, clientY, pickRandom(BLANK_SPARK_STYLES));
+        };
+
+        /** 不在按钮、输入框、答题卡片、槽位等可交互区域触发“空白点击”。 */
+        const NON_BLANK_CLICK_SELECTOR = [
+            'a', 'button', 'input', 'select', 'textarea', 'label', 'summary',
+            '[role="button"]', '[role="link"]', '[role="checkbox"]', '[role="radio"]',
+            '[role="switch"]', '[role="menuitem"]', '[role="tab"]',
+            '[contenteditable]:not([contenteditable="false"])',
+            '[tabindex]:not([tabindex="-1"])',
+            '.flying-item', '.static-bubble', '.static-token', '.static-slot',
+            '.phrase-slot', '.topic-card', '.mc-blank-spark'
+        ].join(',');
+
+        function onBlankClick(e) {
+            // correct / wrong 已有独立随机反馈；spawn 的容错命中会标记此事件。
+            if (e._mcSkipBlankSparks) return;
+            if (e.button != null && e.button !== 0) return;
+
+            const target = e.target;
+            if (target && typeof target.closest === 'function'
+                && target.closest(NON_BLANK_CLICK_SELECTOR)) return;
+
+            const x = Number.isFinite(e.clientX) ? e.clientX : window.innerWidth / 2;
+            const y = Number.isFinite(e.clientY) ? e.clientY : window.innerHeight / 2;
+            exports.showBlankFireworks(x, y);
+        }
+
+        document.addEventListener('click', onBlankClick);
 
         /** 爆炸特效（保留旧 API，供其它模块调用） */
         exports.createExplosion = function (element) {

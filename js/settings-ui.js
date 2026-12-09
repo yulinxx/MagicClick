@@ -108,7 +108,8 @@
 
             const select = make('select', 'setting-select');
             select.id = id;
-            (field.options || []).forEach(opt => {
+            const fieldOptions = typeof field.options === 'function' ? field.options() : (field.options || []);
+            fieldOptions.forEach(opt => {
                 const option = document.createElement('option');
                 option.value = opt.value;
                 option.textContent = opt.label;
@@ -117,7 +118,8 @@
             select.addEventListener('change', () => {
                 try {
                     state.savePref(field.key, select.value);
-                } catch (err) { console.error(err); }
+                } catch (err) { console.error(err); return; }
+                applyAfterChange(field, select.value);
             });
             row.appendChild(select);
             return row;
@@ -165,6 +167,13 @@
                 if (game && typeof game.updateTargetDisplay === 'function') game.updateTargetDisplay();
                 if (checked) game?.showHint?.();
                 else game?.hideHint?.();
+            } else if (field.after === 'refresh-hint') {
+                game?.showHint?.();
+            } else if (field.after === 'apply-skin') {
+                // 游戏内暂停面板换皮肤：立即生效，不用等下一局
+                if (game && typeof game.applySkinById === 'function') {
+                    game.applySkinById(String(checked) === 'random' ? '' : String(checked));
+                }
             }
         }
 
@@ -193,7 +202,8 @@
                 } else if (field.control === 'toggle') {
                     input.checked = !!state.get(field.key);
                 } else if (field.control === 'select') {
-                    input.value = state.get(field.key) || (field.options && field.options[0] ? field.options[0].value : '');
+                    const opts = typeof field.options === 'function' ? field.options() : (field.options || []);
+                    input.value = state.get(field.key) || (opts[0] ? opts[0].value : '');
                 }
             }));
         }

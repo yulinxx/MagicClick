@@ -39,22 +39,21 @@ function assertMp3(file) {
     assert.ok(isId3 || isFrame, `${path.basename(file)} 不是有效 mp3`);
 }
 
-test('字母录音：26 个字母 × 男女两套文件齐全', () => {
+test('字母录音：26 个字母单音色（female）文件齐全', () => {
     const m = readManifest('en-alphabet');
-    assert.equal(m.schema, 'v2', '清单应为 v2（每条含 female / male）');
-    assert.ok(m.voices && m.voices.female && m.voices.male, '清单应记录男女音色名');
+    assert.equal(m.schema, 'v2', '清单应为 v2');
+    assert.ok(m.voices && m.voices.female, '清单应记录 female 音色名');
     const keys = Object.keys(m.letters).sort();
     assert.deepEqual(keys, 'abcdefghijklmnopqrstuvwxyz'.split(''), '字母 key 应正好是 a–z');
     for (const [k, entry] of Object.entries(m.letters)) {
-        for (const g of ['female', 'male']) {
-            assert.equal(typeof entry[g], 'string', `${k} 缺 ${g} 文件`);
-            assert.ok(entry[g].startsWith(g + '/'), `${k} 的 ${g} 文件应放在 ${g}/ 目录`);
-            assertMp3(path.join(AUDIO, 'en-alphabet', entry[g]));
-        }
+        // 发布版（档位甲）仅发布 female；选 male 时运行时回退到 female（见下方运行时测试）
+        assert.equal(typeof entry.female, 'string', `${k} 缺 female 文件`);
+        assert.ok(entry.female.startsWith('female/'), `${k} 的 female 文件应放在 female/ 目录`);
+        assertMp3(path.join(AUDIO, 'en-alphabet', entry.female));
     }
 });
 
-test('拼音录音：题库里的每个拼音 × 男女两套文件齐全', () => {
+test('拼音录音：题库里的每个拼音都有 female 录音', () => {
     const m = readManifest('zh-pinyin');
     assert.equal(m.schema, 'v2');
     const need = pinyinKeys();
@@ -62,10 +61,8 @@ test('拼音录音：题库里的每个拼音 × 男女两套文件齐全', () =
     for (const k of need) {
         const entry = m.pinyin[k];
         assert.ok(entry, `清单缺拼音 ${k}（没有录音 = 该题静音）`);
-        for (const g of ['female', 'male']) {
-            assert.equal(typeof entry[g], 'string', `${k} 缺 ${g} 文件`);
-            assertMp3(path.join(AUDIO, 'zh-pinyin', entry[g]));
-        }
+        assert.equal(typeof entry.female, 'string', `${k} 缺 female 文件`);
+        assertMp3(path.join(AUDIO, 'zh-pinyin', entry.female));
     }
 });
 
@@ -77,18 +74,22 @@ test('拼音录音：不再有裸拉丁音节，全部用同音汉字喂给引�
     }
 });
 
-test('单词 / 口语录音：每条都有男女两套文件', () => {
-    for (const [dir, key] of [['en-words', 'words'], ['en-sentences', 'sentences']]) {
+test('单词 / 口语录音：发布版恢复 L01 女声单音色，清单 v2 + 说明，选 male 运行时回退', () => {
+    for (const [dir, key, samples] of [['en-words', 'words', ['cat', 'dog']], ['en-sentences', 'sentences', ['hello', 'good morning']]]) {
         const m = readManifest(dir);
-        assert.equal(m.schema, 'v2', `${dir} 清单应升到 v2`);
-        assert.ok(m.voices && m.voices.female && m.voices.male, `${dir} 清单应记录男女音色名`);
-        const entries = Object.entries(m[key]);
-        assert.ok(entries.length > 40, `${dir} 条目过少：${entries.length}`);
-        for (const [k, entry] of entries) {
-            for (const g of ['female', 'male']) {
-                assert.equal(typeof entry[g], 'string', `${dir} 的「${k}」缺 ${g} 录音`);
-                assertMp3(path.join(AUDIO, dir, entry[g]));
-            }
+        assert.equal(m.schema, 'v2', `${dir} 清单应为 v2`);
+        assert.ok(Object.keys(m[key]).length > 0, `${dir} 发布版应有 L01 female 音频条目`);
+        assert.ok(m.note, `${dir} 清单应带说明 note`);
+        assert.ok(m.voices && m.voices.female, `${dir} 清单应保留 female 音色声明（选 male 时运行时回退）`);
+        assert.ok(!(m.voices && m.voices.male), `${dir} 清单不应保留 male 音色声明`);
+        assert.ok(!fs.existsSync(path.join(AUDIO, dir, 'male')), `${dir} 不应有 male 目录`);
+        for (const s of samples) {
+            const entry = m[key][s];
+            assert.ok(entry && entry.female, `${dir}: 样本 ${s} 应为 {female}`);
+            assert.ok(!entry.male, `${dir}: 样本 ${s} 不应有 male`);
+            const abs = path.join(AUDIO, dir, entry.female);
+            assert.ok(fs.existsSync(abs), `${dir}: 缺少 ${s} 录音`);
+            assert.ok(fs.statSync(abs).size > 800, `${dir}: ${s} 录音过小`);
         }
     }
 });

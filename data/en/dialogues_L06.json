@@ -1,0 +1,284 @@
+{
+  "schema": "dialogue-v1",
+  "language": "en",
+  "topic": "dialogues",
+  "level": 6,
+  "label": "英语对话 · 五年级",
+  "playType": "dialogue",
+  "playMode": "dialogue",
+  "items": [
+    {
+      "id": "d06-01",
+      "text": "周末安排",
+      "scene": "周末安排",
+      "emoji": "👵",
+      "level": 6,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "What are you going to do this weekend?",
+          "zh": "这个周末你打算做什么？"
+        },
+        {
+          "speaker": "B",
+          "text": "I'm going to visit my grandparents.",
+          "zh": "我打算去看望我的祖父母。"
+        },
+        {
+          "speaker": "A",
+          "text": "How often do you visit them?",
+          "zh": "你多久去看他们一次？"
+        },
+        {
+          "speaker": "B",
+          "text": "Twice a month.",
+          "zh": "一个月两次。"
+        },
+        {
+          "speaker": "A",
+          "text": "That's nice.",
+          "zh": "真好。"
+        },
+        {
+          "speaker": "B",
+          "text": "Yes, I love them.",
+          "zh": "是的，我爱他们。"
+        }
+      ]
+    },
+    {
+      "id": "d06-02",
+      "text": "健康生活",
+      "scene": "健康生活",
+      "emoji": "😴",
+      "level": 6,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "You look tired.",
+          "zh": "你看起来很累。"
+        },
+        {
+          "speaker": "B",
+          "text": "I stayed up late last night.",
+          "zh": "我昨晚熬夜了。"
+        },
+        {
+          "speaker": "A",
+          "text": "You should go to bed early.",
+          "zh": "你应该早点睡觉。"
+        },
+        {
+          "speaker": "B",
+          "text": "You're right.",
+          "zh": "你说得对。"
+        },
+        {
+          "speaker": "A",
+          "text": "How about a walk?",
+          "zh": "去散散步怎么样？"
+        },
+        {
+          "speaker": "B",
+          "text": "Good idea.",
+          "zh": "好主意。"
+        }
+      ]
+    },
+    {
+      "id": "d06-03",
+      "text": "询问作业",
+      "scene": "询问作业",
+      "emoji": "📝",
+      "level": 6,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Do you know today's homework?",
+          "zh": "你知道今天的作业吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Yes, we need to read page 20.",
+          "zh": "知道，我们需要读第20页。"
+        },
+        {
+          "speaker": "A",
+          "text": "Is there any writing?",
+          "zh": "有写的作业吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Yes, write a short story.",
+          "zh": "有，写一个短故事。"
+        },
+        {
+          "speaker": "A",
+          "text": "Thanks.",
+          "zh": "谢谢。"
+        },
+        {
+          "speaker": "B",
+          "text": "No problem.",
+          "zh": "没问题。"
+        }
+      ]
+    },
+    {
+      "id": "d06-04",
+      "text": "天气与出行",
+      "scene": "天气与出行",
+      "emoji": "☔",
+      "level": 6,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "What's the weather like tomorrow?",
+          "zh": "明天天气怎么样？"
+        },
+        {
+          "speaker": "B",
+          "text": "It will be rainy.",
+          "zh": "会下雨。"
+        },
+        {
+          "speaker": "A",
+          "text": "Should we take an umbrella?",
+          "zh": "我们应该带伞吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Yes, we should.",
+          "zh": "是的，应该带。"
+        },
+        {
+          "speaker": "A",
+          "text": "Let's meet at the bus stop.",
+          "zh": "我们在公交车站见吧。"
+        },
+        {
+          "speaker": "B",
+          "text": "OK.",
+          "zh": "好的。"
+        }
+      ]
+    },
+    {
+      "id": "d06-05",
+      "text": "兴趣班",
+      "scene": "兴趣班",
+      "emoji": "🎹",
+      "level": 6,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "What club are you in?",
+          "zh": "你参加什么社团？"
+        },
+        {
+          "speaker": "B",
+          "text": "I'm in the music club.",
+          "zh": "我参加音乐社团。"
+        },
+        {
+          "speaker": "A",
+          "text": "Can you play the piano?",
+          "zh": "你会弹钢琴吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "A little.",
+          "zh": "会一点。"
+        },
+        {
+          "speaker": "A",
+          "text": "That's cool.",
+          "zh": "真酷。"
+        },
+        {
+          "speaker": "B",
+          "text": "Thanks.",
+          "zh": "谢谢。"
+        }
+      ]
+    },
+    {
+      "id": "d06-06",
+      "text": "学校音乐会",
+      "scene": "学校音乐会",
+      "emoji": "🎶",
+      "level": 6,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Are you going to the school concert?",
+          "zh": "你要去学校音乐会吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Yes, I am.",
+          "zh": "是的，我要去。"
+        },
+        {
+          "speaker": "A",
+          "text": "When does it start?",
+          "zh": "它什么时候开始？"
+        },
+        {
+          "speaker": "B",
+          "text": "At seven in the evening.",
+          "zh": "晚上七点。"
+        },
+        {
+          "speaker": "A",
+          "text": "Let's go together.",
+          "zh": "我们一起去吧。"
+        },
+        {
+          "speaker": "B",
+          "text": "All right.",
+          "zh": "好的。"
+        }
+      ]
+    },
+    {
+      "id": "d06-07",
+      "text": "借用电话",
+      "scene": "借用电话",
+      "emoji": "📱",
+      "level": 6,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "May I use your phone?",
+          "zh": "我可以用你的手机吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Sure, what's wrong?",
+          "zh": "当然，怎么了？"
+        },
+        {
+          "speaker": "A",
+          "text": "I need to call my mom.",
+          "zh": "我需要给我妈妈打电话。"
+        },
+        {
+          "speaker": "B",
+          "text": "Here you are.",
+          "zh": "给你。"
+        },
+        {
+          "speaker": "A",
+          "text": "Thank you.",
+          "zh": "谢谢你。"
+        },
+        {
+          "speaker": "B",
+          "text": "You're welcome.",
+          "zh": "不客气。"
+        }
+      ]
+    }
+  ]
+}

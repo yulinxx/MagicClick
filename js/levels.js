@@ -221,7 +221,8 @@
                             speedLevel: def.speedLevel || DEFAULTS.speedLevel,
                             skinId: def.skinId || DEFAULTS.skinId,
                             soundPackId: def.soundPackId || DEFAULTS.soundPackId,
-                            mode: def.mode || DEFAULTS.mode
+                            mode: def.mode || DEFAULTS.mode,
+                            hintEffect: lv.hintEffect || def.hintEffect || undefined
                         });
                     }
                 }

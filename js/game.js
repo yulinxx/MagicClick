@@ -115,8 +115,22 @@
             // 不显示右下角皮肤徽章，避免遮挡太多元素 / 干扰
             utils.$('skin-badge')?.remove();
 
+            // 打地鼠：6 个固定土洞常驻，只有动物 / 单词来去。
+            spawn.syncWhackHoles?.(skin.id === 'whack-mole' || skin.whackMole === true);
+            // 落雪漂流：少量雪花持续下落。
+            spawn.syncSnowRain?.(skin.id === 'snowfall');
+            // 底部装饰：仅声明了 floor 的皮肤显示，每款动态不同。
+            spawn.syncSkinFloor?.(skin);
+
             events.emit('skin:change', skin);
         }
+
+        /** 设置面板即时换皮肤：传空 / random 表示重新随机一款 */
+        exports.applySkinById = function (id) {
+            const skins = config.SKINS || [];
+            const skin = id ? skins.find(s => s.id === id) : null;
+            applySkin(skin || (skins.length ? utils.randPick(skins) : null));
+        };
 
         // ================================================================
         //  主题入口
@@ -421,6 +435,54 @@
                 skewer.appendChild(berry);
             });
             pop.appendChild(skewer);
+
+            // 每个级数可单独覆盖提示淡化效果；inherit = 跟随全局。
+            if (options.length) {
+                const hints = App.get('hints') || {};
+                const effectModes = hints.HINT_EFFECT_MODES || ['off', 'hide-text', 'translucent'];
+                const choices = [
+                    { value: 'inherit', label: '跟随全局' },
+                    { value: 'off', label: '📌 不自动淡化' },
+                    { value: 'hide-text', label: '✨ 只消失文字' },
+                    { value: 'translucent', label: '🌫️ 变半透明' }
+                ].filter(choice => choice.value === 'inherit' || effectModes.includes(choice.value));
+                const details = document.createElement('details');
+                details.className = 'hint-effect-levels';
+                const summary = document.createElement('summary');
+                summary.textContent = '本级别提示效果';
+                details.appendChild(summary);
+
+                options.forEach((opt, i) => {
+                    const id = opt.random
+                        ? `${topic.id}-lv0-random`
+                        : (opt.level && opt.level.levelId);
+                    if (!id) return;
+                    const row = document.createElement('label');
+                    row.className = 'hint-effect-level-row';
+                    const name = document.createElement('span');
+                    name.textContent = opt.label || `第${i + 1}级`;
+                    const select = document.createElement('select');
+                    select.className = 'hint-effect-level-select';
+                    select.dataset.levelId = id;
+                    choices.forEach(choice => {
+                        const option = document.createElement('option');
+                        option.value = choice.value;
+                        option.textContent = choice.label;
+                        select.appendChild(option);
+                    });
+                    select.value = (hints.getHintEffectOverride && hints.getHintEffectOverride(id)) || 'inherit';
+                    select.addEventListener('click', e => e.stopPropagation());
+                    select.addEventListener('change', e => {
+                        e.stopPropagation();
+                        if (hints.setHintEffectOverride) hints.setHintEffectOverride(id, select.value === 'inherit' ? null : select.value);
+                        if (state.get('currentLevelId') === id) exports.showHint();
+                    });
+                    row.appendChild(name);
+                    row.appendChild(select);
+                    details.appendChild(row);
+                });
+                pop.appendChild(details);
+            }
 
             // 档位多时弹层已贴近底部控件，关闭按钮会被遮住；此时点弹层外关闭即可
             if (!compact) {
@@ -760,6 +822,9 @@
             teardown.hideOverlays();
             teardown.clearPhraseUi();
 
+            // 每局随机一款本地字体；字体加载完成后只重测布局，不重新出题。
+            App.get('gameFonts')?.applyRandomGameFont?.();
+
             // 每次开局从全部皮肤中随机一款（含天空/飞机皮肤）。
             // 飞机只是飞行物的外观，不再绑定战斗机导弹玩法；玩法统一为直接点泡泡。
             state.set('fighterMode', false);
@@ -768,10 +833,15 @@
             if (level && level.skinId && level.skinId !== 'default') {
                 skinToApply = skins.find(s => s.id === level.skinId) || null;
             }
+            // 用户在设置里锁定的场景优先于随机；关卡自带 skinId 仍最优先
+            const skinPref = state.get('skinChoice');
+            if (!skinToApply && skinPref && skinPref !== 'random') {
+                skinToApply = skins.find(s => s.id === skinPref) || null;
+            }
             if (!skinToApply && skins.length) skinToApply = utils.randPick(skins);
             applySkin(skinToApply);
 
-            // v2.9：每局刷新拓展玩法（记忆/找不同/限时随机），并在开局提示当前玩法
+            // v2.9：每局刷新拓展玩法（找不同/限时随机），并在开局提示当前玩法
             modes.beginVariantSession?.();
             const variantMeta = modes.getVariantMeta?.(modes.currentVariantId?.());
             if (variantMeta && variantMeta.id !== 'find') {
@@ -936,6 +1006,7 @@
             _locked = true;
             teardown.clearGameSkin();
             teardown.clearPhraseUi();
+            App.get('gameFonts')?.clearGameFont?.();
 
             // 金币落盘
             state.saveCoins();
@@ -1152,8 +1223,8 @@
         }
         exports.popOutFlying = popOutFlying;
         /**
-         * 数学作答统一出口：飞行选项、算式拼图、分饼/天平面板都走这里，
-         * 保证计分、能量、错题与换题节奏完全一致。
+         * 数学作答统一出口：飞行选项、算式拼图、分饼面板都走这里，
+         * 保证计分、错题与换题节奏完全一致。
          * @param {boolean} correct 是否答对
          * @param {Element} [element] 用于命中/抖动反馈的节点
          * @param {string} [errorTag] 面板自定义错误标签
@@ -1260,6 +1331,8 @@
             const replayBtn = document.getElementById('replay-btn');
             if (replayBtn && replayBtn.parentNode === box) box.insertBefore(meaningEl, replayBtn);
             else box.appendChild(meaningEl);
+            // 横屏/矮视口下题面框是 flex 行：加标记改竖排，避免释义挤在同一行把长词压裁切
+            box.classList.add('has-pair-meaning');
             hints.relayout?.();
         }
 
@@ -1423,6 +1496,7 @@
             const labelEl = utils.$('target-label');
             const mode = state.get('currentMode');
             document.getElementById('pair-word-meaning')?.remove();   // 旧题中文意思不带到新题
+            utils.$('target-display')?.querySelector('.target-box')?.classList.remove('has-pair-meaning');
             if (mode !== 'build') utils.$('target-display')?.style.removeProperty('top');
             if (targetEl) targetEl.dataset.speakKind = '';   // 防止 match / pair-word 等早返回分支沿用上一题 kind
             const lang = state.get('language') === 'en' ? 'en-US' : 'zh-CN';
@@ -1443,18 +1517,18 @@
                     ? '🧩 拼词语 · 再点一个，拼成词语：'
                     : '🧩 拼词语 · 点出另外两个字，拼成词语：';
             } else {
-                pwLabel = '🧩 拼词语 · ' + (pwForward ? '下一个：' : '第一个：');
+                pwLabel = '🧩 ' + (pwForward ? '下一个：' : '第一个：');
             }
             const pwHint = pwNeed >= 2
                 ? `🧩 拼词语 · 只提示一个字，再选 ${pwLeft || pwNeed} 个字拼成词语`
                 : '🧩 拼词语 · 选出能和题面组成词语的另一半';
-            // 静态拼句的两种呈现文案：点选用「点一点」，拖拽用「拖一拖」
+            // 静态拼句的题面上方不再写说明句：槽位序号与底部计数已经提示了
             const staticModes = App.get('staticModes');
             const tapStyle = !!(staticModes && typeof staticModes.isTapStyle === 'function' && staticModes.isTapStyle());
             if (labelEl) {
                 labelEl.style.display = hideFindPrompt ? 'none' : '';
                 labelEl.textContent = mode === 'match'
-                    ? (matchRel === 'synonym' ? '✨ 找近义词（意思相近）：' : '↔️ 找反义词（意思相反）：')
+                    ? (matchRel === 'synonym' ? '✨ 找近义词：' : '↔️ 找反义词：')
                     : (mode === 'pair-word' ? pwLabel
                     : (mode === 'math'
                         ? (item && item.mulTable ? mulHintText(item) + '：'
@@ -1464,18 +1538,19 @@
                                         : (item && item.review ? '📚 错题复习 · 算一算：' : '🧮 算一算，点出答案：')))))
                         : ({
                             find: '',
-                            memory: '🧠 记住它，找到：',
-                            odd: '👀 找出不一样的：',
+                            // odd: '👀 找出不一样的：',
                             rush: '⚡ 限时！找到：',
                             build: '🧩 听一听，拼一拼：',
                             'static-find': '',
-                            'static-order': tapStyle ? '👆 点一点，拼一拼：' : '🧩 拖一拖，排一排：'
+                            'static-order': ''
                         }[mode] || '')));
             }
             const modeHint = utils.$('mode-hint');
             if (modeHint) {
-                modeHint.textContent = mode === 'match'
-                    ? (matchRel === 'synonym' ? '✨ 近义词 · 点出意思相近的字' : '↔️ 反义词 · 点出意思相反的字')
+                if (mode === 'dialogue') {
+                    modeHint.textContent = '🗣️ 英语对话 · 选出最合适的回应';
+                } else modeHint.textContent = mode === 'match'
+                    ? (matchRel === 'synonym' ? '✨ 近义词' : '↔️ 反义词')
                     : (mode === 'pair-word'
                         ? pwHint
                         : (mode === 'math'
@@ -1486,7 +1561,6 @@
                                         : (item && item.review ? '📚 错题星球 · 复习一次，掌握更牢' : '🧮 答案流星雨 · 点出正确的得数')))))
                         : ({
                             find: '🔍 找一找 · 点出听到的',
-                            memory: '🧠 记忆翻翻 · 文字会消失，记住后点出',
                             odd: '👀 火眼金睛 · 找出和其他不同的那个',
                             rush: '⚡ 限时冲刺 · 快！在时间内点出目标',
                             build: '🧩 拼一拼 · 按顺序点出',
@@ -1563,6 +1637,14 @@
                 targetEl.dataset.plainText = prompt;
                 targetEl.dataset.speakText = prompt;
                 fitTargetText(targetEl);
+                return;
+            }
+
+            // 英语对话：题面在 dialogue 面板内，顶部大字保持空白，避免重复显示。
+            if (mode === 'dialogue') {
+                targetEl.innerHTML = '';
+                targetEl.dataset.plainText = '';
+                targetEl.dataset.speakText = App.get('dialogue')?.currentPromptText?.() || '';
                 return;
             }
 
@@ -1676,6 +1758,14 @@
         }
         exports.fitTargetText = fitTargetText;
 
+        /** 字体 / 字宽变化：只重测现有内容，不重新出题、不清题面、不重新播报。 */
+        exports.reflowFontMetrics = function () {
+            const targetEl = utils.$('target-text');
+            if (targetEl && getComputedStyle(targetEl.closest('.target-display') || targetEl).display !== 'none') {
+                fitTargetText(targetEl);
+            }
+        };
+
         /** 设置里切换辅助显示后立即刷新场上泡泡标签，无需重开本局 */
         exports.refreshAuxLabels = function () {
             const render = App.get('render');
@@ -1713,7 +1803,7 @@
                 }
             });
 
-            // 拼句 / 配对 / 记忆等 phrase-single-char：单独同步 .hanzi-pinyin，保留原有汉字与特殊题面。
+            // 拼句 / 配对等 phrase-single-char：单独同步 .hanzi-pinyin，保留原有汉字与特殊题面。
             utils.qsa('#flying-items .flying-label.phrase-single-char').forEach(label => {
                 const cell = label.querySelector('.hanzi-cell');
                 if (!cell) return;                         // 英文 token、数字、分数不是带拼音汉字卡
@@ -1844,6 +1934,11 @@
         exports.replayTarget = function () {
             if (!state.get('gameActive') || state.get('paused')) return;
             hints.showHint();
+            // 英语对话：重听当前 A 的英文问句（不读中文）。
+            if (state.get('currentMode') === 'dialogue') {
+                App.get('dialogue')?.speakCurrent?.();
+                return;
+            }
             const el = utils.$('target-text');
             const text = (el && (el.dataset.speakText || el.dataset.plainText || el.textContent)) || '';
             const lang = state.get('language') === 'en' ? 'en-US' : 'zh-CN';

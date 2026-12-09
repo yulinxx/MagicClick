@@ -1,0 +1,301 @@
+{
+  "schema": "dialogue-v1",
+  "language": "en",
+  "topic": "dialogues",
+  "level": 4,
+  "label": "英语对话 · 三年级",
+  "playType": "dialogue",
+  "playMode": "dialogue",
+  "items": [
+    {
+      "id": "d04-01",
+      "text": "文具店",
+      "scene": "文具店",
+      "emoji": "✏️",
+      "level": 4,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Can I help you?",
+          "zh": "需要我帮忙吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "I want a pencil, please.",
+          "zh": "我想要一支铅笔。"
+        },
+        {
+          "speaker": "A",
+          "text": "Here you are.",
+          "zh": "给你。"
+        },
+        {
+          "speaker": "B",
+          "text": "How much is it?",
+          "zh": "多少钱？"
+        }
+      ]
+    },
+    {
+      "id": "d04-02",
+      "text": "问路去图书馆",
+      "scene": "问路去图书馆",
+      "emoji": "🗺️",
+      "level": 4,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Excuse me, where is the library?",
+          "zh": "打扰一下，图书馆在哪里？"
+        },
+        {
+          "speaker": "B",
+          "text": "Go straight and turn left.",
+          "zh": "直走，然后左转。"
+        },
+        {
+          "speaker": "A",
+          "text": "Is it far?",
+          "zh": "远吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "No, it's near.",
+          "zh": "不远，很近。"
+        }
+      ]
+    },
+    {
+      "id": "d04-03",
+      "text": "打电话邀请",
+      "scene": "打电话邀请",
+      "emoji": "📞",
+      "level": 4,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Hello, this is Anna.",
+          "zh": "你好，我是安娜。"
+        },
+        {
+          "speaker": "B",
+          "text": "Hi, Anna. This is Ben.",
+          "zh": "嗨，安娜。我是本。"
+        },
+        {
+          "speaker": "A",
+          "text": "Can you come to my party?",
+          "zh": "你能来参加我的聚会吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Sure, I'd love to.",
+          "zh": "当然，我很愿意。"
+        }
+      ]
+    },
+    {
+      "id": "d04-04",
+      "text": "周末活动",
+      "scene": "周末活动",
+      "emoji": "🏀",
+      "level": 4,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "What do you do on weekends?",
+          "zh": "你周末做什么？"
+        },
+        {
+          "speaker": "B",
+          "text": "I often play basketball.",
+          "zh": "我经常打篮球。"
+        },
+        {
+          "speaker": "A",
+          "text": "Do you want to play with me?",
+          "zh": "你想和我一起打吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Yes, let's meet at the gym.",
+          "zh": "想，我们在体育馆见吧。"
+        }
+      ]
+    },
+    {
+      "id": "d04-05",
+      "text": "快餐店点餐",
+      "scene": "快餐店点餐",
+      "emoji": "🍔",
+      "level": 4,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "What would you like?",
+          "zh": "你想要什么？"
+        },
+        {
+          "speaker": "B",
+          "text": "I'd like a hamburger.",
+          "zh": "我想要一个汉堡。"
+        },
+        {
+          "speaker": "A",
+          "text": "Anything to drink?",
+          "zh": "要喝点什么吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "A glass of juice, please.",
+          "zh": "请给我一杯果汁。"
+        }
+      ]
+    },
+    {
+      "id": "d04-06",
+      "text": "生日聚会",
+      "scene": "生日聚会",
+      "emoji": "🎁",
+      "level": 4,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Happy birthday!",
+          "zh": "生日快乐！"
+        },
+        {
+          "speaker": "B",
+          "text": "Thank you!",
+          "zh": "谢谢你！"
+        },
+        {
+          "speaker": "A",
+          "text": "Here is a gift for you.",
+          "zh": "这是给你的礼物。"
+        },
+        {
+          "speaker": "B",
+          "text": "Wow, I love it.",
+          "zh": "哇，我很喜欢。"
+        }
+      ]
+    },
+    {
+      "id": "d04-07",
+      "text": "帮妈妈做家务",
+      "scene": "帮妈妈做家务",
+      "emoji": "🧽",
+      "level": 4,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Can you help me?",
+          "zh": "你能帮我吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Yes, what can I do?",
+          "zh": "可以，我能做什么？"
+        },
+        {
+          "speaker": "A",
+          "text": "Please clean the table.",
+          "zh": "请擦干净桌子。"
+        },
+        {
+          "speaker": "B",
+          "text": "OK, Mom.",
+          "zh": "好的，妈妈。"
+        }
+      ]
+    },
+    {
+      "id": "d04-08",
+      "text": "服装店试穿",
+      "scene": "服装店试穿",
+      "emoji": "👕",
+      "level": 4,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "How much is this T-shirt?",
+          "zh": "这件T恤多少钱？"
+        },
+        {
+          "speaker": "B",
+          "text": "It's fifty yuan.",
+          "zh": "五十元。"
+        },
+        {
+          "speaker": "A",
+          "text": "Can I try it on?",
+          "zh": "我可以试穿吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Sure.",
+          "zh": "当然可以。"
+        }
+      ]
+    },
+    {
+      "id": "d04-09",
+      "text": "看医生",
+      "scene": "看医生",
+      "emoji": "🩺",
+      "level": 4,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "What's wrong?",
+          "zh": "你怎么了？"
+        },
+        {
+          "speaker": "B",
+          "text": "I have a headache.",
+          "zh": "我头疼。"
+        },
+        {
+          "speaker": "A",
+          "text": "You should rest.",
+          "zh": "你应该休息。"
+        },
+        {
+          "speaker": "B",
+          "text": "OK, doctor.",
+          "zh": "好的，医生。"
+        }
+      ]
+    },
+    {
+      "id": "d04-10",
+      "text": "约定去动物园",
+      "scene": "约定去动物园",
+      "emoji": "🦁",
+      "level": 4,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Are you free tomorrow?",
+          "zh": "你明天有空吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Yes, I am.",
+          "zh": "是的，我有空。"
+        },
+        {
+          "speaker": "A",
+          "text": "Let's go to the zoo.",
+          "zh": "我们去动物园吧。"
+        },
+        {
+          "speaker": "B",
+          "text": "Good idea.",
+          "zh": "好主意。"
+        }
+      ]
+    }
+  ]
+}

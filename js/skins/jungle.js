@@ -7,6 +7,7 @@
         id: 'jungle',
         name: '丛林探险',
         flying: ['🦜', '🐵', '🦁', '🐘', '🦋'],
-        motion: 'creature-hop'
+        motion: 'creature-hop',
+        floor: { items: ['🌺', '🌿', '🌴'], motion: 'flutter' }
     });
 })();

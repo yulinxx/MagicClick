@@ -5,12 +5,13 @@
 (function () {
     'use strict';
 
-    App.register('settingsSchema', function (exports) {
+    App.register('settingsSchema', function (exports, App) {
         const RANGES = {
             itemCount: { min: 1, max: 20 },
             speedLevel: { min: 1, max: 5 },
             fontScaleValue: { min: 6, max: 14 },
-            emojiScaleValue: { min: 8, max: 30 }
+            emojiScaleValue: { min: 8, max: 30 },
+            hintEffectDelayMs: { min: 500, max: 5000 }
         };
 
         const SCALE_LABELS = ['极小', '小', '中', '大', '很大', '巨大'];
@@ -23,6 +24,7 @@
             if (key === 'speedLevel') {
                 return SPEED_LABELS[Math.max(0, Math.min(4, Math.round(v) - 1))];
             }
+            if (key === 'hintEffectDelayMs') return `${(v / 1000).toFixed(1)} 秒`;
             const range = RANGES[key];
             if (!range) return String(value);
             if (key === 'itemCount') return String(v);
@@ -63,7 +65,22 @@
                     {
                         control: 'toggle', key: 'showHintAlways', id: 'hint-toggle',
                         label: '📖 题面常显', pinyin: 'Tímiàn Chángxiǎn', after: 'refresh-target',
-                        title: '开启后，高等级题目也会一直显示文字，方便看读学习或听障儿童'
+                        title: '开启后，高等级题目也会一直显示文字，方便看读学习或听障儿童；开启时不自动淡化'
+                    },
+                    {
+                        control: 'select', key: 'hintEffect', id: 'hint-effect-select',
+                        label: '🌫️ 提示淡化', pinyin: 'Tíshì Xiāoshī', after: 'refresh-hint',
+                        title: '只淡化提示文字；提示框、槽位和重听按钮保留。每级可在级数里覆盖',
+                        options: [
+                            { value: 'off', label: '📌 不自动淡化' },
+                            { value: 'hide-text', label: '✨ 1.5 秒只消失文字' },
+                            { value: 'translucent', label: '🌫️ 1.5 秒变半透明' }
+                        ]
+                    },
+                    {
+                        control: 'slider', key: 'hintEffectDelayMs', id: 'hint-effect-delay',
+                        valueId: 'hint-effect-delay-value', label: '淡化等待', pinyin: 'Xiāoshī Děngdài', after: 'refresh-hint',
+                        title: '默认 1.5 秒；仅在选择自动淡化时生效'
                     },
                     {
                         control: 'select', key: 'playVariant', id: 'variant-select',
@@ -72,7 +89,6 @@
                         options: [
                             { value: 'random', label: '🎲 每局随机' },
                             { value: 'find', label: '🔍 经典找一找' },
-                            { value: 'memory', label: '🧠 记忆翻翻' },
                             { value: 'odd', label: '👀 火眼金睛' },
                             { value: 'rush', label: '⚡ 限时冲刺' },
                             { value: 'off', label: '🚫 仅经典玩法' }
@@ -96,6 +112,18 @@
                             { value: 'female', label: '👩 女声' },
                             { value: 'male', label: '👨 男声' }
                         ]
+                    },
+                    {
+                        control: 'select', key: 'skinChoice', id: 'skin-select',
+                        label: '🎨 场景皮肤', pinyin: 'Chǎngjǐng Pífū',
+                        title: '锁定一款场景，或每局随机。水墨 / 霓虹 / 折纸会连选项卡片和运动轨迹一起换掉',
+                        // 选项来自 js/skins/*.js 的注册表，新增皮肤无需改这里
+                        options: function () {
+                            const skins = (App.get('config') && App.get('config').SKINS) || [];
+                            return [{ value: 'random', label: '🎲 每局随机' }]
+                                .concat(skins.map(s => ({ value: s.id, label: s.name || s.id })));
+                        },
+                        after: 'apply-skin', full: true
                     }
                 ]
             }

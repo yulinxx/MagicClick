@@ -1094,11 +1094,6 @@ input:checked + .switch-slider {
 .flying-item.find-card .flying-label .hanzi-pinyin {
     color: #1976D2;
 }
-.flying-item.memory-card .flying-label::after {
-    color: #9B6BF0;
-    text-shadow: 0 2px 0 #FFFFFF, 0 4px 10px rgba(120, 80, 220, 0.3);
-}
-
 /* 静态点选泡泡 */
 .static-bubble {
     background:
@@ -1218,32 +1213,7 @@ input:checked + .switch-slider {
     backdrop-filter: blur(10px);
 }
 
-/* 数学面板 / 能量条 */
-#math-energy {
-    background:
-        radial-gradient(110% 150% at 22% 0%, #FFFFFF 0%, rgba(255, 255, 255, 0) 58%),
-        linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(255, 247, 232, 0.96));
-    border-color: #FFFFFF;
-    box-shadow:
-        inset 0 1px 0 #FFFFFF,
-        0 4px 0 rgba(255, 255, 255, 0.55),
-        0 12px 24px rgba(130, 95, 70, 0.2);
-}
-#math-energy .me-dot.on {
-    background:
-        radial-gradient(circle at 32% 28%, #FFF7C2 0 18%, rgba(255, 255, 255, 0) 44%),
-        linear-gradient(135deg, #FFD45E, #FF9F43);
-    box-shadow: 0 0 8px rgba(255, 190, 80, 0.7);
-}
-#math-energy.overdrive {
-    background:
-        radial-gradient(110% 150% at 22% 0%, #FFFFFF 0%, rgba(255, 255, 255, 0) 58%),
-        linear-gradient(135deg, #FFF4CC 0%, #FFD98A 100%);
-    border-color: #FFC94D;
-    box-shadow:
-        0 0 0 4px rgba(255, 193, 7, 0.22),
-        0 12px 28px rgba(255, 152, 0, 0.34);
-}
+/* 数学面板 */
 .math-lab {
     background:
         radial-gradient(110% 70% at 50% 0%, #FFFFFF 0%, rgba(255, 255, 255, 0) 62%),

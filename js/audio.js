@@ -43,10 +43,24 @@
         let _zhNumbersManifest = null, _zhNumbersManifestPromise = null;
         let _enWordPairsManifest = null, _enWordPairsManifestPromise = null;
         const _speechTimers = new Set();
+        // 浏览器语音合成兜底：本地录音缺失 / 播放失败时用系统 TTS 念出，
+        // 保证每个模式都能出声（录音仍然优先）。_ttsUtterance 供 forceStop 取消。
+        let _ttsUtterance = null;
 
         function clearSpeechTimers() {
             _speechTimers.forEach(id => clearTimeout(id));
             _speechTimers.clear();
+        }
+
+        function synthAvailable() {
+            return typeof window !== 'undefined' && !!window.speechSynthesis
+                && typeof window.SpeechSynthesisUtterance === 'function';
+        }
+
+        function cancelTTS() {
+            if (!synthAvailable()) return;
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+            _ttsUtterance = null;
         }
 
         /** 受控朗读延迟：代次失效或暂停中直接丢弃，避免退出/暂停后仍发声 */
@@ -65,6 +79,7 @@
             _speechGeneration++;
             _wordAudioSeq++;
             clearSpeechTimers();
+            cancelTTS();
             if (_wordAudio) {
                 try { _wordAudio.pause(); _wordAudio.currentTime = 0; } catch (e) {}
                 _wordAudio = null;
@@ -125,6 +140,68 @@
             const one = raw.trim();
             if (!/^[A-Za-z]$/.test(one)) return raw;
             return one.toLowerCase();
+        }
+
+        /**
+         * 浏览器语音合成兜底：本地录音缺失或播放失败时调用，保证每个模式都能出声。
+         * 录音仍然优先；仅在没有可用本地音频时才走到这里。
+         * 返回 true 表示已尝试启动合成，false 表示当前环境不支持合成（此时保持静默）。
+         */
+        function speakWithTTS(text, lang, opts, gen) {
+            if (!synthAvailable()) return false;
+            const synth = window.speechSynthesis;
+            const o = opts || {};
+            const speechText = normalizeSpeechText(text, lang);
+            if (!speechText) return false;
+            const chineseCalm = chineseCalmDefaults(lang, o);
+            const rawRate = o.rate != null ? Number(o.rate) : null;
+            const baseRate = clamp(rawRate || (chineseCalm ? CHINESE_SPEECH_RATE : 0.94), 0.75, 1.15);
+            const gap = o.gap == null ? 300 : o.gap;
+            let copies = o.twice === false ? 1 : 2;
+            const FIRST_SLOW = chineseCalm ? 1 : 0.8;
+            let firstPass = true;
+            let settled = false;
+
+            const pickVoice = () => {
+                try {
+                    const voices = synth.getVoices() || [];
+                    const prefix = langPrefixOf(lang);
+                    return voices.find(v => v.lang && prefix && v.lang.toLowerCase().startsWith(prefix)) || null;
+                } catch (e) { return null; }
+            };
+
+            const playOne = () => {
+                if (settled || gen !== _speechGeneration) { settled = true; return; }
+                try {
+                    if (App.get('state').get('paused')) { settled = true; return; }
+                } catch (e) {}
+                const utter = new window.SpeechSynthesisUtterance(speechText);
+                utter.lang = lang || (langPrefixOf(lang) === 'zh' ? 'zh-CN' : 'en-US');
+                const v = pickVoice();
+                if (v) utter.voice = v;
+                utter.rate = (copies === 2 && firstPass) ? clamp(baseRate * FIRST_SLOW, 0.5, 1.15) : baseRate;
+                utter.pitch = o.pitch != null ? Number(o.pitch) : 1;
+                utter.onend = () => {
+                    if (settled || gen !== _speechGeneration) { settled = true; return; }
+                    copies--;
+                    firstPass = false;
+                    if (copies > 0) {
+                        const id = setTimeout(playOne, gap);
+                        _speechTimers.add(id);
+                    } else {
+                        settled = true;
+                        _ttsUtterance = null;
+                        if (typeof o.onDone === 'function') { try { o.onDone(); } catch (e) {} }
+                    }
+                };
+                utter.onerror = () => { settled = true; _ttsUtterance = null; };
+                _ttsUtterance = utter;
+                logSpeech(speechText, lang, v, { kind: o.kind || 'word', source: 'browser-tts', seq: _wordAudioSeq });
+                synth.speak(utter);
+            };
+
+            playOne();
+            return true;
         }
 
         const WORD_AUDIO_BASE = 'assets/audio/en-words/';
@@ -370,11 +447,13 @@
                     try { _wordAudio.pause(); } catch (e) {}
                     _wordAudio = null;
                 }
-                // 不再回退浏览器合成：本地音频播放失败时静默，提示后续补 TTS 音频。
-                // **故意不触发 onDone**：onDone 的语义是“真的念完了”，业务侧用它来决定何时换题；
-                // 播不出声却立刻回调，会让题面只停留不到 1 秒就闪走（孩子根本来不及看）。
-                // 每个带 onDone 的调用点都另有按字数估算的兜底计时，由它决定停留多久。
-                console.warn('[audio] 本地音频播放失败，已跳过（不再合成）：', speechText, file);
+                // 本地音频播放失败 → 回退浏览器语音合成（录音仍然优先）。
+                // 合成念完会正常触发 onDone；若环境不支持合成则保持静默、不触发 onDone，
+                // 由业务侧按字数估算的兜底计时决定停留节奏（避免题面一闪而过）。
+                console.warn('[audio] 本地音频播放失败，回退语音合成：', speechText, file);
+                if (!speakWithTTS(speechText, lang, o, gen)) {
+                    /* 合成不可用：静默，不触发 onDone */
+                }
             };
 
             const playOne = () => {
@@ -445,12 +524,13 @@
             // 推断候选目录数组（按优先级轮询）
             const dirKeys = inferDirKeys(text, lang, o.kind);
 
-            // 缺录音时只静默，**不触发 onDone**：onDone 代表“念完了”，
-            // 缺录音却立刻回调会让换题提前到几百毫秒内，题面一闪而过。
-            // 各调用点自带的「按字数估算朗读时长」兜底计时负责保持正常的停留节奏。
+            // 缺本地录音时回退浏览器语音合成，保证每个模式都能出声（录音仍然优先）。
+            // 合成念完会正常触发 onDone；环境不支持合成时则静默、不触发 onDone，
+            // 由业务侧按字数估算的兜底计时保持正常停留节奏。
             const silentMissing = (reason) => {
                 if (gen !== _speechGeneration) return;
-                console.warn('[audio] 缺少本地音频，已跳过（不再合成）：', reason, { text, lang, dirKeys });
+                console.warn('[audio] 缺少本地音频，回退语音合成：', reason, { text, lang, dirKeys });
+                speakWithTTS(text, lang, o, gen);
             };
 
             if (!dirKeys.length) {
@@ -526,6 +606,35 @@
         // ====== v2.6：SoundPack 驱动的音效系统 ======
         let _currentPackId = 'classic';
         let _audioCtx = null;
+
+        /** 每次答题随机选一个轻快、短促的变体；保留当前音效包自己的原声。 */
+        const CORRECT_SOUND_VARIANTS = [
+            { type: 'arpeggio', notes: [523, 659, 784], step: 0.08, dur: 0.18, vol: 0.24 },       // 欢快三音
+            { type: 'arpeggio', notes: [587, 740, 880, 1175], step: 0.06, dur: 0.15, vol: 0.23 }, // 明亮四音
+            { type: 'osc', wave: 'sine', f0: 520, f1: 980, dur: 0.16, vol: 0.22 },                // 泡泡上扬
+            { type: 'osc', wave: 'triangle', f0: 660, f1: 1320, dur: 0.15, vol: 0.22 },           // 轻快 pop
+            { type: 'tone', wave: 'sine', f: 784, dur: 0.2, vol: 0.22 },                          // 温暖铃声
+            { type: 'arpeggio', notes: [440, 554, 659, 880], step: 0.055, dur: 0.13, vol: 0.22 }  // 快乐跳跃
+        ];
+
+        /** 点错也给反馈，但用短、低、轻的“再试一次”，不刺耳、不否定。 */
+        const WRONG_SOUND_VARIANTS = [
+            { type: 'tone', wave: 'sine', f: 329, dur: 0.16, vol: 0.14 },             // 温柔提示
+            { type: 'osc', wave: 'sine', f0: 392, f1: 294, dur: 0.18, vol: 0.14 },    // 轻轻滑一下
+            { type: 'arpeggio', notes: [392, 329], step: 0.07, dur: 0.12, vol: 0.14 },// 两个软音
+            { type: 'tone', wave: 'triangle', f: 262, dur: 0.18, vol: 0.13 },         // 软软的“再来”
+            { type: 'osc', wave: 'sine', f0: 300, f1: 360, dur: 0.12, vol: 0.12 },    // 小小摆动
+            { type: 'tone', wave: 'sine', f: 349, dur: 0.14, vol: 0.13 }              // 柔和提醒
+        ];
+
+        function pickRandom(list) {
+            return list[Math.floor(Math.random() * list.length)];
+        }
+
+        function randomSoundVariant(packSound, variants) {
+            const choices = packSound ? [packSound, ...variants] : variants.slice();
+            return pickRandom(choices);
+        }
 
         /** Web Audio 单例 context（浏览器有并发数限制，必须复用） */
         function getCtx() {
@@ -609,15 +718,26 @@
             try {
                 let packId = _currentPackId;
                 let key = maybeKey;
+                // 兼容旧调用：playSound('success' | 'fail' | 'shoot')；两参数调用也统一别名。
+                const legacyMap = { success: 'hit', ok: 'hit', correct: 'hit', fail: 'miss', wrong: 'miss', shoot: 'shoot', combo: 'combo', ui: 'ui', levelUp: 'levelUp', phrase: 'phrase' };
                 if (typeof packIdOrKey === 'string' && maybeKey === undefined) {
-                    // 兼容旧调用：playSound('success' | 'fail' | 'shoot')
-                    const legacyMap = { success: 'hit', ok: 'hit', correct: 'hit', fail: 'miss', wrong: 'miss', shoot: 'shoot', combo: 'combo', ui: 'ui', levelUp: 'levelUp', phrase: 'phrase' };
                     key = legacyMap[packIdOrKey] || packIdOrKey;
                     packId = _currentPackId;
+                } else if (typeof key === 'string') {
+                    key = legacyMap[key] || key;
                 }
                 const pack = getSoundPack(packId);
                 const sounds = pack.sounds || {};
-                const p = sounds[key] || sounds.hit || { type: 'tone', wave: 'sine', f: 600, dur: 0.2, vol: 0.25 };
+                const packSound = sounds[key] || sounds.hit || { type: 'tone', wave: 'sine', f: 600, dur: 0.2, vol: 0.25 };
+                let p = packSound;
+
+                // 点对 / 点错 / 拼一拼每次随机换一种短音效，不只换视觉。
+                if (key === 'hit' || key === 'phrase') {
+                    p = randomSoundVariant(packSound, CORRECT_SOUND_VARIANTS);
+                } else if (key === 'miss') {
+                    p = randomSoundVariant(packSound, WRONG_SOUND_VARIANTS);
+                }
+
                 playSoundByKey(key, p);
             } catch (e) {}
         }

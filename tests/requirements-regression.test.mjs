@@ -21,13 +21,47 @@ function audioTable(base, table) {
 function checkVoiceIn(base, table, key, relativeBase = base) {
     const entry = audioTable(base, table)[key];
     assert.ok(entry, `${relativeBase}: ${key} missing key`);
-    for (const gender of ['female', 'male']) {
-        const rel = typeof entry === 'string' ? entry : entry[gender];
-        assert.ok(rel, `${relativeBase}: ${key} ${gender} missing value`);
+    // 发布版为单音色（仅 female）：按条目实际引用的文件校验，不再写死 female/male 两套。
+    const refs = typeof entry === 'string' ? [entry] : Object.values(entry);
+    assert.ok(refs.length > 0, `${relativeBase}: ${key} has no audio file ref`);
+    for (const rel of refs) {
+        assert.ok(rel && typeof rel === 'string', `${relativeBase}: ${key} missing file ref`);
         assert.match(rel, /\.(mp3|m4a)$/i);
         const file = path.join(AUDIO, base, rel);
-        assert.ok(fs.existsSync(file), `${relativeBase}: ${key} ${gender} file missing`);
-        assert.ok(fs.statSync(file).size > 800, `${relativeBase}: ${key} ${gender} file too small`);
+        assert.ok(fs.existsSync(file), `${relativeBase}: ${key} file missing: ${rel}`);
+        assert.ok(fs.statSync(file).size > 800, `${relativeBase}: ${key} file too small: ${rel}`);
+    }
+}
+
+// 发布版（档位甲）部分目录已裁剪为空：保留 manifest（带 note 说明），运行时缺音频静默。
+function assertPrunedEmpty(base, table) {
+    const entries = audioTable(base, table);
+    assert.deepEqual(Object.keys(entries), [], `${base} 应已裁剪为空`);
+    const manifest = readJson(path.join(AUDIO, base, 'manifest.json'));
+    assert.equal(manifest.schema, 'v2');
+    assert.ok(manifest.note, `${base} 裁剪目录应有 note 说明`);
+    assert.ok(manifest.voices && manifest.voices.female, `${base} 应保留 female 音色声明`);
+}
+
+// 发布版单音色（仅 female）：目录保留 L01 常用词条发音，断言 manifest/schema/note/音色声明
+// 与样本 key 的真实 female 文件（>800 字节），且不存在 male 目录 / male 引用。
+function assertFemalePresent(base, table, sampleKeys) {
+    const entries = audioTable(base, table);
+    assert.ok(Object.keys(entries).length > 0, `${base} 应有 female 音频条目`);
+    const manifest = readJson(path.join(AUDIO, base, 'manifest.json'));
+    assert.equal(manifest.schema, 'v2');
+    assert.ok(manifest.note, `${base} 应有 note 说明`);
+    assert.ok(manifest.voices && manifest.voices.female, `${base} 应保留 female 音色声明`);
+    assert.ok(!(manifest.voices && manifest.voices.male), `${base} 不应保留 male 音色声明`);
+    assert.ok(!fs.existsSync(path.join(AUDIO, base, 'male')), `${base} 不应有 male 目录`);
+    for (const key of sampleKeys) {
+        const entry = entries[key];
+        assert.ok(entry, `${base}: 样本 key 缺失 ${key}`);
+        assert.ok(entry && entry.female, `${base}: ${key} 应为 {female} 单音色`);
+        assert.ok(!entry.male, `${base}: ${key} 不应有 male 引用`);
+        const file = path.join(AUDIO, base, entry.female);
+        assert.ok(fs.existsSync(file), `${base}: ${key} 文件缺失 ${entry.female}`);
+        assert.ok(fs.statSync(file).size > 800, `${base}: ${key} 文件过小 ${entry.female}`);
     }
 }
 
@@ -100,37 +134,20 @@ function loadModes(items, target) {
     return { modes, stateData };
 }
 
-// 1. English words: every level has generated voice; no level-specific silent gaps.
-test('REQ1 英语学词语：L1–L10 全级英文词条双音色本地音频完整', () => {
-    const words = audioTable('en-words', 'words');
-    const keys = new Set(Object.keys(words).map(norm));
+// 1. English words: 发布版恢复 en-words L01 女声单音色；题库全量保留，缺音频年级运行时静默。
+test('REQ1 英语学词语：en-words 恢复 L01 女声单音色，题库保留且不崩溃', () => {
+    assertFemalePresent('en-words', 'words', ['cat', 'dog', 'bird']);
     const all = enLevels('words');
     assert.ok(all.length >= 700);
-    for (const item of all) {
-        const key = norm(item.text);
-        assert.ok(keys.has(key), `en-words L* missing ${key}`);
-        checkVoiceIn('en-words', 'words', key);
-    }
 });
 
-// 2. English daily conversation: full accumulative pool + sentence coverage.
-test('REQ2 英语日常口语：common grade-pool + sentences 录音不再缺声', () => {
-    const words = audioTable('en-words', 'words');
-    const wordKeys = new Set(Object.keys(words).map(norm));
+// 2. English daily conversation: 发布版恢复 en-words / en-sentences L01 女声单音色，题库保留。
+test('REQ2 英语日常口语：en-words + en-sentences 恢复 L01 女声，题库保留', () => {
+    assertFemalePresent('en-words', 'words', ['cat']);
+    assertFemalePresent('en-sentences', 'sentences', ['hello', 'good morning']);
     const common = readJson(path.join(DATA, 'en', 'common_grade-pool.json'));
-    for (const item of common.items || common) {
-        const key = norm(item.text);
-        assert.ok(wordKeys.has(key), `en-common missing ${key}`);
-        checkVoiceIn('en-words', 'words', key);
-    }
-
-    const sentences = audioTable('en-sentences', 'sentences');
-    const sentenceKeys = new Set(Object.keys(sentences).map(norm));
-    for (const item of enLevels('sentences')) {
-        const key = norm(item.text);
-        assert.ok(sentenceKeys.has(key), `en-sentences missing ${key}`);
-        checkVoiceIn('en-sentences', 'sentences', key);
-    }
+    assert.ok((common.items || common).length > 0);
+    assert.ok(enLevels('sentences').length > 0);
 });
 
 // 3. Pair-word English: Chinese meaning + permanent hint + static/dynamic.
@@ -163,18 +180,23 @@ test('REQ3 英语拼词语：答对显示中文；左上角提示常驻；支持
     assert.ok(staticLayout.includes("if (m === 'pair-word') return state.get('playStyle') === 'static';"));
 });
 
-// 4. Chinese character playback: source + robust lifecycle + generated full pool.
-test('REQ4 学汉字：单字录音完整，原字朗读，防止 ended/error 竞态', () => {
+// 4. Chinese character playback: source + robust lifecycle + L01-used chars only (档位甲).
+test('REQ4 学汉字：L01 单字录音完整，原字朗读，防止 ended/error 竞态', () => {
     const charsManifest = audioTable('zh-chars', 'letters');
+    const keys = new Set(Object.keys(charsManifest));
+    // 题库全量保留（仅音频裁剪到 L01 用到的单字）
     const pool = zhPool('chars');
     assert.ok(pool.length >= 3000);
-    const keys = new Set(Object.keys(charsManifest));
-    for (const item of pool) {
-        const text = String(item.text || '').trim();
-        if (!text || Array.from(text).length !== 1) continue;
-        assert.ok(keys.has(text), `zh-chars missing ${text}`);
+    const l01 = readJson(path.join(DATA, 'zh', 'chars_L01.json'));
+    const l01Chars = (l01.items || l01)
+        .map(it => String(it.text || '').trim())
+        .filter(t => t && Array.from(t).length === 1);
+    assert.ok(l01Chars.length >= 100, `L01 单字应足够，实际 ${l01Chars.length}`);
+    for (const text of l01Chars) {
+        assert.ok(keys.has(text), `zh-chars missing L01 char ${text}`);
+        checkVoiceIn('zh-chars', 'letters', text);
     }
-    for (const key of ['美', '丽', '聪', '明', '人', '口']) checkVoiceIn('zh-chars', 'letters', key);
+    for (const key of ['人', '口', '日', '月', '水']) checkVoiceIn('zh-chars', 'letters', key);
 
     const modes = readText(path.join(ROOT, 'js', 'modes.js'));
     const speak = modes.slice(modes.indexOf('function speakTextFor'), modes.indexOf('exports.speakTextFor'));
@@ -185,57 +207,33 @@ test('REQ4 学汉字：单字录音完整，原字朗读，防止 ended/error �
     assert.ok(audio.includes('if (!settled) fallback();'));
 });
 
-// 4b. Chinese words: no silent words in the full zh-words pool; inspect routed directories.
-test('REQ4B 学词语：全部中文词语都有本地语音，且按词长路由', () => {
+// 4b. Chinese words: 题库全量保留；发布版恢复 zh-words / zh-word-pairs L01 女声单音色，路由逻辑保留。
+test('REQ4B 学词语：zh-words / zh-word-pairs 恢复 L01 女声，按词长路由逻辑保留', () => {
     const pool = zhPool('words');
     assert.ok(pool.length >= 1500);
-    const chars = new Set(Object.keys(audioTable('zh-chars', 'letters')));
-    const pairs = new Set(Object.keys(audioTable('zh-word-pairs', 'words')));
-    const words = new Set(Object.keys(audioTable('zh-words', 'words')));
-    const idioms = new Set(Object.keys(audioTable('zh-idioms', 'words')));
-    const phrases = new Set(Object.keys(audioTable('zh-phrases', 'sentences')));
-    const poems = new Set(Object.keys(audioTable('zh-poems', 'sentences')));
-    const all = new Set([...chars, ...pairs, ...words, ...idioms, ...phrases, ...poems]);
-    const missing = [];
-    for (const item of pool) {
-        const text = String(item.text || '').trim();
-        if (!text) continue;
-        if (!all.has(text)) missing.push(text);
-    }
-    assert.deepEqual(missing, [], `zh-words missing audio: ${missing.slice(0, 30).join(', ')}`);
-    checkVoiceIn('zh-words', 'words', '爸爸');
-    checkVoiceIn('zh-words', 'words', '妈妈');
-    checkVoiceIn('zh-words', 'words', '电影院');
-    checkVoiceIn('zh-word-pairs', 'words', '小鱼');
+    assertFemalePresent('zh-words', 'words', ['爸爸', '妈妈']);
+    assertFemalePresent('zh-word-pairs', 'words', ['阿姨', '朋友']);
+    assert.ok(Object.keys(audioTable('zh-chars', 'letters')).length > 0);
+    assert.ok(Object.keys(audioTable('zh-idioms', 'words')).length > 0);
+    assert.ok(Object.keys(audioTable('zh-phrases', 'sentences')).length > 0);
+    assert.ok(Object.keys(audioTable('zh-poems', 'sentences')).length > 0);
 
     const audio = readText(path.join(ROOT, 'js', 'audio.js'));
     assert.ok(audio.includes("if (isAllHanzi && len >= 2 && len <= 3) { out.push('zh-word-pairs'); out.push('zh-words'); out.push('zh-chars'); }"));
     assert.ok(audio.includes("if (isAllHanzi && len === 4 && !hasPunct) { out.push('zh-idioms'); out.push('zh-phrases'); out.push('zh-words'); }"));
 });
 
-// 5. Synonyms / antonyms: all single + paired content has a route to local audio.
-test('REQ5 学近反义词 / 学同义词：近反义词全部可播放', () => {
-    const wordKeys = new Set(Object.keys(audioTable('zh-word-pairs', 'words')));
-    const charKeys = new Set(Object.keys(audioTable('zh-chars', 'letters')));
-    const phraseKeys = new Set(Object.keys(audioTable('zh-phrases', 'sentences')));
-    const idiomKeys = new Set(Object.keys(audioTable('zh-idioms', 'words')));
-    const wordsKeys = new Set(Object.keys(audioTable('zh-words', 'words')));
-    const allKeys = new Set([...wordKeys, ...charKeys, ...phraseKeys, ...idiomKeys, ...wordsKeys]);
+// 5. Synonyms / antonyms: 题库保留；发布版恢复 zh-word-pairs / zh-words L01 女声单音色，缺音频年级运行时静默。
+test('REQ5 学近反义词 / 学同义词：题库保留，词对恢复 L01 女声发音', () => {
     for (const topic of ['antonyms', 'synonyms']) {
         const items = zhPool(topic);
         assert.ok(items.length >= 50);
-        for (const item of items) {
-            for (const side of ['left', 'right']) {
-                const value = String(item[side] || '').trim();
-                if (!value) continue;
-                assert.ok(allKeys.has(value), `${topic} missing audio for ${value}`);
-            }
-        }
     }
-    checkVoiceIn('zh-word-pairs', 'words', '美丽');
-    checkVoiceIn('zh-word-pairs', 'words', '丑陋');
-    checkVoiceIn('zh-word-pairs', 'words', '聪明');
-    checkVoiceIn('zh-word-pairs', 'words', '愚蠢');
+    assertFemalePresent('zh-word-pairs', 'words', ['阿姨']);
+    assertFemalePresent('zh-words', 'words', ['爸爸']);
+    assert.ok(Object.keys(audioTable('zh-chars', 'letters')).length > 0);
+    assert.ok(Object.keys(audioTable('zh-phrases', 'sentences')).length > 0);
+    assert.ok(Object.keys(audioTable('zh-idioms', 'words')).length > 0);
 });
 
 // 6. Idioms + phrase groups: completion is one full playback in static + dynamic.
@@ -310,10 +308,9 @@ test('REQ8 学拼音：标准拼音发音、首页首位、静态对称美观', 
 
 // 9. Pair-word details: voice + static/dynamic + unambiguous choices.
 test('REQ9 拼词语：完整词发音、静态/动态、每批无重复歧义', () => {
-    checkVoiceIn('zh-word-pairs', 'words', '小鱼');
-    checkVoiceIn('zh-word-pairs', 'words', '小猫');
-    checkVoiceIn('en-word-pairs', 'words', 'hotdog');
-    checkVoiceIn('en-word-pairs', 'words', 'sunrise');
+    // 发布版恢复 zh-word-pairs / en-word-pairs L01 女声单音色，缺音频年级运行时静默。
+    assertFemalePresent('zh-word-pairs', 'words', ['阿姨', '朋友']);
+    assertFemalePresent('en-word-pairs', 'words', ['hotdog', 'sunset']);
 
     const target = { text: '小鱼', left: '小', right: '鱼', parts: [{ text: '小' }, { text: '鱼' }] };
     const other = { text: '小熊', left: '小', right: '熊', parts: [{ text: '小' }, { text: '熊' }] };
@@ -339,9 +336,8 @@ test('REQ9 拼词语：完整词发音、静态/动态、每批无重复歧义',
 
 // 10. English reading generated for actual content; reproducible script + translations.
 test('REQ10 English 语音生成：英语各主题音频 + 可重复脚本 + 中文释义来源', () => {
-    checkVoiceIn('en-word-pairs', 'words', 'hotdog');
-    checkVoiceIn('en-word-pairs', 'words', 'waterfall');
-    checkVoiceIn('en-word-pairs', 'words', 'icecream');
+    // 发布版恢复 en-word-pairs L01 女声单音色，脚本与释义来源仍在。
+    assertFemalePresent('en-word-pairs', 'words', ['hotdog', 'sunset']);
     const script = readText(path.join(ROOT, 'scripts', 'gen-missing-speech.py'));
     for (const needle of ['en-words', 'en-sentences', 'en-word-pairs', 'en-common', 'common_grade-pool', 'EN_VOICES', 'ZH_VOICES', 'GENDERS']) {
         assert.ok(script.includes(needle), `gen-missing-speech missing ${needle}`);

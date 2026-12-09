@@ -7,6 +7,7 @@
         id: 'candy',
         name: '糖果',
         flying: ['🍬', '🍭', '🧁', '🍩', '🎀'],
-        motion: 'creature-hop'
+        motion: 'creature-hop',
+        floor: { items: ['🍭', '🍬', '🍩'], motion: 'bounce' }
     });
 })();

@@ -1,0 +1,256 @@
+{
+  "schema": "dialogue-v1",
+  "language": "en",
+  "topic": "dialogues",
+  "level": 9,
+  "label": "英语对话 · 初二",
+  "playType": "dialogue",
+  "playMode": "dialogue",
+  "items": [
+    {
+      "id": "d09-01",
+      "text": "旅行见闻",
+      "scene": "旅行见闻",
+      "emoji": "🌆",
+      "level": 9,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Have you ever been to Shanghai?",
+          "zh": "你去过上海吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Yes, I went there last year.",
+          "zh": "去过，我去年去的。"
+        },
+        {
+          "speaker": "A",
+          "text": "What did you think of it?",
+          "zh": "你觉得那里怎么样？"
+        },
+        {
+          "speaker": "B",
+          "text": "It's a big and modern city.",
+          "zh": "它是一座现代化的大城市。"
+        },
+        {
+          "speaker": "A",
+          "text": "Did you visit the Bund?",
+          "zh": "你参观外滩了吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Yes, the view was amazing.",
+          "zh": "去了，景色美极了。"
+        },
+        {
+          "speaker": "A",
+          "text": "I'd like to go there, too.",
+          "zh": "我也想去那里。"
+        },
+        {
+          "speaker": "B",
+          "text": "You should go in spring.",
+          "zh": "你应该春天去。"
+        }
+      ]
+    },
+    {
+      "id": "d09-02",
+      "text": "志愿服务",
+      "scene": "志愿服务",
+      "emoji": "🤝",
+      "level": 9,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "What are you going to do this Saturday?",
+          "zh": "这个星期六你打算做什么？"
+        },
+        {
+          "speaker": "B",
+          "text": "I'm going to volunteer at the library.",
+          "zh": "我打算去图书馆做志愿者。"
+        },
+        {
+          "speaker": "A",
+          "text": "What will you do there?",
+          "zh": "你在那里做什么？"
+        },
+        {
+          "speaker": "B",
+          "text": "I'll help children find books.",
+          "zh": "我会帮助孩子们找书。"
+        },
+        {
+          "speaker": "A",
+          "text": "That sounds meaningful.",
+          "zh": "听起来很有意义。"
+        },
+        {
+          "speaker": "B",
+          "text": "Would you like to join us?",
+          "zh": "你想加入我们吗？"
+        },
+        {
+          "speaker": "A",
+          "text": "Yes, I'd love to.",
+          "zh": "是的，我很愿意。"
+        },
+        {
+          "speaker": "B",
+          "text": "Great, let's go together.",
+          "zh": "太好了，我们一起去吧。"
+        }
+      ]
+    },
+    {
+      "id": "d09-03",
+      "text": "健康建议",
+      "scene": "健康建议",
+      "emoji": "🤒",
+      "level": 9,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "I have a bad cold.",
+          "zh": "我得了重感冒。"
+        },
+        {
+          "speaker": "B",
+          "text": "You should drink more water.",
+          "zh": "你应该多喝水。"
+        },
+        {
+          "speaker": "A",
+          "text": "Should I take some medicine?",
+          "zh": "我应该吃点药吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Yes, and have a good rest.",
+          "zh": "应该，还要好好休息。"
+        },
+        {
+          "speaker": "A",
+          "text": "Can I go to school tomorrow?",
+          "zh": "我明天能去上学吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "You'd better stay at home.",
+          "zh": "你最好待在家里。"
+        },
+        {
+          "speaker": "A",
+          "text": "OK, thank you.",
+          "zh": "好的，谢谢你。"
+        },
+        {
+          "speaker": "B",
+          "text": "Take care.",
+          "zh": "保重。"
+        }
+      ]
+    },
+    {
+      "id": "d09-04",
+      "text": "讨论电影",
+      "scene": "讨论电影",
+      "emoji": "🎬",
+      "level": 9,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "What did you think of the movie?",
+          "zh": "你觉得这部电影怎么样？"
+        },
+        {
+          "speaker": "B",
+          "text": "I thought it was exciting.",
+          "zh": "我觉得它很刺激。"
+        },
+        {
+          "speaker": "A",
+          "text": "Which part did you like best?",
+          "zh": "你最喜欢哪一部分？"
+        },
+        {
+          "speaker": "B",
+          "text": "The ending was surprising.",
+          "zh": "结局很出人意料。"
+        },
+        {
+          "speaker": "A",
+          "text": "I didn't expect that, either.",
+          "zh": "我也没想到。"
+        },
+        {
+          "speaker": "B",
+          "text": "Do you want to watch it again?",
+          "zh": "你想再看一遍吗？"
+        },
+        {
+          "speaker": "A",
+          "text": "Sure, maybe next week.",
+          "zh": "想，也许下周吧。"
+        },
+        {
+          "speaker": "B",
+          "text": "Let's make a plan.",
+          "zh": "我们计划一下吧。"
+        }
+      ]
+    },
+    {
+      "id": "d09-05",
+      "text": "周末运动",
+      "scene": "周末运动",
+      "emoji": "🏃",
+      "level": 9,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "What do you usually do on weekends?",
+          "zh": "你周末通常做什么？"
+        },
+        {
+          "speaker": "B",
+          "text": "I usually go running.",
+          "zh": "我通常去跑步。"
+        },
+        {
+          "speaker": "A",
+          "text": "How long do you run?",
+          "zh": "你跑多久？"
+        },
+        {
+          "speaker": "B",
+          "text": "For about half an hour.",
+          "zh": "大约半小时。"
+        },
+        {
+          "speaker": "A",
+          "text": "Is it tiring?",
+          "zh": "累吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "A little, but it's healthy.",
+          "zh": "有一点，但很健康。"
+        },
+        {
+          "speaker": "A",
+          "text": "Can I run with you?",
+          "zh": "我可以和你一起跑吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Sure, let's start tomorrow.",
+          "zh": "当然，我们明天开始吧。"
+        }
+      ]
+    }
+  ]
+}

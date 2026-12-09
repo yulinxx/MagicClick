@@ -77,14 +77,20 @@
             return [String((item && item.pinyin) || '').trim()];
         }
 
-        /** 按语言 / 空格把整条内容拆成 token */
+        /** 按语言 / 空格把整条内容拆成 token；英文无空格词再按词块拆，绝不逐字母 */
         function splitTokens(text) {
             const raw = String(text || '').trim();
             if (!raw) return [];
             if (isWordTopic()) return [raw];
-            if (state.get('language') === 'en' || /\s/.test(raw)) {
-                return raw.split(/\s+/).filter(Boolean);
+            if (state.get('language') === 'en') {
+                const modes = App.get('modes');
+                const chunk = (modes && typeof modes.splitEnglishChunks === 'function')
+                    ? modes.splitEnglishChunks : (w => [w]);
+                const out = [];
+                raw.split(/\s+/).filter(Boolean).forEach(w => out.push(...chunk(w)));
+                return out;
             }
+            if (/\s/.test(raw)) return raw.split(/\s+/).filter(Boolean);
             return Array.from(raw);
         }
 
@@ -280,6 +286,7 @@
 
         // =============== 对外 API ===============
         exports.resolve = resolve;
+        exports.splitTokens = splitTokens;
         exports.isOrderedTopic = isOrderedTopic;
         exports.getOrderData = function () { return _order; };
         exports.clearOrderData = function () { _order = null; };

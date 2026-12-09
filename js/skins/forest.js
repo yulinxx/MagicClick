@@ -7,6 +7,7 @@
         id: 'forest',
         name: '森林',
         flying: ['🐰', '🐻', '🦊', '🐿️', '🦌', '🐢'],
-        motion: 'creature-hop'
+        motion: 'creature-hop',
+        floor: { items: ['🍄', '🌿', '🌾', '🍂'], motion: 'sway' }
     });
 })();

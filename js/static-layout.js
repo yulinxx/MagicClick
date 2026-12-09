@@ -28,7 +28,7 @@
 
         function isActiveMode(mode) {
             const m = mode || state.get('currentMode');
-            if (m === 'static-find' || m === 'static-order') return true;
+            if (m === 'static-find' || m === 'static-order' || m === 'dialogue') return true;
             // 拼词语：只在静态呈现时接管舞台；动态仍走连续生成。
             if (m === 'pair-word') return state.get('playStyle') === 'static';
             return false;
@@ -112,6 +112,21 @@
         /** 在给定区域内选择行列组合：复用全应用共享网格原语。 */
         function chooseGrid(n, areaW, areaH) {
             return App.get('layout').chooseGrid(n, areaW, areaH);
+        }
+
+        /** 固定点选的网格：只用 cols × rows 整矩阵，保证每行数量一致、整体对称；无整矩阵因子时回退通用网格 */
+        function neatGrid(n, areaW, areaH) {
+            let best = null;
+            for (let cols = 1; cols <= n; cols++) {
+                if (n % cols) continue;
+                const rows = n / cols;
+                const cellW = areaW / cols;
+                const cellH = areaH / rows;
+                const score = Math.min(cellW, cellH);
+                if (!best || score > best.score) best = { cols, rows, cellW, cellH, score };
+            }
+            if (!best || best.cols === 1 || best.rows === 1) return chooseGrid(n, areaW, areaH);
+            return best;
         }
 
         /** 文本宽度估算 → 单个泡泡/token 的文字缩放系数（下限 0.6，避免长词溢出） */
@@ -244,7 +259,7 @@
         exports.stop = function () {
             clearLayerDom();
             const gs = utils.$('game-screen');
-            gs?.classList.remove('static-order-mode', 'static-find-mode', 'order-hint-visible');
+            gs?.classList.remove('static-order-mode', 'static-find-mode', 'dialogue-mode', 'order-hint-visible');
             if (_layer && _layer.parentNode) _layer.parentNode.removeChild(_layer);
             _layer = null;
             if (_resizeTimer) { clearTimeout(_resizeTimer); _resizeTimer = null; }
@@ -267,18 +282,22 @@
             if (!ensureLayer()) return;
             clearLayerDom();
             const gs = utils.$('game-screen');
-            if (mode === 'pair-word') {
-                gs?.classList.remove('static-order-mode');
+            if (mode === 'dialogue') {
+                gs?.classList.remove('static-order-mode', 'static-find-mode');
+                gs?.classList.add('dialogue-mode');
+                renderDialogueBatch();
+            } else if (mode === 'pair-word') {
+                gs?.classList.remove('static-order-mode', 'dialogue-mode');
                 gs?.classList.add('static-find-mode');
                 renderPairWordStaticBatch();
             } else if (mode === 'static-order') {
-                gs?.classList.remove('static-find-mode');
+                gs?.classList.remove('static-find-mode', 'dialogue-mode');
                 gs?.classList.add('static-order-mode');
                 const staticModes = App.get('staticModes');
                 if (staticModes && staticModes.isTapStyle && staticModes.isTapStyle()) renderTapBatch();
                 else renderOrderBatch();
             } else {
-                gs?.classList.remove('static-order-mode');
+                gs?.classList.remove('static-order-mode', 'dialogue-mode');
                 gs?.classList.add('static-find-mode');
                 renderFindBatch();
             }
@@ -292,7 +311,41 @@
             return typeof window !== 'undefined' && App.get('layout').isPortrait(window);
         }
 
-        function batchCount() {
+        /** 当前舞台中可放泡泡的区域（与 layoutFindBatch 的测量口径一致） */
+        function findArea() {
+            const stageRect = utils.$('stage').getBoundingClientRect();
+            const top = measureTopEdge(stageRect);
+            const bottom = measureBottomEdge(stageRect, stageRect.height);
+            return { width: Math.max(120, stageRect.width - 20), height: Math.max(1, bottom - top) };
+        }
+
+        /**
+         * 按页面大小决定本批泡泡数：只从 cols × rows 整矩阵中选，且离设置值最近；
+         * 页面放不下整矩阵时，改选单格最大的那一种，保证泡泡不挤压。
+         */
+        function pickMatrixCount(requested, area) {
+            const minTouch = minTouchTarget();
+            const options = [];
+            for (let cols = 2; cols <= FIND_MAX; cols++) {
+                for (let rows = 2; cols * rows <= FIND_MAX; rows++) {
+                    const n = cols * rows;
+                    if (n < FIND_MIN) continue;
+                    const size = Math.min((area.width / cols) * 0.86, (area.height / rows) * 0.58);
+                    options.push({ n, size, fits: size >= minTouch });
+                }
+            }
+            const fitting = options.filter(o => o.fits);
+            if (fitting.length) {
+                fitting.sort((a, b) => Math.abs(a.n - requested) - Math.abs(b.n - requested)
+                    || (b.n >= requested) - (a.n >= requested)
+                    || b.size - a.size);
+                return fitting[0].n;
+            }
+            options.sort((a, b) => b.size - a.size);
+            return options[0].n;
+        }
+
+        function batchCount(area) {
             const raw = Number(state.get('itemCount')) || FIND_MIN;
             let count = utils.clamp(Math.round(raw), FIND_MIN, FIND_MAX);
             const topic = state.get('currentTopic') || {};
@@ -301,8 +354,7 @@
                 && state.get('currentMode') === 'static-find'
                 && topic.id === 'zh-words'
                 && count < 6) count = 6;
-            // 固定点选页优先整齐的矩形 / 居中布局：把总数补到可对称成行的数量。
-            return App.get('layout').symmetricCount(count, FIND_MIN, FIND_MAX);
+            return pickMatrixCount(count, area);
         }
 
         function createFindBubble(item) {
@@ -314,6 +366,17 @@
             const el = document.createElement('div');
             el.className = 'static-bubble';
             el.dataset.itemText = displayText;
+
+            // 幽暗森林：静态点选球与动态散落球共用随机形状 / 黑白灰，不只改颜色。
+            if ((currentSkin() || {}).scatter === true) {
+                const spawn = App.get('spawn');
+                const shapeCount = Number(spawn && spawn.SCATTER_SHAPE_COUNT) || 14;
+                const shapeIndex = Math.floor(Math.random() * shapeCount);
+                el.classList.add('chaos-shape-' + shapeIndex);
+                const tones = (spawn && spawn.SCATTER_TONE_CLASSES) || ['', 'chaos-inverted'];
+                const tone = tones[Math.floor(Math.random() * tones.length)];
+                if (tone) el.classList.add(tone);
+            }
 
             const emoji = modes.shouldSkipEmoji(item)
                 ? ''
@@ -452,7 +515,7 @@
             for (let i = 0; i < tiers.length; i++) {
                 const tier = tiers[i];
                 _layer.style.setProperty('--bubble-text-scale', String(tier));
-                const grid = chooseGrid(els.length, areaWidth, areaHeight);
+                const grid = neatGrid(els.length, areaWidth, areaHeight);
                 const size = utils.clamp(Math.min(grid.cellW * 0.86, grid.cellH * 0.58), minTouch, 140);
                 els.forEach(el => applyFindMetrics(el, size, grid.cellW, tier));
                 if (temp) applyFindMetrics(temp, size, grid.cellW, tier);
@@ -476,7 +539,7 @@
             if (chosen === null) {
                 chosen = lowest;
                 _layer.style.setProperty('--bubble-text-scale', String(lowest));
-                let grid = chooseGrid(els.length, areaWidth, areaHeight);
+                let grid = neatGrid(els.length, areaWidth, areaHeight);
                 let size = utils.clamp(Math.min(grid.cellW * 0.86, grid.cellH * 0.58), minTouch, 140);
                 let fitted = false;
 
@@ -513,7 +576,7 @@
                     for (let total = els.length - 1; total >= 4; total--) {
                         const subset = [targetEl].concat(others.slice(0, total - 1));
                         els.forEach(el => { el.style.display = subset.indexOf(el) >= 0 ? '' : 'none'; });
-                        const g = chooseGrid(subset.length, areaWidth, areaHeight);
+                        const g = neatGrid(subset.length, areaWidth, areaHeight);
                         let s = utils.clamp(Math.min(g.cellW * 0.86, g.cellH * 0.58), minTouch, 140);
                         for (let iter = 0; iter < 3; iter++) {
                             subset.forEach(el => applyFindMetrics(el, s, g.cellW, lowest));
@@ -571,26 +634,7 @@
                 // 实测卡片尺寸：既用于安全区夹边，也用于算格内余量
                 const w = Math.max(el.offsetWidth, el.scrollWidth || 0);
                 const h = el.offsetHeight || 0;
-                // 格内随机微抖：方向（-1~1）在该泡泡首次布局时生成一次、存到元素上，
-                // resize 重排时复用同一方向，幅度按当前格子余量实时算（不会抖来抖去）。
-                // 用掉余量的 80%，相邻泡泡仍保留间隙 → 打破完美网格的呆板，又绝不重叠。
-                // 竖屏学词语等“明确要求对称”的六宫格关闭随机微抖；其它主题保留原有轻微变化。
-                const symmetricLayout = ((state.get('currentTopic') || {}).id === 'zh-words'
-                    && isVerticalPortrait()
-                    && finalEls.length === 6)
-                    || state.get('currentMode') === 'pair-word'
-                    || ((state.get('currentTopic') || {}).id === 'zh-pinyin' && state.get('currentMode') === 'static-find');
-                if (symmetricLayout) {
-                    el._jx = 0;
-                    el._jy = 0;
-                } else if (typeof el._jx !== 'number') {
-                    el._jx = Math.random() * 2 - 1;
-                    el._jy = Math.random() * 2 - 1;
-                }
-                const slackX = Math.max(0, (finalGrid.cellW - w) / 2);
-                const slackY = Math.max(0, (finalGrid.cellH - h) / 2);
-                cx += (el._jx || 0) * slackX * 0.8;
-                cy += (el._jy || 0) * slackY * 0.8;
+                // 固定点选一律严格对称：泡泡居于格子中心，不做随机微抖。
                 // transform: translate(-50%,-50%) 的中心定位不会自动按真实卡片尺寸夹边；
                 // 长词/拼音/大字号时按实测宽高修正，确保整张卡片在舞台安全区内。
                 cx = utils.clamp(cx, w / 2 + 4, vw - w / 2 - 4);
@@ -603,6 +647,15 @@
             ctx.size = finalSize;
             ctx.visibleEls = finalEls;
             ctx.grid = finalGrid;
+        }
+
+        /** 英语对话：整屏面板由 dialogue 内核渲染（A 的题面 + B 的候选项）。 */
+        function renderDialogueBatch() {
+            const dialogue = App.get('dialogue');
+            const target = state.get('currentTarget');
+            const topic = state.get('currentTopic');
+            if (!dialogue || typeof dialogue.renderInto !== 'function' || !target || !topic || !_layer) return;
+            dialogue.renderInto(_layer, target, topic);
         }
 
         /** 拼词语静态：固定铺出一个正确部分 + 已排除歧义的干扰项。 */
@@ -628,7 +681,7 @@
             const topic = state.get('currentTopic');
             if (!target || !topic) return;
 
-            const count = batchCount();
+            const count = batchCount(findArea());
             // 每批必含当前目标；其余为同主题干扰项
             const items = [target];
             const pool = (topic.items || []).filter(it => it !== target && it.text !== target.text);
@@ -1389,6 +1442,15 @@
             const draggable = !options || options.draggable !== false;
             const el = document.createElement('div');
             el.className = 'static-token';
+            // 幽暗森林：散落 token 也随机乱形 / 黑白灰；进入槽位时 CSS 收起这些装饰。
+            if ((currentSkin() || {}).scatter === true) {
+                const spawn = App.get('spawn');
+                const shapeCount = Number(spawn && spawn.SCATTER_SHAPE_COUNT) || 14;
+                el.classList.add('chaos-shape-' + Math.floor(Math.random() * shapeCount));
+                const tones = (spawn && spawn.SCATTER_TONE_CLASSES) || ['', 'chaos-inverted'];
+                const tone = tones[Math.floor(Math.random() * tones.length)];
+                if (tone) el.classList.add(tone);
+            }
             el.dataset.text = def.text;
             el.dataset.pinyin = def.pinyin || '';
             el.dataset.answer = def.answer ? '1' : '0';
@@ -1615,11 +1677,14 @@
                 const label = token.querySelector('.token-text');
                 if (label && App.get('visuals')?.fitTextToWidth) {
                     label.style.setProperty('--slot-word-fit', '1');
+                    if (label.classList) label.classList.remove('slot-word-wrap');
                     requestAnimationFrame(() => {
                         if (!token.isConnected || token._slotEl !== slot) return;
-                        const avail = Math.max(24, slot.clientWidth - 10);
+                        // token 自己的 max-width / 槽位宽度取较小者，避免按“槽位宽”误判为已放下。
+                        const avail = Math.max(24, label.clientWidth || slot.clientWidth - 10);
                         App.get('visuals').fitTextToWidth(label, avail, {
-                            floor: 0.55, property: '--slot-word-fit', target: label
+                            property: '--slot-word-fit', target: label,
+                            wrapOnOverflow: true, wrapClass: 'slot-word-wrap'
                         });
                     });
                 }
@@ -1645,6 +1710,11 @@
             if (order) order.style.display = '';
             token.classList.remove('in-slot');
             token._slotEl = null;
+            const label = token.querySelector('.token-text');
+            if (label && label.classList) {
+                label.classList.remove('slot-word-wrap');
+                label.style.removeProperty('--slot-word-fit');
+            }
 
             const home = token._home || { left: 60, top: 200 };
             token.style.position = '';

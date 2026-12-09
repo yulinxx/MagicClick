@@ -37,13 +37,40 @@
             return !!(t && t.id === 'zh-words');
         }
 
-        /** 动态拼句切分：含空格按词切（英文句子），否则按字切（中文） */
+        /**
+         * 英文复合词的词块切分点：值为相对原词的字符下标数组。
+         * 像 Goodbye 这种「写成一个词、念起来是两个词」的日常口语，必须按有意义的
+         * 词块拆（Good | bye），绝不能逐字母出现。新增词条只需登记切分点，未登记
+         * 的无空格英文词整词一块（如 Hello），同样不逐字母。
+         */
+        const EN_COMPOUND_CUTS = {
+            'goodbye': [4]   // Good | bye
+        };
+
+        /** 英文无空格词 → 词块；未登记复合词时整词一块，绝不逐字母 */
+        function splitEnglishChunks(word) {
+            const raw = String(word == null ? '' : word);
+            const cuts = EN_COMPOUND_CUTS[raw.toLowerCase()];
+            if (!cuts || !cuts.length) return [raw];
+            const parts = [];
+            let prev = 0;
+            for (const cut of cuts) {
+                if (cut > prev && cut < raw.length) { parts.push(raw.slice(prev, cut)); prev = cut; }
+            }
+            if (prev < raw.length) parts.push(raw.slice(prev));
+            return parts.length ? parts : [raw];
+        }
+        exports.splitEnglishChunks = splitEnglishChunks;
+
+        /** 动态拼句切分：英文按词/词块（绝不逐字母），中文按字 */
         function splitBuildTokens(text) {
             const s = String(text == null ? '' : text).trim();
             if (!s) return [];
             if (/\s/.test(s)) return s.split(/\s+/).filter(Boolean);
+            if (state.get('language') === 'en') return splitEnglishChunks(s);
             return Array.from(s);
         }
+        exports.splitBuildTokens = splitBuildTokens;
 
         /** token 与拼音对齐：按字切分时沿用逐字拼音；按词切分（英文）时拼音留空 */
         function tokenPinyins(text, pinyin, tokens) {
@@ -811,51 +838,6 @@
             return items;
         }
 
-        // ---- 记忆翻翻：文字闪现后遮住，凭记忆找目标 ----
-        MODES.memory = {
-            id: 'memory',
-            label: '记住它，翻牌找',
-            detect() { return false; },
-            init(target, topic) {
-                state.set('targetSpawnMiss', 0);
-            },
-            pickSpawn() {
-                const target = state.get('currentTarget');
-                const topic = state.get('currentTopic');
-                if (!target || !topic) return null;
-                const screen = onScreenNormalized();
-                if (!screen.has(judgeText(displayTextFor(target)))) {
-                    state.set('targetSpawnMiss', 0);
-                    return target;
-                }
-                const pool = decoyPool(target, topic).filter(i =>
-                    !screen.has(judgeText(displayTextFor(i)))
-                );
-                if (!pool.length) return null;
-                state.set('targetSpawnMiss', (state.get('targetSpawnMiss') || 0) + 1);
-                return utils.randPick(pool);
-            },
-            getDisplayText(item) { return displayTextFor(item); },
-            shouldSkipEmoji() { return false; },
-            applyItemMetadata(el) {
-                // CSS 让 .flying-label 闪现后淡出，用问号覆盖；dataset 保留真实文本供判定
-                el.classList.add('memory-card');
-            },
-            handleClick(el, item, displayText) {
-                const target = state.get('currentTarget');
-                if (!target) return null;
-                return judgeText(displayText).toLowerCase() === judgeText(displayTextFor(target)).toLowerCase()
-                    ? 'correct' : 'wrong';
-            },
-            handleMissed(el, item) {
-                const target = state.get('currentTarget');
-                if (target && item.text === target.text && !el.classList.contains('already-clicked')) {
-                    state.set('wrongAttempts', state.get('wrongAttempts') + 1);
-                    state.set('targetSpawnMiss', 1);
-                }
-            }
-        };
-
         // ---- 找不同：所有干扰项都是同一个字，目标唯一 ----
         MODES.odd = {
             id: 'odd',
@@ -920,7 +902,6 @@
         /** 拓展玩法元信息（给 UI 提示 / 随机池使用） */
         exports.PLAY_VARIANTS = [
             { id: 'find', name: '找一找', hint: '听一听，点出目标' },
-            { id: 'memory', name: '记忆翻翻', hint: '文字会消失，记住后点出目标' },
             { id: 'odd', name: '火眼金睛', hint: '找出和其他不一样的那个' },
             { id: 'rush', name: '限时冲刺', hint: '每题 6 秒，快！点出目标' }
         ];
@@ -943,6 +924,11 @@
             if (topic && (topic.generator === 'math' || topic.type === 'math' || topic.playType === 'math')) {
                 return MODES.math || MODES.find;
             }
+            // 英语对话：A 说一句、选正确的 B 回应；由 static-layout 接管整屏面板
+            if (topic && (topic.playType === 'dialogue' || topic.playMode === 'dialogue' || topic.type === 'dialogue')) {
+                const dialogue = App.get('dialogue');
+                if (dialogue && typeof dialogue.getMode === 'function') return dialogue.getMode();
+            }
             // 静态玩法优先：主题显式 playMode 或玩家选择静态呈现时，交给 staticModes 解析
             const staticModes = App.get('staticModes');
             if (staticModes && typeof staticModes.resolve === 'function') {
@@ -955,10 +941,11 @@
             // 随机玩法：仅对"找一找"类主题生效。math/pair/有序拼句已在上面返回，
             // 这里剩下的都是 find 型主题。
             // 纯认读类主题（字母、单词、拼音、数字）禁用变体：
-            //   memory 会把刚出现的字遮住变 ❓——认读类需要始终看得见目标文本；
             //   odd 所有干扰同一个字——学习阶段干扰多样性很重要；
             //   rush 6 秒倒计时——认读不是竞速，要慢慢看清。
-            const variant = state.get('playVariant');
+            // 老存档里若还留着已下线的 'memory'，按经典找一找处理。
+            const rawVariant = state.get('playVariant');
+            const variant = (rawVariant === 'off' || exports.isPlayVariant(rawVariant)) ? rawVariant : 'find';
             const topicId = String((topic && topic.id) || '');
             const noVariantTopics = /^(en-alphabet|en-words|en-common|zh-pinyin|zh-numbers|math)$/;
             if (!noVariantTopics.test(topicId) && variant && variant !== 'off' && variant !== 'find') {
@@ -980,14 +967,18 @@
             _sessionVariantId = picked ? picked.id : 'find';
             return _sessionVariantId;
         }
-        exports.beginVariantSession = function () {
+        function currentVariantPref() {
             const variant = state.get('playVariant');
+            return (variant === 'off' || exports.isPlayVariant(variant)) ? variant : 'find';
+        }
+        exports.beginVariantSession = function () {
+            const variant = currentVariantPref();
             _sessionVariantId = null;
             if (variant === 'random') return pickRandomVariantId();
             return (variant && variant !== 'off') ? variant : 'find';
         };
         exports.currentVariantId = function () {
-            const variant = state.get('playVariant');
+            const variant = currentVariantPref();
             if (!variant || variant === 'off') return 'find';
             if (variant === 'random') return _sessionVariantId || 'find';
             return variant;

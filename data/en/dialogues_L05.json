@@ -1,0 +1,284 @@
+{
+  "schema": "dialogue-v1",
+  "language": "en",
+  "topic": "dialogues",
+  "level": 5,
+  "label": "英语对话 · 四年级",
+  "playType": "dialogue",
+  "playMode": "dialogue",
+  "items": [
+    {
+      "id": "d05-01",
+      "text": "看医生",
+      "scene": "看医生",
+      "emoji": "🩺",
+      "level": 5,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "What's wrong?",
+          "zh": "你怎么了？"
+        },
+        {
+          "speaker": "B",
+          "text": "I have a headache.",
+          "zh": "我头疼。"
+        },
+        {
+          "speaker": "A",
+          "text": "You should rest.",
+          "zh": "你应该休息。"
+        },
+        {
+          "speaker": "B",
+          "text": "OK, doctor.",
+          "zh": "好的，医生。"
+        },
+        {
+          "speaker": "A",
+          "text": "Take this medicine.",
+          "zh": "吃这个药。"
+        },
+        {
+          "speaker": "B",
+          "text": "Thank you.",
+          "zh": "谢谢你。"
+        }
+      ]
+    },
+    {
+      "id": "d05-02",
+      "text": "旅行计划",
+      "scene": "旅行计划",
+      "emoji": "🚄",
+      "level": 5,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Where are you going this summer?",
+          "zh": "今年夏天你要去哪里？"
+        },
+        {
+          "speaker": "B",
+          "text": "I'm going to Beijing.",
+          "zh": "我要去北京。"
+        },
+        {
+          "speaker": "A",
+          "text": "How will you go there?",
+          "zh": "你怎么去那里？"
+        },
+        {
+          "speaker": "B",
+          "text": "By train.",
+          "zh": "坐火车。"
+        },
+        {
+          "speaker": "A",
+          "text": "Have a good trip!",
+          "zh": "祝你旅途愉快！"
+        },
+        {
+          "speaker": "B",
+          "text": "Thanks!",
+          "zh": "谢谢！"
+        }
+      ]
+    },
+    {
+      "id": "d05-03",
+      "text": "餐厅点餐",
+      "scene": "餐厅点餐",
+      "emoji": "🍜",
+      "level": 5,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Are you ready to order?",
+          "zh": "你准备好点餐了吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Yes, I'd like some noodles.",
+          "zh": "是的，我想要一些面条。"
+        },
+        {
+          "speaker": "A",
+          "text": "Would you like anything else?",
+          "zh": "你还要别的吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "No, thank you.",
+          "zh": "不要了，谢谢。"
+        },
+        {
+          "speaker": "A",
+          "text": "OK, wait a moment.",
+          "zh": "好的，请稍等。"
+        },
+        {
+          "speaker": "B",
+          "text": "Sure.",
+          "zh": "好的。"
+        }
+      ]
+    },
+    {
+      "id": "d05-04",
+      "text": "电话留言",
+      "scene": "电话留言",
+      "emoji": "📞",
+      "level": 5,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Hello, may I speak to Amy?",
+          "zh": "你好，我可以和艾米通话吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Sorry, she is out.",
+          "zh": "抱歉，她出去了。"
+        },
+        {
+          "speaker": "A",
+          "text": "Can I leave a message?",
+          "zh": "我可以留个口信吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Yes, please.",
+          "zh": "可以，请讲。"
+        },
+        {
+          "speaker": "A",
+          "text": "Please tell her to call me.",
+          "zh": "请告诉她给我回电话。"
+        },
+        {
+          "speaker": "B",
+          "text": "OK, I will.",
+          "zh": "好的，我会的。"
+        }
+      ]
+    },
+    {
+      "id": "d05-05",
+      "text": "服装店购物",
+      "scene": "服装店购物",
+      "emoji": "👕",
+      "level": 5,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "How much is this T-shirt?",
+          "zh": "这件T恤多少钱？"
+        },
+        {
+          "speaker": "B",
+          "text": "It's fifty yuan.",
+          "zh": "五十元。"
+        },
+        {
+          "speaker": "A",
+          "text": "Can I try it on?",
+          "zh": "我可以试穿吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Sure.",
+          "zh": "当然可以。"
+        },
+        {
+          "speaker": "A",
+          "text": "It fits well.",
+          "zh": "它很合身。"
+        },
+        {
+          "speaker": "B",
+          "text": "Great.",
+          "zh": "太好了。"
+        }
+      ]
+    },
+    {
+      "id": "d05-06",
+      "text": "图书馆续借",
+      "scene": "图书馆续借",
+      "emoji": "📚",
+      "level": 5,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "May I borrow this book?",
+          "zh": "我可以借这本书吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Sure. Please return it in two weeks.",
+          "zh": "当然。请两周内归还。"
+        },
+        {
+          "speaker": "A",
+          "text": "Can I renew it?",
+          "zh": "我可以续借吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Yes, you can.",
+          "zh": "可以。"
+        },
+        {
+          "speaker": "A",
+          "text": "Thank you.",
+          "zh": "谢谢你。"
+        },
+        {
+          "speaker": "B",
+          "text": "You're welcome.",
+          "zh": "不客气。"
+        }
+      ]
+    },
+    {
+      "id": "d05-07",
+      "text": "问路去博物馆",
+      "scene": "问路去博物馆",
+      "emoji": "🗺️",
+      "level": 5,
+      "turns": [
+        {
+          "speaker": "A",
+          "text": "Could you tell me how to get to the museum?",
+          "zh": "你能告诉我怎么去博物馆吗？"
+        },
+        {
+          "speaker": "B",
+          "text": "Take the No. 5 bus.",
+          "zh": "坐5路公交车。"
+        },
+        {
+          "speaker": "A",
+          "text": "Where is the bus stop?",
+          "zh": "公交车站在哪里？"
+        },
+        {
+          "speaker": "B",
+          "text": "It's over there.",
+          "zh": "在那边。"
+        },
+        {
+          "speaker": "A",
+          "text": "How long does it take?",
+          "zh": "要花多长时间？"
+        },
+        {
+          "speaker": "B",
+          "text": "About ten minutes.",
+          "zh": "大约十分钟。"
+        }
+      ]
+    }
+  ]
+}

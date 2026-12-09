@@ -40,17 +40,19 @@ test('拼词语成功：完整词 `kind=word` + 中文意思 `.sentence-zh` + `m
     assert.ok(renderSuccess.includes('render.chineseMeaning(item || {})'));
 });
 
-test('中文拼词语本地录音：manifest + 完整词 MP3 存在', () => {
+test('中文拼词语本地录音：发布版恢复 L01 女声单音色，清单 v2 + 说明', () => {
     const base = path.join(ROOT, 'assets/audio/zh-word-pairs');
     const manifest = JSON.parse(fs.readFileSync(path.join(base, 'manifest.json'), 'utf-8'));
-    const key = '阿姨';
-    const entry = manifest.words[key];
-    assert.ok(entry, 'manifest 中缺少完整词');
-    // v2 格式：{ female: 'female/阿姨.mp3', male: 'male/阿姨.mp3' }
-    const file = typeof entry === 'string' ? entry : (entry.female || Object.values(entry)[0]);
-    assert.ok(file, 'manifest 中缺少文件路径');
-    const abs = path.join(base, file);
-    assert.ok(fs.existsSync(abs), '文件应存在: ' + abs);
-    assert.ok(fs.statSync(abs).size > 1000, '文件应 > 1KB');
-    assert.ok(/\.(mp3|m4a)$/i.test(file), '应为 mp3 或 m4a');
+    assert.equal(manifest.schema, 'v2', '应为 v2 清单');
+    assert.ok(Object.keys(manifest.words).length > 0, 'zh-word-pairs 发布版应有 L01 female 音频条目');
+    assert.ok(manifest.note, '清单应带说明 note');
+    assert.ok(manifest.voices && manifest.voices.female, '应保留 female 音色声明');
+    assert.ok(!(manifest.voices && manifest.voices.male), '不应保留 male 音色声明');
+    assert.ok(!fs.existsSync(path.join(base, 'male')), '不应有 male 目录');
+    const entry = manifest.words['阿姨'];
+    assert.ok(entry && entry.female, '阿姨 应为 {female} 单音色');
+    assert.ok(!entry.male, '阿姨 不应有 male');
+    const abs = path.join(base, entry.female);
+    assert.ok(fs.existsSync(abs), '阿姨 录音缺失');
+    assert.ok(fs.statSync(abs).size > 800, '阿姨 录音过小');
 });

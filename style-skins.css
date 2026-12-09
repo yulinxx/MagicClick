@@ -1,0 +1,1445 @@
+/* ==================================================================
+   场景皮肤扩展层 — 水墨卷轴 / 霓虹夜市 / 折纸工坊
+   ------------------------------------------------------------------
+   在 style.css 与 style-fairytale.css 之后加载。
+   这三套不是「换个颜色」，而是换掉选项的视觉语言：
+     水墨 = 宣纸小纸条 + 墨字朱印；霓虹 = 发光灯牌；折纸 = 折角纸卡 + 硬投影。
+   只改外观与动效，不改 DOM、判定、点击热区与朗读。
+   所有规则用 #game-screen.skin-xxx 前缀，压过童话层的全局装饰。
+   ================================================================== */
+
+/* ---------------------------------------------------------------
+   1. 水墨卷轴 — 宣纸 / 墨晕 / 远山 / 朱红印章
+   --------------------------------------------------------------- */
+#game-screen.skin-ink {
+    --deco1: '🖌️'; --deco2: '🏔️'; --deco3: '🍃';
+    --accent: #4A4238; --accent2: #B23A2E; --ink: #241F18;
+    background-color: #F6F1E5;
+    background-image:
+        radial-gradient(42% 30% at 14% 20%, rgba(60, 55, 48, 0.10), transparent 72%),
+        radial-gradient(38% 26% at 86% 16%, rgba(60, 55, 48, 0.07), transparent 74%),
+        radial-gradient(72% 22% at 18% 100%, rgba(48, 44, 38, 0.16), transparent 72%),
+        radial-gradient(58% 18% at 80% 100%, rgba(48, 44, 38, 0.12), transparent 72%),
+        repeating-linear-gradient(0deg, rgba(120, 110, 95, 0.045) 0 1px, transparent 1px 4px),
+        repeating-linear-gradient(90deg, rgba(120, 110, 95, 0.035) 0 1px, transparent 1px 6px),
+        linear-gradient(180deg, #FBF7EC 0%, #F3ECDD 62%, #EBE2D0 100%);
+}
+.skin-ink .sky-gradient { background: linear-gradient(180deg, rgba(255, 253, 246, 0.9), rgba(255, 253, 246, 0) 58%); }
+.skin-ink .clouds { opacity: 0.2; filter: grayscale(1); }
+
+/* 选项：宣纸小纸条（方角、细墨线、墨色字，不再是白泡泡） */
+#game-screen.skin-ink .flying-item .flying-label {
+    background: linear-gradient(180deg, #FFFDF6 0%, #F6EFE0 100%);
+    border: 1.5px solid rgba(52, 46, 38, 0.55);
+    border-radius: 4px;
+    padding: 3px 16px;
+    color: #241F18;
+    font-family: var(--game-font-family, 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Noto Serif SC', 'SimSun', serif);
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    box-shadow: 0 2px 0 rgba(52, 46, 38, 0.12), 0 10px 18px rgba(70, 58, 44, 0.10);
+}
+#game-screen.skin-ink .flying-item.find-card .carrier-stack {
+    filter: grayscale(1) contrast(0.92) opacity(0.78);
+}
+#game-screen.skin-ink .flying-item .flying-label rt,
+#game-screen.skin-ink .flying-item .flying-label .hanzi-pinyin {
+    color: #8A7A63;
+    font-family: inherit;
+}
+
+/* 题面：卷轴纸面 + 朱红小印 */
+#game-screen.skin-ink .target-box {
+    background: linear-gradient(180deg, #FFFDF7 0%, #F6EFDF 100%);
+    border: 2px solid #D5C8B0;
+    border-radius: 6px;
+    box-shadow: 0 3px 0 rgba(60, 50, 35, 0.12), 0 14px 28px rgba(60, 50, 35, 0.16);
+    animation: none;
+}
+#game-screen.skin-ink .target-box::before { background: none; }
+#game-screen.skin-ink .target-box::after {
+    content: '✓';
+    position: absolute;
+    top: auto;              /* fairytale 默认 top:-13px 会压住长词末尾，必须显式取消 */
+    right: -10px; bottom: -10px;
+    width: 28px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+    background: #B23A2E; color: #FFF6EA;
+    font-size: 14px; font-weight: 800; line-height: 1;
+    border-radius: 3px;
+    transform: rotate(-6deg);
+    animation: none;
+    box-shadow: 0 3px 8px rgba(120, 40, 30, 0.35);
+}
+#game-screen.skin-ink .target-label { color: #7A6A55; }
+#game-screen.skin-ink .target-text {
+    color: #241F18;
+    font-family: var(--game-font-family, 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Noto Serif SC', 'SimSun', serif);
+    letter-spacing: 0.04em;
+    text-shadow: 0 1px 2px rgba(255, 255, 255, 0.7);
+}
+#game-screen.skin-ink .pair-word-meaning { color: #5A4A38; text-shadow: none; }
+#game-screen.skin-ink .replay-btn {
+    background: #B23A2E; color: #FFF6EA;
+    border-radius: 4px;
+    box-shadow: 0 3px 0 rgba(90, 30, 24, 0.25);
+}
+#game-screen.skin-ink .static-bubble {
+    background: linear-gradient(180deg, #FFFDF6, #F6EFE0);
+    border: 1.5px solid rgba(52, 46, 38, 0.55);
+    border-radius: 5px;
+    box-shadow: 0 3px 0 rgba(52, 46, 38, 0.12);
+}
+#game-screen.skin-ink .static-bubble-text { color: #241F18; font-family: var(--game-font-family, 'Songti SC', 'STSong', 'SimSun', serif); }
+
+/* ---------------------------------------------------------------
+   2. 霓虹夜市 — 夜色城市 / 雨丝 / 霓虹灯牌
+   --------------------------------------------------------------- */
+#game-screen.skin-neon {
+    isolation: isolate;
+    --deco1: '🏮'; --deco2: '🌃'; --deco3: '✨';
+    --accent: #FF3FA4; --accent2: #38F0FF; --ink: #FFFFFF;
+    --neon-pink: #FF3FA4;
+    --neon-cyan: #38F0FF;
+    --neon-yellow: #FFE24B;
+    --neon-purple: #8B5CFF;
+    --neon-panel: rgba(36, 14, 74, 0.94);
+    background-color: #1B0A3D;
+    background-image:
+        radial-gradient(58% 42% at 14% 10%, rgba(255, 63, 164, 0.42), transparent 68%),
+        radial-gradient(52% 38% at 86% 16%, rgba(56, 240, 255, 0.36), transparent 70%),
+        radial-gradient(70% 50% at 50% 100%, rgba(255, 226, 75, 0.20), transparent 72%),
+        radial-gradient(46% 34% at 50% 46%, rgba(139, 92, 255, 0.22), transparent 74%),
+        linear-gradient(180deg, #1C0B40 0%, #2A1059 48%, #3A1668 100%);
+}
+/* 雨丝：青 + 粉两组高亮斜线（纯装饰，不接收点击） */
+#game-screen.skin-neon::before {
+    content: '';
+    position: absolute; inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+        repeating-linear-gradient(105deg,
+            transparent 0 22px, rgba(56, 240, 255, 0.18) 22px 23px, transparent 23px 46px),
+        repeating-linear-gradient(75deg,
+            transparent 0 30px, rgba(255, 63, 164, 0.12) 30px 31px, transparent 31px 60px);
+    background-size: 100% 220px, 100% 280px;
+    /* 雨丝保持静止：只做背景装饰，不跟随时间滚动，避免孩子阅读时画面持续移动 */
+}
+/* 城市剪影：亮紫色轮廓 + 粉色霓虹描边 */
+#game-screen.skin-neon::after {
+    content: '';
+    position: absolute; left: 0; right: 0; bottom: 0;
+    height: 30vh;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 10% 62%, rgba(255, 226, 75, 0.9) 0 2px, transparent 3px),
+        radial-gradient(circle at 26% 70%, rgba(56, 240, 255, 0.85) 0 2px, transparent 3px),
+        radial-gradient(circle at 42% 58%, rgba(255, 63, 164, 0.85) 0 2px, transparent 3px),
+        radial-gradient(circle at 65% 66%, rgba(255, 226, 75, 0.8) 0 2px, transparent 3px),
+        radial-gradient(circle at 82% 60%, rgba(56, 240, 255, 0.85) 0 2px, transparent 3px),
+        linear-gradient(180deg, #3B176B 0%, #1B0B3E 100%);
+    filter: drop-shadow(0 -4px 12px rgba(255, 63, 164, 0.55));
+    clip-path: polygon(
+        0 44%, 6% 44%, 6% 28%, 12% 28%, 12% 40%, 18% 40%, 18% 18%, 24% 18%,
+        24% 46%, 30% 46%, 30% 32%, 37% 32%, 37% 12%, 43% 12%, 43% 42%, 49% 42%,
+        49% 24%, 56% 24%, 56% 38%, 62% 38%, 62% 16%, 68% 16%, 68% 44%, 75% 44%,
+        75% 30%, 82% 30%, 82% 22%, 88% 22%, 88% 40%, 94% 40%, 94% 32%, 100% 32%,
+        100% 100%, 0 100%);
+}
+.skin-neon .sky-gradient { background: linear-gradient(180deg, rgba(255, 63, 164, 0.18), rgba(56, 240, 255, 0.06) 45%, transparent 70%); }
+.skin-neon .clouds { opacity: 0.24; filter: none; }
+
+/* 选项：四种高对比霓虹色的发光灯牌 */
+#game-screen.skin-neon .flying-item .flying-label {
+    --neon: #FF3FA4;
+    background:
+        radial-gradient(100% 140% at 16% 0%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 58%),
+        var(--neon-panel);
+    border: 3px solid var(--neon);
+    border-radius: 12px;
+    padding: 4px 16px;
+    color: #FFFFFF;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    box-shadow:
+        0 0 5px var(--neon), 0 0 18px var(--neon), 0 0 34px rgba(255, 63, 164, 0.35),
+        inset 0 0 14px rgba(255, 255, 255, 0.22);
+    text-shadow: 0 0 3px #FFFFFF, 0 0 9px var(--neon), 0 0 20px var(--neon);
+}
+#game-screen.skin-neon .flying-item:nth-child(4n + 1) .flying-label { --neon: #FF3FA4; }
+#game-screen.skin-neon .flying-item:nth-child(4n + 2) .flying-label { --neon: #38F0FF; }
+#game-screen.skin-neon .flying-item:nth-child(4n + 3) .flying-label { --neon: #FFE24B; }
+#game-screen.skin-neon .flying-item:nth-child(4n) .flying-label { --neon: #8B5CFF; }
+#game-screen.skin-neon .flying-item.find-card .carrier-stack {
+    filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5)) saturate(1.15);
+}
+
+/* 题面：霓虹招牌 + 扫描线 + 粉色/青色双描边 */
+#game-screen.skin-neon .target-box {
+    background:
+        radial-gradient(100% 140% at 14% 0%, rgba(56, 240, 255, 0.18) 0%, rgba(56, 240, 255, 0) 58%),
+        rgba(30, 10, 62, 0.94);
+    border: 3px solid #38F0FF;
+    border-radius: 14px;
+    box-shadow:
+        0 0 8px #38F0FF, 0 0 28px rgba(56, 240, 255, 0.75), 0 0 52px rgba(255, 63, 164, 0.35),
+        inset 0 0 22px rgba(255, 63, 164, 0.22);
+}
+#game-screen.skin-neon .target-box::before {
+    background: repeating-linear-gradient(0deg, rgba(56, 240, 255, 0.13) 0 1px, transparent 1px 4px);
+}
+#game-screen.skin-neon .target-box::after {
+    content: '●';
+    position: absolute; right: -10px; top: -10px;
+    font-size: 16px; line-height: 1;
+    color: #FFE24B;
+    text-shadow: 0 0 6px #FFFFFF, 0 0 14px #FFE24B, 0 0 28px #FF3FA4;
+    animation: neonBlink 1.6s steps(1, end) infinite;
+}
+@keyframes neonBlink { 0%, 62% { opacity: 1; } 64%, 100% { opacity: 0.35; } }
+#game-screen.skin-neon .target-label { color: #B6F6FF; text-shadow: 0 0 8px #38F0FF; }
+#game-screen.skin-neon .target-text {
+    color: #FFFFFF;
+    text-shadow: 0 0 4px #FFFFFF, 0 0 10px #38F0FF, 0 0 26px #38F0FF;
+}
+#game-screen.skin-neon .pair-word-meaning {
+    color: #FFE24B;
+    text-shadow: 0 0 4px #FFFFFF, 0 0 12px #FFE24B, 0 0 26px rgba(255, 226, 75, 0.8);
+}
+#game-screen.skin-neon .replay-btn {
+    background: #FFE24B; color: #2A0B4F;
+    border-radius: 10px;
+    box-shadow: 0 0 12px #FFE24B, 0 0 26px rgba(255, 226, 75, 0.65);
+    text-shadow: none;
+}
+#game-screen.skin-neon .static-bubble {
+    background: var(--neon-panel);
+    border: 3px solid #38F0FF;
+    border-radius: 12px;
+    box-shadow: 0 0 8px #38F0FF, 0 0 24px rgba(56, 240, 255, 0.6);
+}
+#game-screen.skin-neon .static-bubble-text { color: #FFFFFF; text-shadow: 0 0 4px #FFFFFF, 0 0 10px #38F0FF; }
+
+/* ---------------------------------------------------------------
+   3. 折纸工坊 — 折线纸纹 / 折角卡 / 硬投影
+   --------------------------------------------------------------- */
+#game-screen.skin-origami {
+    --deco1: '📄'; --deco2: '🔷'; --deco3: '✂️';
+    --accent: #4C6EF5; --accent2: #FF8A5B; --ink: #2B2B33;
+    background-color: #EDF1F7;
+    background-image:
+        repeating-linear-gradient(45deg, rgba(80, 100, 140, 0.055) 0 1px, transparent 1px 34px),
+        repeating-linear-gradient(-45deg, rgba(80, 100, 140, 0.055) 0 1px, transparent 1px 34px),
+        radial-gradient(38% 30% at 85% 12%, rgba(76, 110, 245, 0.13), transparent 70%),
+        radial-gradient(32% 26% at 10% 78%, rgba(255, 138, 91, 0.15), transparent 70%),
+        linear-gradient(180deg, #F7F9FC 0%, #E9EEF6 60%, #DDE5F0 100%);
+}
+.skin-origami .sky-gradient { background: linear-gradient(180deg, rgba(247, 249, 252, 0.95), rgba(247, 249, 252, 0) 58%); }
+.skin-origami .clouds { opacity: 0.35; }
+
+/* 选项：折角纸卡（右下角折痕用背景画，不占伪元素） */
+#game-screen.skin-origami .flying-item .flying-label {
+    background:
+        linear-gradient(315deg, #D9E1EE 0 13px, transparent 13px) bottom right / 13px 13px no-repeat,
+        linear-gradient(180deg, #FFFFFF 0%, #F5F7FB 100%);
+    border: 1.5px solid #C9D3E3;
+    border-radius: 8px;
+    padding: 4px 15px;
+    color: #242A38;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    box-shadow: 5px 5px 0 rgba(43, 43, 51, 0.16);
+}
+#game-screen.skin-origami .static-bubble {
+    background:
+        linear-gradient(315deg, #D9E1EE 0 13px, transparent 13px) bottom right / 13px 13px no-repeat,
+        linear-gradient(180deg, #FFFFFF, #F5F7FB);
+    border: 1.5px solid #C9D3E3;
+    border-radius: 8px;
+    box-shadow: 5px 5px 0 rgba(43, 43, 51, 0.16);
+}
+#game-screen.skin-origami .static-bubble-text { color: #242A38; }
+
+/* 题面：一张贴在纸上的大卡片 + 胶带 */
+#game-screen.skin-origami .target-box {
+    background: linear-gradient(180deg, #FFFFFF 0%, #F4F7FC 100%);
+    border: 2px solid #C9D3E3;
+    border-radius: 8px;
+    box-shadow: 6px 6px 0 rgba(43, 43, 51, 0.14), 0 18px 30px rgba(60, 75, 110, 0.12);
+    animation: none;
+}
+#game-screen.skin-origami .target-box::before { background: none; }
+#game-screen.skin-origami .target-box::after {
+    content: '';
+    position: absolute; top: -11px; left: 50%;
+    width: 74px; height: 20px;
+    background: rgba(150, 180, 235, 0.55);
+    border-left: 1px dashed rgba(80, 100, 140, 0.35);
+    border-right: 1px dashed rgba(80, 100, 140, 0.35);
+    transform: translateX(-50%) rotate(-2deg);
+    animation: none;
+}
+#game-screen.skin-origami .target-label { color: #6A7690; }
+#game-screen.skin-origami .target-text {
+    color: #242A38;
+    text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
+}
+#game-screen.skin-origami .pair-word-meaning { color: #55708F; text-shadow: none; }
+#game-screen.skin-origami .replay-btn {
+    background: #4C6EF5; color: #FFFFFF;
+    border-radius: 7px;
+    box-shadow: 3px 3px 0 rgba(43, 43, 51, 0.2);
+}
+
+/* ---------------------------------------------------------------
+   4. 三套皮肤专属运动轨迹
+   X 必须单调向左（与 flyLeft 一致），竖屏由 flow-up 覆盖成上升。
+   --------------------------------------------------------------- */
+.flying-item.ink-drift { animation: inkDrift linear forwards; }
+.flying-item.neon-float { animation: neonFloat linear forwards; }
+.flying-item.paper-glide { animation: paperGlide linear forwards; }
+
+@keyframes inkDrift {
+    0%   { transform: translateX(0) translateY(0) rotate(-1deg); }
+    25%  { transform: translateX(calc(-25vw - 50px)) translateY(-10px) rotate(1deg); }
+    50%  { transform: translateX(calc(-50vw - 100px)) translateY(9px) rotate(-1deg); }
+    75%  { transform: translateX(calc(-75vw - 150px)) translateY(-7px) rotate(1deg); }
+    100% { transform: translateX(calc(-100vw - 200px)) translateY(0) rotate(0); }
+}
+@keyframes neonFloat {
+    0%   { transform: translateX(0) translateY(0); filter: brightness(1); }
+    25%  { transform: translateX(calc(-25vw - 50px)) translateY(-14px); filter: brightness(1.10); }
+    50%  { transform: translateX(calc(-50vw - 100px)) translateY(12px); filter: brightness(0.94); }
+    75%  { transform: translateX(calc(-75vw - 150px)) translateY(-9px); filter: brightness(1.08); }
+    100% { transform: translateX(calc(-100vw - 200px)) translateY(0); filter: brightness(1); }
+}
+@keyframes paperGlide {
+    0%   { transform: translateX(0) translateY(0) rotate(-4deg); }
+    25%  { transform: translateX(calc(-25vw - 50px)) translateY(-16px) rotate(2deg); }
+    50%  { transform: translateX(calc(-50vw - 100px)) translateY(11px) rotate(-2deg); }
+    75%  { transform: translateX(calc(-75vw - 150px)) translateY(-12px) rotate(3deg); }
+    100% { transform: translateX(calc(-100vw - 200px)) translateY(0) rotate(0); }
+}
+.flying-item.flow-up.ink-drift,
+.flying-item.flow-up.neon-float,
+.flying-item.flow-up.paper-glide { animation-name: flyUp; }
+
+@media (prefers-reduced-motion: reduce) {
+    #game-screen.skin-neon .target-box::after { animation: none; }
+}
+
+/* ---------------------------------------------------------------
+   5. 顶部控件随场景换装：避免新场景里 Still 一片粉黄按钮
+   --------------------------------------------------------------- */
+/* 水墨：素纸按钮 + 朱红描边 */
+#game-screen.skin-ink .game-header .btn,
+#game-screen.skin-ink .mode-speed-bar .btn,
+#game-screen.skin-ink #level-switch .btn {
+    background: #F6EFE0;
+    border-color: #B23A2E;
+    color: #3A2E22;
+    box-shadow: 0 3px 0 rgba(60, 50, 35, 0.18);
+}
+#game-screen.skin-ink .coin-display.small,
+#game-screen.skin-ink .score-display {
+    background: #F6EFE0;
+    border-color: #C4B59A;
+    color: #3A2E22;
+    box-shadow: 0 3px 0 rgba(60, 50, 35, 0.14);
+}
+
+/* 霓虹：暗玻璃按钮 + 青/品红发光 */
+#game-screen.skin-neon .game-header .btn,
+#game-screen.skin-neon .mode-speed-bar .btn,
+#game-screen.skin-neon #level-switch .btn {
+    background: var(--neon-panel);
+    border-color: #38F0FF;
+    color: #FFFFFF;
+    box-shadow: 0 0 6px #38F0FF, 0 0 18px rgba(56, 240, 255, 0.7), inset 0 0 10px rgba(56, 240, 255, 0.25);
+    text-shadow: 0 0 3px #FFFFFF, 0 0 9px #38F0FF;
+}
+#game-screen.skin-neon .coin-display.small,
+#game-screen.skin-neon .score-display {
+    background: var(--neon-panel);
+    border-color: #FFE24B;
+    color: #FFFFFF;
+    box-shadow: 0 0 6px #FFE24B, 0 0 18px rgba(255, 226, 75, 0.65), inset 0 0 10px rgba(255, 63, 164, 0.25);
+    text-shadow: 0 0 3px #FFFFFF, 0 0 8px #FFE24B;
+}
+
+/* 折纸：白纸按钮 + 硬投影 */
+#game-screen.skin-origami .game-header .btn,
+#game-screen.skin-origami .mode-speed-bar .btn,
+#game-screen.skin-origami #level-switch .btn {
+    background: #FFFFFF;
+    border-color: #4C6EF5;
+    color: #242A38;
+    box-shadow: 3px 3px 0 rgba(43, 43, 51, 0.2);
+}
+#game-screen.skin-origami .coin-display.small,
+#game-screen.skin-origami .score-display {
+    background: #FFFFFF;
+    border-color: #4C6EF5;
+    color: #242A38;
+    box-shadow: 3px 3px 0 rgba(43, 43, 51, 0.16);
+}
+
+/* ---------------------------------------------------------------
+   6. 覆盖 JS 写在选项卡片上的内联样式
+   phrase-single-char / 无载体词卡由 game.js 直接写 background / border /
+   border-radius / color，普通 CSS 压不过，只有 !important 能让三套场景真正换装。
+   --------------------------------------------------------------- */
+#game-screen.skin-ink .flying-item .flying-label {
+    background: linear-gradient(180deg, #FFFDF6 0%, #F6EFE0 100%) !important;
+    border: 1.5px solid rgba(52, 46, 38, 0.55) !important;
+    border-radius: 4px !important;
+    color: #241F18 !important;
+    box-shadow: 0 2px 0 rgba(52, 46, 38, 0.12), 0 10px 18px rgba(70, 58, 44, 0.10) !important;
+    text-shadow: none !important;
+}
+#game-screen.skin-neon .flying-item .flying-label {
+    --neon: #FF3FA4;
+    background:
+        radial-gradient(100% 140% at 16% 0%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 58%),
+        var(--neon-panel) !important;
+    border: 3px solid var(--neon) !important;
+    border-radius: 12px !important;
+    color: #FFFFFF !important;
+    box-shadow:
+        0 0 5px var(--neon), 0 0 18px var(--neon), 0 0 34px rgba(255, 63, 164, 0.35),
+        inset 0 0 14px rgba(255, 255, 255, 0.22) !important;
+    text-shadow: 0 0 3px #FFFFFF, 0 0 9px var(--neon), 0 0 20px var(--neon) !important;
+}
+#game-screen.skin-origami .flying-item .flying-label {
+    background:
+        linear-gradient(315deg, #D9E1EE 0 13px, transparent 13px) bottom right / 13px 13px no-repeat,
+        linear-gradient(180deg, #FFFFFF 0%, #F5F7FB 100%) !important;
+    border: 1.5px solid #C9D3E3 !important;
+    border-radius: 8px !important;
+    color: #242A38 !important;
+    box-shadow: 5px 5px 0 rgba(43, 43, 51, 0.16) !important;
+    text-shadow: none !important;
+}
+
+/* 顶部返回 / 暂停按钮在 fairytale 里是 .back-btn / .settings-btn，不是 .btn */
+#game-screen.skin-ink .game-header .back-btn,
+#game-screen.skin-ink .game-header .settings-btn {
+    background: #F6EFE0 !important; border-color: #B23A2E !important; color: #3A2E22 !important;
+    box-shadow: 0 3px 0 rgba(60, 50, 35, 0.18) !important;
+}
+#game-screen.skin-neon .game-header .back-btn,
+#game-screen.skin-neon .game-header .settings-btn {
+    background: rgba(8, 6, 20, 0.85) !important; border-color: #38F0FF !important; color: #EAFBFF !important;
+    box-shadow: 0 0 10px rgba(56, 240, 255, 0.45) !important;
+}
+#game-screen.skin-origami .game-header .back-btn,
+#game-screen.skin-origami .game-header .settings-btn {
+    background: #FFFFFF !important; border-color: #4C6EF5 !important; color: #242A38 !important;
+    box-shadow: 3px 3px 0 rgba(43, 43, 51, 0.2) !important;
+}
+
+/* ---------------------------------------------------------------
+   7. 「换一个」按钮：game.js 直接写 inline cssText，必须 !important 覆盖
+   --------------------------------------------------------------- */
+#game-screen.skin-ink #skip-target-btn {
+    background: linear-gradient(180deg, #FFFDF6 0%, #F1E8D7 100%) !important;
+    border: 2px solid #B23A2E !important;
+    border-radius: 4px !important;
+    color: #6E2A22 !important;
+    box-shadow: 0 3px 0 rgba(60, 50, 35, 0.18), 0 10px 18px rgba(70, 58, 44, 0.12) !important;
+    text-shadow: none !important;
+    font-family: var(--game-font-family, 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Noto Serif SC', 'SimSun', serif) !important;
+}
+#game-screen.skin-neon #skip-target-btn {
+    background: var(--neon-panel) !important;
+    border: 3px solid #FF3FA4 !important;
+    border-radius: 12px !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 0 8px #FF3FA4, 0 0 24px rgba(255, 63, 164, 0.8), inset 0 0 14px rgba(255, 63, 164, 0.3) !important;
+    text-shadow: 0 0 3px #FFFFFF, 0 0 10px #FF3FA4, 0 0 20px #FF3FA4 !important;
+}
+#game-screen.skin-origami #skip-target-btn {
+    background: linear-gradient(180deg, #FFFFFF 0%, #F5F7FB 100%) !important;
+    border: 2px solid #4C6EF5 !important;
+    border-radius: 8px !important;
+    color: #243B8A !important;
+    box-shadow: 5px 5px 0 rgba(43, 43, 51, 0.2) !important;
+    text-shadow: none !important;
+}
+
+/* ---------------------------------------------------------------
+   8. 级数胶囊：DOM 是 .hud-pill.level-trigger，不是 .btn；且 wrapper 有 inline bg
+   --------------------------------------------------------------- */
+#game-screen.skin-ink #level-switch,
+#game-screen.skin-ink #level-switch .level-trigger {
+    background: #F6EFE0 !important;
+    border-color: #B23A2E !important;
+    color: #3A2E22 !important;
+    box-shadow: 0 3px 0 rgba(60, 50, 35, 0.16) !important;
+    text-shadow: none !important;
+}
+#game-screen.skin-neon #level-switch,
+#game-screen.skin-neon #level-switch .level-trigger {
+    background: var(--neon-panel) !important;
+    border-color: #FFE24B !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 0 6px #FFE24B, 0 0 20px rgba(255, 226, 75, 0.7), inset 0 0 10px rgba(56, 240, 255, 0.25) !important;
+    text-shadow: 0 0 3px #FFFFFF, 0 0 9px #FFE24B !important;
+}
+#game-screen.skin-origami #level-switch,
+#game-screen.skin-origami #level-switch .level-trigger {
+    background: #FFFFFF !important;
+    border-color: #4C6EF5 !important;
+    color: #242A38 !important;
+    box-shadow: 3px 3px 0 rgba(43, 43, 51, 0.18) !important;
+    text-shadow: none !important;
+}
+
+/* ---------------------------------------------------------------
+   9. 落雪漂流 — 真正从上往下飘落的新玩法轨迹
+   选项从顶部题面下方出生，沿各列缓缓落下并左右摇摆；背景持续飘雪。
+   --------------------------------------------------------------- */
+#game-screen.skin-snowfall {
+    isolation: isolate;
+    --deco1: '❄️'; --deco2: '⛄'; --deco3: '🦌';
+    --accent: #4C9BE8; --accent2: #A6E4FF; --ink: #17385B;
+    /* 随机散点雪花：每张 SVG 里只有几片、位置和角度都不同，避免整齐网格感 */
+    --snow-field-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='480' viewBox='0 0 360 480'%3E%3Cg fill='%23FFFFFF' font-family='Arial,sans-serif'%3E%3Ctext x='36' y='58' font-size='15' fill-opacity='.82' transform='rotate(-12 36 58)'%3E%E2%9D%84%3C/text%3E%3Ctext x='214' y='34' font-size='9' fill-opacity='.55' transform='rotate(18 214 34)'%3E%E2%9D%84%3C/text%3E%3Ctext x='306' y='168' font-size='13' fill-opacity='.72' transform='rotate(7 306 168)'%3E%E2%9D%84%3C/text%3E%3Ctext x='122' y='302' font-size='11' fill-opacity='.6' transform='rotate(-20 122 302)'%3E%E2%9D%84%3C/text%3E%3Ctext x='276' y='412' font-size='16' fill-opacity='.78' transform='rotate(14 276 412)'%3E%E2%9D%84%3C/text%3E%3C/g%3E%3C/svg%3E");
+    --snow-field-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='620' viewBox='0 0 520 620'%3E%3Cg fill='%239BD3FA' font-family='Arial,sans-serif'%3E%3Ctext x='88' y='104' font-size='12' fill-opacity='.62' transform='rotate(-8 88 104)'%3E%E2%9D%84%3C/text%3E%3Ctext x='382' y='76' font-size='9' fill-opacity='.48' transform='rotate(22 382 76)'%3E%E2%9D%84%3C/text%3E%3Ctext x='438' y='336' font-size='15' fill-opacity='.7' transform='rotate(-16 438 336)'%3E%E2%9D%84%3C/text%3E%3Ctext x='168' y='498' font-size='11' fill-opacity='.55' transform='rotate(10 168 498)'%3E%E2%9D%84%3C/text%3E%3Ctext x='324' y='566' font-size='8' fill-opacity='.45' transform='rotate(-6 324 566)'%3E%E2%9D%84%3C/text%3E%3C/g%3E%3C/svg%3E");
+    background-color: #DCEEFF;
+    background-image:
+        radial-gradient(62% 46% at 50% -10%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 72%),
+        radial-gradient(40% 30% at 12% 30%, rgba(255, 255, 255, 0.55), transparent 74%),
+        linear-gradient(180deg, #BFE1FF 0%, #E6F6FF 52%, #FBFEFF 100%);
+}
+/* 两层飘雪：随机散点图案，速度不同，避免网格感 */
+#game-screen.skin-snowfall::before,
+#game-screen.skin-snowfall::after {
+    content: '';
+    position: absolute; inset: 0;
+    z-index: -1;
+    pointer-events: none;
+}
+#game-screen.skin-snowfall::before {
+    background-image: var(--snow-field-a);
+    background-size: 360px 480px;
+    background-position: 0 -120px;
+    opacity: 0.88;
+    animation: snowfallDriftNear 12s linear infinite;
+}
+#game-screen.skin-snowfall::after {
+    background-image: var(--snow-field-b);
+    background-size: 520px 620px;
+    background-position: -180px -260px;
+    opacity: 0.45;
+    animation: snowfallDriftFar 20s linear infinite;
+}
+@keyframes snowfallDriftNear {
+    from { background-position: 0 -120px; }
+    to { background-position: 0 360px; }
+}
+@keyframes snowfallDriftFar {
+    from { background-position: -180px -260px; }
+    to { background-position: -180px 360px; }
+}
+.skin-snowfall .sky-gradient { background: linear-gradient(180deg, rgba(191, 225, 255, 0.85), rgba(230, 246, 255, 0) 65%); }
+.skin-snowfall .clouds { height: 100%; opacity: 0.62; filter: none; z-index: 2; }
+
+/* 舞台内层：更慢的近景散点 + 底部雪堆 */
+#game-screen.skin-snowfall .stage::before {
+    top: 0;
+    height: 100%;
+    background-image: var(--snow-field-b);
+    background-size: 460px 540px;
+    background-position: 120px -180px;
+    opacity: 0.32;
+    animation: snowfallDriftStage 16s linear infinite;
+}
+@keyframes snowfallDriftStage {
+    from { background-position: 120px -180px; }
+    to { background-position: 120px 360px; }
+}
+#game-screen.skin-snowfall .stage::after {
+    bottom: 0;
+    height: 24%;
+    background:
+        radial-gradient(ellipse 62% 84% at 12% 112%, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0) 70%),
+        radial-gradient(ellipse 58% 76% at 86% 116%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0) 70%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(233, 247, 255, 0.82) 62%, rgba(255, 255, 255, 0.98) 100%);
+    animation: none;
+}
+
+/* 底部雪人 / 小树：固定在雪堆上，不参与点击 */
+#game-screen.skin-snowfall .clouds::before,
+#game-screen.skin-snowfall .clouds::after {
+    top: auto;
+    bottom: 8%;
+    opacity: 0.92;
+    filter: drop-shadow(0 6px 8px rgba(70, 130, 180, 0.24));
+    animation: snowmanBob 4.5s ease-in-out infinite;
+}
+#game-screen.skin-snowfall .clouds::before {
+    content: '⛄';
+    left: 6%; right: auto;
+    font-size: clamp(2.2rem, 6vw, 3.6rem);
+}
+#game-screen.skin-snowfall .clouds::after {
+    content: '⛄ 🌲';
+    left: auto; right: 6%;
+    font-size: clamp(1.9rem, 5vw, 3.1rem);
+    animation-delay: -2.2s;
+}
+@keyframes snowmanBob {
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50% { transform: translateY(-4px) rotate(2deg); }
+}
+
+/* 选项：冰块小卡 */
+#game-screen.skin-snowfall .flying-item .flying-label {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(232, 246, 255, 0.94) 100%);
+    border: 2px solid #7CC4F5;
+    border-radius: 14px;
+    padding: 4px 14px;
+    color: #17385B;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    box-shadow: 0 6px 16px rgba(70, 130, 180, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    text-shadow: none;
+}
+/* JS 给 phrase-single-char 写了内联样式，必须 !important */
+#game-screen.skin-snowfall .flying-item .flying-label {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(232, 246, 255, 0.94) 100%) !important;
+    border: 2px solid #7CC4F5 !important;
+    border-radius: 14px !important;
+    color: #17385B !important;
+    box-shadow: 0 6px 16px rgba(70, 130, 180, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+    text-shadow: none !important;
+}
+#game-screen.skin-snowfall .flying-item.find-card .carrier-stack { filter: drop-shadow(0 3px 6px rgba(70, 130, 180, 0.2)); }
+
+/* 不给文字卡额外叠加小雪花；小雪花只在背景图层持续下落。 */
+
+/* 下落轨迹：左右轻微摇摆，终点由 JS 按安全区写入 --fly-rise */
+/* noEmoji 玩法不会加 skin.motion 类，因此这里只认 flow-down */
+.flying-item.flow-down { animation: snowFall linear forwards; }
+@keyframes snowFall {
+    0%   { transform: translate3d(0, 0, 0) rotate(-6deg); opacity: 0; }
+    8%   { opacity: 1; }
+    30%  { transform: translate3d(14px, calc(var(--fly-rise, 70vh) * 0.3), 0) rotate(4deg); }
+    60%  { transform: translate3d(-10px, calc(var(--fly-rise, 70vh) * 0.6), 0) rotate(-3deg); opacity: 1; }
+    100% { transform: translate3d(6px, var(--fly-rise, 70vh), 0) rotate(5deg); opacity: 1; }
+}
+
+/* 题面：冰玻璃卡片 */
+#game-screen.skin-snowfall .target-box {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(225, 244, 255, 0.93) 100%);
+    border: 2px solid #7CC4F5;
+    border-radius: 14px;
+    box-shadow: 0 5px 0 rgba(120, 180, 220, 0.18), 0 14px 28px rgba(70, 130, 180, 0.24);
+    animation: none;
+}
+#game-screen.skin-snowfall .target-box::before { background: none; }
+#game-screen.skin-snowfall .target-box::after {
+    content: '❄️';
+    position: absolute; right: -12px; top: -13px;
+    font-size: 18px;
+    filter: drop-shadow(0 2px 4px rgba(70, 130, 180, 0.35));
+    animation: none;
+}
+#game-screen.skin-snowfall .target-label { color: #6A93B5; }
+#game-screen.skin-snowfall .target-text { color: #17385B; text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9); }
+#game-screen.skin-snowfall .pair-word-meaning { color: #2F6E9E; text-shadow: none; }
+#game-screen.skin-snowfall .replay-btn {
+    background: #4C9BE8; color: #FFFFFF;
+    border-radius: 10px;
+    box-shadow: 0 3px 0 rgba(40, 100, 160, 0.25);
+    text-shadow: none;
+}
+
+/* 顶部控件：冰雪蓝 */
+#game-screen.skin-snowfall .game-header .btn,
+#game-screen.skin-snowfall .mode-speed-bar .btn,
+#game-screen.skin-snowfall #level-switch .btn,
+#game-screen.skin-snowfall .coin-display.small,
+#game-screen.skin-snowfall .score-display {
+    background: #F7FCFF;
+    border-color: #7CC4F5;
+    color: #17385B;
+    box-shadow: 0 3px 0 rgba(80, 145, 195, 0.18);
+    text-shadow: none;
+}
+#game-screen.skin-snowfall #skip-target-btn {
+    background: linear-gradient(180deg, #FFFFFF 0%, #E8F6FF 100%) !important;
+    border: 2px solid #4C9BE8 !important;
+    border-radius: 12px !important;
+    color: #17385B !important;
+    box-shadow: 0 4px 0 rgba(80, 145, 195, 0.22), 0 10px 20px rgba(70, 130, 180, 0.18) !important;
+    text-shadow: none !important;
+}
+#game-screen.skin-snowfall #level-switch,
+#game-screen.skin-snowfall #level-switch .level-trigger {
+    background: #F7FCFF !important;
+    border-color: #4C9BE8 !important;
+    color: #17385B !important;
+    box-shadow: 0 3px 0 rgba(80, 145, 195, 0.18) !important;
+    text-shadow: none !important;
+}
+
+/* ---------------------------------------------------------------
+   12. 顶部装饰不再被渐变层遮住；底部装饰只给声明了 skin.floor 的皮肤
+   --------------------------------------------------------------- */
+/* .stage::before 为 z-index:1 的渐变，原先会盖住 .clouds（auto），让顶部漂浮物看不见。 */
+.stage .clouds { z-index: 2; }
+.skin-floor {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 14%;
+    z-index: 2;
+    pointer-events: none;
+    overflow: hidden;
+}
+.skin-floor-item {
+    position: absolute;
+    bottom: 6px;
+    line-height: 1;
+    user-select: none;
+    filter: drop-shadow(0 3px 4px rgba(40, 60, 70, 0.22));
+    will-change: transform;
+}
+/* 上升气泡（海洋）：从海底往上飘并淡出 */
+.skin-floor--rise .skin-floor-item {
+    animation: floorRise linear infinite;
+}
+@keyframes floorRise {
+    0%   { transform: translate3d(0, 0, 0) scale(0.7); opacity: 0; }
+    15%  { opacity: 0.9; }
+    50%  { transform: translate3d(6px, -55%, 0) scale(1); opacity: 0.75; }
+    100% { transform: translate3d(-4px, -120%, 0) scale(1.1); opacity: 0; }
+}
+/* 摇摆（森林）：草木原地左右摆 */
+.skin-floor--sway .skin-floor-item {
+    transform-origin: 50% 100%;
+    animation: floorSway ease-in-out infinite;
+}
+@keyframes floorSway {
+    0%, 100% { transform: rotate(-6deg); }
+    50%      { transform: rotate(6deg); }
+}
+/* 滚动（沙漠）：石头 / 仙人掌在底边缓缓滚动并轻弹 */
+.skin-floor--roll .skin-floor-item {
+    animation: floorRoll linear infinite;
+}
+@keyframes floorRoll {
+    0%   { transform: translate3d(-30px, 0, 0) rotate(0deg); }
+    100% { transform: translate3d(30px, 0, 0) rotate(360deg); }
+}
+/* 翩动（丛林）：花与叶轻轻横向飘动 */
+.skin-floor--flutter .skin-floor-item {
+    animation: floorFlutter ease-in-out infinite alternate;
+}
+@keyframes floorFlutter {
+    0%   { transform: translate3d(-8px, 0, 0) rotate(-8deg); }
+    100% { transform: translate3d(8px, -6px, 0) rotate(8deg); }
+}
+/* 弹跳（糖果）：小糖果上下蹦 */
+.skin-floor--bounce .skin-floor-item {
+    animation: floorBounce ease-in-out infinite;
+}
+@keyframes floorBounce {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    50%      { transform: translate3d(0, -16px, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .skin-floor-item { animation: none !important; }
+}
+
+/* 少量雪花逐片下落：独立元素 + 轻微左右摇摆；只在落雪漂流里显示，不拦截点击。 */
+#game-screen.skin-snowfall .snow-rain {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    overflow: hidden;
+}
+#game-screen.skin-snowfall .snow-flake {
+    position: absolute;
+    top: -6%;
+    display: block;
+    color: #FFFFFF;
+    text-shadow: 0 0 4px rgba(120, 180, 220, 0.8), 0 1px 2px rgba(60, 110, 160, 0.45);
+    line-height: 1;
+    user-select: none;
+    will-change: transform;
+    animation-name: snowRainFall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+}
+@keyframes snowRainFall {
+    0%   { transform: translate3d(0, -10vh, 0) rotate(0deg); }
+    25%  { transform: translate3d(var(--flake-sway, 14px), 25vh, 0) rotate(90deg); }
+    50%  { transform: translate3d(calc(var(--flake-sway, 14px) * -0.6), 50vh, 0) rotate(180deg); }
+    75%  { transform: translate3d(var(--flake-sway, 14px), 75vh, 0) rotate(270deg); }
+    100% { transform: translate3d(0, 110vh, 0) rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #game-screen.skin-snowfall .snow-flake { animation: none; }
+    #game-screen.skin-snowfall::before,
+    #game-screen.skin-snowfall::after,
+    #game-screen.skin-snowfall .stage::before,
+    #game-screen.skin-snowfall .clouds::before,
+    #game-screen.skin-snowfall .clouds::after { animation: none; }
+}
+
+/* 可读性：仅英文放不下的槽位允许框内换行；普通飞行卡片仍保持不换行。 */
+#game-screen.skin-gloom-forest .order-panel-en .static-slot .static-token.in-slot .token-text.slot-word-wrap {
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+}
+
+/* ---------------------------------------------------------------
+   10. 幽暗森林 — 黑白灰 / 乱形文字框 / 随机落点 / 四面八方离场
+   --------------------------------------------------------------- */
+#game-screen.skin-gloom-forest {
+    isolation: isolate;
+    --deco1: '🌲'; --deco2: '🌲'; --deco3: '🌲';
+    --accent: #FFFFFF; --accent2: #000000; --ink: #FFFFFF;
+    --target-scrim: transparent;
+    --target-box-border-width: 0px;
+    --target-box-border-radius: 18px;
+    background-color: #000000;
+    background-image:
+        url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='320'%20height='400'%20viewBox='0%200%20320%20400'%3E%3Cg%20fill='%23FFFFFF'%20fill-opacity='1'%3E%3Cpath%20d='M32%20360L58%20190L84%20360Z'/%3E%3Cpath%20d='M44%20360L58%20245L72%20360Z'%20fill-opacity='1'/%3E%3Cpath%20d='M172%20390L208%20155L244%20390Z'/%3E%3Cpath%20d='M188%20390L208%20220L228%20390Z'%20fill-opacity='1'/%3E%3Cpath%20d='M260%20345L278%20205L296%20345Z'%20fill-opacity='1'/%3E%3Cpath%20d='M108%20380L132%20260L156%20380Z'%20fill-opacity='1'/%3E%3C/g%3E%3C/svg%3E");
+    background-repeat: repeat-x;
+    background-position: 0 100%;
+    background-size: 320px 400px;
+    color: #FFFFFF;
+    /* 保底去色：任何遗漏的彩色装饰 / emoji / 内联样式先转灰阶；本皮肤的纸片自带黑白灰色阶。 */
+    filter: grayscale(1);
+}
+#game-screen.skin-gloom-forest .sky-gradient,
+#game-screen.skin-gloom-forest .ambient-decor { display: none !important; }
+#game-screen.skin-gloom-forest .stage::before,
+#game-screen.skin-gloom-forest .stage::after { content: none !important; background: none !important; }
+#game-screen.skin-gloom-forest .stage { background: transparent; }
+
+/* 森林上层装饰：狼眼 / 远处目光，纯黑白，不拦截点击；不影响其它页面。 */
+#game-screen.skin-gloom-forest .clouds {
+    display: block !important;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    pointer-events: none;
+    z-index: 4;
+    --wolf-eyes: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20120%2052'%3E%3Cellipse%20cx='30'%20cy='26'%20rx='24'%20ry='14'%20fill='%23FFFFFF'%20stroke='%23000000'%20stroke-width='2'/%3E%3Cellipse%20cx='90'%20cy='26'%20rx='24'%20ry='14'%20fill='%23FFFFFF'%20stroke='%23000000'%20stroke-width='2'/%3E%3Ccircle%20cx='30'%20cy='26'%20r='5'%20fill='%23000000'/%3E%3Ccircle%20cx='90'%20cy='26'%20r='5'%20fill='%23000000'/%3E%3C/svg%3E");
+}
+#game-screen.skin-gloom-forest .clouds .cloud { display: none !important; }
+#game-screen.skin-gloom-forest .clouds::before,
+#game-screen.skin-gloom-forest .clouds::after {
+    content: '';
+    position: absolute;
+    display: block;
+    background-image: var(--wolf-eyes);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    pointer-events: none;
+    animation: none;
+    filter: none;
+}
+#game-screen.skin-gloom-forest .clouds::before {
+    left: 5%;
+    right: auto;
+    top: 9%;
+    width: 112px;
+    height: 52px;
+    font-size: 0;
+    opacity: 0.95;
+}
+#game-screen.skin-gloom-forest .clouds::after {
+    left: auto;
+    right: 7%;
+    top: 27%;
+    width: 72px;
+    height: 32px;
+    font-size: 0;
+    opacity: 0.78;
+}
+
+/* 题面：不再是长方形，四角被啃掉的黑白碎纸牌 */
+#game-screen.skin-gloom-forest .target-box {
+    background: transparent !important;
+    color: #000000 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    animation: none !important;
+}
+#game-screen.skin-gloom-forest .target-box::before {
+    content: '' !important;
+    position: absolute;
+    inset: -14px;
+    z-index: 0;
+    background: #FFFFFF !important;
+    clip-path: polygon(4% 0, 96% 0, 100% 14%, 100% 86%, 96% 100%, 4% 100%, 0 86%, 0 14%);
+    pointer-events: none;
+    animation: none !important;
+}
+#game-screen.skin-gloom-forest .target-box::after { content: none !important; background: none !important; animation: none !important; }
+#game-screen.skin-gloom-forest .target-box { isolation: isolate; }
+#game-screen.skin-gloom-forest .target-box * { color: inherit !important; text-shadow: none !important; }
+#game-screen.skin-gloom-forest .target-box > * { position: relative; z-index: 1; }
+#game-screen.skin-gloom-forest .target-label,
+#game-screen.skin-gloom-forest .target-text { color: #000000 !important; }
+#game-screen.skin-gloom-forest .target-label {
+    max-height: none;
+    overflow: visible;
+}
+#game-screen.skin-gloom-forest .target-text {
+    max-width: 100%;
+    max-height: none;
+    overflow: visible;
+    text-overflow: clip;
+}
+#game-screen.skin-gloom-forest .pair-word-placeholder,
+#game-screen.skin-gloom-forest .pair-word-placeholder--before,
+#game-screen.skin-gloom-forest .pair-word-placeholder--after,
+#game-screen.skin-gloom-forest .pair-word-meaning { color: #000000 !important; }
+#game-screen.skin-gloom-forest .replay-btn {
+    background: #000000 !important;
+    color: #FFFFFF !important;
+    border: 1px solid #000000 !important;
+    border-radius: 999px !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+#game-screen.skin-gloom-forest .replay-btn:hover {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    border-color: #FFFFFF !important;
+}
+
+/* 飞行文字框：脱离长方形 / 车道；每个 label 随机 chaos-shape-N + 黑白反相。 */
+#game-screen.skin-gloom-forest .flying-item.scatter-free {
+    filter: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    animation-name: scatterFree;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+}
+#game-screen.skin-gloom-forest .flying-item.scatter-free.find-card { display: block; }
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-emoji { display: none !important; }
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label,
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label.phrase-single-char,
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label.phrase-word-en,
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label.pair-multi-char,
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label.math-choice,
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label.math-frac-label,
+#game-screen.skin-gloom-forest .flying-item.find-card.scatter-free .flying-label {
+    position: relative !important;
+    inset: auto !important;
+    left: auto !important;
+    right: auto !important;
+    top: auto !important;
+    bottom: auto !important;
+    transform: none !important;
+    background: transparent !important;
+    color: #000000 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    /* 无论随机黑底/白底，都补一圈反相轮廓，保证在黑森林里形状可见。 */
+    filter: drop-shadow(0 0 2px #FFFFFF) drop-shadow(0 0 4px #FFFFFF);
+    isolation: isolate;
+    padding: 20px 26px !important;
+    min-width: 4.6em;
+    min-height: 3.6em;
+    max-width: min(86vw, 540px);
+    width: auto;
+    height: auto;
+    line-height: 1.22;
+    letter-spacing: 0.02em;
+    /* 英文单词绝不换行；长词由 JS 按真实宽度单行缩小。 */
+    white-space: nowrap !important;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+    text-align: center;
+    align-items: center;
+    justify-content: center;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    scale: var(--phrase-height-fit, 1);
+}
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label * {
+    color: inherit !important;
+    -webkit-text-fill-color: currentColor !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label ruby,
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label ruby *,
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label .bubble-ruby,
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label .bubble-ruby * {
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0;
+}
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label .hanzi-char,
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label .hanzi-cell,
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label .word-label,
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label .word-zh,
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label .pair-label,
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label .bubble-ruby,
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label .bubble-ruby * {
+    white-space: nowrap !important;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+}
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label .hanzi-pinyin,
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label .bubble-ruby-pinyin-item,
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label rt,
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label .word-zh {
+    color: inherit !important;
+    white-space: nowrap !important;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+}
+/* 形状背景单独放在 ::before：文字本身永远不会被 clip-path 裁剪。
+   形状比文字外框向四周多出 56px 安全边距，内部留白再兜底。 */
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label::before {
+    content: '';
+    position: absolute;
+    inset: -56px;
+    z-index: -1;
+    background: #FFFFFF !important;
+    pointer-events: none;
+}
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label.chaos-inverted {
+    background: transparent !important;
+    color: #FFFFFF !important;
+}
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label.chaos-inverted::before { background: #000000 !important; }
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label.chaos-shape-0::before { clip-path: ellipse(52% 45% at 50% 50%); }
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label.chaos-shape-1::before { clip-path: circle(48% at 50% 50%); }
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label.chaos-shape-2::before { clip-path: inset(4% 12% 4% 12% round 28% 8% 32% 10%); }
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label.chaos-shape-3::before { clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%); }
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label.chaos-shape-4::before { clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0% 50%); }
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label.chaos-shape-5::before { clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%); }
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label.chaos-shape-6::before { clip-path: polygon(50% 0%, 61% 30%, 94% 30%, 68% 50%, 79% 84%, 50% 64%, 21% 84%, 32% 50%, 6% 30%, 39% 30%); }
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label.chaos-shape-7::before { clip-path: polygon(4% 0%, 96% 0%, 100% 16%, 100% 84%, 96% 100%, 4% 100%, 0% 84%, 0% 16%); }
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label.chaos-shape-8::before { clip-path: polygon(0% 0%, 100% 0%, 86% 50%, 100% 100%, 0% 100%); }
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label.chaos-shape-9::before { clip-path: polygon(14% 0%, 100% 0%, 100% 100%, 14% 100%, 0% 50%); }
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label.chaos-shape-10::before { clip-path: polygon(4% 0%, 96% 0%, 100% 12%, 100% 76%, 96% 88%, 58% 88%, 46% 100%, 42% 88%, 4% 88%, 0% 76%, 0% 12%); }
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label.chaos-shape-11::before { clip-path: polygon(12% 0%, 100% 0%, 88% 100%, 0% 100%); }
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label.chaos-shape-12::before { clip-path: polygon(50% 0%, 62% 18%, 84% 10%, 80% 34%, 100% 50%, 80% 66%, 84% 90%, 62% 82%, 50% 100%, 38% 82%, 16% 90%, 20% 66%, 0% 50%, 20% 34%, 16% 10%, 38% 18%); }
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label.chaos-shape-13::before { clip-path: polygon(0% 20%, 12% 0%, 24% 20%, 36% 0%, 48% 20%, 60% 0%, 72% 20%, 84% 0%, 100% 20%, 100% 100%, 0% 100%); }
+#game-screen.skin-gloom-forest .flying-item:hover .flying-label {
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    color: #000000 !important;
+}
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label.chaos-inverted:hover,
+#game-screen.skin-gloom-forest .flying-item:hover .flying-label.chaos-inverted {
+    background: transparent !important;
+    color: #FFFFFF !important;
+}
+
+/* 静态点选 / 其它球页面：与动态文字框共用同一套非长方形黑白形状。
+   clip-path 只裁剪 ::before 背景，绝不裁剪文字；背景比球外框外扩。 */
+#game-screen.skin-gloom-forest .static-bubble {
+    background: transparent !important;
+    color: #000000 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    filter: drop-shadow(0 0 2px #FFFFFF) drop-shadow(0 0 4px #FFFFFF);
+    isolation: isolate;
+}
+#game-screen.skin-gloom-forest .static-bubble::before {
+    content: '';
+    position: absolute;
+    inset: -32px;
+    z-index: 0;
+    background: #FFFFFF !important;
+    pointer-events: none;
+}
+#game-screen.skin-gloom-forest .static-bubble.chaos-inverted { color: #FFFFFF !important; }
+#game-screen.skin-gloom-forest .static-bubble.chaos-inverted::before { background: #000000 !important; }
+#game-screen.skin-gloom-forest .static-bubble > * { position: relative; z-index: 1; }
+#game-screen.skin-gloom-forest .static-bubble,
+#game-screen.skin-gloom-forest .static-bubble *,
+#game-screen.skin-gloom-forest .static-token,
+#game-screen.skin-gloom-forest .static-token *,
+#game-screen.skin-gloom-forest .phrase-slot,
+#game-screen.skin-gloom-forest .phrase-slot *,
+#game-screen.skin-gloom-forest .static-slot,
+#game-screen.skin-gloom-forest .static-slot * {
+    text-shadow: none !important;
+}
+#game-screen.skin-gloom-forest .static-bubble-text,
+#game-screen.skin-gloom-forest .static-bubble-text *,
+#game-screen.skin-gloom-forest .static-token,
+#game-screen.skin-gloom-forest .static-token *,
+#game-screen.skin-gloom-forest .phrase-slot,
+#game-screen.skin-gloom-forest .phrase-slot * {
+    white-space: nowrap !important;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+}
+#game-screen.skin-gloom-forest .static-bubble-text,
+#game-screen.skin-gloom-forest .static-token,
+#game-screen.skin-gloom-forest .phrase-slot {
+    overflow: visible !important;
+    text-overflow: clip !important;
+}
+#game-screen.skin-gloom-forest .static-token:not(.in-slot) {
+    background: transparent !important;
+    color: #000000 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    filter: drop-shadow(0 0 2px #FFFFFF) drop-shadow(0 0 3px #FFFFFF);
+    isolation: isolate;
+}
+#game-screen.skin-gloom-forest .static-token:not(.in-slot)::before {
+    content: '';
+    position: absolute;
+    inset: -24px;
+    z-index: 0;
+    background: #FFFFFF !important;
+    pointer-events: none;
+}
+#game-screen.skin-gloom-forest .static-token.chaos-inverted:not(.in-slot) { color: #FFFFFF !important; }
+#game-screen.skin-gloom-forest .static-token.chaos-inverted:not(.in-slot)::before { background: #000000 !important; }
+#game-screen.skin-gloom-forest .static-token:not(.in-slot) > * { position: relative; z-index: 1; }
+#game-screen.skin-gloom-forest .static-token.in-slot::before { content: none !important; }
+#game-screen.skin-gloom-forest .static-token.selected:not(.in-slot) { outline-color: #FFFFFF !important; }
+#game-screen.skin-gloom-forest .static-token.chaos-shape-0:not(.in-slot)::before { clip-path: ellipse(52% 45% at 50% 50%); }
+#game-screen.skin-gloom-forest .static-token.chaos-shape-1:not(.in-slot)::before { clip-path: circle(48% at 50% 50%); }
+#game-screen.skin-gloom-forest .static-token.chaos-shape-2:not(.in-slot)::before { clip-path: inset(4% 12% 4% 12% round 28% 8% 32% 10%); }
+#game-screen.skin-gloom-forest .static-token.chaos-shape-3:not(.in-slot)::before { clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%); }
+#game-screen.skin-gloom-forest .static-token.chaos-shape-4:not(.in-slot)::before { clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0% 50%); }
+#game-screen.skin-gloom-forest .static-token.chaos-shape-5:not(.in-slot)::before { clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%); }
+#game-screen.skin-gloom-forest .static-token.chaos-shape-6:not(.in-slot)::before { clip-path: polygon(50% 0%, 61% 30%, 94% 30%, 68% 50%, 79% 84%, 50% 64%, 21% 84%, 32% 50%, 6% 30%, 39% 30%); }
+#game-screen.skin-gloom-forest .static-token.chaos-shape-7:not(.in-slot)::before { clip-path: polygon(4% 0%, 96% 0%, 100% 16%, 100% 84%, 96% 100%, 4% 100%, 0% 84%, 0% 16%); }
+#game-screen.skin-gloom-forest .static-token.chaos-shape-8:not(.in-slot)::before { clip-path: polygon(0% 0%, 100% 0%, 86% 50%, 100% 100%, 0% 100%); }
+#game-screen.skin-gloom-forest .static-token.chaos-shape-9:not(.in-slot)::before { clip-path: polygon(14% 0%, 100% 0%, 100% 100%, 14% 100%, 0% 50%); }
+#game-screen.skin-gloom-forest .static-token.chaos-shape-10:not(.in-slot)::before { clip-path: polygon(4% 0%, 96% 0%, 100% 12%, 100% 76%, 96% 88%, 58% 88%, 46% 100%, 42% 88%, 4% 88%, 0% 76%, 0% 12%); }
+#game-screen.skin-gloom-forest .static-token.chaos-shape-11:not(.in-slot)::before { clip-path: polygon(12% 0%, 100% 0%, 88% 100%, 0% 100%); }
+#game-screen.skin-gloom-forest .static-token.chaos-shape-12:not(.in-slot)::before { clip-path: polygon(50% 0%, 62% 18%, 84% 10%, 80% 34%, 100% 50%, 80% 66%, 84% 90%, 62% 82%, 50% 100%, 38% 82%, 16% 90%, 20% 66%, 0% 50%, 20% 34%, 16% 10%, 38% 18%); }
+#game-screen.skin-gloom-forest .static-token.chaos-shape-13:not(.in-slot)::before { clip-path: polygon(0% 20%, 12% 0%, 24% 20%, 36% 0%, 48% 20%, 60% 0%, 72% 20%, 84% 0%, 100% 20%, 100% 100%, 0% 100%); }
+#game-screen.skin-gloom-forest .static-bubble.chaos-shape-0::before { clip-path: ellipse(52% 45% at 50% 50%); }
+#game-screen.skin-gloom-forest .static-bubble.chaos-shape-1::before { clip-path: circle(48% at 50% 50%); }
+#game-screen.skin-gloom-forest .static-bubble.chaos-shape-2::before { clip-path: inset(4% 12% 4% 12% round 28% 8% 32% 10%); }
+#game-screen.skin-gloom-forest .static-bubble.chaos-shape-3::before { clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%); }
+#game-screen.skin-gloom-forest .static-bubble.chaos-shape-4::before { clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0% 50%); }
+#game-screen.skin-gloom-forest .static-bubble.chaos-shape-5::before { clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%); }
+#game-screen.skin-gloom-forest .static-bubble.chaos-shape-6::before { clip-path: polygon(50% 0%, 61% 30%, 94% 30%, 68% 50%, 79% 84%, 50% 64%, 21% 84%, 32% 50%, 6% 30%, 39% 30%); }
+#game-screen.skin-gloom-forest .static-bubble.chaos-shape-7::before { clip-path: polygon(4% 0%, 96% 0%, 100% 16%, 100% 84%, 96% 100%, 4% 100%, 0% 84%, 0% 16%); }
+#game-screen.skin-gloom-forest .static-bubble.chaos-shape-8::before { clip-path: polygon(0% 0%, 100% 0%, 86% 50%, 100% 100%, 0% 100%); }
+#game-screen.skin-gloom-forest .static-bubble.chaos-shape-9::before { clip-path: polygon(14% 0%, 100% 0%, 100% 100%, 14% 100%, 0% 50%); }
+#game-screen.skin-gloom-forest .static-bubble.chaos-shape-10::before { clip-path: polygon(4% 0%, 96% 0%, 100% 12%, 100% 76%, 96% 88%, 58% 88%, 46% 100%, 42% 88%, 4% 88%, 0% 76%, 0% 12%); }
+#game-screen.skin-gloom-forest .static-bubble.chaos-shape-11::before { clip-path: polygon(12% 0%, 100% 0%, 88% 100%, 0% 100%); }
+#game-screen.skin-gloom-forest .static-bubble.chaos-shape-12::before { clip-path: polygon(50% 0%, 62% 18%, 84% 10%, 80% 34%, 100% 50%, 80% 66%, 84% 90%, 62% 82%, 50% 100%, 38% 82%, 16% 90%, 20% 66%, 0% 50%, 20% 34%, 16% 10%, 38% 18%); }
+#game-screen.skin-gloom-forest .static-bubble.chaos-shape-13::before { clip-path: polygon(0% 20%, 12% 0%, 24% 20%, 36% 0%, 48% 20%, 60% 0%, 72% 20%, 84% 0%, 100% 20%, 100% 100%, 0% 100%); }
+
+/* 黑白灰：默认白 / .chaos-inverted 黑 + 8 档灰底；动态、静态、token 共用。 */
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label.chaos-gray-1,
+#game-screen.skin-gloom-forest .static-bubble.chaos-gray-1,
+#game-screen.skin-gloom-forest .static-token.chaos-gray-1:not(.in-slot) { color: #F5F5F5 !important; }
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label.chaos-gray-1::before,
+#game-screen.skin-gloom-forest .static-bubble.chaos-gray-1::before,
+#game-screen.skin-gloom-forest .static-token.chaos-gray-1:not(.in-slot)::before { background: #1A1A1A !important; }
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label.chaos-gray-2,
+#game-screen.skin-gloom-forest .static-bubble.chaos-gray-2,
+#game-screen.skin-gloom-forest .static-token.chaos-gray-2:not(.in-slot) { color: #E0E0E0 !important; }
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label.chaos-gray-2::before,
+#game-screen.skin-gloom-forest .static-bubble.chaos-gray-2::before,
+#game-screen.skin-gloom-forest .static-token.chaos-gray-2:not(.in-slot)::before { background: #2E2E2E !important; }
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label.chaos-gray-3,
+#game-screen.skin-gloom-forest .static-bubble.chaos-gray-3,
+#game-screen.skin-gloom-forest .static-token.chaos-gray-3:not(.in-slot) { color: #FFFFFF !important; }
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label.chaos-gray-3::before,
+#game-screen.skin-gloom-forest .static-bubble.chaos-gray-3::before,
+#game-screen.skin-gloom-forest .static-token.chaos-gray-3:not(.in-slot)::before { background: #4A4A4A !important; }
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label.chaos-gray-4,
+#game-screen.skin-gloom-forest .static-bubble.chaos-gray-4,
+#game-screen.skin-gloom-forest .static-token.chaos-gray-4:not(.in-slot) { color: #FFFFFF !important; }
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label.chaos-gray-4::before,
+#game-screen.skin-gloom-forest .static-bubble.chaos-gray-4::before,
+#game-screen.skin-gloom-forest .static-token.chaos-gray-4:not(.in-slot)::before { background: #666666 !important; }
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label.chaos-gray-5,
+#game-screen.skin-gloom-forest .static-bubble.chaos-gray-5,
+#game-screen.skin-gloom-forest .static-token.chaos-gray-5:not(.in-slot) { color: #000000 !important; }
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label.chaos-gray-5::before,
+#game-screen.skin-gloom-forest .static-bubble.chaos-gray-5::before,
+#game-screen.skin-gloom-forest .static-token.chaos-gray-5:not(.in-slot)::before { background: #8A8A8A !important; }
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label.chaos-gray-6,
+#game-screen.skin-gloom-forest .static-bubble.chaos-gray-6,
+#game-screen.skin-gloom-forest .static-token.chaos-gray-6:not(.in-slot) { color: #000000 !important; }
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label.chaos-gray-6::before,
+#game-screen.skin-gloom-forest .static-bubble.chaos-gray-6::before,
+#game-screen.skin-gloom-forest .static-token.chaos-gray-6:not(.in-slot)::before { background: #B0B0B0 !important; }
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label.chaos-gray-7,
+#game-screen.skin-gloom-forest .static-bubble.chaos-gray-7,
+#game-screen.skin-gloom-forest .static-token.chaos-gray-7:not(.in-slot) { color: #111111 !important; }
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label.chaos-gray-7::before,
+#game-screen.skin-gloom-forest .static-bubble.chaos-gray-7::before,
+#game-screen.skin-gloom-forest .static-token.chaos-gray-7:not(.in-slot)::before { background: #D0D0D0 !important; }
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label.chaos-gray-8,
+#game-screen.skin-gloom-forest .static-bubble.chaos-gray-8,
+#game-screen.skin-gloom-forest .static-token.chaos-gray-8:not(.in-slot) { color: #333333 !important; }
+#game-screen.skin-gloom-forest .flying-item.scatter-free .flying-label.chaos-gray-8::before,
+#game-screen.skin-gloom-forest .static-bubble.chaos-gray-8::before,
+#game-screen.skin-gloom-forest .static-token.chaos-gray-8:not(.in-slot)::before { background: #F2F2F2 !important; }
+
+@keyframes scatterFree {
+    0% {
+        transform: translate(0, 0) rotate(var(--scatter-in-rot, 0deg)) scale(var(--scatter-in-scale, 0.4));
+        opacity: 0;
+    }
+    12% {
+        transform: translate(0, 0) rotate(var(--scatter-mid-rot, 0deg)) scale(1);
+        opacity: 1;
+    }
+    24% {
+        transform: translate(0, 0) rotate(var(--scatter-mid-rot, 0deg)) scale(1);
+        opacity: 1;
+    }
+    100% {
+        transform: translate(var(--scatter-dx, 0px), var(--scatter-dy, 0px)) rotate(var(--scatter-out-rot, 0deg)) scale(var(--scatter-out-scale, 0.5));
+        opacity: 0;
+    }
+}
+
+/* 顶部控件 / HUD / 其余提示：黑白反相，不留彩色 */
+#game-screen.skin-gloom-forest .game-header .btn,
+#game-screen.skin-gloom-forest .game-header .back-btn,
+#game-screen.skin-gloom-forest .game-header .settings-btn,
+#game-screen.skin-gloom-forest .mode-speed-bar .btn,
+#game-screen.skin-gloom-forest #level-switch,
+#game-screen.skin-gloom-forest #level-switch .level-trigger,
+#game-screen.skin-gloom-forest #level-switch .btn,
+#game-screen.skin-gloom-forest #skip-target-btn,
+#game-screen.skin-gloom-forest .coin-display.small,
+#game-screen.skin-gloom-forest .score-display,
+#game-screen.skin-gloom-forest .mode-hint,
+#game-screen.skin-gloom-forest .order-style-switch .btn,
+#game-screen.skin-gloom-forest .pair-relation-switch .btn,
+#game-screen.skin-gloom-forest .static-replay-btn {
+    background: #000000 !important;
+    border: 1px solid #FFFFFF !important;
+    color: #FFFFFF !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+#game-screen.skin-gloom-forest .game-header .btn:hover,
+#game-screen.skin-gloom-forest .game-header .back-btn:hover,
+#game-screen.skin-gloom-forest .game-header .settings-btn:hover,
+#game-screen.skin-gloom-forest .mode-speed-bar .btn:hover,
+#game-screen.skin-gloom-forest #level-switch:hover,
+#game-screen.skin-gloom-forest #level-switch .level-trigger:hover,
+#game-screen.skin-gloom-forest #skip-target-btn:hover,
+#game-screen.skin-gloom-forest #skip-target-btn:hover,
+#game-screen.skin-gloom-forest .mode-speed-bar .btn[aria-pressed="true"],
+#game-screen.skin-gloom-forest .mode-speed-bar .btn.active,
+#game-screen.skin-gloom-forest .mode-speed-bar .btn.selected,
+#game-screen.skin-gloom-forest .static-replay-btn:hover {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    border-color: #000000 !important;
+}
+#game-screen.skin-gloom-forest .game-header .btn *,
+#game-screen.skin-gloom-forest .game-header .back-btn *,
+#game-screen.skin-gloom-forest .game-header .settings-btn *,
+#game-screen.skin-gloom-forest .mode-speed-bar .btn *,
+#game-screen.skin-gloom-forest #skip-target-btn *,
+#game-screen.skin-gloom-forest .score-display *,
+#game-screen.skin-gloom-forest .coin-display.small * { color: inherit !important; text-shadow: none !important; }
+
+/* 拼句 / 排序 / 静态槽位与外层容器：黑白，不漏彩色底边或状态色 */
+#game-screen.skin-gloom-forest #phrase-slot-panel,
+#game-screen.skin-gloom-forest .phrase-slot-panel,
+#game-screen.skin-gloom-forest .static-order-panel,
+#game-screen.skin-gloom-forest .static-slot,
+#game-screen.skin-gloom-forest .static-slot.filled,
+#game-screen.skin-gloom-forest .static-slot.correct,
+#game-screen.skin-gloom-forest .static-slot.done,
+#game-screen.skin-gloom-forest .phrase-slot,
+#game-screen.skin-gloom-forest .phrase-slot.current,
+#game-screen.skin-gloom-forest .phrase-slot.done,
+#game-screen.skin-gloom-forest .phrase-slot.pending {
+    background: #000000 !important;
+    background-image: none !important;
+    color: #FFFFFF !important;
+    border-color: #FFFFFF !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    backdrop-filter: none !important;
+}
+#game-screen.skin-gloom-forest .phrase-slot,
+#game-screen.skin-gloom-forest .static-slot {
+    border-style: solid !important;
+    border-width: 1px !important;
+}
+#game-screen.skin-gloom-forest .phrase-slot *,
+#game-screen.skin-gloom-forest .static-slot *,
+#game-screen.skin-gloom-forest .static-order-panel *,
+#game-screen.skin-gloom-forest #phrase-slot-panel * { color: inherit !important; text-shadow: none !important; }
+
+/* ---------------------------------------------------------------
+   11. 打地鼠 — 草地土洞 + 小动物随机弹出 / 落回 + 每只随机快慢
+   --------------------------------------------------------------- */
+#game-screen.skin-whack-mole {
+    isolation: isolate;
+    --deco1: '🐹'; --deco2: '🌿'; --deco3: '🐭';
+    --accent: #D69A45; --accent2: #78B85C; --ink: #4B3223;
+    background-color: #83BD5B;
+    background-image:
+        radial-gradient(ellipse at 20% 8%, rgba(255, 255, 255, 0.34), transparent 32%),
+        radial-gradient(ellipse at 78% 12%, rgba(255, 246, 170, 0.28), transparent 30%),
+        repeating-linear-gradient(94deg, rgba(54, 111, 45, 0.12) 0 3px, transparent 3px 22px),
+        linear-gradient(180deg, #A8D66F 0%, #78B85C 48%, #5C9844 100%);
+}
+#game-screen.skin-whack-mole .sky-gradient,
+#game-screen.skin-whack-mole .clouds,
+#game-screen.skin-whack-mole .clouds::before,
+#game-screen.skin-whack-mole .clouds::after,
+#game-screen.skin-whack-mole .ambient-decor { display: none !important; }
+#game-screen.skin-whack-mole .stage::before,
+#game-screen.skin-whack-mole .stage::after { content: none !important; background: none !important; }
+
+/* 常驻 6 个土洞：与 `.flying-item` 的 `left/top` 使用完全相同的百分比洞位。 */
+#game-screen.skin-whack-mole .whack-holes {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+#game-screen.skin-whack-mole .whack-hole {
+    position: absolute;
+    width: 76px;
+    height: 34px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background:
+        radial-gradient(ellipse at center, #241710 0 62%, #5A3D2B 63% 77%, transparent 78%);
+    box-shadow: inset 0 4px 7px rgba(0, 0, 0, 0.45), 0 -3px 0 rgba(93, 135, 63, 0.55);
+    pointer-events: none;
+}
+
+/* 一只动物 / 一个单词 = 一个土洞；外层不动，只有动物从洞口弹出。土洞本身常驻。 */
+#game-screen.skin-whack-mole .flying-item.whack-mole-pop {
+    --find-label-size: clamp(0.95rem, 2.4vw, 1.4rem);
+    animation-name: whackMoleLifetime;
+    animation-timing-function: ease-in-out;
+    animation-fill-mode: forwards;
+    filter: drop-shadow(0 4px 4px rgba(35, 30, 20, 0.20));
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    transform: translate(-50%, -50%);
+}
+#game-screen.skin-whack-mole .flying-item.whack-mole-pop.find-card { display: flex; }
+#game-screen.skin-whack-mole .flying-item.whack-mole-pop .flying-emoji {
+    position: relative;
+    z-index: 3;
+    flex: none;
+    font-size: clamp(2.2rem, 4.8vw, 3.4rem);
+    line-height: 1;
+    filter: saturate(1.08);
+    transform-origin: 50% 78%;
+    animation-name: whackMolePop;
+    animation-duration: inherit;
+    animation-delay: inherit;
+    animation-timing-function: ease-in-out;
+    animation-fill-mode: forwards;
+    animation-play-state: inherit;
+    will-change: transform, opacity;
+}
+#game-screen.skin-whack-mole .flying-item.whack-mole-pop .flying-label {
+    position: relative !important;
+    inset: auto !important;
+    left: auto !important;
+    right: auto !important;
+    top: auto !important;
+    bottom: auto !important;
+    transform: none !important;
+    z-index: 5;
+    flex: none;
+    background: rgba(255, 252, 230, 0.97);
+    border: 1px solid #D8B56B;
+    border-radius: 12px;
+    padding: 2px 5px;
+    color: #4B3223;
+    box-shadow: none;
+    max-width: min(48vw, 220px);
+    white-space: normal;
+    overflow-wrap: normal;
+    word-break: normal;
+}
+#game-screen.skin-whack-mole .flying-item.whack-mole-pop .flying-label * { color: inherit; }
+#game-screen.skin-whack-mole .flying-item.whack-mole-pop .flying-label .hanzi-pinyin,
+#game-screen.skin-whack-mole .flying-item.whack-mole-pop .flying-label .bubble-ruby-pinyin-item,
+#game-screen.skin-whack-mole .flying-item.whack-mole-pop .flying-label rt,
+#game-screen.skin-whack-mole .flying-item.whack-mole-pop .flying-label .word-zh { color: #7A5A34; }
+
+@keyframes whackMoleLifetime {
+    0%, 100% { opacity: 1; }
+}
+
+@keyframes whackMolePop {
+    0% {
+        transform: translateY(68px) rotate(0deg) scale(0.72);
+        opacity: 0;
+    }
+    10% {
+        transform: translateY(68px) rotate(0deg) scale(0.78);
+        opacity: 1;
+    }
+    18% {
+        transform: translateY(-10px) rotate(var(--whack-tilt, 0deg)) scale(var(--whack-pop, 1));
+        opacity: 1;
+    }
+    28% {
+        transform: translateY(0) rotate(calc(var(--whack-tilt, 0deg) * 0.45)) scale(1);
+        opacity: 1;
+    }
+    68% {
+        transform: translateY(0) rotate(calc(var(--whack-tilt, 0deg) * 0.2)) scale(1);
+        opacity: 1;
+    }
+    84% {
+        transform: translateY(12px) rotate(0deg) scale(0.92);
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(68px) rotate(0deg) scale(0.72);
+        opacity: 0;
+    }
+}

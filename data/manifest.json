@@ -1,7 +1,7 @@
 {
   "schema": "manifest-v1",
   "version": 2,
-  "generatedAt": "2026-12-08",
+  "generatedAt": "2026-12-09",
   "description": "趣味学习乐园 主题 × 等级 数据索引。每个主题分 10 级，逐级递进。单文件控制在 200-400 条，便于按需加载。",
   "languages": {
     "zh": {
@@ -111,7 +111,7 @@
         },
         "words": {
           "label": "学词语",
-          "icon": "📖",
+          "icon": "📚",
           "emoji": "🛳️",
           "playType": "word",
           "totalItems": 1605,
@@ -518,7 +518,7 @@
         },
         "phrases": {
           "label": "词句组合",
-          "icon": "💝",
+          "icon": "✍️",
           "emoji": "🎁",
           "playType": "phrase",
           "totalItems": 151,
@@ -1312,6 +1312,106 @@
               "anchor": "初三",
               "name": "初三",
               "grade": "初三"
+            }
+          ]
+        },
+        "dialogues": {
+          "id": "en-dialogues",
+          "label": "英语对话",
+          "icon": "🗣️",
+          "emoji": "💬",
+          "playType": "dialogue",
+          "playMode": "dialogue",
+          "totalItems": 99,
+          "totalLevels": 11,
+          "levels": [
+            {
+              "level": 1,
+              "file": "en/dialogues_L01.json",
+              "count": 20,
+              "anchor": "幼儿园",
+              "name": "幼儿园",
+              "grade": "幼儿园"
+            },
+            {
+              "level": 2,
+              "file": "en/dialogues_L02.json",
+              "count": 20,
+              "anchor": "一年级",
+              "name": "一年级",
+              "grade": "一年级"
+            },
+            {
+              "level": 3,
+              "file": "en/dialogues_L03.json",
+              "count": 10,
+              "anchor": "二年级",
+              "name": "二年级",
+              "grade": "二年级"
+            },
+            {
+              "level": 4,
+              "file": "en/dialogues_L04.json",
+              "count": 10,
+              "anchor": "三年级",
+              "name": "三年级",
+              "grade": "三年级"
+            },
+            {
+              "level": 5,
+              "file": "en/dialogues_L05.json",
+              "count": 7,
+              "anchor": "四年级",
+              "name": "四年级",
+              "grade": "四年级"
+            },
+            {
+              "level": 6,
+              "file": "en/dialogues_L06.json",
+              "count": 7,
+              "anchor": "五年级",
+              "name": "五年级",
+              "grade": "五年级"
+            },
+            {
+              "level": 7,
+              "file": "en/dialogues_L07.json",
+              "count": 6,
+              "anchor": "六年级",
+              "name": "六年级",
+              "grade": "六年级"
+            },
+            {
+              "level": 8,
+              "file": "en/dialogues_L08.json",
+              "count": 5,
+              "anchor": "初一",
+              "name": "初一",
+              "grade": "初一"
+            },
+            {
+              "level": 9,
+              "file": "en/dialogues_L09.json",
+              "count": 5,
+              "anchor": "初二",
+              "name": "初二",
+              "grade": "初二"
+            },
+            {
+              "level": 10,
+              "file": "en/dialogues_L10.json",
+              "count": 5,
+              "anchor": "初三",
+              "name": "初三",
+              "grade": "初三"
+            },
+            {
+              "level": 11,
+              "file": "en/dialogues_L11.json",
+              "count": 4,
+              "anchor": "高中",
+              "name": "高中",
+              "grade": "高中"
             }
           ]
         }

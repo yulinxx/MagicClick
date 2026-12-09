@@ -244,75 +244,51 @@ test('英语字母：题卡保留例词，但朗读只能是字母本身（且�
 });
 
 test('英语录音：单词/常用词/口语一套音色一个格式，不再混入其它来源', () => {
-    // 学单词 + 常用词：key 与数据 1:1，文件名 = key.mp3
-    const wordDir = path.join(ROOT, 'assets', 'audio', 'en-words');
-    const words = JSON.parse(fs.readFileSync(path.join(wordDir, 'manifest.json'), 'utf-8')).words;
+    // 发布版恢复 en-words / en-sentences L01 女声单音色（保留 manifest + note），缺音频年级运行时静默。
+    for (const [dir, table, samples] of [['en-words', 'words', ['cat', 'dog']], ['en-sentences', 'sentences', ['hello', 'good morning']]]) {
+        const dirAbs = path.join(ROOT, 'assets', 'audio', dir);
+        const m = JSON.parse(fs.readFileSync(path.join(dirAbs, 'manifest.json'), 'utf-8'));
+        assert.equal(m.schema, 'v2', dir + ' 应为 v2 清单');
+        assert.ok(Object.keys(m[table]).length > 0, dir + ' 发布版应有 L01 female 音频条目');
+        assert.ok(m.note, dir + ' 应有说明 note');
+        assert.ok(m.voices && m.voices.female, dir + ' 应保留 female 音色声明');
+        assert.ok(!(m.voices && m.voices.male), dir + ' 不应保留 male 音色声明');
+        assert.ok(!fs.existsSync(path.join(dirAbs, 'male')), dir + ' 不应有 male 目录');
+        for (const key of samples) {
+            const entry = m[table][key];
+            assert.ok(entry && entry.female, `${dir}: 样本 ${key} 应为 {female}`);
+            assert.ok(!entry.male, `${dir}: 样本 ${key} 不应有 male`);
+            const abs = path.join(dirAbs, entry.female);
+            assert.ok(fs.existsSync(abs), `${dir}: 缺少 ${key} 录音`);
+            assert.ok(fs.statSync(abs).size > 800, `${dir}: ${key} 录音过小`);
+        }
+    }
+    // 题库仍保留（仅裁剪音频到 L01）
     const expectWords = new Set();
     for (let level = 1; level <= 10; level++) {
-        const f = `words_L${String(level).padStart(2, '0')}.json`;
-        const data = JSON.parse(fs.readFileSync(path.join(DATA, 'en', f), 'utf-8'));
-        data.items.forEach(it => expectWords.add(String(it.text).trim().toLowerCase()));
+        const f = 'words_L' + String(level).padStart(2, '0') + '.json';
+        JSON.parse(fs.readFileSync(path.join(DATA, 'en', f), 'utf-8')).items
+            .forEach(it => expectWords.add(String(it.text).trim().toLowerCase()));
     }
-    const commonData = JSON.parse(fs.readFileSync(path.join(DATA, 'en', 'common_grade-pool.json'), 'utf-8'));
-    (commonData.items || commonData).forEach(it => expectWords.add(String(it.text).trim().toLowerCase()));
-    assert.deepEqual(new Set(Object.keys(words)), expectWords);
-    for (const [key, entry] of Object.entries(words)) {
-        // v2 双音色：{ female: 'female/cat.mp3', male: 'male/cat.mp3' }
-        assert.ok(entry && typeof entry === 'object' && !Array.isArray(entry), `${key} 应为 v2 双音色映射`);
-        for (const voice of ['female', 'male']) {
-            const file = entry[voice];
-            const expectedNames = [`${voice}/${key}.mp3`, `${voice}/${key.replace(/\s+/g, '-')}.mp3`];
-            assert.ok(expectedNames.includes(file), `${key} 的 ${voice} 应为同名 mp3`);
-            assert.ok(fs.existsSync(path.join(wordDir, file)), `缺少音频：${file}`);
-        }
-    }
+    JSON.parse(fs.readFileSync(path.join(DATA, 'en', 'common_grade-pool.json'), 'utf-8'));
+    assert.ok(expectWords.size >= 700, '英语词库应保留');
 
-    // 口语：文件名 = 文本把空格换成连字符 + .mp3。
-    // 已录制的历史句子要与题库对应；新增年级句子可缺失本地录音，运行时回退系统 TTS。
-    const sentDir = path.join(ROOT, 'assets', 'audio', 'en-sentences');
-    const sentences = JSON.parse(fs.readFileSync(path.join(sentDir, 'manifest.json'), 'utf-8')).sentences;
-    const expectSent = new Set();
-    for (let level = 1; level <= 10; level++) {
-        const file = `sentences_L${String(level).padStart(2, '0')}.json`;
-        JSON.parse(fs.readFileSync(path.join(DATA, 'en', file), 'utf-8')).items
-            .forEach(it => expectSent.add(it.text.trim().toLowerCase()));
-    }
-    assert.ok(Object.keys(sentences).length > 0);
-    assert.ok(Object.keys(sentences).every(key => expectSent.has(key)), '录音清单不能含题库外的句子');
-    for (const [key, entry] of Object.entries(sentences)) {
-        assert.ok(entry && typeof entry === 'object' && !Array.isArray(entry), `${key} 应为 v2 双音色映射`);
-        for (const voice of ['female', 'male']) {
-            const file = entry[voice];
-            const slug = key.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-            assert.equal(file, `${voice}/${slug}.mp3`, `${key} 的 ${voice} 应为同名 mp3`);
-            assert.ok(fs.existsSync(path.join(sentDir, file)), `缺少音频：${file}`);
-        }
-    }
-
-    for (const dir of [wordDir, sentDir]) {
-        const stray = fs.readdirSync(dir).filter(f => /\.(m4a|wav|aac|aiff)$/i.test(f));
-        assert.deepEqual(stray, [], `${path.basename(dir)} 里不应再有其它格式/其它音色的发音`);
-    }
-
-    // 学字母：26 个字母都有同名 mp3 录音（不再依赖系统 TTS）
+    // 学字母：26 个字母都有 female 同名 mp3 录音（发布版仅 female，选 male 时运行时回退）
     const letterDir = path.join(ROOT, 'assets', 'audio', 'en-alphabet');
     const letters = JSON.parse(fs.readFileSync(path.join(letterDir, 'manifest.json'), 'utf-8')).letters;
     const expectLetters = 'abcdefghijklmnopqrstuvwxyz'.split('');
     assert.deepEqual(Object.keys(letters).sort(), expectLetters);
-    // v2 双音色：每个字母映射 { female, male } 两个文件，分别在 female/ male/ 子目录
     for (const ch of expectLetters) {
         const entry = letters[ch];
-        assert.ok(entry && typeof entry === 'object' && !Array.isArray(entry), `${ch} 应为 v2 双音色映射`);
-        for (const voice of ['female', 'male']) {
-            const file = entry[voice];
-            assert.equal(file, `${voice}/${ch}.mp3`, `${ch} ${voice} 路径应为同名 mp3`);
-            assert.ok(fs.existsSync(path.join(letterDir, file)), `缺少字母录音：${ch} ${voice}`);
-        }
+        assert.ok(entry && typeof entry === 'object' && !Array.isArray(entry), `${ch} 应为 v2 映射`);
+        assert.equal(entry.female, `female/${ch}.mp3`, `${ch} female 路径应为同名 mp3`);
+        assert.ok(fs.existsSync(path.join(letterDir, entry.female)), `缺少字母录音：${ch} female`);
     }
-    for (const sub of ['female', 'male']) {
-        const stray = fs.readdirSync(path.join(letterDir, sub)).filter(f => !/^[a-z]\.mp3$/i.test(f));
-        assert.deepEqual(stray, [], `en-alphabet/${sub} 里不应有其它文件`);
-    }
+    // 仅 female/ 子目录（male 已下线）；female/ 内只有 a–z.mp3
+    const subs = fs.readdirSync(letterDir).filter(x => fs.statSync(path.join(letterDir, x)).isDirectory());
+    assert.deepEqual(subs, ['female'], 'en-alphabet 应只有 female 子目录');
+    const stray = fs.readdirSync(path.join(letterDir, 'female')).filter(x => !/^[a-z]\.mp3$/i.test(x));
+    assert.deepEqual(stray, [], 'en-alphabet/female 里不应有其它文件');
 });
 
 test('英语发音：已有本地音频有效，新增词条缺音频时静默，并随发布目录复制', () => {
@@ -345,41 +321,40 @@ test('英语发音：已有本地音频有效，新增词条缺音频时静默�
         }
     }
 
-    // 单词/常用词：全部“已录制”词条必须真实存在、能取到文件且音频有效；新增年级词条缺映射时静默跳过（等后续补 TTS 音频）。
-    const wordDir = path.join(audioRoot, 'en-words');
-    const wordManifest = JSON.parse(fs.readFileSync(path.join(wordDir, 'manifest.json'), 'utf-8'));
+    // 发布版恢复 en-words / en-sentences L01 女声单音色；缺音频年级运行时静默，题库保留。
+    const wordManifest = JSON.parse(fs.readFileSync(path.join(audioRoot, 'en-words', 'manifest.json'), 'utf-8'));
+    assert.ok(Object.keys(wordManifest.words).length > 0, 'en-words 发布版应有 L01 female 条目');
+    assert.ok(wordManifest.note, 'en-words 应有说明 note');
+    assert.ok(!(wordManifest.voices && wordManifest.voices.male), 'en-words 不应保留 male 声明');
+    const catEntry = wordManifest.words['cat'];
+    assert.ok(catEntry && catEntry.female, 'en-words cat 应为 {female}');
+    assert.ok(fs.existsSync(path.join(audioRoot, 'en-words', catEntry.female)), 'en-words cat 录音缺失');
+    assert.ok(fs.statSync(path.join(audioRoot, 'en-words', catEntry.female)).size > 800, 'en-words cat 录音过小');
     const actualWordKeys = new Set();
     for (let level = 1; level <= 10; level++) {
-        readEn(`words_L${String(level).padStart(2, '0')}.json`).items.forEach(it => actualWordKeys.add(speechKey(it)));
+        readEn('words_L' + String(level).padStart(2, '0') + '.json').items.forEach(it => actualWordKeys.add(speechKey(it)));
     }
-    JSON.parse(fs.readFileSync(path.join(wordDir, 'manifest.json'), 'utf-8')); // 读取失败则直接失败
     const commonPoolFile = 'common_grade-pool.json';
     if (fs.existsSync(path.join(DATA, 'en', commonPoolFile))) {
         readEn(commonPoolFile).items.forEach(it => actualWordKeys.add(speechKey(it)));
     } else {
         readEn('common_L01.json').items.forEach(it => actualWordKeys.add(speechKey(it)));
     }
-    for (const [key, file] of Object.entries(wordManifest.words)) {
-        assert.ok(actualWordKeys.has(key), `录音清单含题库外单词: ${key}`);
-        checkValidRecordedAsset(wordDir, file, 1500, key);
-    }
-    // 历史词表（幼儿园→三年级 + 常用词）不能因为扩充年级而丢掉录音。
-    for (const f of ['words_L01.json', 'words_L02.json', 'words_L03.json', 'words_L04.json', 'common_L01.json']) {
-        for (const item of readEn(f).items) checkValidRecordedAsset(wordDir, wordManifest.words[speechKey(item)], 1500, item.text);
-    }
+    assert.ok(actualWordKeys.size >= 700, '英语词库应保留');
 
-    // 口语：已录制句子保持有效；每个年级新增句子若没有本地录音则静默跳过。
-    const sentDir = path.join(audioRoot, 'en-sentences');
-    const sentManifest = JSON.parse(fs.readFileSync(path.join(sentDir, 'manifest.json'), 'utf-8'));
+    const sentManifest = JSON.parse(fs.readFileSync(path.join(audioRoot, 'en-sentences', 'manifest.json'), 'utf-8'));
+    assert.ok(Object.keys(sentManifest.sentences).length > 0, 'en-sentences 发布版应有 L01 female 条目');
+    assert.ok(sentManifest.note, 'en-sentences 应有说明 note');
+    assert.ok(!(sentManifest.voices && sentManifest.voices.male), 'en-sentences 不应保留 male 声明');
+    const helloEntry = sentManifest.sentences['hello'];
+    assert.ok(helloEntry && helloEntry.female, 'en-sentences hello 应为 {female}');
+    assert.ok(fs.existsSync(path.join(audioRoot, 'en-sentences', helloEntry.female)), 'en-sentences hello 录音缺失');
+    assert.ok(fs.statSync(path.join(audioRoot, 'en-sentences', helloEntry.female)).size > 800, 'en-sentences hello 录音过小');
     const actualSentenceKeys = new Set();
     for (let level = 1; level <= 10; level++) {
-        readEn(`sentences_L${String(level).padStart(2, '0')}.json`).items.forEach(it => actualSentenceKeys.add(speechKey(it)));
+        readEn('sentences_L' + String(level).padStart(2, '0') + '.json').items.forEach(it => actualSentenceKeys.add(speechKey(it)));
     }
-    for (const [key, file] of Object.entries(sentManifest.sentences)) {
-        assert.ok(actualSentenceKeys.has(key), `录音清单含题库外句子: ${key}`);
-        checkValidRecordedAsset(sentDir, file, 3000, key);
-    }
-    assert.ok(Object.keys(sentManifest.sentences).length >= 1);
+    assert.ok(actualSentenceKeys.size > 0, '英语口语题库应保留');
 
     const audioSource = fs.readFileSync(path.join(ROOT, 'js', 'audio.js'), 'utf-8');
     // 源码检查：应保留本地音频映射与推断逻辑
@@ -744,7 +719,7 @@ test('学习卡片：去掉级数 / 年级范围提示，只显示图标和主�
     assert.ok(!uiSource.includes('class="topic-level"'), '不再生成 topic-level 徽标');
     assert.ok(!uiSource.includes('levelBadge'), '不再计算卡片级数范围');
     assert.ok(!uiSource.includes('topic.badge'), '不再渲染自定义卡片徽标');
-    assert.ok(uiSource.includes('<span class="topic-icon">${topic.icon}</span><span class="topic-name">${topic.name}</span>'));
+    assert.ok(uiSource.includes('<span class="topic-icon">${visuals.renderCarrier(topic.icon)}</span><span class="topic-name">${topic.name}</span>'), '卡片只显示图标和主题名，图标走 twemoji svg 渲染');
 });
 
 test('Find 动态/静态：删除冗长「听一听，找到」，保留题目并加大题面字号', () => {
@@ -803,4 +778,24 @@ test('可读性：HUD 描边固定、题面框按皮肤色相压深、星星不�
     // 顶栏星星：emoji ⭐ 是浅金色，白底上读不出；改用可上色的 ★
     assert.ok(/\.score-star\s*\{[^}]*color:\s*var\(--gold-ink\)/.test(css), '顶栏星星使用 --gold-ink 上色');
     assert.ok(/class="score-star"[^>]*>★</.test(html), '顶栏星星应使用 ★ 字符并带 score-star 类');
+});
+
+test('拼一拼：左上角不再显示重复的 0/1 进度计数', () => {
+    const source = fs.readFileSync(path.join(ROOT, 'js', 'utils-game.js'), 'utf-8');
+    const css = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf-8');
+
+    assert.ok(!source.includes("className = 'phrase-counter'"), '不再插入 .phrase-counter');
+    assert.ok(!source.includes('⭐ ${next}/${chars.length}'), '不再渲染 ⭐ next/total 文本');
+    assert.ok(!/\.phrase-counter\b/.test(css), '不再保留 .phrase-counter 样式');
+
+    assert.ok(source.includes('class="phrase-slot ${cls}"'), '保留每个槽位的完成/当前/待填状态');
+    assert.ok(source.includes("className = 'build-replay-btn'"), '保留独立重听按钮');
+});
+
+test('静态拼句：题面上方不再重复「拖一拖 / 点一点」说明句', () => {
+    const source = fs.readFileSync(path.join(ROOT, 'js', 'game.js'), 'utf-8');
+
+    assert.ok(!source.includes('拖一拖，排一排'), '不再显示「拖一拖，排一排」');
+    assert.ok(!source.includes('点一点，拼一拼'), '不再显示「点一点，拼一拼」');
+    assert.ok(/'static-order':\s*''/.test(source), 'static-order 题面标签为空');
 });

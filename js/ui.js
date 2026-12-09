@@ -8,6 +8,7 @@
         const config = App.get('config');
         const events = App.get('events');
         const levelService = App.get('levels');
+        const visuals = App.get('visuals');
 
         /** 屏幕切换 */
         exports.showScreen = function (id) {
@@ -111,7 +112,7 @@
                     const card = document.createElement('div');
                     card.className = 'topic-card';
                     // 卡片只显示图标 + 主题名；级数在进入关卡后的「🎚️级数」中选择。
-                    card.innerHTML = `<span class="topic-icon">${topic.icon}</span><span class="topic-name">${topic.name}</span>`;
+                    card.innerHTML = `<span class="topic-icon">${visuals.renderCarrier(topic.icon)}</span><span class="topic-name">${topic.name}</span>`;
                     card.addEventListener('click', () => {
                         const game = App.get('game');
                         if (game && game.enterTopic) {

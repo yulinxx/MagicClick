@@ -20,23 +20,30 @@
             tradMode: { type: 'boolean', default: false, storage: 'funnytype_trad' },
             // 题面常显：级数>2 时默认隐藏提示词，开启后始终显示（听障/看读儿童友好）
             showHintAlways: { type: 'boolean', default: false, storage: 'funnytype_show_hint' },
+            // 提示文字自动淡化效果；提示框 / 答题槽位 / 重听按钮不删除
+            hintEffect: { type: 'string', default: 'hide-text', storage: 'funnytype_hint_effect', enum: ['off', 'hide-text', 'translucent'] },
+            hintEffectDelayMs: { type: 'number', default: 1500, storage: 'funnytype_hint_effect_delay' },
+            // levelId -> inherit/off/hide-text/translucent；JSON 字符串用于现有 localStorage 持久化
+            hintEffectByLevel: { type: 'string', default: '{}', storage: 'funnytype_hint_effect_by_level' },
             // 玩法呈现：dynamic=持续漂动（原流水线）；static=静态点选 / 静态拖拽排序
             playStyle: { type: 'string', default: 'dynamic', storage: 'funnytype_play_style', enum: ['dynamic', 'static'] },
             // 静态拼句操作方式：drag=拖进方框（原有）；tap=依次点击泡泡拼句
             staticOrderStyle: { type: 'string', default: 'drag', storage: 'funnytype_static_order_style', enum: ['drag', 'tap'] },
             // 有序拼合类主题（古诗/日常口语/成语/词语）的呈现方式：tap=点击 drag=拖拽 dynamic=动态飘入
             orderedStyle: { type: 'string', default: 'tap', storage: 'funnytype_ordered_style', enum: ['tap', 'drag', 'dynamic'] },
-            // 随机玩法：random=每局从记忆/找不同/限时里随机；也可锁定某个玩法；off=关闭拓展玩法
-            playVariant: { type: 'string', default: 'random', storage: 'funnytype_play_variant', enum: ['random', 'off', 'find', 'memory', 'odd', 'rush'] },
+            // 随机玩法：random=每局从找不同/限时里随机；也可锁定某个玩法；off=关闭拓展玩法
+            playVariant: { type: 'string', default: 'random', storage: 'funnytype_play_variant', enum: ['random', 'off', 'find', 'odd', 'rush'] },
             // 辅助信息：学单词泡泡显示中文释义；中文词条显示拼音。均可关闭。
             showWordZh: { type: 'boolean', default: true, storage: 'funnytype_show_word_zh' },
             showPinyin: { type: 'boolean', default: true, storage: 'funnytype_show_pinyin' },
             // 是否在数学题中语音报出答案（包含"等于几"等提示）
             // false 时仅报算式本身，不报"等于几"等冗长提示，减少干扰
             speakAnswer: { type: 'boolean', default: true, storage: 'funnytype_speak_answer' },
-            // 发音音色：字母 / 拼音的本地录音有男女两套（assets/audio/*/{female,male}/），
-            // 设备系统 TTS 只影响汉字、词语、古诗等没有预录的内容
+            // 发音音色：本地录音当前仅发布 female 一套（为满足部署文件数上限裁剪）。
+            // 选 male 时运行时会回退到 female；manifest 保留 {female} 结构，后续补回 male 音频即可恢复切换。
             speakGender: { type: 'string', default: 'female', storage: 'funnytype_speak_gender', enum: ['female', 'male'] },
+            // 场景皮肤：random=每局随机；其它值为 js/skins/<id>.js 注册的皮肤 id
+            skinChoice: { type: 'string', default: 'random', storage: 'funnytype_skin_choice' },
 
             // ===== 运行时状态（每次 startGame 重置）=====
             language: { type: 'string', default: null },
@@ -54,7 +61,10 @@
             flyingElements: { type: 'array', default: [] },
             globalFlyingCounter: { type: 'number', default: 0 },
             currentSkin: { type: 'string', default: null },
-            currentMode: { type: 'string', default: 'find', enum: ['find', 'build', 'match', 'static-find', 'static-order', 'math', 'basic', 'phrase', 'pair', 'fighter', 'memory', 'odd', 'rush', 'pair-word'] },
+            currentMode: { type: 'string', default: 'find', enum: ['find', 'build', 'match', 'static-find', 'static-order', 'dialogue', 'math', 'basic', 'phrase', 'pair', 'fighter', 'odd', 'rush', 'pair-word'] },
+            // 英语对话：当前幕内的第几组 A/B 来回（从 0 开始）与本幕总组数
+            dialogueStep: { type: 'number', default: 0 },
+            dialogueStepTotal: { type: 'number', default: 0 },
             fighterMode: { type: 'boolean', default: false },
             phraseChars: { type: 'array', default: [] },
             phrasePinyins: { type: 'array', default: [] },
@@ -86,12 +96,9 @@
             levelCleared: { type: 'object', default: {} },
             easyWords: { type: 'array', default: [] },
 
-            // ===== 数学模式（P1：答案流星雨 / 能量条 / 学习报告）=====
+            // ===== 数学模式（P1：答案流星雨 / 学习报告）=====
             mathQuestion: { type: 'object', default: null },
             mathChoices: { type: 'array', default: [] },
-            mathEnergy: { type: 'number', default: 0 },
-            mathOverdriveUntil: { type: 'number', default: 0 },
-            mathShield: { type: 'boolean', default: false },
             mathSession: { type: 'object', default: null },
             mathQuestionStartedAt: { type: 'number', default: 0 },
             // 跨局保留的数学掌握度与错题队列
@@ -164,10 +171,10 @@
             // 要保持的键集合 - 持久化配置 + 游戏上下文
             const keepKeys = new Set([
                 'coins', 'itemCount', 'speedLevel', 'fontScaleValue',
-                'emojiScaleValue', 'tradMode', 'showHintAlways', 'playStyle',
+                'emojiScaleValue', 'tradMode', 'showHintAlways', 'hintEffect', 'hintEffectByLevel', 'hintEffectDelayMs', 'playStyle',
                 'pairRelation',
                 'staticOrderStyle', 'orderedStyle', 'playVariant', 'showWordZh', 'showPinyin', 'speakAnswer',
-                'speakGender', 'language', 'currentTopic', 'currentSkin', 'fighterMode',
+                'speakGender', 'skinChoice', 'language', 'currentTopic', 'currentSkin', 'fighterMode',
                 // v2.0/P1：关卡进度 / 易错词应跨局保留
                 'levelStars', 'levelBest', 'levelCleared', 'easyWords',
                 // 数学掌握度 / 错题队列 / 每日挑战跨局保留

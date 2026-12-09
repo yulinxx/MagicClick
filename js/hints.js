@@ -9,10 +9,77 @@
         const utils = App.get('utils');
         const state = App.get('state');
 
-        /** 默认提示在播报后十秒内自动消失；题面常显开启时保持常驻。 */
-        const HINT_DURATION_MS = 10000;
+        /** 提示出现后，只淡化文字；不删除提示框、槽位或重听按钮。 */
+        const HINT_EFFECT_MODES = ['off', 'hide-text', 'translucent'];
+        const HINT_EFFECT_DEFAULT = 'hide-text';
+        const HINT_EFFECT_DELAY_MS = 1500;
 
         let _hintTimer = null;
+
+        function validHintEffect(value) {
+            return HINT_EFFECT_MODES.includes(value) ? value : null;
+        }
+
+        function currentLevelId() {
+            return String(state.get('currentLevelId') || '');
+        }
+
+        function readLevelOverrides() {
+            try {
+                const raw = state.get('hintEffectByLevel');
+                const parsed = typeof raw === 'string' ? JSON.parse(raw || '{}') : raw;
+                return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function currentLevelConfig() {
+            const id = currentLevelId();
+            const config = App.get('config') || {};
+            return (config.LEVELS || []).find(level => level && level.levelId === id) || null;
+        }
+
+        /** 每级覆盖 → 级别配置 → 全局设置 → 默认 hide-text。 */
+        function hintEffectForCurrentLevel() {
+            const id = currentLevelId();
+            const overrides = readLevelOverrides();
+            const perLevel = id && overrides[id] !== 'inherit' ? validHintEffect(overrides[id]) : null;
+            if (perLevel) return perLevel;
+            const level = currentLevelConfig();
+            const fromLevel = level ? validHintEffect(level.hintEffect) : null;
+            if (fromLevel) return fromLevel;
+            return validHintEffect(state.get('hintEffect')) || HINT_EFFECT_DEFAULT;
+        }
+
+        function hintEffectDelayMs() {
+            const n = Number(state.get('hintEffectDelayMs'));
+            if (!isFinite(n)) return HINT_EFFECT_DELAY_MS;
+            return Math.max(500, Math.min(10000, n));
+        }
+
+        function targetDisplay() { return utils.$('target-display'); }
+
+        function phraseSourceHint() {
+            const panel = utils.$('phrase-slot-panel');
+            return panel && panel.querySelector ? panel.querySelector('.phrase-source-hint') : null;
+        }
+
+        /** build 使用保留的 `.phrase-source-hint`；其它玩法使用 `.target-display`。 */
+        function hintRoot() {
+            if (state.get('currentMode') === 'build') return phraseSourceHint() || targetDisplay();
+            return targetDisplay();
+        }
+
+        function resetHintRoot(root) {
+            if (!root || !root.classList) return;
+            root.classList.remove('hint-hidden', 'hint-translucent');
+        }
+
+        function clearAllHintState() {
+            resetHintRoot(targetDisplay());
+            resetHintRoot(phraseSourceHint());
+        }
 
         /** 当前级数（用于提示词策略）；随机视为高级 */
         function currentLevelNumber(topic, levelId) {
@@ -70,60 +137,70 @@
             requestAnimationFrame(() => App.get('spawn')?.reflowVisible?.());
         }
 
-        /** 显示题面；默认十秒自动隐藏，高等级默认隐藏，题面常显则所有级数常驻。 */
+        function scheduleHintEffect(effect) {
+            if (_hintTimer) { clearTimeout(_hintTimer); _hintTimer = null; }
+            _hintTimer = setTimeout(() => {
+                const root = hintRoot();
+                if (root && root.classList) {
+                    root.classList.add(effect === 'translucent' ? 'hint-translucent' : 'hint-hidden');
+                }
+                _hintTimer = null;
+                relayout();
+            }, hintEffectDelayMs());
+        }
+
+        /**
+         * 显示题面，不删除提示 / 语音按钮。
+         * 默认 1.5 秒后只让提示文字消失或变半透明；题面常显或本级 `off` 则保持常驻。
+         */
         function showHint() {
-            const td = utils.$('target-display');
+            const td = targetDisplay();
             if (!td) return;
             const mode = state.get('currentMode');
+            if (_hintTimer) { clearTimeout(_hintTimer); _hintTimer = null; }
+            clearAllHintState();
+            td.classList.remove('hint-hidden');
+
             // 数学题面必须常驻：算式不是“听写提示”，隐藏后无法作答。
-            // 拼句模式只有开启「题面常显」才显示顶部答案，默认仍由槽位面板/语音出题。
             if (mode === 'math') {
-                td.classList.remove('hint-hidden');
                 relayout();
                 return;
             }
             // 拼词语：题面提示（含已答正确的中文意思）不隐藏、不因级数收回；一直显示。
             if (mode === 'pair-word') {
-                if (_hintTimer) { clearTimeout(_hintTimer); _hintTimer = null; }
-                td.classList.remove('hint-hidden');
                 relayout();
                 return;
             }
             if (shouldShowHintAlways()) {
-                if (_hintTimer) { clearTimeout(_hintTimer); _hintTimer = null; }
-                td.classList.remove('hint-hidden');
                 relayout();
                 return;
             }
             if (isHintBlockedByLevel()) {
-                td.classList.add('hint-hidden');
+                const root = hintRoot();
+                if (root && root.classList) root.classList.add('hint-hidden');
                 relayout();
                 return;
             }
-            td.classList.remove('hint-hidden');
-            if (_hintTimer) { clearTimeout(_hintTimer); _hintTimer = null; }
+
             relayout();
-            _hintTimer = setTimeout(() => {
-                const td2 = utils.$('target-display');
-                if (td2) td2.classList.add('hint-hidden');
-                _hintTimer = null;
-                relayout();
-            }, HINT_DURATION_MS);
+            const effect = hintEffectForCurrentLevel();
+            if (effect !== 'off') scheduleHintEffect(effect);
         }
 
         function hideHint() {
             if (_hintTimer) { clearTimeout(_hintTimer); _hintTimer = null; }
-            const td = utils.$('target-display');
             const mode = state.get('currentMode');
             if (mode === 'math') {
-                if (td) td.classList.remove('hint-hidden');
+                clearAllHintState();
                 return;
             }
             if (mode === 'pair-word') {
-                if (td) td.classList.remove('hint-hidden');
+                clearAllHintState();
                 return;
             }
-            if (td) td.classList.add('hint-hidden');
+            clearAllHintState();
+            const root = hintRoot();
+            if (root && root.classList) root.classList.add('hint-hidden');
             if (mode === 'static-order' || mode === 'static-find') {
                 requestAnimationFrame(() => App.get('staticLayout')?.relayout?.());
             } else if (mode === 'build') {
@@ -136,10 +213,32 @@
             if (_hintTimer) { clearTimeout(_hintTimer); _hintTimer = null; }
         }
 
+        function getHintEffectOverride(levelId) {
+            const id = String(levelId || '');
+            const value = readLevelOverrides()[id];
+            return value === 'inherit' || validHintEffect(value) ? value : 'inherit';
+        }
+
+        function setHintEffectOverride(levelId, effect) {
+            const id = String(levelId || '');
+            if (!id) return;
+            const map = readLevelOverrides();
+            if (!effect || effect === 'inherit') delete map[id];
+            else if (validHintEffect(effect)) map[id] = effect;
+            else return;
+            state.savePref('hintEffectByLevel', JSON.stringify(map));
+        }
+
+        exports.HINT_EFFECT_MODES = HINT_EFFECT_MODES.slice();
+        exports.HINT_EFFECT_DEFAULT = HINT_EFFECT_DEFAULT;
+        exports.HINT_EFFECT_DELAY_MS = HINT_EFFECT_DELAY_MS;
         exports.currentLevelNumber = currentLevelNumber;
         exports.currentLevelNumberForGame = currentLevelNumberForGame;
         exports.isHintBlockedByLevel = isHintBlockedByLevel;
         exports.shouldShowHintAlways = shouldShowHintAlways;
+        exports.hintEffectForCurrentLevel = hintEffectForCurrentLevel;
+        exports.getHintEffectOverride = getHintEffectOverride;
+        exports.setHintEffectOverride = setHintEffectOverride;
         exports.relayout = relayout;
         exports.showHint = showHint;
         exports.hideHint = hideHint;
