@@ -6,9 +6,17 @@
         const utils = App.get('utils');
         const config = App.get('config');
         const state = App.get('state');
-        const game = App.get('game');   // 通过 facade 访问（避免循环依赖）
         const modes = App.get('modes');
         const bubbleMetrics = App.get('bubbleMetrics');
+
+        // 延迟 getter：spawn 工厂执行时 game 工厂尚未调用（LOAD_ORDER 里 game 在 spawn 之后），
+        // 若顶层写死 const game = App.get('game') 会导致首次访问时 game 还未实例化，
+        // 把这唯一一条顶层循环依赖彻底断开。
+        let _game = null;
+        function getGame() {
+            if (!_game) _game = App.get('game');
+            return _game;
+        }
 
         let _spawnTimer = null;
         let tickSpawn = null;
@@ -1092,7 +1100,7 @@
                     // 这次点击会被“容错命中”转成答题点击；不要再叠加空白烟花。
                     e._mcSkipBlankSparks = true;
                     const item = best._itemData || { text: best.dataset.itemText, emoji: '' };
-                    game.handleFlyingClick(best, item, best.dataset.itemText);
+                    getGame()?.handleFlyingClick?.(best, item, best.dataset.itemText);
                 }
             });
         }
@@ -1661,7 +1669,7 @@
                     if (fighter && typeof fighter.onFire === 'function') fighter.onFire(e);
                     return;
                 }
-                game.handleFlyingClick(flying, item, displayText);
+                getGame()?.handleFlyingClick?.(flying, item, displayText);
             };
 
             utils.$('flying-items').appendChild(flying);
@@ -1763,7 +1771,7 @@
                     && !el.classList.contains('already-clicked')
                     && el.dataset.itemText === displayText
                 );
-                if (others.length === 0) game.handleFlyingMissed(flying, item);
+                if (others.length === 0) getGame()?.handleFlyingMissed?.(flying, item);
                 const idx = state.all().flyingElements.indexOf(flying);
                 if (idx >= 0) state.all().flyingElements.splice(idx, 1);
                 if (flying.parentNode) flying.parentNode.removeChild(flying);
