@@ -63,33 +63,32 @@ game.enterTopic() → state.currentTopic / config.LEVELS
   其余模块（`ui` / `levels` / `game` / `math` / `math-gen`）一律走 `App.get('content').repository.*`，避免绕过抽象层。
 - `manifestTopics()` 在 manifest 不可用时返回 `null`，与「清单为空」严格区分，保证 `topics()` 的种子回退语义不变。
 - `content` 模块只暴露 `repository` 一个出口，不再保留无调用方的旧接口与 `window.content` 全局。
-
 - `data.js` 只保留种子数据，供 `file://` 或网络失败时兜底。
 - `scripts/check-data.cjs` 校验拼音、繁体、重复、数量、空填充等。
 - `public/data` 是本地符号链接；Vite 构建时把 `data/` 拷入 `dist/data/`，运行时通过 `data/manifest.json` 访问。
 
 ## 4. 模块与职责
 
-| 模块 | 职责 |
-|------|------|
-| `app` | 注册中心、依赖装配、启动 |
-| `config` | 皮肤、声音、速度、音效包、星级阈值、种子 LEVELS |
-| `data-loader` | manifest/分级加载、缓存、fallback（底层实现） |
-| `content` | 内容仓库 `repository`：主题/元信息/关卡/菜单查询与 manifest 初始化 |
-| `state` | 状态定义、校验、localStorage、设置范围 |
-| `progress` | 星级、最高分、通关、易错词 |
-| `modes` | 动态内核注册表与模式解析 |
-| `modes-static` | 静态内核：static-find / static-order 的判定与出题 |
-| `static-layout` | 静态网格、槽位、拖拽、点选布局 |
-| `spawn` | 动态飞行物生成、回收、可见性修正、临近减速 |
-| `screen-probe` | 视口可见性探测：可见飞行元素 / 可见文本集合（`modes` 与 `spawn` 共用同一口径） |
-| `game` | 游戏状态机、答题分发、暂停/重开/结算/清理 |
-| `fighter` | 战斗机跟随、导弹、碰撞检测 |
-| `ui` | 屏幕切换、菜单、设置、暂停、级数选择器 |
-| `audio` | 本地预生成录音（英语 / 中文 / 拼音 / 拼词语）、双音色、音效包、forceStop |
-| `effects` / `render` / `visuals` | 爆炸/庆祝/粒子、DOM 渲染、视觉辅助 |
-| `skins/*` | 天空、海洋、森林、太空、糖果、沙漠、雪地 |
-| `events` | EventBus + `EVENTS` 事件常量表（事件名的唯一来源） |
+| 模块                               | 职责                                                |
+| -------------------------------- | ------------------------------------------------- |
+| `app`                            | 注册中心、依赖装配、启动                                      |
+| `config`                         | 皮肤、声音、速度、音效包、星级阈值、种子 LEVELS                       |
+| `data-loader`                    | manifest/分级加载、缓存、fallback（底层实现）                   |
+| `content`                        | 内容仓库 `repository`：主题/元信息/关卡/菜单查询与 manifest 初始化    |
+| `state`                          | 状态定义、校验、localStorage、设置范围                         |
+| `progress`                       | 星级、最高分、通关、易错词                                     |
+| `modes`                          | 动态内核注册表与模式解析                                      |
+| `modes-static`                   | 静态内核：static-find / static-order 的判定与出题            |
+| `static-layout`                  | 静态网格、槽位、拖拽、点选布局                                   |
+| `spawn`                          | 动态飞行物生成、回收、可见性修正、临近减速                             |
+| `screen-probe`                   | 视口可见性探测：可见飞行元素 / 可见文本集合（`modes` 与 `spawn` 共用同一口径） |
+| `game`                           | 游戏状态机、答题分发、暂停/重开/结算/清理                            |
+| `fighter`                        | 战斗机跟随、导弹、碰撞检测                                     |
+| `ui`                             | 屏幕切换、菜单、设置、暂停、级数选择器                               |
+| `audio`                          | 本地预生成录音（英语 / 中文 / 拼音 / 拼词语）、双音色、音效包、forceStop     |
+| `effects` / `render` / `visuals` | 爆炸/庆祝/粒子、DOM 渲染、视觉辅助                              |
+| `skins/*`                        | 天空、海洋、森林、太空、糖果、沙漠、雪地                              |
+| `events`                         | EventBus + `EVENTS` 事件常量表（事件名的唯一来源）               |
 
 事件约定：
 
@@ -136,13 +135,13 @@ game-screen
    - `build`：词语/成语/词句等有序内容；
    - `find`：字母/拼音/汉字/英文单词等单选型。
 
-| 内核 | 判定 |
-|------|------|
-| `find` | 被点显示文本 === 目标文本（英文忽略大小写） |
-| `build` | 按 `phraseNextIdx` 顺序点字，全部点齐算一次命中 |
-| `match` | 被点文本 === `pairAnswerChar` |
-| `static-find` | 泡泡文本 === 目标文本；点对清批，点错不换批 |
-| `static-order` | 全部槽位填满且文本序列正确才算过关 |
+| 内核             | 判定                               |
+| -------------- | -------------------------------- |
+| `find`         | 被点显示文本 === 目标文本（英文忽略大小写）         |
+| `build`        | 按 `phraseNextIdx` 顺序点字，全部点齐算一次命中 |
+| `match`        | 被点文本 === `pairAnswerChar`        |
+| `static-find`  | 泡泡文本 === 目标文本；点对清批，点错不换批         |
+| `static-order` | 全部槽位填满且文本序列正确才算过关                |
 
 ### 判定结果对象
 
@@ -153,11 +152,11 @@ modes.VERDICT = { CORRECT: 'correct', WRONG: 'wrong', PARTIAL: 'partial', IGNORE
 modes.verdict(outcome, patch) // => { outcome, countWrong, handler }
 ```
 
-| 字段 | 含义 |
-|------|------|
-| `outcome` | 判定分类，取值来自 `modes.VERDICT` |
-| `countWrong` | 是否计入「主动点错」统计；默认 `WRONG` 为 `true`，内核自行计数时置 `false` |
-| `handler` | 玩法专属反应函数 `(element, item, verdict) => void`；存在时完全接管默认反馈流程 |
+| 字段           | 含义                                                        |
+| ------------ | --------------------------------------------------------- |
+| `outcome`    | 判定分类，取值来自 `modes.VERDICT`                                 |
+| `countWrong` | 是否计入「主动点错」统计；默认 `WRONG` 为 `true`，内核自行计数时置 `false`         |
+| `handler`    | 玩法专属反应函数 `(element, item, verdict) => void`；存在时完全接管默认反馈流程 |
 
 消费端（`game` / `static-layout`）统一按 `result.outcome` 分派，不再出现 `'correct'` / `'match-correct'` 等散落字符串。
 
@@ -172,7 +171,7 @@ modes.verdict(outcome, patch) // => { outcome, countWrong, handler }
 
 ### static-order
 
-- 数据来自 `staticModes.getOrderData()`：答案 token + 1~3 个干扰 token，答案 token 总数不超过 10。
+- 数据来自 `staticModes.getOrderData()`：答案 token + 1\~3 个干扰 token，答案 token 总数不超过 10。
 - 中文按字拆，英文/含空格按词拆；拼音通过 `alignPinyins` 对齐。
 - 拖拽：Pointer Events；`pointerdown` 记录偏移，移动超过 6px 才进入拖拽；按最近槽位 + 吸附半径落位。
 - 点击：先点 token 选中，再点槽位放入；点已填槽位取回。
@@ -190,17 +189,17 @@ modes.verdict(outcome, patch) // => { outcome, countWrong, handler }
 
 `js/state.js` 的 `STATE_STRUCTURE` 统一声明字段、类型、默认值和存储键。持久化配置：
 
-| 字段 | 存储键 | 默认 |
-|------|--------|------|
-| `coins` | `funnytype_coins` | 0 |
-| `itemCount` | `funnytype_count` | 5（范围 1–20） |
-| `speedLevel` | `funnytype_speed` | 3（1–5） |
-| `fontScaleValue` | `funnytype_font` | 10（6–14） |
-| `emojiScaleValue` | `funnytype_emoji` | 20（8–30） |
-| `tradMode` | `funnytype_trad` | false |
-| `playStyle` | `funnytype_play_style` | `dynamic` |
-| `staticOrderStyle` | `funnytype_static_order_style` | `drag` |
-| `orderedStyle` | `funnytype_ordered_style` | `tap` |
+| 字段                 | 存储键                            | 默认         |
+| ------------------ | ------------------------------ | ---------- |
+| `coins`            | `funnytype_coins`              | 0          |
+| `itemCount`        | `funnytype_count`              | 5（范围 1–20） |
+| `speedLevel`       | `funnytype_speed`              | 3（1–5）     |
+| `fontScaleValue`   | `funnytype_font`               | 10（6–14）   |
+| `emojiScaleValue`  | `funnytype_emoji`              | 20（8–30）   |
+| `tradMode`         | `funnytype_trad`               | false      |
+| `playStyle`        | `funnytype_play_style`         | `dynamic`  |
+| `staticOrderStyle` | `funnytype_static_order_style` | `drag`     |
+| `orderedStyle`     | `funnytype_ordered_style`      | `tap`      |
 
 关卡进度 / 最高分 / 通关 / 易错词保存在 `progress` 模块对应字段；答错时 `awardWrong` 会写入当前易错词。
 
@@ -218,12 +217,12 @@ percent  = round(accuracy × 100)
 
 漏点不计入分母。过关线来自关卡 `passRate`（默认 0.9）；星级阈值：
 
-| 准确率 | 星级 |
-|--------|------|
-| ≥ 90% | 3 |
-| ≥ 70% | 2 |
-| ≥ 50% | 1 |
-| < 50% | 0 |
+| 准确率   | 星级 |
+| ----- | -- |
+| ≥ 90% | 3  |
+| ≥ 70% | 2  |
+| ≥ 50% | 1  |
+| < 50% | 0  |
 
 ## 10. 测试与构建
 
