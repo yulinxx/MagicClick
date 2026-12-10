@@ -1307,14 +1307,29 @@
             });
             applyAll();
 
+            // 行内最小间距：行与行之间至少留这么多，避免相邻行贴死
+            const rowGap = 6;
+            // 各行实测高度：token 内容高度并不一致（长词拼音换行会更高），
+            // 一律按等分 cellH 居中会让高个子 token 越出本格、压到邻行。
+            const measureRows = () => {
+                const heights = [];
+                ctx.tokenEls.forEach((el, i) => {
+                    const r = Math.floor(i / cols);
+                    heights[r] = Math.max(heights[r] || 0, el.offsetHeight);
+                });
+                return heights;
+            };
+            // 散落区所需总高度：各行高度之和 + 行间距
+            const rowsNeeded = (heights) => heights.reduce((sum, h) => sum + h, 0)
+                + rowGap * Math.max(0, heights.length - 1);
+
             let fit = false;
+            let rowHeights = [];
             // 两轮收敛：token 尺寸 ↔ 槽位面板高度 ↔ 散落区
             for (let pass = 0; pass < 2; pass++) {
                 let maxW = 0;
-                let maxH = 0;
                 ctx.tokenEls.forEach(el => {
                     maxW = Math.max(maxW, el.offsetWidth);
-                    maxH = Math.max(maxH, el.offsetHeight);
                 });
                 cols = Math.max(1, Math.min(n, Math.floor(areaWidth / (maxW + 18))));
                 rows = Math.ceil(n / cols);
@@ -1328,8 +1343,9 @@
                 rows = Math.ceil(n / cols);
                 cellH = Math.max(1, areaHeight / rows);
 
+                rowHeights = measureRows();
                 fit = maxW <= cellW * 0.96
-                    && maxH <= cellH * 0.96
+                    && rowsNeeded(rowHeights) <= areaHeight
                     && panelRect.bottom - stageRect.top + minTouch <= areaBottom
                     && cellW >= minTouch
                     && cellH >= minTouch;
@@ -1338,7 +1354,7 @@
 
                 const factor = Math.min(
                     cellW * 0.96 / Math.max(1, maxW),
-                    cellH * 0.96 / Math.max(1, maxH),
+                    areaHeight / Math.max(1, rowsNeeded(rowHeights)),
                     0.94
                 );
                 const next = Math.max(minTouch, Math.floor(size * factor));
@@ -1355,20 +1371,19 @@
             rows = Math.ceil(n / cols);
             cellH = Math.max(1, areaHeight / rows);
 
-            // 收敛兜底：个别 token（如拼音换行的「朋友」）可能比 cellH 还高。
-            // 两轮 fit 循环不足以收敛时继续等比缩小，避免相邻两行上下重叠。
+            // 收敛兜底：个别 token（如拼音换行的「月亮」「星星」）会比同排其它 token 更高。
+            // 行高按实测累加后若仍超出可用高度，继续等比缩小，避免上下溢出压到底部控件。
             if (allowShrink) {
                 for (let guard = 0; guard < 8; guard++) {
                     let maxW = 0;
-                    let maxH = 0;
                     ctx.tokenEls.forEach(el => {
                         maxW = Math.max(maxW, el.offsetWidth);
-                        maxH = Math.max(maxH, el.offsetHeight);
                     });
-                    if (maxW <= cellW * 0.96 && maxH <= cellH * 0.96) break;
+                    rowHeights = measureRows();
+                    if (maxW <= cellW * 0.96 && rowsNeeded(rowHeights) <= areaHeight) break;
                     const factor = Math.min(
                         cellW * 0.96 / Math.max(1, maxW),
-                        cellH * 0.96 / Math.max(1, maxH),
+                        areaHeight / Math.max(1, rowsNeeded(rowHeights)),
                         0.94
                     );
                     const next = Math.max(minTouch, Math.floor(size * factor));
@@ -1378,10 +1393,31 @@
                 }
             }
 
+            // 最终几何复核：上面的 applyAll 与槽位面板重排会改变可用高度，
+            // 早先算出的 fit 可能已失效。这里按最终尺寸重新判定。
+            rowHeights = measureRows();
+            let finalMaxW = 0;
+            ctx.tokenEls.forEach(el => {
+                finalMaxW = Math.max(finalMaxW, el.offsetWidth);
+            });
+            fit = finalMaxW <= cellW * 0.96
+                && rowsNeeded(rowHeights) <= areaHeight
+                && panelRect.bottom - stageRect.top + minTouch <= areaBottom
+                && cellW >= minTouch
+                && cellH >= minTouch;
+
             const renderedCount = ctx.tokenEls.length;
             const totalRows = Math.max(1, Math.ceil(renderedCount / cols));
             const lastRowIndex = totalRows - 1;
             const lastRowCount = Math.max(1, renderedCount - lastRowIndex * cols);
+            // 行带按实测高度依次堆叠：每个 token 落在自己那一行的行带内，
+            // 拼音换行导致的高 token 也不会越出本行、压到下一行。
+            const rowTops = [];
+            let cursor = areaTop;
+            rowHeights.forEach((h, r) => {
+                rowTops[r] = cursor;
+                cursor += h + rowGap;
+            });
             ctx.tokenEls.forEach((el, i) => {
                 if (el._slotEl) return;
                 const col = i % cols;
@@ -1391,7 +1427,7 @@
                     ? (cols - lastRowCount) / 2
                     : 0;
                 const cx = areaLeft + cellW * (col + 0.5 + lastRowOffset);
-                const cy = areaTop + cellH * (row + 0.5);
+                const cy = rowTops[row] + (rowHeights[row] || 0) / 2;
                 el._home = { left: cx, top: cy };
                 el.style.left = cx + 'px';
                 el.style.top = cy + 'px';
@@ -1449,7 +1485,9 @@
                 // 干扰项本身是可选的：先移除干扰 token，再在最低档做尺寸回落
                 if (!preferSixWordTokens()) removeDistractorTokens(ctx);
                 chosen = lowest;
-                result = layoutOrderAttempt(ctx, lowest, !preferSixWordTokens());
+                // 兜底一律允许继续缩小：缩小尺寸不会丢 token，
+                // 竖屏学词语保留六个完整 token 的前提是它们不重叠。
+                result = layoutOrderAttempt(ctx, lowest, true);
             }
 
             ctx.tier = chosen;
