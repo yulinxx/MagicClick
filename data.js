@@ -237,6 +237,59 @@ const englishSentences = {
     ]
 };
 
+// 英语 - 对话（file:// 兜底种子；正常部署以 data/en/dialogues_L*.json 为准）
+const englishDialogues = {
+    id: 'en-dialogues',
+    name: '对话',
+    icon: '🗣️',
+    type: 'dialogue',
+    playMode: 'dialogue',
+    emoji: '💬',
+    items: [
+        { id: 'd01-01', text: '初次见面', scene: '初次见面', emoji: '🤝', level: 1,
+          turns: [
+              { speaker: 'A', text: 'Hello!', zh: '你好！' },
+              { speaker: 'B', text: 'Hi!', zh: '嗨！' }
+          ] },
+        { id: 'd01-02', text: '询问名字', scene: '询问名字', emoji: '🙋', level: 1,
+          turns: [
+              { speaker: 'A', text: "What's your name?", zh: '你叫什么名字？' },
+              { speaker: 'B', text: 'My name is Tom.', zh: '我叫汤姆。' }
+          ] },
+        { id: 'd01-03', text: '见面问候', scene: '见面问候', emoji: '😊', level: 1,
+          turns: [
+              { speaker: 'A', text: 'How are you?', zh: '你好吗？' },
+              { speaker: 'B', text: "I'm fine, thank you.", zh: '我很好，谢谢你。' }
+          ] },
+        { id: 'd01-04', text: '介绍朋友', scene: '介绍朋友', emoji: '👧', level: 1,
+          turns: [
+              { speaker: 'A', text: 'This is my friend, Lucy.', zh: '这是我的朋友露西。' },
+              { speaker: 'B', text: 'Nice to meet you.', zh: '很高兴认识你。' }
+          ] },
+        { id: 'd01-05', text: '一起玩', scene: '一起玩', emoji: '⚽', level: 1,
+          turns: [
+              { speaker: 'A', text: 'Can I play with you?', zh: '我可以和你一起玩吗？' },
+              { speaker: 'B', text: "Sure! Let's go.", zh: '当然！走吧。' }
+          ] },
+        { id: 'd01-06', text: '表示感谢', scene: '表示感谢', emoji: '🙏', level: 1,
+          turns: [
+              { speaker: 'A', text: 'Thank you very much.', zh: '非常感谢你。' },
+              { speaker: 'B', text: "You're welcome.", zh: '不客气。' }
+          ] },
+        { id: 'd01-07', text: '询问年龄', scene: '询问年龄', emoji: '🎂', level: 1,
+          turns: [
+              { speaker: 'A', text: 'How old are you?', zh: '你几岁了？' },
+              { speaker: 'B', text: "I'm five.", zh: '我五岁。' }
+          ] },
+        { id: 'd01-08', text: '放学道别', scene: '放学道别', emoji: '👋', level: 1,
+          turns: [
+              { speaker: 'A', text: 'Goodbye!', zh: '再见！' },
+              { speaker: 'B', text: 'See you tomorrow!', zh: '明天见！' }
+          ] }
+    ]
+};
+
+
 // 英语 - 数字 / 星期 / 月份（常用词）
 const englishCommon = {
     id: 'en-common',
@@ -719,7 +772,7 @@ const chinesePoems = {
 
 // 按语言分组的主题数据（种子数据 + fallback）
 const topicsByLanguage = {
-    en: [englishAlphabet, englishWords, englishCommon, englishSentences],
+    en: [englishAlphabet, englishWords, englishCommon, englishSentences, englishDialogues],
     zh: [chinesePinyin, chineseChars, chineseWords, chineseAntonyms, chineseSynonyms, chineseIdioms, chinesePhrases, chinesePoems]
 };
 
