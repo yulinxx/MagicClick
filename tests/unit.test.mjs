@@ -514,7 +514,12 @@ function loadProgress() {
         register(n, f) { reg[n] = f; },
         get(n) { return reg['__inst_' + n]; }
     };
-    const events = { emit() {}, on() {}, off() {} };
+    // 事件名常量以 js/events.js 为唯一来源，测试直接复用真实模块，避免桩与实现漂移
+    const events = {};
+    new Function('App', fs.readFileSync(path.join(ROOT, 'js', 'events.js'), 'utf-8'))({
+        register(n, f) { reg[n] = f; }
+    });
+    reg['events'](events, {});
     const utils = {
         storageGet: (k, d) => (k in store ? store[k] : d),
         storageSet: (k, v) => { store[k] = v; return true; }

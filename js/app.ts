@@ -25,7 +25,7 @@ App.get = function (name: string) {
 };
 
 const LOAD_ORDER = [
-    'settingsSchema', 'config', 'utils', 'events', 'content', 'state', 'access', 'progress',
+    'settingsSchema', 'config', 'utils', 'events', 'content', 'state', 'screenProbe', 'access', 'progress',
     'audio', 'effects', 'render', 'visuals', 'bubbleMetrics', 'spawn',
     'levels', 'settingsUI', 'hints', 'rushTimer', 'teardown', 'ui', 'modes', 'mathGen', 'math', 'game', 'fighter'
 ];
@@ -34,9 +34,8 @@ let _ready: Promise<any> | null = null;
 App.init = function (): Promise<any> {
     if (_ready) return _ready;
     _ready = (async () => {
-        if (window.DataLoader && typeof window.DataLoader.init === 'function') {
-            try { await window.DataLoader.init(); } catch (e) { console.warn('[App] DataLoader.init 失败', e); }
-        }
+        // 内容仓库是 DataLoader 的唯一入口：manifest 初始化由它负责
+        try { await App.get('content').repository.init(); } catch (e) { console.warn('[App] manifest 初始化失败', e); }
         LOAD_ORDER.forEach(name => App.get(name));
         const state = App.get('state');
         const ui = App.get('ui');
@@ -46,7 +45,8 @@ App.init = function (): Promise<any> {
         try { App.get('levels').rebuildFromManifest(App.get('config')); } catch (e) { console.warn('[App] rebuildLevels', e); }
         ui.init();
         game.init();
-        App.get('events').emit('app:ready');
+        const events = App.get('events');
+        events.emit(events.EVENTS.APP_READY);
     })();
     return _ready;
 };

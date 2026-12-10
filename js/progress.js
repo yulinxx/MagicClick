@@ -92,7 +92,7 @@
             state.set('levelBest', bestMap);
             state.set('levelCleared', clearedMap);
 
-            events.emit('progress:update', { levelId, stars, bestScore: bestMap[levelId], cleared: !!clearedMap[levelId] });
+            events.emit(events.EVENTS.PROGRESS_UPDATE, { levelId, stars, bestScore: bestMap[levelId], cleared: !!clearedMap[levelId] });
             return { levelId, stars, bestScore: bestMap[levelId], cleared: !!clearedMap[levelId] };
         };
 
@@ -111,7 +111,7 @@
             list.push(w);
             saveArr(KEYS.easy, list);
             state.set('easyWords', list);
-            events.emit('progress:easyword', { word });
+            events.emit(events.EVENTS.PROGRESS_EASYWORD, { word });
             return true;
         };
 

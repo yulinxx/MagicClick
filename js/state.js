@@ -5,6 +5,7 @@
 
     App.register('state', function (exports, App) {
         const utils = App.get('utils');
+        const events = App.get('events');
 
         /**
          * 状态结构定义 — 便于理解和验证每个字段的用途
@@ -248,7 +249,7 @@
         exports.addCoins = function (delta) {
             _state.coins = (_state.coins || 0) + delta;
             exports.saveCoins();
-            App.get('events').emit('coins:change', _state.coins);
+            events.emit(events.EVENTS.COINS_CHANGE, _state.coins);
             return _state.coins;
         };
 
@@ -265,7 +266,7 @@
                 throw new Error(`[state] 设置项持久化失败: ${key} -> ${def.storage}`);
             }
             _state[key] = value;
-            App.get('events').emit('setting:change', { key, value });
+            events.emit(events.EVENTS.SETTING_CHANGE, { key, value });
         };
 
         /** 应用字号/emoji 到 CSS 变量（带 NaN 兜底，防止文字隐形） */

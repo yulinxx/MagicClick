@@ -138,17 +138,31 @@
 
             handleClick(el, item, displayText) {
                 // 过期选项（上一题残留）：不再参与判定，由 game 层静默忽略
-                if (el && el.classList.contains('math-choice-expired')) return 'stale';
+                if (el && el.classList.contains('math-choice-expired')) {
+                    return modes.verdict(modes.VERDICT.IGNORE);
+                }
                 const q = state.get('mathQuestion');
-                if (!q) return null;
+                if (!q) return modes.verdict(modes.VERDICT.IGNORE);
                 // 双重保险：气泡自带的题目 id 与当前题不符也视为过期
-                if (item && item._questionId && q.id && item._questionId !== q.id) return 'stale';
+                if (item && item._questionId && q.id && item._questionId !== q.id) {
+                    return modes.verdict(modes.VERDICT.IGNORE);
+                }
                 const choice = {
                     text: displayText,
                     value: item && item._value,
                     frac: item && item._frac
                 };
-                return mathGen.isCorrect(q, choice) ? 'math-correct' : 'math-wrong';
+                const correct = mathGen.isCorrect(q, choice);
+                const errorTag = item && (item._errorTag || item.errorTag);
+                // 数学作答走统一出口：计分、错因标签与换题节奏由 resolveMathTarget 处理
+                return modes.verdict(correct ? modes.VERDICT.CORRECT : modes.VERDICT.WRONG, {
+                    countWrong: false,
+                    handler: (element) => {
+                        const game = App.get('game');
+                        if (correct) game.resolveMathTarget(true, element);
+                        else game.resolveMathTarget(false, element, errorTag);
+                    }
+                });
             },
 
             handleMissed() { /* 选项飞走不扣分，pickBatch 会补回 */ }
@@ -219,9 +233,7 @@
 
             // 「学数字」移到数学菜单：沿用 zh/numbers 五档词库，作为普通 find 模式
             try {
-                const numMeta = (window.DataLoader && typeof window.DataLoader.getTopicMeta === 'function')
-                    ? window.DataLoader.getTopicMeta('zh', 'numbers')
-                    : null;
+                const numMeta = App.get('content').repository.topicMeta('zh', 'numbers');
                 const numLevels = (numMeta && numMeta.totalLevels) || 5;
                 out.push({
                     id: 'zh-numbers',

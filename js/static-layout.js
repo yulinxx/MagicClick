@@ -409,13 +409,14 @@
             el.addEventListener('click', (e) => {
                 e.stopPropagation();
                 if (isBusy()) return;
+                const modes = App.get('modes');
                 const result = game().handleFlyingClick(el, item, displayText);
-                if (result === 'correct' || result === 'match-correct') {
+                if (result && result.outcome === modes.VERDICT.CORRECT) {
                     // 命中反馈由 game/effects 播放；静态点选要求整屏清空后再出下一批
                     exports.clear();
                 }
-                // 点错的失败反馈统一在 game 的 static-wrong 分支调用 showWrong，
-                // 这样舞台层 72px 容错点击（spawn  proximity）也能得到同样的反馈。
+                // 点错的失败反馈统一由玩法判定对象的 handler 调用 showWrong，
+                // 这样舞台层 72px 容错点击（spawn proximity）也能得到同样的反馈。
             });
 
             return el;

@@ -223,7 +223,7 @@
                 App.get('spawn')?.requestRefill?.();
                 const nextLineText = String(advancedLine.text || (advancedLine.tokens || []).join('')).trim();
                 if (nextLineText) audio.speakIdiom(nextLineText, lang());
-                events.emit('answer:correct', { mode: 'build', lineComplete: true });
+                events.emit(events.EVENTS.CORRECT, { mode: 'build', lineComplete: true });
             } else if (next >= chars.length) {
                 // 整句完成 → 计一次目标
                 exports.awardCorrect(state.get('streak'));
@@ -231,7 +231,7 @@
                 // 锁定，等待下一题，防止完成瞬间重复点击
                 if (game && typeof game.lockCurrentTarget === 'function') game.lockCurrentTarget();
                 // 不清屏：本句已点走的字由命中反馈收走，其余泡泡继续自然飞走
-                events.emit('answer:correct', { mode: 'build', phraseComplete: true });
+                events.emit(events.EVENTS.CORRECT, { mode: 'build', phraseComplete: true });
 
                 if (poemTarget) {
                     // 古诗：最后一句完成后，直接整首显示 + 整首朗读；
@@ -263,7 +263,7 @@
             } else {
                 // 继续下一个字：不额外朗读下一个字/提示，补发走随机延迟的成批补发
                 App.get('spawn')?.requestRefill?.();
-                events.emit('answer:correct', { mode: 'build', partial: true });
+                events.emit(events.EVENTS.CORRECT, { mode: 'build', partial: true });
             }
         };
 
@@ -277,7 +277,7 @@
             audio.playSound('fail');
 
             // 只报当前题目，不额外朗读提示字
-            events.emit('answer:wrong', { mode: 'build' });
+            events.emit(events.EVENTS.WRONG, { mode: 'build' });
         };
 
         /** 兼容旧名 */

@@ -38,7 +38,7 @@ function installBrowser(App, opts = {}) {
     if (opts.Audio) globalThis.Audio = opts.Audio;
     else delete globalThis.Audio;
 
-    App.register('events', (exports) => { exports.emit = () => {}; });
+    App.register('events', (exports) => { exports.emit = () => {}; exports.EVENTS = {}; });
     App.register('config', (exports) => { exports.SOUND_PACKS = [{ id: 'default', sounds: {} }]; });
     App.register('state', (exports) => {
         const values = { paused: false, language: 'zh' };

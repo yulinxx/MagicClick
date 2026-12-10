@@ -344,7 +344,10 @@
             getDisplayText(item) { return (item && item.text) || ''; },
             shouldSkipEmoji() { return true; },
             applyItemMetadata() {},
-            handleClick() { return null; },
+            handleClick() {
+                // 对话玩法自己处理选项点击，这里不参与飞行物判定
+                return modes.verdict(modes.VERDICT.IGNORE);
+            },
             handleMissed() {}
         };
 

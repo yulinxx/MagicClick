@@ -82,12 +82,14 @@ MagicClick/
 │   ├── app.ts              # window.App 注册中心 / 依赖装配 / manifest → LEVELS
 │   ├── config.js           # 皮肤、声音、速度、音效包、星级阈值、种子关卡配置
 │   ├── data-loader.js      # manifest + 按级 JSON 加载；file:// 时回退 data.js 种子
-│   ├── content.js          # 学科 / 类别 / 关卡 / 主题查询
+│   ├── content.js          # 内容仓库 repository：主题 / 元信息 / 关卡 / 菜单查询
+│   ├── events.js           # EventBus + EVENTS 事件常量表（事件名唯一来源）
 │   ├── state.js            # 统一状态、校验、localStorage 持久化
 │   ├── progress.js         # 星级 / 最高分 / 通关 / 易错词
 │   ├── modes.js            # 动态内核：find / build / match / pair-word + 拓展变体
 │   ├── modes-static.js     # 静态内核：static-find / static-order
 │   ├── static-layout.js    # 静态网格、槽位、拖拽、点选布局
+│   ├── screen-probe.js     # 视口可见性探测：可见飞行元素 / 可见文本集合
 │   ├── spawn.js            # 动态飞行物生成、回收、临近减速
 │   ├── game.js             # 游戏状态机与答题分发
 │   ├── math.js             # 数学会话：学习报告、数学菜单
@@ -128,7 +130,8 @@ MagicClick/
    - `data/manifest.json`：主题 canonical id、级数、文件、数量；
    - `data/zh/*.json`、`data/en/*.json`：按级拆分的内容；
    - `js/trad-map.js`：数据生成时同步生成的简繁映射。
-3. 运行时 `DataLoader` 先读 manifest，再按需 `fetch` 当前级；随机级用 `loadRange` 合并全部级。
+3. 运行时 `content.repository` 先读 manifest，再按需 `fetch` 当前级；随机级用 `range` 合并全部级。
+   业务模块统一从 `App.get('content').repository` 取数据，`window.DataLoader` 仅作为底层实现存在。
 4. `data.js` 只作 **file:// / 网络失败时的种子兜底**，不再承载完整题库。
 5. `npm run grades` 为汉字 / 成语 / 反义词 / 同义词 / 词句 / 古诗 / 学词语 / 常用词 / 英语单词 / 日常口语 / 中英文拼词语 / 复合词等主题生成「幼儿园 → 初三」10 个等级。累计词池用 `sliceTo` 取累计前缀；英语单词、日常口语、复合词、中英文拼词语等独立分级主题每级一个文件，不重复灌水。字母、拼音、数字等技能阶梯保留天然分段并补充年级标签。
 6. 启动时 `rebuildLevelsFromManifest()` 用 manifest 重建 `config.LEVELS`，关卡目标数按级递增并受词库规模限制。
@@ -174,9 +177,22 @@ MagicClick/
 | `find` | 字母、拼音、汉字、数字、英文单词 | 点中与当前目标文本相同的飞行物 |
 | `build` | 词语、成语、词句 | 按顺序点出每个字/词，全部正确才算一次命中 |
 | `match` | 反义词、同义词 | 题面给提示字，点出与之配对的答案字 |
-| `pair-word` | 拼词语（中文两字词/三字词 / 英文复合词） | **只提示一个字/词**，从多个选项中选出另外能正确组合成完整词语的**一个或两个字/词**：两字词提示1选1；三字词提示1**按顺序选2**。随机提示位置；干扰项绝不与已选凑成别的词。选中中间一个→`pair-word-step`，选齐→`match-correct`，点错→`match-wrong`；**拼写正确后念出当前拼写正确的完整词语**（`announcePairWord`，中英 zh-CN/en-US，把换题顺延到念完） |
+| `pair-word` | 拼词语（中文两字词/三字词 / 英文复合词） | **只提示一个字/词**，从多个选项中选出另外能正确组合成完整词语的**一个或两个字/词**：两字词提示1选1；三字词提示1**按顺序选2**。随机提示位置；干扰项绝不与已选凑成别的词。选中中间一个→判定 `PARTIAL`，选齐→判定 `CORRECT`，点错→判定 `WRONG`；**拼写正确后念出当前拼写正确的完整词语**（`announcePairWord`，中英 zh-CN/en-US，把换题顺延到念完） |
 
 `modes.resolveMode(topic)` 按 `type` / `playMode` 自动选择内核，主题数据不需要手写模式映射。
+
+内核的 `handleClick` 统一返回**判定结果对象**，不再返回魔法字符串：
+
+```js
+modes.VERDICT = { CORRECT: 'correct', WRONG: 'wrong', PARTIAL: 'partial', IGNORE: 'ignore' };
+modes.verdict(outcome, patch) // => { outcome, countWrong, handler }
+```
+
+- `outcome`：判定分类，取值来自 `modes.VERDICT`；
+- `countWrong`：是否计入「主动点错」统计（默认 `WRONG` 为 `true`，内核自行计数时置 `false`）；
+- `handler`：玩法专属反应函数 `(element, item, verdict) => void`，存在时完全接管默认反馈流程。
+
+消费端（`game` / `static-layout`）按 `result.outcome` 统一分派。
 
 ### 拓展变体（仅「找一找」型主题）
 
@@ -350,8 +366,9 @@ npm.cmd run preview   # 等价于启动 vite preview，默认 http://127.0.0.1:4
 | 调过关标准 | 关卡 `targetTotal` / `passRate`；星级阈值在 `config.STAR_RULES` |
 | 调飞行速度 | `config.SPEED_MAP`、`config.BUBBLE_SPEED` |
 | 调不重叠 / 减速 | `js/spawn.js`、`config.PROXIMITY_ASSIST` |
-| 加新玩法内核 | 在 `js/modes.js` 注册模式，并补齐 `init / pickSpawn / handleClick / handleMissed` |
+| 加新玩法内核 | 在 `js/modes.js` 注册模式，并补齐 `init / pickSpawn / handleClick / handleMissed`；`handleClick` 返回 `modes.verdict(...)` 判定结果对象 |
 | 加拓展变体 | `js/modes.js` 的 `PLAY_VARIANTS` + 对应内核实现，注意认读类主题的禁用名单 |
+| 加主题数据 | 主题元信息 / 关卡 / 菜单查询走 `js/content.js` 的 `content.repository`；`window.DataLoader` 仅作为底层实现，业务模块不要直连 |
 
 更完整的模块边界、数据模型和后续后端规划见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) 与 [架构.md](架构.md)；
 **玩法全貌、设置项、快捷键与页面一致性规范**见 [docs/玩法总览与体验一致性规范.md](docs/玩法总览与体验一致性规范.md)。

@@ -21,13 +21,13 @@ index.html
        ├─ import data-loader / utils / events / skins / config / ...
        └─ boot()
             └─ App.init()
-                 ├─ await DataLoader.init()       // 读 data/manifest.json
+                 ├─ await content.repository.init()  // 读 data/manifest.json
                  ├─ 按 LOAD_ORDER 装配模块
                  ├─ state.init()                  // 恢复 localStorage
                  ├─ progress.init()
                  ├─ rebuildLevelsFromManifest()   // manifest → config.LEVELS
                  ├─ ui.init() / game.init()
-                 └─ events.emit('app:ready')
+                 └─ events.emit(events.EVENTS.APP_READY)
 ```
 
 `rebuildLevelsFromManifest()` 用 manifest 的真实级数与数量重建关卡；每级目标数按 `base + 2 × (level - 1)` 递增，并受该级词库规模限制。
@@ -48,10 +48,20 @@ js/data-loader.js
   ├─ listTopics(lang)
   ├─ loadLevel(lang, key, n): fetch 当前级并缓存
   └─ loadRange(lang, key, 1, total): 合并全部级（随机级）
-        │
+        │  ← 全仓唯一允许直连 window.DataLoader 的地方
+        ▼
+js/content.js  content.repository
+  ├─ init() / manifestTopics(lang) / topicMeta(lang, key)
+  ├─ topics(lang) / level(lang, key, n) / range(lang, key, from, to)
+  └─ menuTopics(lang) / levels(categoryId)
+        │  ← 业务模块统一从 repository 取数据
         ▼
 game.enterTopic() → state.currentTopic / config.LEVELS
 ```
+
+- `window.DataLoader` 是底层实现，只有 `js/content.js` 的 repository 适配层和 `js/data-loader.js` 自身可以直连；
+  其余模块（`ui` / `levels` / `game` / `math` / `math-gen`）一律走 `App.get('content').repository.*`，避免绕过抽象层。
+- `manifestTopics()` 在 manifest 不可用时返回 `null`，与「清单为空」严格区分，保证 `topics()` 的种子回退语义不变。
 
 - `data.js` 只保留种子数据，供 `file://` 或网络失败时兜底。
 - `scripts/check-data.cjs` 校验拼音、繁体、重复、数量、空填充等。
@@ -63,20 +73,28 @@ game.enterTopic() → state.currentTopic / config.LEVELS
 |------|------|
 | `app` | 注册中心、依赖装配、启动 |
 | `config` | 皮肤、声音、速度、音效包、星级阈值、种子 LEVELS |
-| `data-loader` | manifest/分级加载、缓存、fallback |
-| `content` | 学科/类别/关卡/主题查询 |
+| `data-loader` | manifest/分级加载、缓存、fallback（底层实现） |
+| `content` | 内容仓库 `repository`：学科/类别/关卡/主题查询与 manifest 初始化 |
 | `state` | 状态定义、校验、localStorage、设置范围 |
 | `progress` | 星级、最高分、通关、易错词 |
 | `modes` | 动态内核注册表与模式解析 |
 | `modes-static` | 静态内核：static-find / static-order 的判定与出题 |
 | `static-layout` | 静态网格、槽位、拖拽、点选布局 |
 | `spawn` | 动态飞行物生成、回收、可见性修正、临近减速 |
+| `screen-probe` | 视口可见性探测：可见飞行元素 / 可见文本集合（`modes` 与 `spawn` 共用同一口径） |
 | `game` | 游戏状态机、答题分发、暂停/重开/结算/清理 |
 | `fighter` | 战斗机跟随、导弹、碰撞检测 |
 | `ui` | 屏幕切换、菜单、设置、暂停、级数选择器 |
 | `audio` | 本地预生成录音（英语 / 中文 / 拼音 / 拼词语）、双音色、音效包、forceStop |
 | `effects` / `render` / `visuals` | 爆炸/庆祝/粒子、DOM 渲染、视觉辅助 |
 | `skins/*` | 天空、海洋、森林、太空、糖果、沙漠、雪地 |
+| `events` | EventBus + `EVENTS` 事件常量表（事件名的唯一来源） |
+
+事件约定：
+
+- 所有 `emit` / `on` / `off` 的事件名一律引用 `events.EVENTS.*`，不写字面量；
+- `events.E` 是 `EVENTS` 的别名，方便其他模块 `const E = events.E` 后引用；
+- 判定结果类事件（`CORRECT` / `WRONG`）与玩法内核的判定结果对象 `modes.VERDICT` 对应。
 
 ## 5. 游戏流程
 
@@ -125,6 +143,23 @@ game-screen
 | `match` | 被点文本 === `pairAnswerChar` |
 | `static-find` | 泡泡文本 === 目标文本；点对清批，点错不换批 |
 | `static-order` | 全部槽位填满且文本序列正确才算过关 |
+
+### 判定结果对象
+
+内核的 `handleClick` 统一返回判定结果对象，不再返回魔法字符串：
+
+```js
+modes.VERDICT = { CORRECT: 'correct', WRONG: 'wrong', PARTIAL: 'partial', IGNORE: 'ignore' };
+modes.verdict(outcome, patch) // => { outcome, countWrong, handler }
+```
+
+| 字段 | 含义 |
+|------|------|
+| `outcome` | 判定分类，取值来自 `modes.VERDICT` |
+| `countWrong` | 是否计入「主动点错」统计；默认 `WRONG` 为 `true`，内核自行计数时置 `false` |
+| `handler` | 玩法专属反应函数 `(element, item, verdict) => void`；存在时完全接管默认反馈流程 |
+
+消费端（`game` / `static-layout`）统一按 `result.outcome` 分派，不再出现 `'correct'` / `'match-correct'` 等散落字符串。
 
 ## 7. 静态玩法
 

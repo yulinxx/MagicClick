@@ -823,16 +823,8 @@
                 // 屏上同一词最多一份。只统计仍在视口里的元素：已经飞出屏幕、只是还没到
                 // animationend 被移除的旧泡泡不能再挡住正确答案补发（否则正确词消失后
                 // 要等它飞完整段动画才可能重新出现，孩子会长时间无词可点）。
-                const duplicated = (state.all().flyingElements || []).some(el => {
-                    if (!el || !el.isConnected || el.classList.contains('already-clicked')) return false;
-                    if (el.dataset.itemText !== displayText) return false;
-                    const label = el.querySelector('.flying-label');
-                    const r = (label || el).getBoundingClientRect();
-                    return r.width > 0 && r.height > 0
-                        && r.right > 0 && r.bottom > 0
-                        && r.left < window.innerWidth && r.top < window.innerHeight;
-                });
-                if (duplicated) return;
+                // 可见性判定由 screenProbe 统一负责，与 modes 的去重口径一致。
+                if (App.get('screenProbe').hasVisibleText(displayText)) return;
 
                 // ===== 轨道位置（避免重叠 + 保证整个飞行物可见）=====
                 // 横屏：Y 是垂直轨道；竖屏纵向：同一变量改为水平列位置，逻辑对称复用。

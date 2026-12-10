@@ -128,7 +128,11 @@ test('重开本关不重置发音音色；已保存设置继续生效', () => {
     const app = {
         factories: {},
         register(name, factory) { this.factories[name] = factory; },
-        get() { return null; },
+        get(name) {
+            // state.js 依赖 events 模块（事件常量表），这里提供最小可用实现
+            if (name === 'events') return { emit() {}, on() {}, off() {}, EVENTS: {} };
+            return null;
+        },
     };
     const sandbox = { App: app, document: { documentElement: { style: { setProperty() {} } } }, console };
     sandbox.window = sandbox;
