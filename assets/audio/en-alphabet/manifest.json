@@ -1,5 +1,6 @@
 {
   "schema": "v2",
+  "note": "本地预生成录音清单（schema v2）：保留已生成的女声/男声音频；缺少对应文件时运行时静默跳过。",
   "updated": "2026-12-08",
   "base": "assets/audio/en-alphabet/",
   "description": "Letter-name pronunciations for en-alphabet. Two voices (female / male), each recorded at -15% rate. Key is the lowercase letter; a single lowercase letter is read as the letter name only, never with a \"capital\" prefix.",

@@ -1,5 +1,6 @@
 {
   "schema": "v2",
+  "note": "本地预生成录音清单（schema v2）：保留已生成的女声/男声音频；缺少对应文件时运行时静默跳过。",
   "updated": "2026-12-08",
   "base": "assets/audio/zh-word-pairs/",
   "description": "Chinese word-pair pronunciations. Two voices (female XiaoxiaoNeural / male YunxiaNeural), each recorded at -15% rate.",

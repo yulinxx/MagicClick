@@ -239,6 +239,7 @@ async def build(lang, entries, base_dir, manifest_key, desc, dry, slug=None):
 
     manifest = {
         'schema': 'v2',
+        'note': '本地预生成录音清单（schema v2）：保留已生成的女声/男声音频；缺少对应文件时运行时静默跳过。',
         'updated': TODAY,
         'base': f'assets/audio/{os.path.basename(base_dir)}/',
         'description': desc,
