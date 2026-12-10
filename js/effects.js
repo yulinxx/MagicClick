@@ -55,6 +55,8 @@
         ];
         exports.celebrateHit = function (element) {
             burstAt(element, pickRandom(HIT_STYLES));
+            // 🎉 童趣物理层：答对时在命中位置飘出随机鼓励语
+            exports.greatFloat(element);
         };
 
         /** 💥 命中错误 — 每次随机选一种失败效果 */
@@ -155,6 +157,98 @@
             const gs = utils.$('game-screen');
             gs.classList.add('shake');
             setTimeout(() => gs.classList.remove('shake'), 350);
+        };
+
+        // ================================================================
+        //  🎉 童趣物理层钩子：连击里程碑闪光、浮动文字、金币/分数弹跳
+        //  所有 CSS 动画定义在 style-kids.css
+        // ================================================================
+
+        /** 连击里程碑闪光层 — 全屏柔和闪光（JS 创建 + 自动清理） */
+        exports.comboFlash = function (kind) {
+            const gs = utils.$('game-screen');
+            if (!gs) return;
+            const layer = document.createElement('div');
+            layer.className = `combo-flash combo-flash-${kind}`;
+            layer.style.cssText = 'position:absolute;inset:0;z-index:999;pointer-events:none;border-radius:inherit;';
+            gs.appendChild(layer);
+            setTimeout(() => layer.remove(), 800);
+        };
+
+        /** 连击里程碑文字弹层 — 屏幕中央弹出 "超神连击！" 之类的大字 */
+        exports.milestoneText = function (text, kind) {
+            const el = document.createElement('div');
+            el.className = 'combo-milestone-text';
+            el.textContent = text;
+            // 按里程碑档位给不同颜色
+            const colors = {
+                5:   'linear-gradient(135deg,#FFD700,#FF8A00)',
+                10:  'linear-gradient(135deg,#FF69B4,#FF1493)',
+                super: 'linear-gradient(135deg,#60A5FA,#C084FC,#F472B6)'
+            };
+            el.style.background = colors[kind] || colors[5];
+            el.style.webkitBackgroundClip = 'text';
+            el.style.backgroundClip = 'text';
+            el.style.color = 'transparent';
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 1500);
+        };
+
+        /** 命中时 "太棒啦" 浮动文字 — 在元素中心飘出 */
+        exports.greatFloat = function (element) {
+            const r = visibleRect(element);
+            const pr = utils.$('flying-items')?.getBoundingClientRect();
+            const cx = (pr ? r.left - pr.left : r.left) + r.width / 2;
+            const cy = (pr ? r.top - pr.top : r.top) + r.height / 2;
+            const container = pr ? utils.$('flying-items') : (utils.$('stage') || document.body);
+            if (!container) return;
+            const el = document.createElement('div');
+            el.className = 'great-float';
+            const phrases = ['太棒啦！', '好厉害！', '答对咯！', '真聪明！', '继续加油！'];
+            el.textContent = phrases[Math.floor(Math.random() * phrases.length)];
+            el.style.left = cx + 'px';
+            el.style.top = cy + 'px';
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 1300);
+        };
+
+        /** 答错时温柔鼓励语 — 不喊"错啦"，说"再试试" */
+        exports.encourageFloat = function (element) {
+            const r = visibleRect(element);
+            const pr = utils.$('flying-items')?.getBoundingClientRect();
+            const cx = (pr ? r.left - pr.left : r.left) + r.width / 2;
+            const cy = (pr ? r.top - pr.top : r.top) + r.height / 2;
+            const container = pr ? utils.$('flying-items') : (utils.$('stage') || document.body);
+            if (!container) return;
+            const el = document.createElement('div');
+            el.className = 'encourage-float';
+            const phrases = ['再试试看～', '差一点点！', '没关系的', '再来一次吧', '加油！'];
+            el.textContent = phrases[Math.floor(Math.random() * phrases.length)];
+            el.style.left = cx + 'px';
+            el.style.top = cy + 'px';
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 1500);
+        };
+
+        /** 金币胶囊弹跳动画 — 给 .coin-icon 加临时 class */
+        exports.bounceCoin = function () {
+            document.querySelectorAll('.coin-display .coin-icon').forEach(icon => {
+                icon.classList.remove('coin-just-earned');
+                // 强制 reflow 让同一事件多次触发也能重放
+                void icon.offsetWidth;
+                icon.classList.add('coin-just-earned');
+                setTimeout(() => icon.classList.remove('coin-just-earned'), 550);
+            });
+        };
+
+        /** 分数胶囊跳动动画 */
+        exports.popScore = function () {
+            document.querySelectorAll('.score-display').forEach(el => {
+                el.classList.remove('score-just-changed');
+                void el.offsetWidth;
+                el.classList.add('score-just-changed');
+                setTimeout(() => el.classList.remove('score-just-changed'), 450);
+            });
         };
 
         /** 短语完成时的烟花庆祝 */
