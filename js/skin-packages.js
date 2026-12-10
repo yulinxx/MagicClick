@@ -17,4 +17,3 @@ import './skins/snow.js';
 import './skins/snowfall.js';
 import './skins/space.js';
 import './skins/underwater.js';
-import './skins/whack-mole.js';

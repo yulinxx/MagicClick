@@ -325,9 +325,13 @@ const PAGE_HELPERS = `window.__ftest = {
     const st = App.get('state');
     st.set('correctOnce', st.get('targetTotal'));
     App.get('game').endGame();
+    // v2.9 儿童化文案后，"点错 N 次"从标题移到了副标题 #end-detail。
+    // 探针把两段拼起来读，断言语义不变：结算信息里必须体现点错次数。
+    const endTitle = document.getElementById('end-title').textContent;
+    const endDetail = document.getElementById('end-detail')?.textContent || '';
     return {
       score: document.getElementById('end-score').textContent,
-      title: document.getElementById('end-title').textContent
+      title: endTitle + ' ' + endDetail
     };
   },
   enterByCard(lang, name) {

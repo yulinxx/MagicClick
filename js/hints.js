@@ -11,7 +11,9 @@
 
         /** 提示出现后，只淡化文字；不删除提示框、槽位或重听按钮。 */
         const HINT_EFFECT_MODES = ['off', 'hide-text', 'translucent'];
-        const HINT_EFFECT_DEFAULT = 'hide-text';
+        // 儿童默认不淡化题面：10 岁以下孩子需要一直看得见题目。
+        // 想要"听写"效果可在设置里改成 hide-text / translucent。
+        const HINT_EFFECT_DEFAULT = 'off';
         const HINT_EFFECT_DELAY_MS = 1500;
 
         let _hintTimer = null;

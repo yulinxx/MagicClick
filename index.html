@@ -15,6 +15,10 @@
     <link rel="stylesheet" href="style-fairytale.css?v=20261207-fairytale">
     <!-- 新场景皮肤（水墨 / 霓虹 / 折纸）：在童话层之后加载，用 id+skin 选择器彻底改写外观 -->
     <link rel="stylesheet" href="style-skins.css?v=20261209-scenes">
+    <!-- 童趣物理层：弹性缓动 / 微交互 / 鼓励反馈，最后加载以覆盖所有皮肤 -->
+    <link rel="stylesheet" href="style-kids.css?v=20261210-kids">
+    <!-- 玩具化视觉层：首页玩具按钮 / 贴纸积木卡片 / 可折叠设置，最后加载统一覆盖 -->
+    <link rel="stylesheet" href="style-playful.css?v=20261210-playful">
 </head>
 <body>
     <!-- 背景装饰层（纯装饰，不拦截点击） -->
@@ -175,14 +179,23 @@
         </div>
     </div>
 
-    <!-- 暂停界面（含实时设置） -->
+    <!-- 暂停界面（继续游戏优先；设置默认折叠，想调再展开） -->
     <div id="pause-screen" class="overlay hidden">
         <div class="pause-content pause-content--settings">
-            <h2>⏸️ 游戏暂停</h2>
-            <div id="pause-settings-mount" class="settings-mount pause-settings"></div>
-            <button class="big-btn" id="btn-resume-game">▶️ 继续游戏</button>
-            <button class="big-btn" id="btn-start-in-pause">🔄 重开本关</button>
-            <button class="big-btn red" id="btn-exit-game-2">🏠 返回菜单</button>
+            <h2>⏸️ 休息一下</h2>
+            <button class="big-btn pause-resume" id="btn-resume-game">▶️ 继续游戏</button>
+            <details class="pause-settings-drawer" id="pause-settings-drawer">
+                <summary>
+                    <span class="drawer-icon" aria-hidden="true">⚙️</span>
+                    <span class="drawer-copy"><strong>调整设置</strong><small>想改再打开 · 改完立刻生效</small></span>
+                    <span class="drawer-chevron" aria-hidden="true">▾</span>
+                </summary>
+                <div id="pause-settings-mount" class="settings-mount pause-settings"></div>
+            </details>
+            <div class="pause-secondary-actions">
+                <button class="big-btn" id="btn-start-in-pause">🔄 重开本关</button>
+                <button class="big-btn red" id="btn-exit-game-2">🏠 返回菜单</button>
+            </div>
         </div>
     </div>
 
@@ -190,6 +203,7 @@
     <div id="end-screen" class="overlay hidden">
         <div class="end-content">
             <h2 id="end-title">🎉 游戏结束！</h2>
+            <p id="end-detail" class="end-detail"></p>
             <div class="end-stats">
                 <div class="stat-item">
                     <span class="stat-emoji">⭐</span>
@@ -209,6 +223,7 @@
             </div>
             <button class="big-btn" id="btn-play-again">🔄 再玩一次</button>
             <button class="big-btn" id="btn-back-menu">🏠 返回菜单</button>
+            <button class="end-settings-btn" id="btn-settings-from-end" type="button">⚙️ 游戏设置</button>
         </div>
     </div>
 

@@ -19,10 +19,11 @@
             fontScaleValue: { type: 'number', default: 10, storage: 'funnytype_font' },
             emojiScaleValue: { type: 'number', default: 20, storage: 'funnytype_emoji' },
             tradMode: { type: 'boolean', default: false, storage: 'funnytype_trad' },
-            // 题面常显：级数>2 时默认隐藏提示词，开启后始终显示（听障/看读儿童友好）
-            showHintAlways: { type: 'boolean', default: false, storage: 'funnytype_show_hint' },
+            // 题面常显：面向 10 岁以下儿童，默认开启 —— 低龄孩子需要一直看得见题目，
+            // 靠"听音辨认"隐藏题面会让看不懂字的孩子无从下手。家长可在设置里关掉。
+            showHintAlways: { type: 'boolean', default: true, storage: 'funnytype_show_hint' },
             // 提示文字自动淡化效果；提示框 / 答题槽位 / 重听按钮不删除
-            hintEffect: { type: 'string', default: 'hide-text', storage: 'funnytype_hint_effect', enum: ['off', 'hide-text', 'translucent'] },
+            hintEffect: { type: 'string', default: 'off', storage: 'funnytype_hint_effect', enum: ['off', 'hide-text', 'translucent'] },
             hintEffectDelayMs: { type: 'number', default: 1500, storage: 'funnytype_hint_effect_delay' },
             // levelId -> inherit/off/hide-text/translucent；JSON 字符串用于现有 localStorage 持久化
             hintEffectByLevel: { type: 'string', default: '{}', storage: 'funnytype_hint_effect_by_level' },

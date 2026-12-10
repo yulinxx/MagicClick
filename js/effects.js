@@ -70,6 +70,8 @@
         exports.showFail = function (element) {
             burstAt(element, pickRandom(FAIL_STYLES));
             exports.shakeScreen();
+            // 🎉 童趣物理层：答错时在位置飘出温柔鼓励语（不说"错啦"，说"再试试"）
+            exports.encourageFloat(element);
         };
 
         // ================================================================
@@ -175,7 +177,8 @@
             setTimeout(() => layer.remove(), 800);
         };
 
-        /** 连击里程碑文字弹层 — 屏幕中央弹出 "超神连击！" 之类的大字 */
+        /** 连击里程碑文字弹层 — 屏幕中央弹出 "超神连击！" 之类的大字
+         *  位置特意设在屏幕偏上（top: 35%），避开飞行物密集带（通常 50%-85%）。 */
         exports.milestoneText = function (text, kind) {
             const el = document.createElement('div');
             el.className = 'combo-milestone-text';
@@ -190,18 +193,26 @@
             el.style.webkitBackgroundClip = 'text';
             el.style.backgroundClip = 'text';
             el.style.color = 'transparent';
+            el.style.top = '35%';   // 避开飞行物密集带
             document.body.appendChild(el);
             setTimeout(() => el.remove(), 1500);
         };
 
-        /** 命中时 "太棒啦" 浮动文字 — 在元素中心飘出 */
+        /** 命中时 "太棒啦" 浮动文字 — 从元素头顶冒出，不遮挡 hit-popping 放大效果 */
         exports.greatFloat = function (element) {
-            const r = visibleRect(element);
-            const pr = utils.$('flying-items')?.getBoundingClientRect();
-            const cx = (pr ? r.left - pr.left : r.left) + r.width / 2;
-            const cy = (pr ? r.top - pr.top : r.top) + r.height / 2;
+            if (!element || !document || !document.body) return;
+            let cx = 0, cy = 0;
+            try {
+                const r = visibleRect(element);
+                cx = r.width ? r.left + r.width / 2 : 0;
+                // 从飞行物 **顶部往上 30px** 开始冒，避开 hit-popping 的放大光晕
+                // （浮动文字中心将对齐此点，再加动画向上飘，完全不遮挡）
+                cy = r.height ? r.top - 30 : 0;
+            } catch (e) { return; }
+            const pr = utils.$('flying-items')?.getBoundingClientRect?.();
+            if (pr) { cx -= pr.left; cy -= pr.top; }
             const container = pr ? utils.$('flying-items') : (utils.$('stage') || document.body);
-            if (!container) return;
+            if (!container || typeof container.appendChild !== 'function') return;
             const el = document.createElement('div');
             el.className = 'great-float';
             const phrases = ['太棒啦！', '好厉害！', '答对咯！', '真聪明！', '继续加油！'];
@@ -212,14 +223,20 @@
             setTimeout(() => el.remove(), 1300);
         };
 
-        /** 答错时温柔鼓励语 — 不喊"错啦"，说"再试试" */
+        /** 答错时温柔鼓励语 — 从元素头顶冒出，不遮挡 hit-popping 放大效果 */
         exports.encourageFloat = function (element) {
-            const r = visibleRect(element);
-            const pr = utils.$('flying-items')?.getBoundingClientRect();
-            const cx = (pr ? r.left - pr.left : r.left) + r.width / 2;
-            const cy = (pr ? r.top - pr.top : r.top) + r.height / 2;
+            if (!element || !document || !document.body) return;
+            let cx = 0, cy = 0;
+            try {
+                const r = visibleRect(element);
+                cx = r.width ? r.left + r.width / 2 : 0;
+                // 同 greatFloat：从飞行物顶部往上 10px 开始
+                cy = r.height ? r.top - 10 : 0;
+            } catch (e) { return; }
+            const pr = utils.$('flying-items')?.getBoundingClientRect?.();
+            if (pr) { cx -= pr.left; cy -= pr.top; }
             const container = pr ? utils.$('flying-items') : (utils.$('stage') || document.body);
-            if (!container) return;
+            if (!container || typeof container.appendChild !== 'function') return;
             const el = document.createElement('div');
             el.className = 'encourage-float';
             const phrases = ['再试试看～', '差一点点！', '没关系的', '再来一次吧', '加油！'];

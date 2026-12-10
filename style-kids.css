@@ -151,19 +151,18 @@
    3. 飞行物 · 命中庆祝 + 连击里程碑
    ================================================================ */
 
-/* 飞行物 hover 时 "来抓我呀" 的抖动 */
+/* 飞行物 hover：只做「可点」高亮，不暂停、不旋转。
+   ⚠️ 不要用 animation-play-state: paused —— 它会直接盖掉 JS 的临近减速，
+   让泡泡彻底停住；也不要 rotate —— 旋转会让孩子误以为目标在躲。
+   慢速前行由 spawn.js 的临近减速负责（光标进入矩形后 playbackRate 平滑降到
+   PROX_MIN_RATE=0.35，仍然持续移动）。这里只保留轻微放大 + 发光反馈。
+   ⚠️ 放大必须用独立的 scale 属性：飞行物的 transform 被 flyLeft 动画占用，
+   写 transform 会被动画值覆盖。 */
 .flying-item:hover {
-    animation-play-state: paused;
-    transform: scale(1.18) rotate(6deg);
-    filter: drop-shadow(0 0 14px rgba(255,220,120,0.6));
+    scale: 1.12;
+    filter: drop-shadow(0 0 14px rgba(255, 220, 120, 0.6));
 }
-.flying-item:hover .flying-emoji {
-    animation: kidsEmojiWiggle 0.3s ease-in-out infinite;
-}
-@keyframes kidsEmojiWiggle {
-    0%, 100% { transform: rotate(-6deg); }
-    50%      { transform: rotate(6deg); }
-}
+/* 悬停时不再让 emoji 左右摇摆 —— 保持气泡平稳前行 */
 
 /* 静态泡泡 hover 时的 "我要被点啦" 预感 */
 .static-bubble:hover {
@@ -189,9 +188,9 @@
 }
 
 /* 连击里程碑闪光层（JS 创建时加 class） */
-.combo-flash-5   { animation: kidsCombo5   0.5s ease-out; }
-.combo-flash-10  { animation: kidsCombo10  0.6s ease-out; }
-.combo-flash-super { animation: kidsComboSuper 0.7s ease-out; }
+.combo-flash-5   { animation: kidsCombo5   0.5s ease-out; background: rgba(255, 215, 0, 0.35); }
+.combo-flash-10  { animation: kidsCombo10  0.6s ease-out; background: rgba(255, 100, 200, 0.30); }
+.combo-flash-super { animation: kidsComboSuper 0.7s ease-out; background: rgba(120, 200, 255, 0.35); }
 
 /* 连击里程碑文字弹层（JS 创建） */
 @keyframes kidsComboTextPop {
@@ -268,14 +267,18 @@
    5. 暂停/结算面板 · 温柔的欢迎与告别
    ================================================================ */
 
-/* 暂停面板入场：从中心弹开 */
+/* 暂停面板入场：从中心弹开
+   ⚠️ 必须用独立的 scale 属性，不能用 transform。
+   .settings-panel 靠 transform: translate(-50%,-50%) 居中，而 animation 的
+   transform 关键帧 + fill-mode both 会把这条居中 transform 整个顶掉，
+   面板就会跑到屏幕右下角被裁掉。scale 属性与 transform 是叠加关系，安全。 */
 .pause-content--settings {
     animation: kidsPanelIn 0.55s var(--ease-spring) both;
 }
 @keyframes kidsPanelIn {
-    0%   { transform: scale(0.3); opacity: 0; }
-    70%  { transform: scale(1.08); opacity: 1; }
-    100% { transform: scale(1); }
+    0%   { scale: 0.3;  opacity: 0; }
+    70%  { scale: 1.08; opacity: 1; }
+    100% { scale: 1;    opacity: 1; }
 }
 
 /* 结算面板入场：星星飘落 */
@@ -539,7 +542,398 @@
 }
 
 /* ================================================================
-   16. 减少干扰 · 尊重 reduced-motion
+   17. 儿童模式基线 · 触控目标与字号
+   ------------------------------------------------------------------
+   10 岁以下孩子的手指精度远低于成人：所有可点元素不小于 48×48px，
+   文字不小于 16px（正文）/ 20px（按钮）。这条只放大热区与字号，
+   不改变布局结构。
+   ================================================================ */
+
+/* 所有按钮类控件：最小 48px 触控高度。
+   注意：底部固定的 `.hud-pill` / `.mode-speed-bar .btn` 不能加 min-height——
+   它们是 position:fixed 底栏，布局 JS（static-layout / spawn）按自身高度反推
+   候选词可用区；抬高 6px 会把 token 顶进控件、并让「级数」与「动态/静态」
+   两栏 top 错位，破坏同排断言。这两个保留基础层 42px 的既有尺寸。 */
+.big-btn,
+.back-btn,
+.settings-btn,
+.welcome-settings-btn,
+.settings-float-btn,
+.replay-btn,
+.start-btn,
+.topic-card,
+.static-slot {
+    min-height: 48px;
+}
+
+/* 字体放大只作用于「菜单 / 设置 / 弹层」这类独立容器，
+   绝不改 html 根字号——根字号是所有 rem 与 JS 像素测量（token / HUD / 槽位）
+   的共同基准，一改就会让 JS 按旧尺寸算出的 token 与实测高度不一致而重叠。 */
+#welcome-screen,
+#language-menu,
+.settings-panel,
+.pause-content--settings,
+.end-content {
+    font-size: 17px;
+}
+@media (max-width: 380px) {
+    #welcome-screen,
+    #language-menu,
+    .settings-panel,
+    .pause-content--settings,
+    .end-content {
+        font-size: 16px;
+    }
+}
+
+/* ================================================================
+   18. 设置面板 · 真模态框（修复跑偏 + 儿童可读）
+   ------------------------------------------------------------------
+   .settings-panel 本身没有遮罩层，打开时背景页面仍然亮着、容易误触。
+   用超大 spread 的 box-shadow 当遮罩（不新增 DOM、不拦截点击）。
+   ================================================================ */
+
+.settings-panel {
+    /* 居中 + 四周留白，矮屏也能完整滚动 */
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    max-height: calc(100dvh - 24px);
+    /* 遮罩：spread 铺满全屏 */
+    box-shadow:
+        0 0 0 100vmax rgba(72, 48, 66, 0.46),
+        0 30px 80px rgba(64, 40, 70, 0.32);
+    /* 儿童可读：加大内边距与圆角 */
+    border-radius: 28px;
+    border-width: 6px;
+}
+
+/* 关闭按钮：更大、更像"点我关掉" */
+.settings-close-btn {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    border-radius: 50%;
+    font-size: 1.35rem;
+    font-weight: 900;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #FFF0F4;
+    color: var(--coral-deep);
+    border: 3px solid #FFD9E2;
+    box-shadow: 0 4px 0 rgba(240, 150, 170, 0.3);
+    top: 12px;
+    right: 12px;
+    z-index: 3;
+}
+
+/* 设置分组标题更大 */
+.settings-section h4 {
+    font-size: 1.05rem;
+    margin-bottom: 12px;
+}
+
+/* 滑杆：轨道加粗、拇指加大到 30px，孩子更容易拖 */
+.settings-mount input[type="range"] {
+    height: 34px;
+    cursor: pointer;
+}
+.settings-mount input[type="range"]::-webkit-slider-thumb {
+    width: 30px;
+    height: 30px;
+}
+.settings-mount input[type="range"]::-moz-range-thumb {
+    width: 30px;
+    height: 30px;
+}
+
+/* 下拉：加高到 48px */
+.settings-mount .setting-select {
+    min-height: 48px;
+    font-size: 1rem;
+    border-radius: 16px;
+}
+
+/* 开关：整体放大 */
+.settings-mount .mini-slider {
+    width: 64px;
+    height: 36px;
+}
+.settings-mount .mini-slider::before {
+    width: 30px;
+    height: 30px;
+}
+.settings-mount .mini-switch input:checked + .mini-slider::before {
+    --switch-x: 28px;
+}
+
+/* ================================================================
+   19. 暂停面板 · 三个大按钮永远看得见
+   ------------------------------------------------------------------
+   原来设置项把「继续游戏 / 重开本关 / 返回菜单」整个挤出屏幕，
+   孩子找不到出口。现在：外层不滚，设置区自己滚，按钮固定在底部。
+   ================================================================ */
+
+.pause-content--settings {
+    max-height: calc(100dvh - 24px);
+    overflow: hidden;              /* 外层不滚 */
+    display: flex;
+    flex-direction: column;
+    /* ⚠️ 必须覆盖 style.css 的 align-items: center：
+       它同样作用于 grid 交叉轴，会让设置区按内容高度撑开（800px+）、
+       上下溢出到标题和按钮后面，而不是被 minmax(0,1fr) 裁成可滚动区域。 */
+    align-items: stretch;
+    gap: 10px;
+    padding: 18px 20px 16px;
+    width: min(560px, calc(100vw - 24px));
+    max-width: min(560px, calc(100vw - 24px));
+    min-width: 0;
+}
+.pause-content--settings > h2 {
+    flex: 0 0 auto;
+    font-size: 1.4rem;
+    margin: 0;
+}
+/* 设置区：唯一可滚动区域。flex + min-height:0 才能在 max-height 容器里真正收缩，
+   （grid 的 1fr 在只有 max-height、没有确定高度时不会收缩，会把面板撑出屏幕） */
+.pause-content--settings .pause-settings {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-right: 4px;
+}
+/* 按钮区：固定在底部，永不被挤走 */
+.pause-content--settings > .big-btn {
+    flex: 0 0 auto;
+    width: 100%;
+    min-width: 0;                  /* 覆盖 .big-btn 的 min-width:300px */
+    margin: 0;
+    padding: 10px 18px;
+    min-height: 52px;
+    font-size: 1.05rem;
+}
+
+/* 矮屏（手机横屏）：三个按钮压成一行，把纵向空间还给设置区。
+   这里必须给确定高度，grid 的 minmax(0,1fr) 才会收缩。 */
+@media (orientation: landscape) and (max-height: 560px) {
+    .pause-content--settings {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-rows: auto minmax(0, 1fr);
+        height: calc(100dvh - 24px);
+        max-height: none;
+        /* style.css 用 max-width: min(560px, …) 封了顶，必须一起放开，
+           否则横屏下三个按钮挤在 560px 里、被设置项压住 */
+        max-width: min(720px, calc(100vw - 24px));
+        width: min(720px, calc(100vw - 24px));
+        gap: 8px 10px;
+        padding: 12px 16px 12px;
+    }
+    .pause-content--settings > h2 {
+        grid-column: 1 / -1;
+        font-size: 1.15rem;
+    }
+    .pause-content--settings .pause-settings { grid-column: 1 / -1; }
+    .pause-content--settings > .big-btn {
+        font-size: 0.95rem;
+        padding: 8px 6px;
+        min-height: 48px;
+        gap: 0.3rem;
+    }
+}
+
+/* ================================================================
+   20. 主题菜单 · 卡片更大、底部浮条不再压住卡片
+   ================================================================ */
+
+/* 底部「简体/设置」浮条是 fixed，会盖住最后一行卡片。
+   网格内部滚动，底部留出浮条高度，滚到底时最后一行完全露出来。 */
+#language-menu .topic-grid {
+    max-height: min(70vh, calc(100dvh - 240px));
+    padding-bottom: 96px;
+    scroll-padding-bottom: 96px;
+}
+@media (max-width: 700px) {
+    #language-menu .topic-grid {
+        max-height: calc(100dvh - 250px);
+        gap: 14px;
+        padding: 6px 12px 92px;
+    }
+}
+
+/* 大屏：卡片别再缩在中间一小块，铺开并放大 */
+@media (min-width: 1024px) {
+    #language-menu .topic-grid {
+        max-width: 1080px;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 22px;
+        max-height: min(74vh, calc(100dvh - 230px));
+    }
+    #language-menu .topic-card .topic-icon {
+        transform: scale(1.12);
+    }
+    #language-menu .topic-card .topic-name {
+        font-size: 1.35rem;
+    }
+}
+
+/* 平板：3 列 */
+@media (min-width: 700px) and (max-width: 1023px) {
+    #language-menu .topic-grid {
+        max-width: 760px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+    }
+}
+
+/* 底部浮条：加高触控区、避免与卡片视觉打架 */
+.trad-switch {
+    min-height: 52px;
+    padding: 8px 18px;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+}
+.settings-float-btn {
+    min-height: 52px;
+    min-width: 52px;
+    padding: 8px 18px;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+    right: calc(env(safe-area-inset-right, 0px) + 14px);
+}
+
+/* ================================================================
+   21. 级数弹层 · 文字不再被裁切
+   ------------------------------------------------------------------
+   原来的圆珠写死 width:96px + white-space:nowrap，
+   「幼儿园 · 声母与单字」这类长标签直接被裁掉一半。
+   ================================================================ */
+
+#level-picker-overlay {
+    /* 覆盖 JS 内联宽度限制，给长标签留空间 */
+    min-width: 190px !important;
+    max-width: min(94vw, 320px) !important;
+    border-radius: 24px !important;
+    padding: 16px 16px 18px !important;
+    border: 4px solid #fff !important;
+    box-shadow:
+        0 0 0 100vmax rgba(72, 48, 66, 0.34),
+        0 16px 40px rgba(90, 65, 80, 0.28) !important;
+}
+#level-picker-overlay button {
+    /* 覆盖 JS 内联 style：允许换行、保证触控高度 */
+    width: 100% !important;
+    height: auto !important;
+    min-height: 48px;
+    padding: 8px 14px !important;
+    white-space: normal !important;
+    font-size: 0.95rem !important;
+    line-height: 1.25;
+    border-radius: 18px !important;
+    border-width: 3px !important;
+}
+#level-picker-overlay > div:first-child {
+    font-size: 1.15rem !important;
+    margin-bottom: 12px !important;
+}
+
+/* ================================================================
+   22. 结算页 · 儿童读得懂的标题 + 三个统计并排
+   ================================================================ */
+
+.end-content {
+    width: min(560px, calc(100vw - 24px));
+    max-height: calc(100dvh - 24px);
+    padding: 26px 24px 24px;
+    gap: 14px;
+}
+.end-content h2 {
+    font-size: clamp(1.35rem, 5vw, 1.9rem);
+    line-height: 1.3;
+    margin: 0;
+}
+/* 结算副标题：一句话说明成绩，短、居中、不抢标题 */
+.end-detail {
+    margin: 0;
+    font-size: clamp(0.95rem, 3.4vw, 1.1rem);
+    font-weight: 700;
+    color: var(--ink-soft);
+    text-align: center;
+    line-height: 1.4;
+}
+.end-detail:empty { display: none; }
+.end-stars {
+    font-size: clamp(2.4rem, 9vw, 3.4rem);
+    margin: 0;
+}
+.end-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+    margin: 4px 0;
+}
+.stat-item {
+    padding: 12px 6px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.72);
+    border: 2px solid rgba(255, 255, 255, 0.95);
+    box-shadow: 0 5px 0 rgba(210, 180, 190, 0.22);
+    min-width: 0;
+}
+.stat-emoji { font-size: 2rem; }
+.stat-item span:nth-child(2) {
+    font-size: clamp(1.15rem, 4.6vw, 1.7rem);
+    white-space: nowrap;
+}
+.stat-label { font-size: 0.95rem; font-weight: 700; }
+.end-content .big-btn {
+    width: 100%;
+    margin: 0;
+    font-size: 1.15rem;
+    padding: 14px 18px;
+}
+
+/* ================================================================
+   23. 欢迎页 · 金币胶囊不再压住太阳
+   ================================================================ */
+
+#welcome-screen .coin-display {
+    top: calc(env(safe-area-inset-top, 0px) + 12px);
+    right: calc(env(safe-area-inset-right, 0px) + 12px);
+}
+#welcome-screen .welcome-settings-btn {
+    min-height: 52px;
+    padding: 10px 22px;
+    font-size: 1.05rem;
+}
+
+/* ================================================================
+   24. 游戏页 · 题面框更大更醒目
+   ================================================================ */
+
+.target-display .target-box {
+    padding: clamp(12px, 2.6vw, 20px) clamp(16px, 3.4vw, 28px);
+    border-radius: 26px;
+    border-width: 4px;
+}
+.target-display .replay-btn {
+    min-height: 48px;
+    padding: 8px 18px;
+    font-size: 1.05rem;
+    border-radius: 999px;
+}
+/* 题面文字本身：即使处于"淡化"状态也保留一个可见的最小提示，
+   避免低龄孩子面对一个空框不知道要干什么 */
+.target-display.hint-translucent .target-text,
+.target-display.hint-translucent .target-label {
+    opacity: 0.55;
+}
+
+/* ================================================================
+   25. 减少干扰 · 尊重 reduced-motion
    ================================================================ */
 
 @media (prefers-reduced-motion: reduce) {

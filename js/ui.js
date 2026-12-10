@@ -435,6 +435,10 @@
             const btnWelcomeSettings = document.getElementById('btn-settings-from-welcome');
             if (btnWelcomeSettings) btnWelcomeSettings.addEventListener('click', () => exports.openSettingsPanel());
 
+            // 结算页也保留设置入口：所有玩家页面都能打开同一份设置，值全局同步
+            const btnEndSettings = document.getElementById('btn-settings-from-end');
+            if (btnEndSettings) btnEndSettings.addEventListener('click', () => exports.openSettingsPanel());
+
             // 题面常显 / 辅助显示 / 玩法选择等设置项由 settings-ui.js 统一绑定，
             // 这里只保留菜单自身的导航与游戏内模式条。
 

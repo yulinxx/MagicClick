@@ -1,0 +1,649 @@
+/* ==================================================================
+   玩具化视觉层 · 最后加载，统一覆盖首页 / 主题卡 / 设置 / 暂停
+   设计原则：厚描边 + 玩具厚度 + 贴纸细节 + 不遮挡主操作
+   ⚠️ 入场动画（kidsBtnEnter / kidsPanelIn）会占用 transform/scale，
+      倾斜与旋转一律用独立的 rotate 属性，避免被动画结束帧顶掉。
+   ================================================================== */
+
+/* ------------------------------------------------------------------
+   1. 首页 · 软糖玩具按钮
+   ------------------------------------------------------------------ */
+#welcome-screen .subtitle {
+    border: 3px solid #fff;
+    border-radius: 22px 24px 20px 24px;
+    box-shadow: 0 6px 0 rgba(255, 176, 190, 0.26), 0 14px 24px rgba(150, 110, 130, 0.12);
+}
+
+#welcome-screen .main-menu {
+    gap: clamp(12px, 2.2vh, 24px);
+}
+
+#welcome-screen .main-menu .big-btn {
+    --toy-1: #D4F6EE;
+    --toy-2: #8FDCE4;
+    --toy-edge: #59AFBC;
+    --toy-soft: #E6FBF4;
+    --toy-tilt: 0deg;
+    position: relative;
+    isolation: isolate;
+    overflow: visible;
+    width: min(380px, calc(100vw - 48px));
+    min-width: 0;
+    min-height: 86px;
+    padding: 12px 26px 12px 18px;
+    gap: 16px;
+    border: 5px solid #fff;
+    border-radius: 30px 36px 32px 34px / 34px 30px 36px 32px;
+    background:
+        radial-gradient(110% 150% at 8% 0%, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 52%),
+        linear-gradient(135deg, var(--toy-1) 0%, var(--toy-2) 100%);
+    color: #4A3A4E;
+    box-shadow:
+        inset 0 4px 0 rgba(255, 255, 255, 0.62),
+        inset 0 -6px 0 rgba(90, 70, 100, 0.08),
+        0 9px 0 var(--toy-edge),
+        0 18px 28px rgba(90, 70, 100, 0.18);
+    rotate: var(--toy-tilt);
+    transition: transform 0.26s cubic-bezier(0.2, 1.5, 0.4, 1),
+                rotate 0.26s cubic-bezier(0.2, 1.5, 0.4, 1),
+                box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+#welcome-screen .main-menu .big-btn:nth-child(1) { --toy-tilt: -2deg; }
+#welcome-screen .main-menu .big-btn:nth-child(2) { --toy-tilt: 1.6deg; }
+#welcome-screen .main-menu .big-btn:nth-child(3) { --toy-tilt: -1.2deg; }
+
+#welcome-screen .main-menu .english-btn { --toy-1: #D4F6EE; --toy-2: #8FDCE4; --toy-edge: #59AFBC; --toy-soft: #E6FBF4; }
+#welcome-screen .main-menu .chinese-btn { --toy-1: #FFE0E2; --toy-2: #FFBAA8; --toy-edge: #E6948C; --toy-soft: #FFF0E8; }
+#welcome-screen .main-menu .math-btn    { --toy-1: #E6DFFF; --toy-2: #BFD9F5; --toy-edge: #9AA6D8; --toy-soft: #F1ECFF; }
+
+/* 高光 + 小星星贴纸（覆盖童话层的扫光 ::after） */
+#welcome-screen .main-menu .big-btn::before {
+    content: '';
+    position: absolute;
+    z-index: 0;
+    top: 6%;
+    left: 5%;
+    width: 50%;
+    height: 32%;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.66), rgba(255, 255, 255, 0));
+    transform: rotate(-8deg);
+    pointer-events: none;
+}
+#welcome-screen .main-menu .big-btn::after {
+    content: '✦';
+    position: absolute;
+    z-index: 2;
+    top: 7px;
+    right: 16px;
+    font-size: 1.1rem;
+    line-height: 1;
+    color: rgba(255, 255, 255, 0.94);
+    text-shadow: 0 1px 3px rgba(90, 70, 100, 0.2);
+    animation: none;
+    pointer-events: none;
+}
+
+#welcome-screen .main-menu .btn-emoji {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 auto;
+    width: 64px;
+    height: 64px;
+    display: grid;
+    place-items: center;
+    font-size: 2rem;
+    border: 3px solid #fff;
+    border-radius: 42% 58% 52% 48% / 55% 45% 60% 40%;
+    background: radial-gradient(circle at 32% 24%, #fff 0 18%, var(--toy-soft) 62%);
+    box-shadow: 0 5px 0 rgba(90, 70, 100, 0.12), 0 8px 14px rgba(90, 70, 100, 0.14);
+    rotate: -8deg;
+    transition: rotate 0.3s cubic-bezier(0.2, 1.6, 0.4, 1), scale 0.3s ease;
+}
+
+#welcome-screen .main-menu .btn-text {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+}
+#welcome-screen .main-menu .btn-main {
+    font-size: clamp(1.15rem, 4.4vw, 1.6rem);
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    text-shadow: 0 2px 0 rgba(255, 255, 255, 0.6);
+}
+#welcome-screen .main-menu .btn-pinyin {
+    align-self: flex-start;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.55);
+    font-size: 0.76rem;
+    font-weight: 800;
+    opacity: 0.85;
+}
+
+#welcome-screen .main-menu .big-btn:hover {
+    transform: translateY(-6px) scale(1.03);
+    rotate: 0deg;
+    box-shadow:
+        inset 0 4px 0 rgba(255, 255, 255, 0.7),
+        inset 0 -6px 0 rgba(90, 70, 100, 0.08),
+        0 13px 0 var(--toy-edge),
+        0 24px 34px rgba(90, 70, 100, 0.22);
+    filter: saturate(1.05);
+}
+#welcome-screen .main-menu .big-btn:hover .btn-emoji { rotate: 8deg; scale: 1.12; }
+#welcome-screen .main-menu .big-btn:active {
+    transform: translateY(5px) scale(0.98);
+    rotate: 0deg;
+    box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.5),
+        0 3px 0 var(--toy-edge),
+        0 8px 14px rgba(90, 70, 100, 0.16);
+}
+
+/* 首页右下角设置入口：小纽扣 */
+#welcome-screen .welcome-settings-btn {
+    border: 3px solid #fff;
+    border-radius: 18px 20px 18px 20px;
+    box-shadow: 0 5px 0 rgba(210, 160, 175, 0.35), 0 12px 20px rgba(120, 90, 110, 0.16);
+    font-weight: 900;
+}
+
+/* ------------------------------------------------------------------
+   2. 主题选项卡 · 贴纸积木卡片
+   ------------------------------------------------------------------ */
+#language-menu .topic-card {
+    --c-1: #FFF1F3;
+    --c-2: #FFD9E0;
+    --c-edge: #EFA5B5;
+    --c-ink: #8B4356;
+    --card-tilt: 0deg;
+    position: relative;
+    overflow: visible;
+    min-height: 186px;
+    padding: 30px 12px 20px;
+    border: 4px solid #fff;
+    border-radius: 30px 30px 26px 26px;
+    background:
+        radial-gradient(90% 70% at 18% 4%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 60%),
+        linear-gradient(165deg, var(--c-1) 0%, var(--c-2) 100%);
+    box-shadow:
+        inset 0 3px 0 rgba(255, 255, 255, 0.85),
+        0 8px 0 var(--c-edge),
+        0 18px 28px rgba(120, 90, 110, 0.16);
+    rotate: var(--card-tilt);
+    transition: transform 0.25s cubic-bezier(0.2, 1.5, 0.4, 1),
+                rotate 0.25s cubic-bezier(0.2, 1.5, 0.4, 1),
+                box-shadow 0.2s ease;
+}
+
+#language-menu .topic-card:nth-child(6n + 1) { --c-1: #FFF1F3; --c-2: #FFD9E0; --c-edge: #EFA5B5; --c-ink: #8B4356; --card-tilt: -1.2deg; }
+#language-menu .topic-card:nth-child(6n + 2) { --c-1: #EFFBF4; --c-2: #CFF2E2; --c-edge: #84CBB0; --c-ink: #337760; --card-tilt: 1deg; }
+#language-menu .topic-card:nth-child(6n + 3) { --c-1: #FFFAE9; --c-2: #FFE9B8; --c-edge: #E8BE6B; --c-ink: #8B6A2B; --card-tilt: -0.8deg; }
+#language-menu .topic-card:nth-child(6n + 4) { --c-1: #EFF8FF; --c-2: #D4EBFF; --c-edge: #91BEE2; --c-ink: #3E6A8C; --card-tilt: 1.2deg; }
+#language-menu .topic-card:nth-child(6n + 5) { --c-1: #F7F2FF; --c-2: #E4D8FF; --c-edge: #AB97DA; --c-ink: #654C8C; --card-tilt: -1deg; }
+#language-menu .topic-card:nth-child(6n + 6) { --c-1: #FFF5ED; --c-2: #FFDFC9; --c-edge: #E9AE86; --c-ink: #8C5A3A; --card-tilt: 0.8deg; }
+
+/* 顶部和纸胶带 + 右下角小星星 */
+#language-menu .topic-card::before {
+    content: '';
+    position: absolute;
+    top: -11px;
+    left: 50%;
+    width: 76px;
+    height: 22px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.82);
+    box-shadow: 0 2px 5px rgba(120, 90, 110, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+    transform: translateX(-50%) rotate(-3deg);
+    pointer-events: none;
+}
+#language-menu .topic-card::after {
+    content: '✦';
+    position: absolute;
+    right: 14px;
+    bottom: 10px;
+    color: var(--c-edge);
+    font-size: 1.1rem;
+    line-height: 1;
+    opacity: 0.9;
+    transform: rotate(14deg);
+    transition: transform 0.25s ease;
+    pointer-events: none;
+}
+
+#language-menu .topic-card .topic-icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    margin-bottom: 12px;
+    padding: 0.16em;
+    border: 4px solid #fff;
+    border-radius: 44% 56% 52% 48% / 55% 45% 58% 42%;
+    background: radial-gradient(circle at 32% 24%, #fff 0%, var(--c-1) 72%);
+    box-shadow: 0 6px 0 var(--c-edge), 0 12px 18px rgba(120, 90, 110, 0.14);
+    font-size: calc(clamp(2.1rem, 5vw, 3rem) * var(--emoji-scale, 1));
+    line-height: 1;
+    rotate: -6deg;
+    transition: rotate 0.3s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+#language-menu .topic-card .topic-name {
+    position: relative;
+    z-index: 1;
+    color: var(--c-ink);
+    font-size: calc(clamp(1rem, 2.8vw, 1.28rem) * var(--font-scale, 1));
+    font-weight: 900;
+    letter-spacing: 0.02em;
+}
+#language-menu .topic-card .topic-name::after {
+    content: '';
+    position: absolute;
+    left: 12%;
+    right: 12%;
+    bottom: -7px;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--c-edge);
+    opacity: 0.35;
+}
+
+#language-menu .topic-card:hover {
+    transform: translateY(-10px) scale(1.04);
+    rotate: 0deg;
+    box-shadow:
+        inset 0 3px 0 rgba(255, 255, 255, 0.9),
+        0 12px 0 var(--c-edge),
+        0 24px 34px rgba(120, 90, 110, 0.22);
+}
+#language-menu .topic-card:hover::after { transform: rotate(46deg) scale(1.2); }
+#language-menu .topic-card:hover .topic-icon { rotate: 8deg; }
+#language-menu .topic-card:active {
+    transform: translateY(4px) scale(0.96);
+    rotate: 0deg;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.8), 0 3px 0 var(--c-edge);
+}
+
+/* ------------------------------------------------------------------
+   3. 设置面板 · 可折叠分组 + 更紧凑的控件
+   两处面板（主设置 / 暂停设置）共用同一份组件，样式一起生效
+   ------------------------------------------------------------------ */
+.settings-panel {
+    width: min(820px, calc(100vw - 32px));
+    padding: 18px 20px 16px;
+    border: 5px solid #fff;
+    border-radius: 30px;
+    box-shadow:
+        0 0 0 100vmax rgba(72, 48, 66, 0.46),
+        0 30px 80px rgba(64, 40, 70, 0.32);
+}
+
+.settings-content h3 {
+    margin-bottom: 12px;
+    font-size: 1.3rem;
+    letter-spacing: 0.03em;
+}
+.settings-content h3::after {
+    content: '';
+    display: block;
+    width: 96px;
+    height: 5px;
+    margin: 6px auto 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #FF9FB4, #FFD16B, #7FDCC8);
+}
+
+.settings-panel > .settings-content > .settings-mount {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 12px;
+}
+
+.settings-section {
+    margin: 0;
+    padding: 10px 14px 12px;
+    border: 2px solid rgba(255, 203, 215, 0.7);
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.66);
+    box-shadow: 0 4px 0 rgba(240, 180, 195, 0.16);
+}
+.settings-section[open] > .settings-summary {
+    padding-bottom: 8px;
+    border-bottom: 1px dashed rgba(200, 150, 165, 0.4);
+}
+.settings-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 38px;
+    list-style: none;
+    cursor: pointer;
+    color: #A24A63;
+    font-size: 1rem;
+    font-weight: 900;
+}
+.settings-summary::-webkit-details-marker { display: none; }
+.settings-summary::marker { content: ''; }
+.settings-chevron {
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #FFE8EE;
+    color: #A24A63;
+    font-size: 0.8rem;
+    line-height: 1;
+    transition: transform 0.2s ease;
+}
+.settings-section[open] > .settings-summary .settings-chevron { transform: rotate(180deg); }
+
+.settings-grid {
+    gap: 8px 16px;
+    padding-top: 8px;
+}
+/* 学习辅助含下拉框，单行放不下“标签 + 选择框”，保持单列避免文字被挤断 */
+.settings-panel .settings-learning .settings-grid {
+    grid-template-columns: 1fr;
+}
+.settings-panel .settings-sliders {
+    align-content: center;
+}
+.settings-panel .settings-learning .setting-row-toggle > label:first-child {
+    white-space: nowrap;
+    font-size: 0.86rem;
+}
+.settings-panel .settings-learning .setting-row-toggle .mini-switch {
+    flex: 0 0 auto;
+}
+.settings-mount .setting-row > label {
+    font-size: 0.9rem;
+    margin-bottom: 4px;
+}
+.settings-mount .setting-row {
+    min-height: 44px;
+}
+.setting-row.is-conditional-hidden {
+    display: none !important;
+}
+
+.settings-mount input[type="range"] {
+    height: 22px;
+    background: linear-gradient(90deg, #D8F5EF, #FFE9C9);
+    border-radius: 999px;
+    border: 2px solid #fff;
+}
+.settings-mount input[type="range"]::-webkit-slider-thumb {
+    width: 28px;
+    height: 28px;
+    border: 3px solid #fff;
+    background: linear-gradient(160deg, #6CDCCB, #43BBD7);
+}
+.settings-mount input[type="range"]::-moz-range-thumb {
+    width: 28px;
+    height: 28px;
+    border: 3px solid #fff;
+    background: linear-gradient(160deg, #6CDCCB, #43BBD7);
+}
+
+.settings-mount .setting-select {
+    min-height: 44px;
+    padding: 6px 12px;
+    border: 2px solid #BFEDE7;
+    border-radius: 14px;
+    font-size: 0.92rem;
+}
+.settings-mount .mini-slider {
+    width: 60px;
+    height: 34px;
+}
+.settings-mount .mini-slider::before {
+    width: 28px;
+    height: 28px;
+}
+.settings-mount .mini-switch input:checked + .mini-slider::before {
+    --switch-x: 26px;
+}
+
+.settings-credit {
+    margin-top: 10px;
+    font-size: 0.68rem;
+}
+#btn-start-from-settings {
+    position: sticky;
+    bottom: 0;
+    margin-top: 12px;
+}
+
+/* ------------------------------------------------------------------
+   4. 暂停面板 · 继续游戏优先，设置默认折叠
+   ------------------------------------------------------------------ */
+.pause-content--settings {
+    width: min(520px, calc(100vw - 24px));
+    max-width: min(520px, calc(100vw - 24px));
+    max-height: calc(100dvh - 24px);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 18px 20px 16px;
+    border: 5px solid #fff;
+    border-radius: 30px;
+}
+.pause-content--settings > h2 {
+    flex: 0 0 auto;
+    margin: 0;
+    font-size: 1.45rem;
+}
+.pause-content--settings > .pause-resume {
+    flex: 0 0 auto;
+    width: 100%;
+    min-width: 0;
+    min-height: 64px;
+    margin: 0;
+    border: 4px solid #fff;
+    border-radius: 24px;
+    background: linear-gradient(135deg, #A6E9D5, #7FD3E7);
+    color: #2F6E74;
+    font-size: 1.3rem;
+    font-weight: 900;
+    box-shadow: 0 8px 0 #63B8C2, 0 16px 26px rgba(70, 140, 150, 0.24);
+}
+.pause-content--settings > .pause-resume:active {
+    transform: translateY(4px);
+    box-shadow: 0 3px 0 #63B8C2, 0 8px 14px rgba(70, 140, 150, 0.2);
+}
+
+.pause-settings-drawer {
+    flex: 0 1 auto;
+    min-height: 0;
+    border: 3px dashed #F0C6D2;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.62);
+    overflow: hidden;
+}
+.pause-settings-drawer > summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 60px;
+    padding: 10px 14px;
+    list-style: none;
+    cursor: pointer;
+    color: #8B4356;
+}
+.pause-settings-drawer > summary::-webkit-details-marker { display: none; }
+.pause-settings-drawer > summary::marker { content: ''; }
+.drawer-icon {
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    background: #FFE8EE;
+    font-size: 1.2rem;
+}
+.drawer-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    text-align: left;
+}
+.drawer-copy strong { font-size: 1rem; font-weight: 900; }
+.drawer-copy small { font-size: 0.72rem; color: #A08080; }
+.drawer-chevron {
+    margin-left: auto;
+    flex: 0 0 auto;
+    color: #B47A8B;
+    font-size: 1.2rem;
+    transition: transform 0.2s ease;
+}
+.pause-settings-drawer[open] > .drawer-chevron { transform: rotate(180deg); }
+.pause-settings-drawer[open] {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+}
+.pause-settings-drawer[open] > .pause-settings {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: min(46vh, 380px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 0 12px 12px;
+}
+.pause-settings-drawer[open] > .pause-settings .settings-section {
+    border-color: rgba(255, 203, 215, 0.8);
+}
+.pause-settings .settings-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.pause-secondary-actions {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+.pause-secondary-actions > .big-btn {
+    width: 100%;
+    min-width: 0;
+    min-height: 52px;
+    margin: 0;
+    padding: 10px 8px;
+    border-radius: 18px;
+    font-size: 0.98rem;
+    box-shadow: 0 6px 0 rgba(170, 140, 150, 0.22), 0 12px 18px rgba(120, 90, 110, 0.16);
+}
+
+/* ------------------------------------------------------------------
+   5. 结算页 · 设置入口（与首页 / 菜单 / 暂停共用同一份设置）
+   ------------------------------------------------------------------ */
+.end-settings-btn {
+    min-height: 44px;
+    padding: 8px 20px;
+    border: 3px solid #fff;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.86);
+    color: #8B4356;
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 5px 0 rgba(225, 170, 185, 0.35), 0 10px 18px rgba(120, 90, 110, 0.14);
+    transition: transform 0.18s ease;
+}
+.end-settings-btn:hover { transform: translateY(-3px); }
+.end-settings-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(225, 170, 185, 0.35); }
+
+/* ------------------------------------------------------------------
+   6. 响应式 · 手机与矮横屏
+   ------------------------------------------------------------------ */
+@media (max-width: 700px) {
+    #welcome-screen .main-menu .big-btn {
+        width: min(340px, calc(100vw - 40px));
+        min-height: 76px;
+        padding: 10px 18px 10px 14px;
+        gap: 12px;
+    }
+    #welcome-screen .main-menu .btn-emoji { width: 56px; height: 56px; font-size: 1.8rem; }
+    #language-menu .topic-card { min-height: 168px; padding: 28px 8px 16px; border-radius: 26px 26px 22px 22px; }
+    #language-menu .topic-card .topic-icon { margin-bottom: 10px; }
+    .settings-panel { padding: 14px 14px 12px; border-radius: 24px; }
+    .settings-panel > .settings-content > .settings-mount,
+    .settings-panel .settings-learning .settings-grid,
+    .pause-settings .settings-grid { grid-template-columns: 1fr; }
+    .pause-settings-drawer[open] > .pause-settings { max-height: min(44vh, 320px); }
+    .pause-secondary-actions { grid-template-columns: 1fr 1fr; }
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+    #welcome-screen .main-menu .big-btn {
+        width: 100%;
+        min-height: 62px;
+        padding: 6px 10px;
+        gap: 8px;
+        border-width: 4px;
+        border-radius: 22px 24px 22px 24px;
+        box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.6), 0 6px 0 var(--toy-edge), 0 12px 18px rgba(90, 70, 100, 0.16);
+    }
+    #welcome-screen .main-menu .btn-emoji { width: 42px; height: 42px; font-size: 1.5rem; border-width: 2px; }
+    #welcome-screen .main-menu .btn-main { font-size: 0.95rem; }
+    #welcome-screen .main-menu .btn-pinyin { display: none; }
+    #welcome-screen .main-menu .big-btn::after { display: none; }
+
+    .pause-content--settings {
+        display: flex;
+        flex-direction: column;
+        width: min(620px, calc(100vw - 24px));
+        max-width: min(620px, calc(100vw - 24px));
+        height: auto;
+        gap: 8px;
+        padding: 12px 16px;
+    }
+    .pause-content--settings > h2 { font-size: 1.1rem; }
+    .pause-content--settings > .pause-resume { min-height: 48px; font-size: 1rem; }
+    .pause-settings-drawer > summary { min-height: 48px; padding: 6px 12px; }
+    .drawer-icon { width: 32px; height: 32px; border-radius: 10px; }
+    .drawer-copy small { display: none; }
+    .pause-settings-drawer[open] > .pause-settings { max-height: 32vh; }
+    .pause-settings .settings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pause-secondary-actions > .big-btn { min-height: 46px; font-size: 0.88rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #welcome-screen .main-menu .big-btn,
+    #welcome-screen .main-menu .btn-emoji,
+    #language-menu .topic-card,
+    #language-menu .topic-card .topic-icon,
+    .pause-settings-drawer > summary,
+    .drawer-chevron {
+        transition: none;
+    }
+}
+
+/* ------------------------------------------------------------------
+   7. 题面去重与学字母字号
+   ------------------------------------------------------------------ */
+
+/* 英文拼句：槽位已经逐词显示整句，不再在上方重复一遍原词 */
+#phrase-slot-panel.phrase-panel-en .phrase-source-hint {
+    display: none;
+}
+
+/* 学字母是单个字母，童话层的 4.2vmin 把它压得过小；单字题面单独放大 */
+#game-screen.alphabet-topic .target-text {
+    font-size: calc(clamp(3rem, 14vw, 5rem) * var(--font-scale, 1) * var(--target-text-fit, 1)) !important;
+    line-height: 1;
+}
