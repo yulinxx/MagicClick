@@ -179,12 +179,11 @@
                 const meta = repo.topicMeta(metaLang, metaKey);
                 if (meta && meta.totalLevels) totalLevels = meta.totalLevels;
             } catch (e) {}
-            // 数学沿用「学数字」全部 5 级（P2 起开放乘除 / 负数小数 / 分数）；
-            // 乘法闯关单列「初/中/高」3 级（随机档由 levels.optionsFor 追加）。
+            // 乘法闯关：乘法 3 档 + 除法 3 档（共 6 档，随机档追加）
             if (isMath) {
                 if (topic.mulTableMode) {
                     totalLevels = (Array.isArray(topic.mathLevels) && topic.mathLevels.length)
-                        ? topic.mathLevels.length : 3;
+                        ? topic.mathLevels.length : 6;
                 } else {
                     totalLevels = (topic.reviewMode || topic.dailyMode) ? 1 : Math.min(5, totalLevels || 5);
                 }
@@ -1206,12 +1205,12 @@
         //  UI 辅助
         // ================================================================
 
-        /** 乘法题提示：初级语音报答案，其它档只报题面自己想 */
+        /** 乘除法提示：根据 item.op 和档位区分 */
         function mulHintText(item) {
             const lv = state.get('currentTopic')?.level || 0;
-            const tier = lv === 1 ? '初级' : (lv === 2 ? '中级' : (lv === 3 ? '高级' : '随机'));
-            const speech = (item && item.speakAnswer) ? '语音报答案，跟着念' : '不报答案，自己想';
-            return `✖️ 乘法口诀 · ${tier}（${speech}）`;
+            const isDiv = (item && item.op === '÷') || lv > 3;
+            const tier = lv === 0 ? '随机' : (lv === 1 || lv === 4) ? '初级' : (lv === 2 || lv === 5) ? '中级' : '高级';
+            return isDiv ? `➗ 除法口诀 · ${tier}` : `✖️ 乘法口诀 · ${tier}`;
         }
 
         /**
