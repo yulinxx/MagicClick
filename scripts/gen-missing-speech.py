@@ -45,6 +45,9 @@ def read_json(path: Path):
 
 
 def write_json(path: Path, data):
+    # 清单统一带一条说明，便于区分“发布版缺音频”与“数据损坏”。
+    if isinstance(data, dict):
+        data.setdefault('note', '本地预生成录音清单（schema v2）：保留已生成的女声/男声音频；缺少对应文件时运行时静默跳过。')
     with path.open('w', encoding='utf-8') as fh:
         json.dump(data, fh, ensure_ascii=False, indent=2)
         fh.write('\n')
