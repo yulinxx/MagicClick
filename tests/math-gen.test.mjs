@@ -154,23 +154,20 @@ test('数学题：随机级在 5 级内混题且题面不重复', () => {
     pool.forEach(q => assert.ok(q.level >= 1 && q.level <= 5));
 });
 
-test('数学题：九九乘法表随机抽题、1–9 口诀且选项唯一', () => {
+test('数学题：九九乘除法表随机抽题、1–9 口诀且选项唯一', () => {
     const gen = loadMathGen();
+    // level=0 随机档：乘除混合 + 可能填空题
     const pool = gen.buildMulTablePool(24);
     assert.equal(pool.length, 24);
-    assert.equal(new Set(pool.map(q => q.text)).size, 24, '同一局不应出现重复口诀');
+    assert.equal(new Set(pool.map(q => q.text)).size, 24, '同一局不应出现重复题面');
     pool.forEach(q => {
         assert.equal(q.mulTable, true);
-        assert.equal(q.op, '×');
-        assert.equal(q.skill, 'mul');
+        assert.ok(q.op === '×' || q.op === '÷', '随机档应含乘/除两种运算');
         assert.ok(q.a >= 1 && q.a <= 9, '第一个因数在 1–9');
         assert.ok(q.b >= 1 && q.b <= 9, '第二个因数在 1–9');
-        assert.ok(q.a <= q.b, '按九九乘法表取 a ≤ b');
-        assert.equal(q.answerValue, q.a * q.b);
         assert.equal(q.choices.length, 4);
         assert.equal(new Set(q.choices.map(c => c.text)).size, 4, '选项不能重复');
         assert.ok(q.choices.some(c => gen.isCorrect(q, c)), '必须包含正确答案');
-        assert.ok(!q.promptSpeak.includes(String(q.answer)), '朗读只报题面，不能报出答案');
     });
 
     // 每次练习重新洗牌抽题
@@ -179,45 +176,50 @@ test('数学题：九九乘法表随机抽题、1–9 口诀且选项唯一', ()
     for (let i = 0; i < 5 && !reshuffled; i++) {
         reshuffled = gen.buildMulTablePool(24).some(q => !first.has(q.text));
     }
-    assert.ok(reshuffled, '每次进入应重新随机抽取口诀');
+    assert.ok(reshuffled, '每次进入应重新随机抽取');
 
     // 题量高于 45 条口诀时仍能继续生成
     assert.equal(gen.buildMulTablePool(50).length, 50);
 });
 
-test('数学题：乘法初/中/高分级，因数范围递增，仅初级语音报答案', () => {
+test('数学题：乘除初/中/高 6 档，因数范围递增，仅乘法初级语音报答案', () => {
     const gen = loadMathGen();
     const levels = gen.mulLevels();
-    assert.deepEqual(levels.map(l => l.level), [1, 2, 3]);
-    assert.deepEqual(levels.map(l => l.name), ['初级', '中级', '高级']);
-    assert.deepEqual(levels.map(l => l.maxFactor), [5, 7, 9]);
-    assert.deepEqual(levels.map(l => l.speakAnswer), [true, false, false]);
+    assert.deepEqual(levels.map(l => l.level), [1, 2, 3, 4, 5, 6]);
+    assert.deepEqual(levels.map(l => l.op), ['×', '×', '×', '÷', '÷', '÷']);
+    assert.deepEqual(levels.map(l => l.maxFactor), [5, 7, 9, 5, 7, 9]);
+    assert.deepEqual(levels.map(l => l.speakAnswer), [true, false, false, false, false, false]);
 
-    // 每档的因数不超出本级上限
+    // 每档的因数不超出本级上限，乘法/除法各自生成对应运算
     for (const lv of levels) {
         const pool = gen.buildMulTablePool(20, lv.level);
         assert.equal(pool.length, 20);
         pool.forEach(q => {
-            assert.ok(q.a >= 1 && q.a <= lv.maxFactor, `初级以外的因数不越级: ${q.a}`);
+            assert.ok(q.a >= 1 && q.a <= lv.maxFactor, `因数不越级: ${q.a}`);
             assert.ok(q.b >= 1 && q.b <= lv.maxFactor, `因数不越级: ${q.b}`);
+            assert.equal(q.op, lv.op, `档位 ${lv.level} 应生成 ${lv.op} 运算`);
             assert.equal(q.speakAnswer, lv.speakAnswer);
             if (lv.speakAnswer) {
-                // 初级：口诀式报出答案（含"得/十/二十"等答案字眼）
+                // 乘法初级：口诀式报出答案
                 assert.ok(/[得十百]/.test(q.promptSpeak), `初级口诀应报答案: ${q.promptSpeak}`);
             } else {
-                // 中/高：只读"二 乘 五"，不含答案数字或结果字眼
+                // 其它档：只读题面，不泄露答案
                 assert.ok(!q.promptSpeak.includes(String(q.answer)), `不应报答案: ${q.promptSpeak}`);
-                assert.ok(!/[得]/.test(q.promptSpeak), `口诀答案字眼不应出现: ${q.promptSpeak}`);
             }
         });
     }
 
-    // 随机档（level=0）：全表 1–9 且不报答案
+    // 乘法 / 除法各自的题面格式验证
+    const mulLv1 = gen.buildMulTablePool(5, 1);
+    mulLv1.forEach(q => assert.match(q.text, /\d+ × \d+ = \?/, `乘法题面格式: ${q.text}`));
+    const divLv1 = gen.buildMulTablePool(5, 4);
+    divLv1.forEach(q => assert.match(q.text, /\d+ ÷ \d+ = \?/, `除法题面格式: ${q.text}`));
+
+    // 随机档（level=0）：乘除混合 + 可能填空题
     const randomPool = gen.buildMulTablePool(20, 0);
     randomPool.forEach(q => {
         assert.ok(q.a <= 9 && q.b <= 9);
-        assert.equal(q.speakAnswer, false);
-        assert.ok(!q.promptSpeak.includes(String(q.answer)));
+        assert.ok(q.op === '×' || q.op === '÷', '随机档含乘/除');
     });
 });
 

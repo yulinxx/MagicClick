@@ -614,18 +614,22 @@
             return makeArithmetic(lv, opts);
         }
 
-        // ================= 九九乘法表 =================
+        // ================= 九九乘除法表 =================
         const MUL_MAX = 9;
 
         /**
-         * 九九乘法表难度分级：初 / 中 / 高（随机档由游戏层自动追加）。
-         * 初级只用 1–5 的小口诀并且语音报答案（口诀本身即"二五一十"式的答案）；
-         * 中 / 高 / 随机只报"二乘五等于几"，不揭晓得数，逼孩子自己想。
+         * 乘除法档位：乘法 3 档 + 除法 3 档，随机档由游戏层自动追加。
+         * 随机档会混入乘/除两种运算，并随机出现填空题（3 × ? = 15、? ÷ 5 = 3 等）。
          */
         const MUL_LEVELS = [
-            { level: 1, name: '初级', anchor: '1–5 口诀 · 语音报答案', maxFactor: 5, speakAnswer: true },
-            { level: 2, name: '中级', anchor: '1–7 口诀 · 不报答案', maxFactor: 7, speakAnswer: false },
-            { level: 3, name: '高级', anchor: '1–9 全表 · 不报答案', maxFactor: 9, speakAnswer: false }
+            // 乘法 3 档
+            { level: 1, name: '乘法·初级', anchor: '乘法 1–5 · 语音报答案', maxFactor: 5, op: '×', speakAnswer: true },
+            { level: 2, name: '乘法·中级', anchor: '乘法 1–7 · 不报答案', maxFactor: 7, op: '×', speakAnswer: false },
+            { level: 3, name: '乘法·高级', anchor: '乘法 1–9 全表 · 不报答案', maxFactor: 9, op: '×', speakAnswer: false },
+            // 除法 3 档（利用乘法口诀反推）
+            { level: 4, name: '除法·初级', anchor: '除法 1–5', maxFactor: 5, op: '÷', speakAnswer: false },
+            { level: 5, name: '除法·中级', anchor: '除法 1–7', maxFactor: 7, op: '÷', speakAnswer: false },
+            { level: 6, name: '除法·高级', anchor: '除法 1–9 全表', maxFactor: 9, op: '÷', speakAnswer: false }
         ];
         function mulLevels() { return MUL_LEVELS.map(l => ({ ...l })); }
 
@@ -652,61 +656,156 @@
         }
 
         /**
-         * 一道乘法口诀题。
-         * @param {boolean} opts.speakAnswer 初级=true：语音报出口诀答案（"二五一十"）；
-         *        中/高/随机=false：只读"二乘五等于几"，不揭晓得数。
+         * 一道乘 / 除法口诀题。
+         * opts: { op, speakAnswer, fillBlank }
+         *   op: '×' | '÷' 或混合时随机选
+         *   speakAnswer: 初级口语化口诀直接报答案
+         *   fillBlank: true 时随机出填空题（3 × ? = 15、? ÷ 5 = 3 等）
          */
         function makeMulTableQuestion(a, b, opts) {
+            const op = (opts && opts.op) || '×';
             const x = clamp(Number(a) || 1, 1, MUL_MAX);
             const y = clamp(Number(b) || 1, 1, MUL_MAX);
-            const ans = x * y;
-            const prompt = `${x} × ${y} = ?`;
+            const ans = (op === '×') ? x * y : (x * y) / x; // 除法时 y 是除数，商 = y
             const speakAnswer = !!(opts && opts.speakAnswer);
+            const fillBlank = !!(opts && opts.fillBlank);
+
+            // 填空题：决定哪个位置是 ?
+            let prompt, answerValue, speakText;
+            if (fillBlank) {
+                const pos = randInt(0, 2); // 0=左空, 1=右空, 2=结果空
+                if (op === '×') {
+                    const product = x * y;
+                    if (pos === 0) {
+                        prompt = `? × ${y} = ${product}`;
+                        answerValue = x;
+                    } else if (pos === 1) {
+                        prompt = `${x} × ? = ${product}`;
+                        answerValue = y;
+                    } else {
+                        prompt = `${x} × ${y} = ?`;
+                        answerValue = product;
+                    }
+                    speakText = speakExpression([
+                        pos === 0 ? readZh(answerValue) : readZh(x),
+                        speakOp('×'),
+                        pos === 1 ? readZh(answerValue) : readZh(y),
+                        '=',
+                        pos === 2 ? readZh(answerValue) : readZh(product)
+                    ]);
+                } else {
+                    // 除法：x × y = product → product ÷ x = y，product ÷ y = x
+                    const dividend = x * y;
+                    const divisor = x;
+                    const quotient = y;
+                    if (pos === 0) {
+                        // ? ÷ x = quotient → dividend 未知
+                        prompt = `? ÷ ${divisor} = ${quotient}`;
+                        answerValue = dividend;
+                    } else if (pos === 1) {
+                        // dividend ÷ ? = quotient → divisor 未知
+                        prompt = `${dividend} ÷ ? = ${quotient}`;
+                        answerValue = divisor;
+                    } else {
+                        // dividend ÷ divisor = ?
+                        prompt = `${dividend} ÷ ${divisor} = ?`;
+                        answerValue = quotient;
+                    }
+                    speakText = speakExpression([
+                        pos === 0 ? readZh(answerValue) : readZh(dividend),
+                        speakOp('÷'),
+                        pos === 1 ? readZh(answerValue) : readZh(divisor),
+                        '=',
+                        pos === 2 ? readZh(answerValue) : readZh(quotient)
+                    ]);
+                }
+            } else {
+                // 标准题
+                if (op === '×') {
+                    prompt = `${x} × ${y} = ?`;
+                    answerValue = x * y;
+                    speakText = speakAnswer
+                        ? mulKougu(x, y)
+                        : speakExpression([readZh(x), speakOp('×'), readZh(y)]);
+                } else {
+                    const dividend = x * y;
+                    const divisor = x;
+                    const quotient = y;
+                    prompt = `${dividend} ÷ ${divisor} = ?`;
+                    answerValue = quotient;
+                    speakText = speakExpression([readZh(dividend), speakOp('÷'), readZh(divisor)]);
+                }
+            }
+
+            const ansStr = String(answerValue);
             return {
-                id: `math-mul-${x}x${y}-${Date.now()}-${randInt(1000, 9999)}`,
-                key: `mul:${x}x${y}`,
+                id: `math-${op === '×' ? 'mul' : 'div'}-${x}x${y}-${Date.now()}-${randInt(1000, 9999)}`,
+                key: `${op === '×' ? 'mul' : 'div'}:${x}x${y}`,
                 text: prompt,
                 prompt,
-                // 初级口语化口诀直接报答案（"二五一十"）；其它级只报题面不给答案
-                promptSpeak: speakAnswer
-                    ? mulKougu(x, y)
-                    : speakExpression([readZh(x), speakOp('×'), readZh(y)]),
-                answer: String(ans),
-                answerValue: ans,
-                a: x, b: y, op: '×', ans, level: 1,
-                skill: 'mul',
+                promptSpeak: speakText,
+                answer: ansStr,
+                answerValue,
+                a: x, b: y, op, ans: answerValue, level: 1,
+                skill: op === '×' ? 'mul' : 'div',
                 mulTable: true,
                 speakAnswer,
-                hint: '想一想对应的乘法口诀',
-                explain: `${x} × ${y} = ${ans}`,
-                choices: buildNumericChoices(ans, { op: '×', a: x, b: y })
+                hint: fillBlank ? '想一想乘法口诀' : '想一想对应的口诀',
+                explain: fillBlank
+                    ? (op === '×'
+                        ? `${x} × ${y} = ${x * y}`
+                        : `${x * y} ÷ ${x} = ${y}`)
+                    : (op === '×' ? `${x} × ${y} = ${x * y}` : `${x * y} ÷ ${x} = ${y}`),
+                choices: buildNumericChoices(answerValue, { op, a: x, b: y })
             };
         }
 
         /**
-         * 乘法口诀题池：初 1–5 / 中 1–7 / 高 1–9，从对应因数范围的口诀（a ≤ b）中洗牌抽取。
-         * level=0（随机档）用全表 1–9 且不报答案。每局重新洗牌；题量超过口诀总数时循环复用。
+         * 乘除法口诀题池。
+         * level 1–3 = 乘法 初/中/高；4–6 = 除法 初/中/高；
+         * level=0（随机档）= 乘除混合 + 随机填空 + 随机因数范围（3–9）。
+         * 同一局内题面不重复。
          */
         function buildMulTablePool(count, level) {
             const n = Math.max(1, Number(count) || 15);
             const cfg = MUL_LEVELS.find(l => l.level === Number(level)) || null;
-            const maxFactor = cfg ? cfg.maxFactor : MUL_MAX;
+            const isRandom = !cfg || Number(level) === 0;
+            const maxFactor = isRandom ? randInt(3, MUL_MAX) : cfg.maxFactor;
             const speakAnswer = !!(cfg && cfg.speakAnswer);
+            const baseOp = isRandom ? 'mixed' : cfg.op || '×';
+
             const pairs = [];
             for (let a = 1; a <= maxFactor; a++) {
                 for (let b = a; b <= maxFactor; b++) pairs.push([a, b]);
             }
             shuffle(pairs);
+
             const out = [];
+            const seen = new Set();
             let idx = 0;
-            while (out.length < n) {
+            let attempts = 0;
+            const MAX_ATTEMPTS = n * 20;
+            while (out.length < n && attempts < MAX_ATTEMPTS) {
+                attempts++;
                 if (idx >= pairs.length) {
                     shuffle(pairs);
                     idx = 0;
                 }
                 const [a, b] = pairs[idx++];
-                out.push(makeMulTableQuestion(a, b, { speakAnswer }));
+                let op = baseOp;
+                let fillBlank = false;
+                if (isRandom) {
+                    op = Math.random() < 0.5 ? '×' : '÷';
+                    fillBlank = Math.random() < 0.2;
+                }
+                const q = makeMulTableQuestion(a, b, { op, speakAnswer, fillBlank });
+                if (!seen.has(q.text)) {
+                    seen.add(q.text);
+                    out.push(q);
+                }
             }
+            // 去重兜底：如果 attempts 耗尽，用已有题面填充
+            while (out.length < n) out.push(out[out.length % out.length]);
             return out;
         }
 
