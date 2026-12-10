@@ -53,7 +53,7 @@ js/data-loader.js
 js/content.js  content.repository
   ├─ init() / manifestTopics(lang) / topicMeta(lang, key)
   ├─ topics(lang) / level(lang, key, n) / range(lang, key, from, to)
-  └─ menuTopics(lang) / levels(categoryId)
+  └─ menuTopics(lang)
         │  ← 业务模块统一从 repository 取数据
         ▼
 game.enterTopic() → state.currentTopic / config.LEVELS
@@ -62,6 +62,7 @@ game.enterTopic() → state.currentTopic / config.LEVELS
 - `window.DataLoader` 是底层实现，只有 `js/content.js` 的 repository 适配层和 `js/data-loader.js` 自身可以直连；
   其余模块（`ui` / `levels` / `game` / `math` / `math-gen`）一律走 `App.get('content').repository.*`，避免绕过抽象层。
 - `manifestTopics()` 在 manifest 不可用时返回 `null`，与「清单为空」严格区分，保证 `topics()` 的种子回退语义不变。
+- `content` 模块只暴露 `repository` 一个出口，不再保留无调用方的旧接口与 `window.content` 全局。
 
 - `data.js` 只保留种子数据，供 `file://` 或网络失败时兜底。
 - `scripts/check-data.cjs` 校验拼音、繁体、重复、数量、空填充等。
@@ -74,7 +75,7 @@ game.enterTopic() → state.currentTopic / config.LEVELS
 | `app` | 注册中心、依赖装配、启动 |
 | `config` | 皮肤、声音、速度、音效包、星级阈值、种子 LEVELS |
 | `data-loader` | manifest/分级加载、缓存、fallback（底层实现） |
-| `content` | 内容仓库 `repository`：学科/类别/关卡/主题查询与 manifest 初始化 |
+| `content` | 内容仓库 `repository`：主题/元信息/关卡/菜单查询与 manifest 初始化 |
 | `state` | 状态定义、校验、localStorage、设置范围 |
 | `progress` | 星级、最高分、通关、易错词 |
 | `modes` | 动态内核注册表与模式解析 |
@@ -93,7 +94,6 @@ game.enterTopic() → state.currentTopic / config.LEVELS
 事件约定：
 
 - 所有 `emit` / `on` / `off` 的事件名一律引用 `events.EVENTS.*`，不写字面量；
-- `events.E` 是 `EVENTS` 的别名，方便其他模块 `const E = events.E` 后引用；
 - 判定结果类事件（`CORRECT` / `WRONG`）与玩法内核的判定结果对象 `modes.VERDICT` 对应。
 
 ## 5. 游戏流程

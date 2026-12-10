@@ -178,9 +178,6 @@
             requestAnimationFrame(() => exports.positionBuildHint());
         };
 
-        /** 兼容旧名 */
-        exports.updatePhraseHints = exports.updateBuildHints;
-
         /** 拼一拼：答对一个字 */
         exports.handleBuildCorrect = function (element) {
             const chars = state.get('phraseChars') || [];
@@ -279,10 +276,6 @@
             // 只报当前题目，不额外朗读提示字
             events.emit(events.EVENTS.WRONG, { mode: 'build' });
         };
-
-        /** 兼容旧名 */
-        exports.handlePhraseCorrect = exports.handleBuildCorrect;
-        exports.handlePhraseWrong = exports.handleBuildWrong;
 
     });
 })();

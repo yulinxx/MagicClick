@@ -112,20 +112,8 @@
             mathDaily: { type: 'object', default: {} }
         };
 
-        // 设置项描述（范围 / 档位文案）集中在 settings-schema.js：
-        // 面板渲染与持久化换算共用同一份定义。
-        const settingsSchema = App.get('settingsSchema');
-
         // 飞行物大小从旧刻度 7~14 迁到新刻度 8~30；只允许迁移一次，避免每次 loadPrefs 重复翻倍
         const EMOJI_SCALE_MIGRATION_KEY = 'funnytype_emoji_scale_v2';
-
-        /** 统一的设置项档位文案 — 主菜单面板与暂停面板共用，避免同一数值显示不同档位 */
-        exports.getSettingLabel = function (key, value) {
-            if (settingsSchema && typeof settingsSchema.getLabel === 'function') {
-                return settingsSchema.getLabel(key, value);
-            }
-            return String(value);
-        };
 
         // 私有单例状态 — 必须用 freshState() 取 default 值，
         // 直接 spread STATE_STRUCTURE 会把 {type,default,storage} 定义对象当值 → NaN → 全站文字 0px 隐形
