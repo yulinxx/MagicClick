@@ -40,3 +40,34 @@ jobs:
         env:
           CHROME_PATH: /usr/bin/google-chrome
           CI: '1'
+
+  # GitHub Pages 自动部署
+  deploy:
+    name: Deploy to GitHub Pages
+    runs-on: ubuntu-latest
+    needs: unit
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      # 构建时设置 GITHUB_PAGES 环境变量，vite.config.ts 据此切换 base 为 /MagicClick/
+      - run: npm run build
+        env:
+          GITHUB_PAGES: '1'
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v4

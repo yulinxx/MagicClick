@@ -46,6 +46,9 @@ export default defineConfig({
     root: '.',
     publicDir: 'public',
     appType: 'spa',
+    // GitHub Pages Project Pages: https://yulinxx.github.io/MagicClick/
+    // 本地 vite dev 不受 base 影响，dev server 自动处理根路径
+    base: process.env.GITHUB_PAGES ? '/MagicClick/' : '/',
     server: { port: 5173, host: '127.0.0.1' },
     plugins: [copyRuntimeAssetsPlugin()],
     build: {
