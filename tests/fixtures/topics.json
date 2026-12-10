@@ -1,0 +1,132 @@
+{
+  "find": {
+    "id": "fixture-find-zh",
+    "name": "找一找(中文)",
+    "icon": "🔍",
+    "lang": "zh",
+    "type": "char",
+    "mode": "find",
+    "items": [
+      { "text": "大", "pinyin": "da" },
+      { "text": "小", "pinyin": "xiao" },
+      { "text": "上", "pinyin": "shang" },
+      { "text": "下", "pinyin": "xia" }
+    ]
+  },
+  "build": {
+    "id": "fixture-build-zh",
+    "name": "拼一拼(中文)",
+    "icon": "🧩",
+    "lang": "zh",
+    "type": "phrase",
+    "mode": "build",
+    "items": [
+      { "text": "你好", "pinyin": "ni hao", "chars": ["你", "好"], "charPinyins": ["ni", "hao"] },
+      { "text": "谢谢", "pinyin": "xie xie", "chars": ["谢", "谢"], "charPinyins": ["xie", "xie"] }
+    ]
+  },
+  "match": {
+    "id": "fixture-match-zh",
+    "name": "配对(反义)",
+    "icon": "🧠",
+    "lang": "zh",
+    "type": "antonym",
+    "mode": "match",
+    "items": [
+      { "text": "大", "pinyin": "da", "pair": "小", "pairPinyin": "xiao" },
+      { "text": "上", "pinyin": "shang", "pair": "下", "pairPinyin": "xia" }
+    ]
+  },
+  "pair-word": {
+    "id": "fixture-pair-word",
+    "name": "拼词语",
+    "icon": "🧩",
+    "lang": "zh",
+    "type": "word-pair",
+    "mode": "pair-word",
+    "items": [
+      { "text": "高", "pinyin": "gao", "pair": "兴", "pairPinyin": "xing", "full": "高兴", "fullPinyin": "gao xing", "example": "今天很高兴" }
+    ]
+  },
+  "odd": {
+    "id": "fixture-odd-en",
+    "name": "找不同(英文)",
+    "icon": "🎯",
+    "lang": "en",
+    "type": "word",
+    "mode": "odd",
+    "items": [
+      { "text": "apple", "category": "fruit" },
+      { "text": "banana", "category": "fruit" },
+      { "text": "cat", "category": "animal" },
+      { "text": "dog", "category": "animal" }
+    ]
+  },
+  "rush": {
+    "id": "fixture-rush-zh",
+    "name": "冲刺(中文)",
+    "icon": "⚡",
+    "lang": "zh",
+    "type": "char",
+    "mode": "rush",
+    "items": [
+      { "text": "火", "pinyin": "huo" },
+      { "text": "水", "pinyin": "shui" },
+      { "text": "木", "pinyin": "mu" }
+    ]
+  },
+  "dialogue": {
+    "id": "fixture-dialogue-en",
+    "name": "对话",
+    "icon": "💬",
+    "lang": "en",
+    "type": "dialogue",
+    "mode": "dialogue",
+    "items": [
+      {
+        "id": "d1",
+        "turns": [
+          { "role": "a", "text": "Hello!", "zh": "你好！" },
+          { "role": "b", "text": "Hi!", "zh": "嗨！", "choices": ["Hi!", "Bye!"] }
+        ]
+      }
+    ]
+  },
+  "math": {
+    "id": "fixture-math",
+    "name": "数学",
+    "icon": "🔢",
+    "lang": "math",
+    "type": "math",
+    "mode": "math",
+    "items": [
+      { "text": "1+1=?", "answer": "2" }
+    ]
+  },
+  "static-find": {
+    "id": "fixture-static-find",
+    "name": "静态找一找",
+    "icon": "🔍",
+    "lang": "zh",
+    "type": "char",
+    "mode": "find",
+    "static": true,
+    "items": [
+      { "text": "猫", "pinyin": "mao" },
+      { "text": "狗", "pinyin": "gou" },
+      { "text": "鸟", "pinyin": "niao" }
+    ]
+  },
+  "static-order": {
+    "id": "fixture-static-order",
+    "name": "静态拼句",
+    "icon": "🧩",
+    "lang": "zh",
+    "type": "phrase",
+    "mode": "build",
+    "static": true,
+    "items": [
+      { "text": "我爱你", "pinyin": "wo ai ni", "chars": ["我", "爱", "你"], "charPinyins": ["wo", "ai", "ni"] }
+    ]
+  }
+}
