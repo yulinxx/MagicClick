@@ -9,6 +9,7 @@
         const events = App.get('events');
         const levelService = App.get('levels');
         const visuals = App.get('visuals');
+        const content = App.get('content');
 
         /** 屏幕切换 */
         exports.showScreen = function (id) {
@@ -16,7 +17,7 @@
             utils.qsa('.screen').forEach(s => s.classList.remove('active'));
             const target = utils.$(id);
             if (target) target.classList.add('active');
-            events.emit('screen:change', id);
+            events.emit(events.EVENTS.SCREEN_CHANGE, id);
         };
 
         /** 回到欢迎页 */
@@ -51,33 +52,13 @@
                 if (tradLabel) tradLabel.textContent = state.get('tradMode') ? '繁体' : '简体';
             }
 
-            // 主题来源：优先 DataLoader manifest（canonical id + key），种子 data.js 作 fallback 补充 items
-            const seed = (window.topicsByLanguage || {})[lang] || [];
-            let topics = seed;
+            // 主题来源：内容仓库统一提供（manifest 为准，种子 data.js 作 fallback 补充 items）
+            let topics = [];
             if (lang === 'math') {
                 const math = App.get('math');
                 topics = (math && typeof math.listTopics === 'function') ? math.listTopics() : [];
-            } else if (window.DataLoader && typeof window.DataLoader.listTopics === 'function') {
-                try {
-                    const list = window.DataLoader.listTopics(lang) || [];
-                    if (list.length) {
-                        topics = list
-                            .filter(t => !t.hiddenInMenu)
-                            .map(t => {
-                                const s = seed.find(x => x.id === (t.id || `${lang}-${t.key}`)) || {};
-                                return {
-                                    ...s, ...t,
-                                    id: t.id || s.id || `${lang}-${t.key}`,
-                                    key: t.key, lang: t.lang || lang,
-                                    name: t.label || s.name || t.key,
-                                    icon: t.icon || s.icon || '',
-                                    emoji: t.emoji || s.emoji || '',
-                                    type: t.playType || s.type,
-                                    items: s.items || []
-                                };
-                            });
-                    }
-                } catch (e) { /* fallback seed */ }
+            } else {
+                topics = content.repository.menuTopics(lang);
             }
 
             // 数学段位条：只展示当前段位与累计正确率，不阻断任何关卡
@@ -130,7 +111,7 @@
 
             exports.updateCoinDisplay();
             exports.showScreen('language-menu');
-            events.emit('language:change', lang);
+            events.emit(events.EVENTS.LANGUAGE_CHANGE, lang);
         };
 
         /** 更新当前激活屏幕里所有金币显示 */
@@ -155,6 +136,281 @@
             const totalEl = utils.$('game-total');
             if (scoreEl) scoreEl.textContent = state.get('correctOnce');
             if (totalEl) totalEl.textContent = total;
+        };
+
+        // ================================================================
+        //  游戏内级数选择器（纯 UI 层：从 game.js 搬出）
+        //  只负责渲染与弹出；切换动作通过 App.get('game') 回调触发。
+        // ================================================================
+        let _levelSwitchEl = null;
+        let _levelToastTimer = null;
+        let _switchBarEl = null;
+
+        /** 级数 / 玩法两个开关共用一行浮条，避免各自 fixed 互相遮挡 */
+        exports.ensureSwitchBar = function () {
+            if (_switchBarEl && _switchBarEl.isConnected) return _switchBarEl;
+            const bar = document.createElement('div');
+            bar.id = 'game-switches';
+            (utils.$('game-screen') || document.body).appendChild(bar);
+            _switchBarEl = bar;
+            return bar;
+        };
+
+        function ensureLevelSwitch() {
+            if (_levelSwitchEl && _levelSwitchEl.isConnected) return _levelSwitchEl;
+            const wrap = document.createElement('div');
+            wrap.id = 'level-switch';
+            wrap.style.cssText = [
+                'display:none',
+                'align-items:center',
+                'gap:4px',
+                'padding:4px',
+                'border-radius:999px',
+                'background:rgba(255,255,255,.94)',
+                'border:2px solid rgba(255,255,255,.9)',
+                'box-shadow:0 6px 16px rgba(140,110,85,.18)'
+            ].join(';');
+            exports.ensureSwitchBar().appendChild(wrap);
+            _levelSwitchEl = wrap;
+            return wrap;
+        }
+
+        /** 收起级数弹层 */
+        exports.closeLevelPicker = function () {
+            document.getElementById('level-picker-overlay')?.remove();
+        };
+
+        /** 收起玩法弹层：只隐藏不移除（切换玩法会重开本局并重建开关） */
+        exports.closeStylePicker = function () {
+            const pop = document.getElementById('style-picker-overlay');
+            if (pop) pop.style.display = 'none';
+        };
+
+        /** 糖葫芦样式级数选择：一根竖杆串起 N 个级数 + 随机；**原位置弹出** + 动态效果 */
+        function ensureLevelPopStyle() {
+            if (document.getElementById('level-pop-style')) return;
+            const st = document.createElement('style');
+            st.id = 'level-pop-style';
+            st.textContent = '@keyframes levelPop{0%{opacity:0;transform:translateY(8px) scale(.92)}100%{opacity:1;transform:translateY(0) scale(1)}}';
+            document.head.appendChild(st);
+        }
+
+        function openLevelPicker(topic, options, current, anchor) {
+            exports.closeLevelPicker();
+            exports.closeStylePicker();
+            ensureLevelPopStyle();
+            const host = anchor || (utils.$('game-screen') || document.body);
+            // 年年级数有 10 档 + 随机，默认尺寸会超出手机一屏、随机档要滚动才看得到；
+            // 档位多时整体收紧，保证 12 个珠子连同随机档一次看全。
+            const compact = options.length > 8;
+
+            // 原位置弹出（贴着「级数」按钮），不再切到屏幕中间
+            const pop = document.createElement('div');
+            pop.id = 'level-picker-overlay';
+            pop.style.cssText = [
+                'position:absolute','bottom:calc(100% + 8px)','right:0','z-index:400',
+                'background:#fff','border-radius:18px',compact ? 'padding:9px 10px 10px' : 'padding:12px 14px 14px',
+                'max-height:78vh','overflow-y:auto','box-shadow:0 12px 32px rgba(0,0,0,.25)',
+                'min-width:150px','max-width:min(92vw,260px)',
+                'animation:levelPop .22s cubic-bezier(.34,1.56,.64,1)'
+            ].join(';');
+
+            const title = document.createElement('div');
+            title.textContent = '选择级数';
+            title.style.cssText = 'font-weight:800;color:#8C7A6D;text-align:center;margin-bottom:8px;';
+            pop.appendChild(title);
+
+            // 糖葫芦串：竖杆 + 圆珠；档位很多时改成两列网格，
+            // 保证幼儿园→初三 + 随机在手机一屏内全部可见，不用滚动。
+            const useGrid = compact && options.length > 8;
+            const skewer = document.createElement('div');
+            skewer.style.cssText = useGrid
+                ? 'position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:2px 0;'
+                : `position:relative;display:flex;flex-direction:column;align-items:center;gap:${compact ? 4 : 8}px;padding:4px 0;`;
+            if (!useGrid) {
+                const stick = document.createElement('div');
+                stick.style.cssText = 'position:absolute;top:0;bottom:0;left:50%;width:4px;transform:translateX(-50%);background:#D9B89C;border-radius:2px;';
+                skewer.appendChild(stick);
+            }
+
+            const doSwitch = (opt) => {
+                const targetId = opt.random ? `${topic.id}-lv0-random` : (opt.level && opt.level.levelId);
+                if (!opt.random && state.get('currentLevelId') === targetId) { exports.closeLevelPicker(); return; }
+                const game = App.get('game');
+                if (game && typeof game.enterTopic === 'function') {
+                    game.enterTopic(topic, opt.level, !!state.get('fighterMode'));
+                }
+                exports.showLevelToast(`已切换到${opt.label}，重新开始本关`);
+                exports.closeLevelPicker();
+            };
+
+            options.forEach((opt) => {
+                const berry = document.createElement('button');
+                berry.type = 'button';
+                const targetId = opt.random ? `${topic.id}-lv0-random` : (opt.level && opt.level.levelId);
+                const active = !!targetId && current === targetId;
+                berry.textContent = opt.label;
+                berry.style.cssText = [
+                    'position:relative','z-index:1',useGrid ? 'width:100%' : 'width:96px',compact ? 'height:30px' : 'height:44px','border-radius:999px','cursor:pointer',
+                    compact ? 'border:2px solid #fff' : 'border:3px solid #fff',
+                    'font-weight:800',compact ? 'font-size:.78rem' : 'font-size:.92rem','white-space:nowrap',
+                    'box-shadow:0 3px 8px rgba(0,0,0,.15)',
+                    active ? 'background:linear-gradient(135deg,#FF9AA6,#FFB07E);color:var(--ink-on-light);' : 'background:#FFF3CD;color:var(--ink-on-light);',
+                    (opt.random && !useGrid) ? (compact ? 'margin-top:3px;' : 'margin-top:6px;') : ''
+                ].join(';');
+                berry.addEventListener('click', (e) => { e.stopPropagation(); doSwitch(opt); });
+                skewer.appendChild(berry);
+            });
+            pop.appendChild(skewer);
+
+            // 每个级数可单独覆盖提示淡化效果；inherit = 跟随全局。
+            if (options.length) {
+                const hints = App.get('hints') || {};
+                const effectModes = hints.HINT_EFFECT_MODES || ['off', 'hide-text', 'translucent'];
+                const choices = [
+                    { value: 'inherit', label: '跟随全局' },
+                    { value: 'off', label: '📌 不自动淡化' },
+                    { value: 'hide-text', label: '✨ 只消失文字' },
+                    { value: 'translucent', label: '🌫️ 变半透明' }
+                ].filter(choice => choice.value === 'inherit' || effectModes.includes(choice.value));
+                const details = document.createElement('details');
+                details.className = 'hint-effect-levels';
+                const summary = document.createElement('summary');
+                summary.textContent = '本级别提示效果';
+                details.appendChild(summary);
+
+                options.forEach((opt, i) => {
+                    const id = opt.random
+                        ? `${topic.id}-lv0-random`
+                        : (opt.level && opt.level.levelId);
+                    if (!id) return;
+                    const row = document.createElement('label');
+                    row.className = 'hint-effect-level-row';
+                    const name = document.createElement('span');
+                    name.textContent = opt.label || `第${i + 1}级`;
+                    const select = document.createElement('select');
+                    select.className = 'hint-effect-level-select';
+                    select.dataset.levelId = id;
+                    choices.forEach(choice => {
+                        const option = document.createElement('option');
+                        option.value = choice.value;
+                        option.textContent = choice.label;
+                        select.appendChild(option);
+                    });
+                    select.value = (hints.getHintEffectOverride && hints.getHintEffectOverride(id)) || 'inherit';
+                    select.addEventListener('click', e => e.stopPropagation());
+                    select.addEventListener('change', e => {
+                        e.stopPropagation();
+                        if (hints.setHintEffectOverride) hints.setHintEffectOverride(id, select.value === 'inherit' ? null : select.value);
+                        if (state.get('currentLevelId') === id) hints.showHint?.();
+                    });
+                    row.appendChild(name);
+                    row.appendChild(select);
+                    details.appendChild(row);
+                });
+                pop.appendChild(details);
+            }
+
+            // 档位多时弹层已贴近底部控件，关闭按钮会被遮住；此时点弹层外关闭即可
+            if (!compact) {
+                const closeBtn = document.createElement('button');
+                closeBtn.type = 'button';
+                closeBtn.textContent = '关闭';
+                closeBtn.style.cssText = 'margin-top:10px;width:100%;padding:7px;border:0;border-radius:10px;background:#F0E6DC;color:#8C7A6D;font-weight:700;cursor:pointer;';
+                closeBtn.addEventListener('click', (e) => { e.stopPropagation(); exports.closeLevelPicker(); });
+                pop.appendChild(closeBtn);
+            }
+
+            host.appendChild(pop);
+            // 点外部关闭
+            setTimeout(() => {
+                const onDoc = (ev) => { if (!pop.contains(ev.target)) exports.closeLevelPicker(); };
+                document.addEventListener('click', onDoc, { once: true });
+            }, 0);
+        }
+
+        /** 底部胶囊提示（切换级数 / 玩法后 1.5s 淡出） */
+        exports.showLevelToast = function (text) {
+            let el = utils.$('level-switch-toast');
+            if (!el) {
+                el = document.createElement('div');
+                el.id = 'level-switch-toast';
+                el.style.cssText = [
+                    'position:fixed',
+                    'left:50%',
+                    'bottom:calc(env(safe-area-inset-bottom, 0px) + 112px)',
+                    'transform:translateX(-50%)',
+                    'z-index:180',
+                    'padding:8px 16px',
+                    'border-radius:999px',
+                    'background:rgba(255,255,255,0.95)',
+                    'color:#F2555F',
+                    'border:2px solid #fff',
+                    'box-shadow:0 8px 20px rgba(140,110,85,0.18)',
+                    'font-size:0.92rem',
+                    'font-weight:700',
+                    'pointer-events:none',
+                    'opacity:0',
+                    'transition:opacity .2s ease'
+                ].join(';');
+                (utils.$('game-screen') || document.body).appendChild(el);
+            }
+            el.textContent = text;
+            el.style.opacity = '1';
+            if (_levelToastTimer) clearTimeout(_levelToastTimer);
+            _levelToastTimer = setTimeout(() => { el.style.opacity = '0'; }, 1500);
+        };
+
+        /** 同步「🎚️ 级数」按钮；由 game 在进入关卡时调用 */
+        exports.syncLevelSwitch = function () {
+            const wrap = ensureLevelSwitch();
+            const topic = state.get('currentTopic');
+            const options = topic ? levelService.optionsFor(topic) : [];
+            const realCount = options.filter(o => !o.random).length;
+            const gameScreen = utils.$('game-screen');
+            // 像学字母（26 字母）这种单级/数量少的主题：不分级、不显示级数选择
+            if (realCount <= 1) {
+                wrap.style.display = 'none';
+                gameScreen?.classList.remove('has-level-switch');
+                return;
+            }
+            const current = state.get('currentLevelId');
+            wrap.innerHTML = '';
+            // 按钮上直接显示当前档位（年级名 / 第 N 级 / 随机），
+            // 让家长一眼看到「级数」确实存在且当前选的是哪一级。
+            const currentOpt = options.find(o => (o.random ? `${topic.id}-lv0-random` : (o.level && o.level.levelId)) === current);
+            let shortLabel = '';
+            if (currentOpt) {
+                if (currentOpt.random) {
+                    shortLabel = '随机';
+                } else {
+                    const name = String(currentOpt.label || '').trim();
+                    const n = Number(currentOpt.level && (currentOpt.level.manifestLevel || currentOpt.level.difficulty)) || 0;
+                    shortLabel = name && name.length <= 5 ? name : (n ? '第' + n + '级' : '');
+                }
+            }
+            const trigger = document.createElement('button');
+            trigger.type = 'button';
+            trigger.className = 'hud-pill level-trigger';
+            trigger.title = '选择级数';
+            trigger.setAttribute('aria-label', '选择级数');
+            trigger.appendChild(document.createTextNode('🎚️'));
+            // 始终保留「级数」二字：矮屏隐藏当前档位时也不会只剩一个容易忽略的图标
+            const textLabel = document.createElement('span');
+            textLabel.className = 'level-text-label';
+            textLabel.textContent = ' 级数';
+            trigger.appendChild(textLabel);
+            if (shortLabel) {
+                // 短横屏（max-height:430px）用 CSS 隐藏当前档位，只保留「🎚️ 级数」
+                const lbl = document.createElement('span');
+                lbl.className = 'level-current-label';
+                lbl.textContent = '·' + shortLabel;
+                trigger.appendChild(lbl);
+            }
+            trigger.addEventListener('click', (e) => { e.stopPropagation(); openLevelPicker(topic, options, current, wrap); });
+            wrap.appendChild(trigger);
+            wrap.style.display = 'flex';
+            gameScreen?.classList.add('has-level-switch');
         };
 
         /** 初始化 — 绑定一次性 DOM 事件 */
@@ -249,7 +505,7 @@
             });
 
             // 事件订阅：金币变化自动更新 UI
-            events.on('coins:change', exports.updateCoinDisplay);
+            events.on(events.EVENTS.COINS_CHANGE, exports.updateCoinDisplay);
 
             state.applyScales();
             App.get('settingsUI').init();

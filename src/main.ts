@@ -12,6 +12,7 @@ import '../js/settings-schema.js';
 import '../js/config.js';
 import '../js/content.js';
 import '../js/state.js';
+import '../js/screen-probe.js';
 import '../js/progress.js';
 import '../js/audio.js';
 import '../js/effects.js';

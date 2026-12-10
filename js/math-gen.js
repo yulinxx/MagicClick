@@ -9,7 +9,7 @@
 (function () {
     'use strict';
 
-    App.register('mathGen', function (exports) {
+    App.register('mathGen', function (exports, App) {
         // 学数字主题不可用时的兜底；正常运行时优先读取 manifest 的 numbers levels
         const FALLBACK_LEVELS = [
             { level: 1, name: '初级', anchor: '阿拉伯数字 0–9', count: 10, max: 9 },
@@ -107,9 +107,7 @@
         /** 学数字 5 级 → 出题范围；运行时从 manifest 读取，缺失则用兜底 */
         function levels() {
             try {
-                const DL = (typeof window !== 'undefined') ? window.DataLoader : null;
-                const meta = DL && typeof DL.getTopicMeta === 'function'
-                    ? DL.getTopicMeta('zh', 'numbers') : null;
+                const meta = App.get('content').repository.topicMeta('zh', 'numbers');
                 if (meta && Array.isArray(meta.levels) && meta.levels.length) {
                     return meta.levels.slice(0, MAX_LEVEL).map((lv, i) => ({
                         level: lv.level || (i + 1),

@@ -39,7 +39,8 @@
             exports.on(event, wrapper);
         };
 
-        // ====== 预定义的事件常量（统一管理，方便 IDE 补全）======
+        // ====== 预定义的事件常量（唯一事件名来源）======
+        // 所有 emit/on 都必须引用这里的常量，避免同一事件出现两种字符串写法。
         exports.EVENTS = {
             // 生命周期
             APP_READY: 'app:ready',
@@ -52,14 +53,21 @@
             GAME_PAUSE: 'game:pause',
             GAME_RESUME: 'game:resume',
             TARGET_CHANGE: 'target:change',
+            SKIN_CHANGE: 'skin:change',
+            // 判定结果
             CORRECT: 'answer:correct',
             WRONG: 'answer:wrong',
-            SKIN_CHANGE: 'skin:change',
             // 设置变更
             SETTING_CHANGE: 'setting:change',
             // 金币
-            COINS_CHANGE: 'coins:change'
+            COINS_CHANGE: 'coins:change',
+            // 进度
+            PROGRESS_UPDATE: 'progress:update',
+            PROGRESS_EASYWORD: 'progress:easyword'
         };
+
+        /** 事件常量（模块内直接用 EVENTS 即可，这里便于其他模块统一引用） */
+        exports.E = exports.EVENTS;
 
     });
 })();

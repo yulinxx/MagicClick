@@ -258,10 +258,16 @@
             shouldSkipEmoji() { return false; },
             applyItemMetadata() {},
             handleClick(el, item, displayText) {
+                const modes = App.get('modes');
                 const target = state.get('currentTarget');
-                if (!target) return null;
-                // 点错返回 static-wrong，由静态布局层做“保留整批”的失败反馈
-                return utils.sameText(displayText, targetText(target)) ? 'correct' : 'static-wrong';
+                if (!target) return modes.verdict(modes.VERDICT.IGNORE);
+                if (utils.sameText(displayText, targetText(target))) {
+                    return modes.verdict(modes.VERDICT.CORRECT);
+                }
+                // 点错由静态布局层做“保留整批”的失败反馈
+                return modes.verdict(modes.VERDICT.WRONG, {
+                    handler: (element) => App.get('staticLayout')?.showWrong?.(element)
+                });
             },
             handleMissed() {}
         };
@@ -280,7 +286,10 @@
             getDisplayText(item) { return targetText(item); },
             shouldSkipEmoji() { return true; },
             applyItemMetadata() {},
-            handleClick() { return null; },
+            handleClick() {
+                const modes = App.get('modes');
+                return modes.verdict(modes.VERDICT.IGNORE);
+            },
             handleMissed() {}
         };
 

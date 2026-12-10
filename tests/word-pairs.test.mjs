@@ -133,7 +133,7 @@ function loadModes() {
     globalThis.window.innerWidth = 1024; globalThis.window.innerHeight = 768;
     globalThis.localStorage = globalThis.localStorage || { getItem: () => null, setItem: () => {}, removeItem: () => {} };
     globalThis.document = globalThis.document || { documentElement: { style: { setProperty: () => {} } }, getElementById: () => null, querySelector: () => null, querySelectorAll: () => [] };
-    for (const m of ['js/utils.js', 'js/state.js', 'js/modes.js', 'js/modes-static.js', 'js/render.js']) {
+    for (const m of ['js/utils.js', 'js/state.js', 'js/screen-probe.js', 'js/modes.js', 'js/modes-static.js', 'js/render.js']) {
         // eslint-disable-next-line no-eval
         eval(fs.readFileSync(path.join(ROOT, m), 'utf-8'));
     }
@@ -176,9 +176,9 @@ test('pair-word 模式: 出第一个选下一个 / 出第二个选第一个，�
             const spawn1 = mode.pickSpawn();
             assert.equal(spawn1.text, answer);
             assert.equal(spawn1._isAnswer, true);
-            // 点答案判对、点别的判错
-            assert.equal(mode.handleClick(null, { text: answer }, answer), 'match-correct');
-            assert.equal(mode.handleClick(null, { text: answer + 'X' }, answer + 'X'), 'match-wrong');
+            // 点答案判对、点别的判错（判定结果统一为对象）
+            assert.equal(mode.handleClick(null, { text: answer }, answer).outcome, modes.VERDICT.CORRECT);
+            assert.equal(mode.handleClick(null, { text: answer + 'X' }, answer + 'X').outcome, modes.VERDICT.WRONG);
             // 干扰项不含答案/题面，且不能和题面凑成别的词
             const wordSet = new Set(zh.map(x => x.text));
             const blockedList = dir === 'forward' ? (target.blockedRight || []) : (target.blockedLeft || []);
@@ -223,11 +223,11 @@ test('pair-word 模式: 三字词只提示一个字，按顺序选另外两个�
             const rest = full.filter(c => c !== prompt);
             assert.deepEqual(queue.map(q => q.text), rest, `顺序应与词语一致: ${queue.map(q => q.text)}`);
             // 点错判错
-            assert.equal(mode.handleClick(null, { text: 'X' }, 'X'), 'match-wrong');
-            // 第一步选对 → pair-word-step；第二步选对 → match-correct
-            assert.equal(mode.handleClick(null, { text: queue[0].text }, queue[0].text), 'pair-word-step');
+            assert.equal(mode.handleClick(null, { text: 'X' }, 'X').outcome, modes.VERDICT.WRONG);
+            // 第一步选对 → 中途态(partial)；第二步选对 → 完成(correct)
+            assert.equal(mode.handleClick(null, { text: queue[0].text }, queue[0].text).outcome, modes.VERDICT.PARTIAL);
             assert.equal(state.get('pairWordPicked'), 1);
-            assert.equal(mode.handleClick(null, { text: queue[1].text }, queue[1].text), 'match-correct');
+            assert.equal(mode.handleClick(null, { text: queue[1].text }, queue[1].text).outcome, modes.VERDICT.CORRECT);
             assert.equal(state.get('pairWordPicked'), 2);
         }
         assert.ok(saw, '应能生成三字词题');

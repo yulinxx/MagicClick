@@ -9,6 +9,7 @@
         const config = App.get('config');
         const state = App.get('state');
         const utils = App.get('utils');
+        const content = App.get('content');
 
         function topicLang(topic) {
             return (topic && topic.lang) || utils.langFromId(topic && topic.id) || state.get('language') || 'zh';
@@ -23,12 +24,7 @@
         }
 
         function getMeta(topic) {
-            if (!window.DataLoader || typeof window.DataLoader.getTopicMeta !== 'function') return null;
-            try {
-                return window.DataLoader.getTopicMeta(topicLang(topic), topicKey(topic));
-            } catch (e) {
-                return null;
-            }
+            return content.repository.topicMeta(topicLang(topic), topicKey(topic));
         }
 
         function randomOption(topic) {
@@ -181,8 +177,7 @@
          */
         exports.rebuildFromManifest = function (targetConfig) {
             const cfg = targetConfig || config;
-            const DL = window.DataLoader;
-            if (!cfg || !DL || typeof DL.listTopics !== 'function') return;
+            if (!cfg) return;
             const minTotal = Number(cfg.MIN_TARGET_TOTAL) || 20;
             const DEFAULTS = {
                 mode: 'find', speedLevel: 3, skinId: 'default', soundPackId: 'classic',
@@ -195,12 +190,7 @@
             const out = [];
 
             for (const lang of ['zh', 'en']) {
-                let topics = [];
-                try {
-                    topics = DL.listTopics(lang) || [];
-                } catch (e) {
-                    topics = [];
-                }
+                const topics = content.repository.manifestTopics(lang) || [];
                 for (const t of topics) {
                     const id = t.id || `${lang}-${t.key}`;
                     const def = baseDefaults[id] || DEFAULTS;

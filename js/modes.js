@@ -273,22 +273,10 @@
         /**
          * 同屏文本的归一化集合：生成端去重时跨繁简也只出一份。
          * 只统计真正落在视口里的泡泡——飘出屏幕的旧泡泡不能再挡住补发。
+         * 可见性判定由 screenProbe 统一负责。
          */
         function onScreenNormalized() {
-            const out = new Set();
-            const vw = window.innerWidth;
-            const vh = window.innerHeight;
-            (state.all().flyingElements || []).forEach(el => {
-                if (!el || !el.isConnected || el.classList.contains('already-clicked')) return;
-                if (!el.dataset || !el.dataset.itemText) return;
-                const label = el.querySelector('.flying-label');
-                const r = (label || el).getBoundingClientRect();
-                const visible = r.width > 0 && r.height > 0
-                    && r.right > 0 && r.bottom > 0 && r.left < vw && r.top < vh;
-                if (!visible) return;
-                out.add(judgeText(el.dataset.itemText));
-            });
-            return out;
+            return App.get('screenProbe').visibleTexts(judgeText);
         }
 
         // =============== find：找一找（默认模式）===============
@@ -329,10 +317,11 @@
             applyItemMetadata() {},
             handleClick(el, item, displayText) {
                 const target = state.get('currentTarget');
-                if (!target) return null;
+                if (!target) return exports.verdict(exports.VERDICT.IGNORE);
                 const targetText = displayTextFor(target);
                 // 英文忽略大小写；中文跨繁简先归一再比较（不清屏后屏上会存在旧形态）
-                return judgeText(displayText).toLowerCase() === judgeText(targetText).toLowerCase() ? 'correct' : 'wrong';
+                const hit = judgeText(displayText).toLowerCase() === judgeText(targetText).toLowerCase();
+                return exports.verdict(hit ? exports.VERDICT.CORRECT : exports.VERDICT.WRONG);
             },
             handleMissed(el, item) {
                 const target = state.get('currentTarget');
@@ -342,6 +331,20 @@
                 }
             }
         };
+
+        // ====== 判定结果构造（玩法内核专用）======
+        // 拼一拼的“答对”不是一次计分：整句拼完才结算，所以走 utilsGame 的专属流程。
+        function buildCorrectVerdict() {
+            return exports.verdict(exports.VERDICT.CORRECT, {
+                handler: (el) => App.get('utilsGame').handleBuildCorrect(el)
+            });
+        }
+        // 拼一拼点错：计入主动点错（由 game 层统一计数），并由 utilsGame 做温和提示（不归零进度）。
+        function buildWrongVerdict() {
+            return exports.verdict(exports.VERDICT.WRONG, {
+                handler: (el) => App.get('utilsGame').handleBuildWrong(el)
+            });
+        }
 
         // =============== build：拼一拼（成语 / 短句 — 按顺序点字）===============
         MODES.build = {
@@ -457,9 +460,11 @@
             handleClick(el, item, displayText) {
                 const chars = state.get('phraseChars');
                 const nextIdx = state.get('phraseNextIdx');
-                if (!chars || nextIdx >= chars.length) return 'build-wrong';
+                if (!chars || nextIdx >= chars.length) return buildWrongVerdict();
                 // 跨繁简归一后比较：旧形态泡泡点中当前 token 也算对
-                return judgeText(displayText) === judgeText(chars[nextIdx]) ? 'build-correct' : 'build-wrong';
+                return judgeText(displayText) === judgeText(chars[nextIdx])
+                    ? buildCorrectVerdict()
+                    : buildWrongVerdict();
             },
             handleMissed(el, item) {
                 const chars = state.get('phraseChars');
@@ -569,7 +574,9 @@
             },
             handleClick(el, item, displayText) {
                 // 跨繁简归一：配对答案按当前题形态生成，旧形态泡泡同样可判对
-                return judgeText(displayText) === judgeText(state.get('pairAnswerChar')) ? 'match-correct' : 'match-wrong';
+                return judgeText(displayText) === judgeText(state.get('pairAnswerChar'))
+                    ? exports.verdict(exports.VERDICT.CORRECT)
+                    : exports.verdict(exports.VERDICT.WRONG);
             },
             handleMissed(el, item) {
                 if (item._isPairChar && item._isAnswer) {
@@ -585,8 +592,8 @@
         //   两字词（N=2）：提示 1，选另 1；
         //   三字词（N=3）：提示 1，**按顺序**选另 2。
         // 中文字（`字`）拆成单个汉字；英文复合词拆成英文词。干扰项绝不能与已选部分凑成别的词。
-        // 跨繁简 + 大小写归一（judgeText）。计分：选中最后一个待选 → match-correct；
-        //   选中中间一个（还剩一个）→ pair-word-step（无加分无扣分，继续选下一个）；点错 → match-wrong。
+        // 跨繁简 + 大小写归一（judgeText）。判定：选中最后一个待选 → CORRECT；
+        //   选中中间一个（还剩一个）→ PARTIAL（无加分无扣分，继续选下一个）；点错 → WRONG。
         MODES['pair-word'] = {
             id: 'pair-word',
             label: '拼词语',
@@ -694,11 +701,11 @@
             handleClick(el, item, displayText) {
                 const queue = state.get('pairWordAnswerQueue') || [];
                 const picked = state.get('pairWordPicked') || 0;
-                if (picked >= queue.length) return 'match-wrong';
+                if (picked >= queue.length) return exports.verdict(exports.VERDICT.WRONG);
                 const need = queue[picked];
                 const clicked = judgeText(displayText);
                 const needKey = judgeText(need.text);
-                if (clicked !== needKey) return 'match-wrong';                       // 点错
+                if (clicked !== needKey) return exports.verdict(exports.VERDICT.WRONG);   // 点错
                 // 选中正确的一个
                 const nowPicked = picked + 1;
                 state.set('pairWordPicked', nowPicked);
@@ -706,8 +713,8 @@
                 const next = queue[nowPicked];
                 state.set('pairWordAnswer', next ? next.text : need.text);
                 state.set('pairWordAnswerPinyin', next ? (next.pinyin || '') : (need.pinyin || ''));
-                if (nowPicked >= queue.length) return 'match-correct';              // 选齐 → 完成
-                return 'pair-word-step';                                            // 选中一个，还剩一个
+                if (nowPicked >= queue.length) return exports.verdict(exports.VERDICT.CORRECT);   // 选齐 → 完成
+                return exports.verdict(exports.VERDICT.PARTIAL);   // 选中一个，还剩一个
             },
             handleMissed(el, item) {
                 if (item && item._isPairChar && item._isAnswer) {
@@ -872,9 +879,9 @@
             applyItemMetadata() {},
             handleClick(el, item, displayText) {
                 const target = state.get('currentTarget');
-                if (!target) return null;
-                return judgeText(displayText).toLowerCase() === judgeText(displayTextFor(target)).toLowerCase()
-                    ? 'correct' : 'wrong';
+                if (!target) return exports.verdict(exports.VERDICT.IGNORE);
+                const hit = judgeText(displayText).toLowerCase() === judgeText(displayTextFor(target)).toLowerCase();
+                return exports.verdict(hit ? exports.VERDICT.CORRECT : exports.VERDICT.WRONG);
             },
             handleMissed(el, item) {
                 const target = state.get('currentTarget');
@@ -1019,16 +1026,36 @@
             if (mode && mode.id) MODES[mode.id] = normalizeMode(mode);
         };
 
-        /** 玩法判定结果（统一词汇，game 层据此计分/特效；保持历史字符串兼容） */
+        /**
+         * 统一判定结果（判定结果对象化）：
+         * 所有玩法内核的 handleClick 返回同一种结果对象，game 层只按 outcome 走统一流程，
+         * 新增玩法不再需要改 game.js 的分支。
+         *   CORRECT 答对    WRONG 答错    PARTIAL 中途态（不计分）    IGNORE 静默忽略
+         */
         exports.VERDICT = Object.freeze({
-            CORRECT: 'correct', WRONG: 'wrong',
-            MATCH_CORRECT: 'match-correct', MATCH_WRONG: 'match-wrong',
-            PAIR_WORD_STEP: 'pair-word-step',   // 拼词语：选中一个正确部分，还剩待选（不加分）
-            BUILD_CORRECT: 'build-correct', BUILD_WRONG: 'build-wrong',
-            STATIC_WRONG: 'static-wrong',
-            MATH_CORRECT: 'math-correct', MATH_WRONG: 'math-wrong',
-            STALE: 'stale', IGNORE: null
+            CORRECT: 'correct',
+            WRONG: 'wrong',
+            PARTIAL: 'partial',
+            IGNORE: 'ignore'
         });
+
+        /**
+         * 构造统一判定结果对象
+         * @param {string} outcome VERDICT.* 语义分类
+         * @param {Object} [patch] 附加字段
+         *   countWrong 是否计入“主动点错”统计（默认：答错时计入；
+         *               若 handler 自行计数则置 false，避免重复计数）
+         *   handler    玩法专属反应函数 (element, item, verdict) => void，
+         *               存在时接管默认流程（数学 / 拼一拼 / 静态点选等）
+         */
+        exports.verdict = function (outcome, patch) {
+            const o = outcome || exports.VERDICT.IGNORE;
+            return Object.assign({
+                outcome: o,
+                countWrong: o === exports.VERDICT.WRONG,
+                handler: null
+            }, patch || {});
+        };
 
         /** 统一玩法接口：缺省填充，保证每个内核都具备完整钩子，避免调用方各自兜底不一致 */
         const MODE_DEFAULTS = {
@@ -1040,7 +1067,7 @@
             getDisplayText(item) { return (item && item.text) || ''; },
             shouldSkipEmoji() { return false; },
             applyItemMetadata() {},
-            handleClick() { return null; },
+            handleClick() { return exports.verdict(exports.VERDICT.IGNORE); },
             handleMissed() {}
         };
         function normalizeMode(mode) {
@@ -1100,9 +1127,12 @@
             if (mode.applyItemMetadata) mode.applyItemMetadata(el, item);
         };
 
-        /** 处理点击 — 返回模式判断结果字符串 */
+        /** 处理点击 — 返回统一判定结果对象（outcome + 可选 handler） */
         exports.handleClick = function (el, item, displayText) {
-            return exports.getMode().handleClick(el, item, displayText);
+            const mode = exports.getMode();
+            const result = mode.handleClick(el, item, displayText);
+            // 兜底：内核未给出判定对象时按“静默忽略”处理，绝不返回 null
+            return result || exports.verdict(exports.VERDICT.IGNORE);
         };
 
         exports.handleMissed = function (el, item) {

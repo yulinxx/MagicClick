@@ -69,6 +69,8 @@ test('学拼音：modes.speakTextFor 读标准拼音本身，不读示例汉字'
     // eslint-disable-next-line no-eval
     eval(fs.readFileSync(path.join(ROOT, 'js/state.js'), 'utf-8'));
     // eslint-disable-next-line no-eval
+    eval(fs.readFileSync(path.join(ROOT, 'js/screen-probe.js'), 'utf-8'));
+    // eslint-disable-next-line no-eval
     eval(fs.readFileSync(path.join(ROOT, 'js/modes.js'), 'utf-8'));
     globalThis.App = App;
     try {
