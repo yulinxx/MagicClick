@@ -1140,11 +1140,5 @@
             if (mode.handleMissed) mode.handleMissed(el, item);
         };
 
-        // --- 兼容旧接口（已不再承担计分，仅保留调用安全） ---
-        exports.handleBasicCorrect = function () {
-            return App.get('utilsGame').awardCorrect(state.get('streak'));
-        };
-        exports.handlePairCorrect = exports.handleBasicCorrect;
-
     });
 })();

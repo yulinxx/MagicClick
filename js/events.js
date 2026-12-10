@@ -66,8 +66,5 @@
             PROGRESS_EASYWORD: 'progress:easyword'
         };
 
-        /** 事件常量（模块内直接用 EVENTS 即可，这里便于其他模块统一引用） */
-        exports.E = exports.EVENTS;
-
     });
 })();
