@@ -1293,7 +1293,7 @@
                     ? (matchRel === 'synonym' ? '✨ 找近义词：' : '↔️ 找反义词：')
                     : (mode === 'pair-word' ? pwLabel
                     : (mode === 'math'
-                        ? (item && item.mulTable ? mulHintText(item) + '：'
+                        ? (item && item.mulTable ? '✖️ 乘法口诀 · 点出正确结果：'
                             : (item && item.boss ? '👾 Boss 挑战 · 多步计算：'
                                 : (item && item.form === 'puzzle' ? '🧩 拼一拼，凑出目标：'
                                     : (item && item.form === 'pizza' ? '🍕 分饼实验室 · 选出正确的分数：'
