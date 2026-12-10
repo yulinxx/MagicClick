@@ -324,5 +324,12 @@
         /** 静态拼句操作方式：drag=拖进方框（原有）；tap=依次点击泡泡拼句 */
         exports.isTapStyle = function () { return state.get('staticOrderStyle') === 'tap'; };
 
+        // ====== 反向注册：modes.resolveMode 不再主动 App.get('staticModes')，
+        // 改成通过 _staticResolver 回调拿到本模块的 resolve 结果。
+        const modes = App.get('modes');
+        if (modes && typeof modes.registerStaticResolver === 'function') {
+            modes.registerStaticResolver(resolve);
+        }
+
     });
 })();

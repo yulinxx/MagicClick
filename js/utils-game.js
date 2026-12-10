@@ -277,5 +277,16 @@
             events.emit(events.EVENTS.WRONG, { mode: 'build' });
         };
 
+        // ====== 反向注册：把拼一拼答对/答错的 handler 挂到 modes，
+        // 让 modes 不再主动 App.get('utilsGame')。utilsGame 首次在 game 工厂内被实例化，
+        // 此时 modes（LOAD_ORDER 排在 game 之前）一定已就绪，直接注册即可。
+        const modes = App.get('modes');
+        if (modes && typeof modes.registerBuildHandlers === 'function') {
+            modes.registerBuildHandlers({
+                buildCorrect: exports.handleBuildCorrect,
+                buildWrong: exports.handleBuildWrong
+            });
+        }
+
     });
 })();

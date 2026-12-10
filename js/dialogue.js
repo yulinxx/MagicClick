@@ -353,6 +353,11 @@
 
         const modes = App.get('modes');
         if (modes && typeof modes.registerMode === 'function') modes.registerMode(mode);
+        // 反向注册：modes.resolveMode 不再主动 App.get('dialogue')，
+        // 改成通过 _dialogueResolver 回调拿到 dialogue 的 mode 对象。
+        if (modes && typeof modes.registerDialogueResolver === 'function') {
+            modes.registerDialogueResolver(() => mode);
+        }
 
         exports.getMode = function () { return mode; };
         exports.detect = isDialogueTopic;
