@@ -1025,42 +1025,77 @@
         };
 
         /**
-         * Resolve the mode for a topic:
-         * dedicated semantic modes → static layout resolver → match/build → play variant → find.
+         * Resolve the mode for a topic.
+         * Selection is delegated to domain resolver (registry/contract stage 2);
+         * static/dialogue resolvers are still used for side effects and runtime objects.
          */
         function resolveMode(topic) {
-            // 拼词语：专属主题固定走 pair-word 内核
-            if (topic && (topic.playType === 'word-pair' || topic.type === 'word-pair')) {
-                return MODES['pair-word'];
-            }
-            // 数学题固定走 math 内核
-            if (topic && (topic.generator === 'math' || topic.type === 'math' || topic.playType === 'math')) {
-                return MODES.math || MODES.find;
-            }
-            // 英语对话：由 static-layout 接管整屏面板
-            if (topic && (topic.playType === 'dialogue' || topic.playMode === 'dialogue' || topic.type === 'dialogue')) {
+            const core = (typeof window !== 'undefined') ? window.__gameplayCore : null;
+            const access = App.get('access');
+            const pref = core && typeof core.normalizeVariantPref === 'function'
+                ? core.normalizeVariantPref(state.get('playVariant'))
+                : currentVariantPref();
+            if (pref === 'random' && !_sessionVariantId) pickRandomVariantId();
+
+            const ctx = core && typeof core.buildResolutionContext === 'function'
+                ? core.buildResolutionContext()
+                : {
+                    settings: {
+                        playVariant: state.get('playVariant'),
+                        playStyle: state.get('playStyle'),
+                        orderedStyle: state.get('orderedStyle'),
+                        language: state.get('language')
+                    },
+                    sessionVariantId: _sessionVariantId,
+                    fighterMode: !!state.get('fighterMode'),
+                    levelId: state.get('currentLevelId')
+                };
+            // keep session variant in sync for random mode
+            if (!ctx.sessionVariantId) ctx.sessionVariantId = _sessionVariantId;
+            ctx.settings = ctx.settings || {};
+            ctx.settings.playVariant = pref;
+
+            const id = core && typeof core.resolveModeId === 'function'
+                ? core.resolveModeId(topic, ctx)
+                : null;
+
+            if (id === 'dialogue') {
                 if (typeof _dialogueResolver === 'function') {
                     const dlg = _dialogueResolver();
                     if (dlg) return dlg;
                 }
+                if (MODES.dialogue) return MODES.dialogue;
             }
-            // 静态玩法优先：交给 staticModes 解析（返回 null 表示继续动态）
-            if (typeof _staticResolver === 'function') {
-                const staticMode = _staticResolver(topic);
-                if (staticMode) return staticMode;
+            if (id === 'static-order' || id === 'static-find') {
+                if (typeof _staticResolver === 'function') {
+                    const staticMode = _staticResolver(topic);
+                    if (staticMode) return staticMode;
+                }
+                // fall through to legacy resolution if static resolver unavailable
+            } else if (id && MODES[id]) {
+                // variant access gate (keeps existing behavior)
+                if (id === 'odd' || id === 'rush') {
+                    if (access && !access.canUse(exports.getVariantMeta(id) || { id })) return MODES.find;
+                }
+                return MODES[id];
             }
+
+            // Legacy fallback (should be rare): keep old behavior if domain unavailable.
+            if (topic && (topic.playType === 'word-pair' || topic.type === 'word-pair')) return MODES['pair-word'];
+            if (topic && (topic.generator === 'math' || topic.type === 'math' || topic.playType === 'math')) return MODES.math || MODES.find;
+            if (topic && (topic.playType === 'dialogue' || topic.playMode === 'dialogue' || topic.type === 'dialogue')) {
+                if (typeof _dialogueResolver === 'function') { const dlg = _dialogueResolver(); if (dlg) return dlg; }
+            }
+            if (typeof _staticResolver === 'function') { const sm = _staticResolver(topic); if (sm) return sm; }
             if (MODES.match && MODES.match.detect(topic)) return MODES.match;
             if (MODES.build && MODES.build.detect(topic)) return MODES.build;
-
-            // 拓展玩法变体（按用户等级过滤）
             const rawVariant = state.get('playVariant');
             const variant = (rawVariant === 'off' || exports.isPlayVariant(rawVariant)) ? rawVariant : 'find';
             const topicId = String((topic && topic.id) || '');
             const noVariantTopics = /^(en-alphabet|en-words|en-common|zh-pinyin|zh-numbers|math)$/;
             if (!noVariantTopics.test(topicId) && variant && variant !== 'off' && variant !== 'find') {
-                const id = variant === 'random' ? pickRandomVariantId() : variant;
-                const access = App.get('access');
-                if (id && MODES[id] && (!access || access.canUse(exports.getVariantMeta(id) || { id }))) return MODES[id];
+                const vid = variant === 'random' ? pickRandomVariantId() : variant;
+                if (vid && MODES[vid] && (!access || access.canUse(exports.getVariantMeta(vid) || { id: vid }))) return MODES[vid];
             }
             return MODES.find;
         }

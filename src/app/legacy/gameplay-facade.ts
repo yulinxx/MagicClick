@@ -6,6 +6,12 @@ import {
   toTraditional,
   normalizeFindKey
 } from '../../domain/gameplay';
+import {
+  isPlayVariant,
+  variantAllowed,
+  normalizeVariantPref,
+  resolveGameplayId
+} from '../../domain/gameplay/resolve';
 
 type AnyItem = { text?: string; [k: string]: unknown };
 type AnyTopic = { id?: string; items?: AnyItem[]; [k: string]: unknown };
@@ -26,9 +32,47 @@ function displayTextFor(item: AnyItem | null | undefined, fallback: (item: AnyIt
   return fallback(item);
 }
 
+function readState(key: string): unknown {
+  const g = globalThis as any;
+  const st = g.App && typeof g.App.get === 'function' ? g.App.get('state') : null;
+  if (st && typeof st.get === 'function') return st.get(key);
+  return undefined;
+}
+
 export const gameplayFacade = {
   registry: defaultRegistry,
   random,
+
+  buildResolutionContext() {
+    return {
+      settings: {
+        playVariant: readState('playVariant') as string,
+        playStyle: readState('playStyle') as string,
+        orderedStyle: readState('orderedStyle') as string,
+        tradMode: !!readState('tradMode'),
+        language: readState('language') as string
+      },
+      sessionVariantId: (readState('sessionVariantId') as string) || null,
+      fighterMode: !!readState('fighterMode'),
+      levelId: (readState('currentLevelId') as string) || null
+    };
+  },
+
+  resolveModeId(topic: AnyTopic | null | undefined, ctx?: any) {
+    return resolveGameplayId(topic as any, ctx || this.buildResolutionContext());
+  },
+
+  isPlayVariant(id: unknown) {
+    return isPlayVariant(id);
+  },
+
+  variantAllowed(topic: AnyTopic | null | undefined) {
+    return variantAllowed(topic as any);
+  },
+
+  normalizeVariantPref(raw: unknown) {
+    return normalizeVariantPref(raw);
+  },
 
   pickFindSpawn(input: {
     target: AnyItem | null;
