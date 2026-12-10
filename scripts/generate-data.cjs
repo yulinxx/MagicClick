@@ -27,7 +27,8 @@ const TOPIC_META = {
     'en-alphabet': { lang: 'en', key: 'alphabet', label: '学字母',   icon: '🔤', emoji: '✈️', playType: 'single' },
     'en-words':    { lang: 'en', key: 'words',    label: '学单词',   icon: '📝', emoji: '🚀', playType: 'word' },
     'en-common':   { lang: 'en', key: 'common',   label: '数字·星期·月份', icon: '🔢', emoji: '📅', playType: 'word', hiddenInMenu: true },
-    'en-sentences':{ lang: 'en', key: 'sentences',label: '日常口语', icon: '💬', emoji: '💬', playType: 'sentence', playMode: 'static-order' }
+    'en-sentences':{ lang: 'en', key: 'sentences',label: '日常口语', icon: '💬', emoji: '💬', playType: 'sentence', playMode: 'static-order' },
+    'en-dialogues':{ lang: 'en', key: 'dialogues',label: '对话', icon: '🗣️', emoji: '💬', playType: 'dialogue', playMode: 'dialogue' }
 };
 
 /** 用 pinyin-pro 取拼音（带声调符号），整词一次性转换保留语境 */
@@ -975,6 +976,13 @@ try {
     require('./gen-word-pairs.cjs').genWordPairs();
 } catch (e) {
     console.warn('⚠️ word-pairs 生成失败', e && e.message);
+}
+
+// ===== 英语对话 dialogues：独立分级文件，每级一组生活场景 =====
+try {
+    require('./gen-dialogues.cjs');
+} catch (e) {
+    console.warn('⚠️ dialogues 生成失败', e && e.message);
 }
 
 // ===== 重建 manifest：count/totalLevels 以真实文件为准，补 id + pinyin/alphabet levels =====

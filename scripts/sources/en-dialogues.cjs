@@ -630,7 +630,7 @@ const LEVELS = [
 module.exports = {
     topic: {
         key: 'dialogues',
-        label: '英语对话',
+        label: '对话',
         icon: '🗣️',
         emoji: '💬'
     },
