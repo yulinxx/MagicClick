@@ -676,6 +676,44 @@ async function main() {
         check('首页「中文」按钮可进入中文菜单', (await cdp.eval(`document.querySelector('.screen.active')?.id`)) === 'language-menu' && (await cdp.eval(`App.get('state').get('language')`)) === 'zh', { active: await cdp.eval(`document.querySelector('.screen.active')?.id`), lang: await cdp.eval(`App.get('state').get('language')`) });
         await cdp.eval(`App.get('ui').goHome()`); await sleep(120);
 
+        if (process.env.FT_PROBE === 'hint') {
+            const info = await cdp.eval(`(async () => {
+                const g = App.get('game'), st = App.get('state');
+                st.savePref('playStyle','static'); st.savePref('orderedStyle','tap');
+                st.savePref('showHintAlways', false);
+                App.get('ui').showLanguageMenu('zh');
+                await g.enterTopic(window.topicsByLanguage.zh.find(t => t.id === 'zh-words'), { level: 1 });
+                await new Promise(r => setTimeout(r, 500));
+                g.exitGame(); await new Promise(r => setTimeout(r, 250));
+                st.savePref('showHintAlways', true);
+                await g.enterTopic(window.topicsByLanguage.zh.find(t => t.id === 'zh-words'), { level: 1 });
+                await new Promise(r => setTimeout(r, 500));
+                const td = document.getElementById('target-display');
+                const tt = document.getElementById('target-text');
+                const snap = tag => {
+                    const b = td.getBoundingClientRect();
+                    const p = document.querySelector('.tap-progress-panel')?.getBoundingClientRect();
+                    return { tag, display: getComputedStyle(td).display, fit: tt.style.getPropertyValue('--target-text-fit'),
+                        bottom: b.bottom, panelTop: p ? p.top : null, h: b.height,
+                        cls: document.getElementById('game-screen').className };
+                };
+                const out = [snap('shown')];
+                const toggle = document.getElementById('hint-toggle');
+                toggle.checked = false; toggle.dispatchEvent(new Event('change', { bubbles: true }));
+                await new Promise(r => setTimeout(r, 300)); out.push(snap('hidden'));
+                toggle.checked = true; toggle.dispatchEvent(new Event('change', { bubbles: true }));
+                out.push(snap('on-sync'));
+                await new Promise(r => requestAnimationFrame(r)); out.push(snap('on-raf1'));
+                await new Promise(r => requestAnimationFrame(r)); out.push(snap('on-raf2'));
+                await new Promise(r => setTimeout(r, 100)); out.push(snap('on-100'));
+                await new Promise(r => setTimeout(r, 200)); out.push(snap('on-300'));
+                g.exitGame(); st.savePref('showHintAlways', false);
+                return out;
+            })()`);
+            for (const x of info) console.log('HINT', JSON.stringify(x));
+            return;
+        }
+
         // ---- 0b. 数学：九九乘法表选项卡 ----
         await cdp.eval(`App.get('ui').showLanguageMenu('math')`); await sleep(150);
         const hasMulCard = await cdp.eval(`[...document.querySelectorAll('.topic-card .topic-name')].some(n => n.textContent.includes('九九乘法表'))`);
@@ -1763,6 +1801,21 @@ async function main() {
             await cdp.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 2, mobile: width < 600 });
             for (const style of ['tap', 'drag', 'dynamic']) {
                 await cdp.eval(`__ftest.enterEnglishSentences(${JSON.stringify(style)})`);
+                if (style !== 'dynamic') {
+                    // 刚切换视口/上一局退出时，题面可能还处于 hint-hidden 或尚未渲染完成；
+                    // 等它真正可见后再测，避免把一帧过渡态当成布局回归。
+                    await cdp.waitFor(`(() => {
+                        const gs = document.getElementById('game-screen');
+                        const d = document.getElementById('target-display');
+                        const t = document.getElementById('target-text');
+                        if (!gs || !d || !t) return false;
+                        return gs.classList.contains('order-hint-visible')
+                            && getComputedStyle(d).display !== 'none'
+                            && !d.classList.contains('hint-hidden')
+                            && t.getBoundingClientRect().width > 0;
+                    })()`, 4000, 'english target visible');
+                    await sleep(220);
+                }
                 const samples = [];
                 let layout;
                 if (style === 'dynamic') {

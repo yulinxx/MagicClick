@@ -3003,6 +3003,10 @@ input:checked + .switch-slider:before {
     display: inline-flex;
     flex-direction: column;
     align-items: center;
+    /* 绝对定位 + translate(-50%) 居中时，width:auto 的收缩宽度仍按 left 到容器
+       右边的距离计算；右列 token 会被压成 min-content 导致文字/拼音换行。
+       固定 max-content，让 max-width 成为唯一的宽度上限。 */
+    width: max-content;
     justify-content: center;
     min-width: 62px;
     min-height: 62px;

@@ -1583,6 +1583,16 @@
             utils.$('flying-items').appendChild(flying);
             state.all().flyingElements.push(flying);
 
+            // 旋屏竞态：卡片创建时按旧方向算好位置与 flow-up/flow-down 类，
+            // 但挂载发生在 clearFlyingForOrientation 之后，会以旧方向混进新一批。
+            // 方向已变则丢弃，由补铺循环按新方向重建。
+            if (!scatterFree && flying.dataset.verticalFlow !== String(!!isColumnFlow())) {
+                if (flying.parentNode) flying.parentNode.removeChild(flying);
+                const idx = state.all().flyingElements.indexOf(flying);
+                if (idx >= 0) state.all().flyingElements.splice(idx, 1);
+                return;
+            }
+
             // 必须先完成英文单行测宽，再按最终宽度居中；否则长词收缩后仍沿用旧中心，
             // 会出现一侧伸出屏幕。随后按 emoji + 标签的真实包围盒做安全区夹取。
             const rememberHeight = () => {

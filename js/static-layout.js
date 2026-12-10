@@ -980,6 +980,10 @@
         /** 降档 → 收紧槽位 → 重排；极端小屏仍放不下时移除可选干扰项，保证答案可点 */
         function fitTapBoard(ctx) {
             if (!ctx || ctx.completed || ctx.lineDone) return;
+            // 候选区高度取决于常显题面高度；先按高度预算重测题面，再收紧槽位/选档，
+            // 避免窄屏大字号时题面把两行 token 顶出屏幕。
+            const gameApi = App.get('game');
+            if (gameApi && typeof gameApi.fitTargetText === 'function') gameApi.fitTargetText();
             // 先按槽数收紧面板，再判断文字档位；否则初始 66/80px 槽高会白白触发最低档。
             resizeTapSlots(ctx);
             settleTapTier(ctx);

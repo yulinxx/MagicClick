@@ -1445,6 +1445,7 @@
                 // 学古诗：朗读只读当前一句；整首完成后再整首重读
                 const poemLine = (mode === 'static-order') ? currentPoemLineText() : null;
                 targetEl.dataset.speakText = poemLine != null ? poemLine : fullText;
+                fitTargetText(targetEl);
                 return;
             }
 
@@ -1485,6 +1486,26 @@
             fitTargetText(targetEl);
         };
 
+        /**
+         * 拼句/古诗常显题面：按舞台高度给题面设上限，超出时逐步收缩字号。
+         * 中英文长句在大字号 + 窄屏下端到端换行会把题面撑到 200px+，
+         * 加上进度面板后候选区不足两行，token 会压到底部开关。
+         * 只收缩、不放大；下限 0.55 与其它题面一致。
+         */
+        function fitOrderSentence(el, display) {
+            const stage = utils.$('stage');
+            if (!stage) return;
+            const stageH = stage.getBoundingClientRect().height || window.innerHeight;
+            const maxH = Math.min(168, Math.max(96, stageH * 0.30));
+            let scale = 1;
+            for (let i = 0; i < 8; i++) {
+                if (display.getBoundingClientRect().height <= maxH) break;
+                scale = Math.max(0.55, scale - 0.07);
+                el.style.setProperty('--target-text-fit', scale.toFixed(3));
+                if (scale <= 0.55) break;
+            }
+        }
+
         /** 题面在字体加载、切换等级或旋转后仍要完整显示，长词不能靠省略号截掉。 */
         function fitTargetText(targetEl) {
             const el = targetEl || utils.$('target-text');
@@ -1499,8 +1520,15 @@
             // 只处理纯文本单词/数字题；汉字 ruby 需要保留拼音排版，算式有自己的结构。
             if (el.querySelector('ruby, .math-frac, .math-fraction')) return;
             const mode = state.get('currentMode');
-            // 拼句题面允许长句按词/字换成两行，不能用单词的单行测宽把整句压得过小。
-            if (mode === 'build' || mode === 'static-order') return;
+            // 拼一拼题面由槽位面板承担，顶部不显示答案。
+            if (mode === 'build') return;
+            // 拼句常显题面允许按词/字换行，但窄屏 + 大字号时不能无限长高：
+            // 题面/进度面板会把候选区挤到不足两行，token 直接压到底部开关。
+            // 这里只按“高度预算”收缩，不按单词单行测宽，保留自然换行。
+            if (mode === 'static-order') {
+                fitOrderSentence(el, display);
+                return;
+            }
             const sr = utils.$('stage').getBoundingClientRect();
             const compactLandscape = window.innerHeight <= 520 && window.innerWidth > window.innerHeight;
             const maxDisplayW = Math.min(sr.width - 20, compactLandscape ? 470 : sr.width * 0.68);
@@ -1527,6 +1555,11 @@
             const targetEl = utils.$('target-text');
             if (targetEl && getComputedStyle(targetEl.closest('.target-display') || targetEl).display !== 'none') {
                 fitTargetText(targetEl);
+            }
+            // 拼句题面高度变化会改变候选区起点，重排一次避免 token 越界。
+            const mode = state.get('currentMode');
+            if (mode === 'static-order' || mode === 'static-find') {
+                requestAnimationFrame(() => App.get('staticLayout')?.relayout?.());
             }
         };
 
@@ -1819,11 +1852,11 @@
             window.addEventListener('resize', () => {
                 if (targetFitTimer) clearTimeout(targetFitTimer);
                 targetFitTimer = setTimeout(() => {
-                    if (state.get('gameActive') && !state.get('paused')) exports.fitTargetText();
+                    if (state.get('gameActive') && !state.get('paused')) exports.reflowFontMetrics();
                 }, 120);
             });
             if (document.fonts && document.fonts.ready) {
-                document.fonts.ready.then(() => exports.fitTargetText()).catch(() => {});
+                document.fonts.ready.then(() => exports.reflowFontMetrics()).catch(() => {});
             }
 
             // 键盘快捷键

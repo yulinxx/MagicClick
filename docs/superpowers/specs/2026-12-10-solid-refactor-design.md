@@ -230,17 +230,72 @@ export interface Topic {
   mathLevels?: LevelMeta[];
   [extra: string]: unknown;
 }
+
+export interface LevelMeta {
+  level: number;
+  file?: string;
+  count?: number;
+  sliceTo?: number;
+  anchor?: string;
+  name?: string;
+  grade?: string;
+}
+
+export interface Level {
+  levelId: string;
+  categoryId: string;
+  difficulty: number;
+  manifestLevel: number;
+  targetTotal: number;
+  passRate: number;
+  skinId: string;
+  soundPackId: string;
+  mode: string;
+  [extra: string]: unknown;
+}
+
+export interface GameplaySettings {
+  language: Lang;
+  playStyle: 'dynamic' | 'static';
+  orderedStyle: 'tap' | 'drag' | 'dynamic';
+  playVariant: string;
+  tradMode: boolean;
+  showPinyin: boolean;
+  showWordZh: boolean;
+  [extra: string]: unknown;
+}
 ```
 
 ```ts
 // src/domain/gameplay/contract.ts
+export type RunnerKind = 'dynamic' | 'static';
+export type InteractionKind = 'tap' | 'slot' | 'panel';
+
+/**
+ * 解析玩法所需的全部上下文。
+ * 当前 resolveMode 不只依赖 topic：还依赖 playStyle / orderedStyle /
+ * playVariant（含每局随机）/ fighterMode / 用户 tier / noVariantTopics。
+ * 这些全部进 ctx，registry 不再维护中央 if 链。
+ */
+export interface ResolutionContext {
+  settings: GameplaySettings;       // playStyle / orderedStyle / playVariant / tradMode ...
+  sessionVariantId: string | null;  // “每局随机”已抽中的玩法 id
+  tier: string;                     // free / plus / pro
+  fighterMode: boolean;
+  levelId: string;
+}
+
 export interface Gameplay {
   readonly id: string;
   readonly label: string;
   /** 数值越大优先级越高；用于多个玩法都 supports 时消歧 */
   readonly priority?: number;
+  /** 该玩法需要的交互能力；注册时据此校验可选方法是否齐全 */
+  readonly interaction: InteractionKind;
   /** 纯函数：不得读写全局状态、不得抛错（未知主题返回 false） */
-  supports(topic: Topic): boolean;
+  supports(topic: Topic, ctx: ResolutionContext): boolean;
+  /** 呈现通道；fighterMode 等全局约束在这里收敛，Web 层不再判断 */
+  runner(topic: Topic, ctx: ResolutionContext): RunnerKind;
   createRound(input: RoundInput): GameplayRound;
   /** 可选的“拓展玩法”元信息，用于设置面板和随机池 */
   readonly variant?: {
@@ -250,12 +305,35 @@ export interface Gameplay {
   };
 }
 
+export interface Resolution {
+  gameplay: Gameplay;
+  runner: RunnerKind;
+}
+
 export interface RoundInput {
   target: Item;
   topic: Topic;
   level: Level;
   settings: GameplaySettings;
   random: RandomPort;
+  /** 共享回合状态的只读视图；写入只由 RoundController 负责 */
+  shared: Readonly<RoundShared>;
+}
+
+/** 一局共享状态；RoundController 独占写入，玩法只读。 */
+export interface RoundShared {
+  language: Lang;
+  topic: Topic;
+  levelId: string;
+  target: Item;
+  targetTotal: number;
+  passRate: number;
+  correctOnce: number;
+  wrongAttempts: number;
+  streak: number;
+  maxStreak: number;
+  skipCount: number;
+  targetSpawnMiss: number;
 }
 
 export interface GameplayRound {
@@ -266,7 +344,7 @@ export interface GameplayRound {
    * 返回 null 表示本拍不需要新增。
    */
   nextPresentation(visible: ReadonlySet<string>): Presentation | null;
-  /** 判定一次点击/拖拽/提交。允许更新回合内部进度。 */
+  /** 判定一次点击/提交。允许更新玩法私有进度。 */
   judge(input: AnswerInput): Verdict;
   /** 目标/关键项飞走。返回 null 表示不处理。 */
   onMiss(item: PresentedItem): Verdict | null;
@@ -274,8 +352,40 @@ export interface GameplayRound {
   promptView(): PromptView;
   /** 本回合是否已经完成（例如整句拼完、整组对话答完）。 */
   isComplete(): boolean;
+
+  // === 可选能力：由 interaction 声明，registry 注册时校验 ===
+  /** slot 玩法：把一个 token 放到槽位。 */
+  place?(input: SlotInput): Verdict;
+  /** slot 玩法：当前顺序 / 槽位视图，供 Web 渲染。 */
+  orderView?(): OrderView;
+  /** panel 玩法：对话、数学等整屏面板的视图模型。 */
+  panelView?(): PanelView;
+  /** panel 玩法：面板内动作（选择、提交、翻页）。 */
+  panelAction?(action: PanelAction): Verdict;
+
   /** 静态布局需要的只读快照；动态玩法可省略。 */
   viewState?(): unknown;
+}
+
+export interface SlotInput {
+  presented: PresentedItem;
+  slotIndex: number;
+}
+
+export interface OrderView {
+  lines: Array<{ text: string; tokens: Array<{ text: string; filled: boolean }> }>;
+  done: boolean;
+  lineIdx: number;
+}
+
+export interface PanelView {
+  kind: 'dialogue' | 'math';
+  data: Record<string, unknown>;
+}
+
+export interface PanelAction {
+  type: string;
+  payload?: Record<string, unknown>;
 }
 
 export interface PresentedItem {
@@ -346,19 +456,37 @@ const gameplays: Gameplay[] = [];
 
 export function register(g: Gameplay): void {
   if (gameplays.some(x => x.id === g.id)) throw new Error(`duplicate gameplay: ${g.id}`);
+  assertInteractionContract(g);   // tap / slot / panel 所需方法必须齐全
   gameplays.push(g);
 }
 
-export function resolve(topic: Topic): Gameplay {
+export function resolve(topic: Topic, ctx: ResolutionContext): Resolution {
   const candidates = gameplays
     .filter(g => {
-      try { return g.supports(topic); } catch { return false; }
+      try { return g.supports(topic, ctx); } catch { return false; }
     })
     .sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0));
-  return candidates[0] ?? gameplays.find(g => g.id === 'find')!;
+  const gameplay = candidates[0] ?? byId('find');
+  return { gameplay, runner: gameplay.runner(topic, ctx) };
 }
 ```
 
+当前 `resolveMode` 的优先级链在注册表里显式表达为 `priority` + `supports(ctx)`，不再有中央字符串分支：
+
+| 玩法 | priority | `supports(topic, ctx)` 的关键条件 |
+|---|---:|---|
+| `pair-word` | 100 | `topic.playType === 'word-pair'` |
+| `math` | 95 | `topic.generator === 'math'` 等 |
+| `dialogue` | 90 | `topic.playType/playMode/type === 'dialogue'` |
+| `static-order` | 80 | 有序主题且 `ctx.settings.orderedStyle !== 'dynamic'` |
+| `static-find` | 75 | `ctx.settings.playStyle === 'static'` 且非有序/配对主题 |
+| `match` | 70 | `topic.type === 'pair'` |
+| `build` | 60 | 句子 / 短语 / 多字词池 |
+| `odd` / `rush` | 50 | `ctx.sessionVariantId === id` 且主题允许拓展玩法 |
+| `find` | 0 | 永远 true，最终兜底 |
+
+- `noVariantTopics` 不再是中央正则，而是 `variantAllowed(topic)` 领域函数，由 `odd` / `rush` 的 `supports` 调用。
+- `runner` 也由玩法自己回答：`static-order` / `static-find` 返回 `static`；`fighterMode` 为真时动态玩法返回 `dynamic`；`pair-word` 按 `playStyle` 返回。Web 层只按返回值选择 `spawn` 或 `static-layout`。
 - 新增玩法：新建 `src/domain/gameplay/odd-v2.ts`，实现 `Gameplay`，在 `gameplay/index.ts` 加一行 `register(oddV2)`。**不改 registry、不改 game.js、不改 state 枚举。**
 - `state.currentMode` 不再维护硬编码枚举；改为 `string`，由 registry 的 `has(id)` 校验，非法值回退 `find`。
 - 设置面板的玩法选项、随机池、`PLAY_VARIANTS` 从 registry 的 `variant` 元信息生成。
@@ -422,17 +550,34 @@ export function compose() {
 
 ### 5.7 状态拆分（SRP / ISP）
 
-| 旧 `state` 字段 | 新归属 |
-|---|---|
-| `itemCount`、`speedLevel`、字号、繁体、提示、玩法、皮肤、音色、`userTier`、`pairRelation` | `SettingsStore` |
-| `coins` | `WalletStore` |
-| `currentTarget`、`targetPool`、`gameItems`、`gameActive`、`paused`、`correctOnce`、`wrongAttempts`、`streak`、`maxStreak`、`skipCount`、`targetSpawnMiss`、`currentMode`、`currentSkin`、`fighterMode`、`build*`、`phrase*`、`pair*`、`dialogueStep*`、`mathQuestion*` | `RoundState` + 各玩法回合内部状态 |
-| `levelStars`、`levelBest`、`levelCleared` | `LevelProgressRepository` |
-| `easyWords` | `MistakeRepository` |
-| `mathSkills`、`mathReview`、`mathDaily` | `MathProgressRepository` |
-| `flyingElements`、当前屏幕、遮罩、级数选择器、toast | `UiState`（Web 层） |
+| 旧 `state` 字段 | 新归属 | 写入方 |
+|---|---|---|
+| `itemCount`、`speedLevel`、字号、繁体、提示、玩法、皮肤、音色、`userTier`、`pairRelation` | `SettingsStore` | 设置 UI / 组合根 |
+| `coins` | `WalletStore` | 计分 / 结算 |
+| `language`、`currentTopic`、`currentLevelId`、`targetTotal`、`passRate`、`currentTarget`、`targetPool`、`gameItems`、`gameActive`、`paused`、`correctOnce`、`wrongAttempts`、`streak`、`maxStreak`、`skipCount`、`targetSpawnMiss`、`currentMode`、`currentSkin`、`fighterMode` | `RoundState`（共享回合） | **仅 `RoundController`** |
+| `build*`、`phrase*`、`pair*`、`pairWord*`、`oddDecoy`、`dialogueStep*`、`mathQuestion*`、静态顺序进度 | 各 `GameplayRound` 私有状态 | 对应玩法 |
+| `levelStars`、`levelBest`、`levelCleared` | `LevelProgressRepository` | 结算 |
+| `easyWords` | `MistakeRepository` | 易错词操作 |
+| `mathSkills`、`mathReview`、`mathDaily` | `MathProgressRepository` | 数学回合 / 报告 |
+| `flyingElements`、当前屏幕、遮罩、级数选择器、toast | `UiState`（Web 层） | Web 层 |
 
-`js/state.js` 在迁移期变成 `state-facade.ts`：`get/set/all` 按 key 路由到上述存储；`all()` 返回合并视图，供尚未迁移的代码读取。阶段 5 删除 facade。
+状态所有权规则：
+
+- **谁选下一题、去重窗口、本局是否完成**：`RoundController`。它独占写 `targetPool`、`targetSpawnMiss`、`correctOnce`、`skipCount` 等共享字段。
+- **玩法只读共享状态**：`RoundInput.shared` 是 `Readonly<RoundShared>`；玩法不得写 `currentTarget` / `targetPool`。玩法只更新自己的私有进度（如 `buildLineIdx`、`pairWordPicked`）。
+- **`state.all()` 必须保持“活对象”**：`game.js` 会原地修改 `state.all().flyingElements`（`js/game.js:879-882`、`983-985`）。兼容层不能返回深拷贝；`flyingElements` 必须返回 `UiState` 里的同一个数组引用。
+- **未声明字段**：迁移期 facade 对未知 key 记录一次警告并仍允许写入（兼容 `oddDecoy` 等历史动态键）；阶段 5 改为开发环境抛错。
+- `js/state.js` 在迁移期变成 `state-facade.ts`：`get/set/all` 按 key 路由到上述存储；阶段 5 删除 facade。
+
+### 5.7.1 `config` 与关卡目录
+
+`js/config.js` 也在 strangler 范围内，但只作为 facade：
+
+- `domain/levels/levels.ts` 成为关卡档位唯一推导入口（迁移现有 `levels.js`）。
+- `domain/levels/stars.ts` 成为星级阈值唯一来源；`config.STAR_RULES` 从它派生。
+- `config.LEVELS` 在迁移期是**只读派生镜像**：`rebuildFromManifest` 调用领域 `LevelCatalog.rebuild()`，再把结果写回 `config.LEVELS` 供旧 UI 读取；不允许其他模块直接改 `config.LEVELS`。
+- 阶段 5 删除 `config.LEVELS` 的写入点，UI / 回合只读 `LevelCatalog`。
+- `config` 的静态配置（速度映射、气泡速度、邻近减速等）继续留在配置模块，不塞进 `RoundState`。
 
 ### 5.8 游戏流程拆分（SRP）
 
@@ -448,6 +593,13 @@ export function compose() {
 
 - 领域：`static-order.ts` 负责顺序数据、槽位判定、干扰项。
 - Web：`static-layout` 只负责测量、摆放、拖拽、点击、渲染。
+
+`math.js` 的边界：
+
+- 迁入领域：`math-gen` 出题、数学回合 / 判题 / 掌握度 / 错题 / 每日挑战、数学题面的结构化描述。
+- 留在 Web：拼图 / 分饼面板的 DOM、报告 / 排名界面、动画与音效。
+- `math` 声明 `interaction: 'panel'`；`panelView()` 返回结构化 `MathPanel`，`panelAction()` 处理面板选择。Web 按描述渲染，不反向依赖 `math.js`。
+- 因此阶段 4 是“逻辑抽离 + 面板适配”，不是 UI 重写。
 
 `spawn.js` 最终拆成：
 
@@ -469,8 +621,8 @@ export function compose() {
 | 阶段 | 交付 | 退出条件 | 预估 |
 |---|---|---|---|
 | **0 基线** | 提交/分支；记录 `verify`；新增 `tsconfig.domain.json`、领域测试运行器、边界检查脚本、固定 fixtures | `npm run verify` 绿；边界脚本可运行；基线标签存在 | 0.5–1 天 |
-| **1 契约 + find** | `contract.ts`、`registry.ts`、`text-policy`、 seeded RNG、一致性测试；`find` 迁入领域；`modes-facade` 路由 find | find 行为与旧实现逐项一致（parity + e2e）；新增一个测试玩法只需注册 | 2–4 天 |
-| **2 动态玩法** | `build`、`match`、`pair-word`、`odd`、`rush` 迁入；`dialogue` 先接适配器；删除 `resolveMode` 字符串 if；`PLAY_VARIANTS` 由注册表生成；`currentMode` 枚举改为注册表校验 | `modes.js` 不再含玩法 id 分支；parity + e2e 绿 | 4–7 天 |
+| **1 契约 + find** | `contract.ts`、`registry.ts`、`text-policy`、 seeded RNG、一致性测试；`find` 迁入领域；`modes-facade` 路由 find | find 行为语义 parity + e2e；新增一个测试玩法只需注册 | 2–4 天 |
+| **2 动态玩法** | `build`、`match`、`pair-word`、`odd`、`rush` 迁入；`dialogue` 先接适配器；删除 `resolveMode` 字符串 if；`PLAY_VARIANTS` 由注册表生成；`currentMode` 枚举改为注册表校验 | `modes.js` 不再含玩法 id 分支；语义 parity + e2e 绿 | 4–7 天 |
 | **3 端口 + 组合根** | `ports/*`、`adapters/web/*`、`adapters/memory/*`、`adapters/api` 骨架；设置/进度/金币/内容/音频/可见性端口化；`state` / `progress` / `content` 旧 API 变 facade；组合根注入 | Web 行为不变；用内存假 API 替换内容/进度后测试通过；领域边界检查通过 | 4–7 天 |
 | **4 数学 + 静态** | `math-gen` / 数学会话 / 掌握度迁入领域；`static-find` / `static-order` 顺序数据迁入领域；`static-layout` 只留渲染与交互 | 数学与静态玩法 parity + 现有静态 e2e 绿；`static-layout` 不再构建题目 | 5–8 天 |
 | **5 流程拆分 + ESM 收敛** | 拆 `game.js` 为 RoundController / TargetPresenter / SkinPicker / SessionLifecycle；旧模块逐个显式 import；`App.get` 收敛到 legacy 层；`src` 严格类型 | `game.js` ≤ 400 行；新代码无全局；`npm run verify` 绿；无新增 `window.*` | 5–8 天 |
@@ -487,12 +639,13 @@ export function compose() {
 
 1. **领域单测**：`tests/unit/domain/**/*.test.ts`，Vitest，纯 Node，无 DOM。
 2. **玩法一致性套件**：对注册表中每个 `Gameplay` 跑同一组契约测试。
-3. **新旧 parity**：迁移期间，同一组 fixtures 同时喂旧实现与新实现，比较：
-   - `displayText` / 简繁 / 大小写；
-   - `pickSpawn` / `pickBatch` 的文本与角色；
+3. **新旧 parity（语义级，不要求逐次随机一致）**：迁移期间，同一组 fixtures 同时喂旧实现与新实现，比较：
+   - `displayText` / 简繁 / 大小写规则；
+   - `pickSpawn` / `pickBatch` 的出题角色与不变量（目标必在、干扰不重复、答案可找到）；
    - `judge` 的 outcome；
-   - `promptView` 的 label / hint / speakText。
-   随机性用 seeded `RandomPort` 固定。
+   - `promptView` 的 label / hint / speakText 语义。
+   - 旧实现用固定主题与设置；新实现用 seeded `RandomPort`。
+   - **不 monkey-patch `Math.random`，不要求新旧产生完全相同的随机序列**。随机序列差异不算回归；可观察行为差异算回归。逐次序列一致会迫使阶段 1–2 全局接管随机源，风险与成本远高于收益。
 4. **适配器契约**：同一组测试跑 `adapters/web`、`adapters/memory`、`adapters/api`（假 HTTP）。
 5. **架构边界**：`scripts/check-domain-boundaries.mjs` 扫描禁用 API 与反向 import。
 6. **E2E**：现有 `tests/static-modes-e2e.mjs`、`hover-e2e.mjs`、`mobile-e2e.mjs` 每阶段跑一次。
@@ -501,15 +654,29 @@ export function compose() {
 ### 7.2 玩法契约测试（LSP）
 
 ```ts
+const ctx = fixtures.resolutionContext; // settings / sessionVariantId / tier / fighterMode / levelId
+
 for (const g of allGameplays()) {
   test(`${g.id}: supports is safe`, () => {
     for (const topic of fixtures.topics) {
-      assert.doesNotThrow(() => g.supports(topic));
-      assert.equal(typeof g.supports(topic), 'boolean');
+      assert.doesNotThrow(() => g.supports(topic, ctx));
+      assert.equal(typeof g.supports(topic, ctx), 'boolean');
     }
   });
-  test(`${g.id}: round returns valid verdicts`, () => {
+  test(`${g.id}: runner and interaction are valid`, () => {
+    assert.ok(['dynamic', 'static'].includes(g.runner(fixtures.topic, ctx)));
+    assert.ok(['tap', 'slot', 'panel'].includes(g.interaction));
+  });
+  test(`${g.id}: round fulfills its declared interaction`, () => {
     const round = g.createRound(fixtureFor(g));
+    if (g.interaction === 'slot') {
+      assert.equal(typeof round.place, 'function');
+      assert.equal(typeof round.orderView, 'function');
+    }
+    if (g.interaction === 'panel') {
+      assert.equal(typeof round.panelView, 'function');
+      assert.equal(typeof round.panelAction, 'function');
+    }
     const p = round.nextPresentation(new Set());
     if (p) {
       const v = round.judge({ presented: p.items[0], displayText: p.items[0].displayText });
@@ -579,3 +746,15 @@ for (const g of allGameplays()) {
 | `static-find` | `modes-static.js` | `gameplay/static-find.ts` | 4 | 布局仍在 Web |
 | `static-order` | `modes-static.js` + `static-layout.js` | `gameplay/static-order.ts` | 4 | 顺序数据迁领域，布局留 Web |
 | `fighter` | `fighter.js` | 不迁玩法 | — | 输入通道，保留 Web 适配器 |
+
+## 12. 评审问题与设计决定（2026-12-10）
+
+| # | 评审问题 | 设计决定 |
+|---|---|---|
+| 1 | 玩法解析是否只看 topic | 否。`resolve(topic, ctx)`，`ctx` 含 `settings` / `sessionVariantId` / `tier` / `fighterMode` / `levelId`。当前 `resolveMode` 的优先级链改为 `priority` + `supports(ctx)`，见 §5.4。`runner` 成为领域返回的呈现通道描述，Web 只做映射。 |
+| 2 | 契约是否只覆盖“点泡泡” | 核心契约覆盖 tap；`slot` 与 `panel` 是**显式可选能力**，由 `interaction` 声明，registry 注册时校验。`static-order` 用 `place` / `orderView`，`dialogue` / `math` 用 `panelView` / `panelAction`。新增玩法仍只需一个文件 + 注册一行。 |
+| 3 | 回合 / 目标 / 会话状态的真相 | `RoundController` 独占写共享 `RoundState`，并负责选题、去重窗口、本局完成判定；`GameplayRound` 只读 `Readonly<RoundShared>`，只写自己的私有进度。`state.all()` 保持活对象，`flyingElements` 返回同一数组引用；未知 key 迁移期警告，阶段 5 抛错。 |
+| 4 | `config.js` 是否在范围内 | 在，但只作为 facade。`LevelCatalog` 与 `StarRules` 是唯一真相；`config.LEVELS` 是只读派生镜像，阶段 5 删除写入点。 |
+| 5 | 数学的边界 | 出题、会话、判题、掌握度、错题、每日挑战、结构化题面进领域；拼图/分饼 DOM、报告界面、动画音效留 Web。`math` 用 `panel` 能力，阶段 4 是逻辑抽离 + 面板适配，不是 UI 重写。 |
+| 6 | parity 的标准 | 语义级 parity：同样的 judge 结果、显示文本规则、出题角色与不变量、prompt 语义；新实现用 seeded RNG，**不 monkey-patch `Math.random`**。随机序列不同不算回归，可观察行为不同算回归。 |
+| 7 | 重构基线用哪份工作区状态 | **待用户确认**：把当前全部改动提交为基线，还是新开分支保留为独立 WIP。此答案决定阶段 0 的分支点与验收。 |

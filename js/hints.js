@@ -17,6 +17,13 @@
         const HINT_EFFECT_DELAY_MS = 1500;
 
         let _hintTimer = null;
+        let _staticOrderSettle = null;
+
+        /** 拼句常显题面显隐/字体加载会改变高度：先按高度预算重测题面，再重排候选区。 */
+        function settleStaticOrder() {
+            App.get('game')?.fitTargetText?.();
+            App.get('staticLayout')?.relayout?.();
+        }
 
         function validHintEffect(value) {
             return HINT_EFFECT_MODES.includes(value) ? value : null;
@@ -132,7 +139,14 @@
 
         function relayout() {
             const mode = state.get('currentMode');
-            if (mode === 'static-order') requestAnimationFrame(() => App.get('staticLayout')?.relayout?.());
+            if (mode === 'static-order') {
+                // 常显题面显隐/字体加载会改变高度：先按高度预算重测题面，再重排候选区。
+                // 题面在显示后可能因字体/换行继续变高（见 probe），需要一次延迟补偿。
+                const run = () => { _staticOrderSettle = null; settleStaticOrder(); };
+                if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run);
+                if (_staticOrderSettle && typeof clearTimeout === 'function') clearTimeout(_staticOrderSettle);
+                _staticOrderSettle = typeof setTimeout === 'function' ? setTimeout(run, 260) : null;
+            }
             if (mode === 'static-find') requestAnimationFrame(() => App.get('staticLayout')?.relayout?.());
             if (mode === 'build') requestAnimationFrame(() => App.get('utilsGame')?.positionBuildHint?.());
             requestAnimationFrame(clampTargetDisplay);
