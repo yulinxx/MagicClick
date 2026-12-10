@@ -15,6 +15,28 @@
 
         const MODES = {};
 
+        // ====== 反向注册槽：modes 不再主动 App.get 实现方，
+        // 由 utilsGame / dialogue / staticModes 在自己工厂末尾把能力"挂进来"。
+        // 这样 modes 变成纯枚举/注册表，出边归零。
+        let _buildCorrect = null;
+        let _buildWrong = null;
+        let _dialogueResolver = null;
+        let _staticResolver = null;
+
+        /** utilsGame 注册拼一拼答对/答错的 handler（替代 buildCorrectVerdict/buildWrongVerdict 里的 App.get） */
+        exports.registerBuildHandlers = function ({ buildCorrect, buildWrong }) {
+            if (typeof buildCorrect === 'function') _buildCorrect = buildCorrect;
+            if (typeof buildWrong === 'function') _buildWrong = buildWrong;
+        };
+        /** dialogue 注册 getMode（替代 resolveMode 里的 App.get('dialogue').getMode） */
+        exports.registerDialogueResolver = function (fn) {
+            if (typeof fn === 'function') _dialogueResolver = fn;
+        };
+        /** staticModes 注册 resolve（替代 resolveMode 里的 App.get('staticModes').resolve） */
+        exports.registerStaticResolver = function (fn) {
+            if (typeof fn === 'function') _staticResolver = fn;
+        };
+
         /** 拼音对齐：空格分隔拼音与汉字逐字对齐，返回 char→pinyin 数组 */
         function charPinyins(text, pinyin) {
             const t = (text || '').trim();
@@ -336,13 +358,17 @@
         // 拼一拼的“答对”不是一次计分：整句拼完才结算，所以走 utilsGame 的专属流程。
         function buildCorrectVerdict() {
             return exports.verdict(exports.VERDICT.CORRECT, {
-                handler: (el) => App.get('utilsGame').handleBuildCorrect(el)
+                handler: typeof _buildCorrect === 'function'
+                    ? (el) => _buildCorrect(el)
+                    : (el) => { /* registration pending */ }
             });
         }
         // 拼一拼点错：计入主动点错（由 game 层统一计数），并由 utilsGame 做温和提示（不归零进度）。
         function buildWrongVerdict() {
             return exports.verdict(exports.VERDICT.WRONG, {
-                handler: (el) => App.get('utilsGame').handleBuildWrong(el)
+                handler: typeof _buildWrong === 'function'
+                    ? (el) => _buildWrong(el)
+                    : (el) => { /* registration pending */ }
             });
         }
 
@@ -988,13 +1014,14 @@
             }
             // 英语对话：由 static-layout 接管整屏面板
             if (topic && (topic.playType === 'dialogue' || topic.playMode === 'dialogue' || topic.type === 'dialogue')) {
-                const dialogue = App.get('dialogue');
-                if (dialogue && typeof dialogue.getMode === 'function') return dialogue.getMode();
+                if (typeof _dialogueResolver === 'function') {
+                    const dlg = _dialogueResolver();
+                    if (dlg) return dlg;
+                }
             }
             // 静态玩法优先：交给 staticModes 解析（返回 null 表示继续动态）
-            const staticModes = App.get('staticModes');
-            if (staticModes && typeof staticModes.resolve === 'function') {
-                const staticMode = staticModes.resolve(topic);
+            if (typeof _staticResolver === 'function') {
+                const staticMode = _staticResolver(topic);
                 if (staticMode) return staticMode;
             }
             if (MODES.match && MODES.match.detect(topic)) return MODES.match;
