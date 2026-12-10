@@ -572,11 +572,15 @@
    ------------------------------------------------------------------ */
 @media (orientation: landscape) and (max-height: 920px) and (min-width: 700px) {
     /* 主题菜单：压缩头部与标题，把空间留给卡片网格 */
+    #language-menu.screen.active {
+        justify-content: flex-start;
+        padding-top: 72px;
+    }
     #language-menu .menu-header {
-        padding: 8px 14px;
+        padding: 6px 14px;
     }
     #language-menu .menu-title {
-        margin-top: 6px;
+        margin-top: 0;
         margin-bottom: 4px;
         padding: 4px 16px 5px;
         font-size: clamp(1.2rem, 3.2vw, 1.8rem);
@@ -584,7 +588,7 @@
     #language-menu .menu-title::before,
     #language-menu .menu-title::after { display: none; }
     #language-menu .topic-grid {
-        max-height: calc(100dvh - 132px) !important;
+        max-height: calc(100dvh - 128px) !important;
         padding: 6px 16px 68px;
         gap: 12px;
         align-content: start;
@@ -647,6 +651,39 @@
     }
     #game-screen.static-find-mode .target-display { top: 52px; max-width: min(50vw, 460px); }
     #game-screen.static-order-mode.order-hint-visible .target-display { top: 52px; }
+}
+
+/* 超矮横屏手机（如 iPhone SE 横屏 667x375） */
+@media (orientation: landscape) and (max-height: 500px) {
+    #language-menu.screen.active {
+        justify-content: flex-start;
+        padding-top: 68px;
+    }
+    #language-menu .menu-header { padding: 4px 10px; }
+    #language-menu .menu-title {
+        margin-top: 0;
+        margin-bottom: 2px;
+        padding: 2px 12px;
+        font-size: clamp(1rem, 3vw, 1.35rem);
+    }
+    #language-menu .menu-title::before,
+    #language-menu .menu-title::after { display: none; }
+    #language-menu .topic-grid {
+        max-height: calc(100dvh - 106px) !important;
+        padding: 4px 10px 52px;
+        gap: 10px;
+        align-content: start;
+    }
+    #language-menu .topic-card { min-height: 0; padding: 12px 8px 10px; }
+    #language-menu .topic-card .topic-icon {
+        font-size: calc(clamp(1.8rem, 4vw, 2.4rem) * var(--emoji-scale, 1));
+        margin-bottom: 4px;
+    }
+
+    /* 游戏页在超矮横屏下进一步压缩 */
+    #game-screen .game-header { padding: 3px 8px; }
+    #game-screen .target-display { top: 48px; max-width: min(60vw, 420px); }
+    #game-screen #phrase-slot-panel { top: 46px; padding: 4px 8px; }
 }
 
 @media (orientation: portrait) and (min-width: 700px) and (max-width: 1100px) {
