@@ -568,6 +568,106 @@
 .end-settings-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(225, 170, 185, 0.35); }
 
 /* ------------------------------------------------------------------
+   5b. iPad / 平板：横竖屏都尽量给卡片和游戏区让位
+   ------------------------------------------------------------------ */
+@media (orientation: landscape) and (max-height: 920px) and (min-width: 700px) {
+    /* 主题菜单：压缩头部与标题，把空间留给卡片网格 */
+    #language-menu .menu-header {
+        padding: 8px 14px;
+    }
+    #language-menu .menu-title {
+        margin-top: 6px;
+        margin-bottom: 4px;
+        padding: 4px 16px 5px;
+        font-size: clamp(1.2rem, 3.2vw, 1.8rem);
+    }
+    #language-menu .menu-title::before,
+    #language-menu .menu-title::after { display: none; }
+    #language-menu .topic-grid {
+        max-height: calc(100dvh - 132px) !important;
+        padding: 6px 16px 68px;
+        gap: 12px;
+        align-content: start;
+    }
+    #language-menu .topic-card {
+        min-height: 0;
+        padding: 16px 8px 12px;
+    }
+    #language-menu .topic-card .topic-icon {
+        font-size: calc(clamp(2rem, 4.5vw, 2.8rem) * var(--emoji-scale, 1));
+        margin-bottom: 6px;
+    }
+
+    /* 游戏页：压缩顶部栏/题面，给卡片区最大空间 */
+    #game-screen .game-header {
+        padding: 4px 10px;
+        min-height: 0;
+    }
+    #game-screen .game-header .coin-display.small,
+    #game-screen .game-header .score-display {
+        padding: 4px 10px;
+        font-size: 1rem;
+    }
+    #game-screen .settings-btn {
+        width: 44px;
+        height: 44px;
+        font-size: 1.35rem;
+    }
+    #game-screen .back-btn.small-back {
+        padding: 6px 12px;
+        font-size: 0.85rem;
+    }
+    #game-screen .target-display {
+        top: 54px;
+        max-width: min(56vw, 520px);
+    }
+    #game-screen .target-box {
+        padding: 4px 10px;
+        border-width: 2px;
+    }
+    #game-screen .target-label { display: none; }
+    #game-screen .target-text { margin-bottom: 2px; line-height: 1.1; }
+    #game-screen .replay-btn { padding: 2px 10px; font-size: 0.88rem; }
+    #game-screen .mode-speed-bar .btn { height: 36px; padding: 5px 12px; font-size: 0.88rem; }
+    #game-screen .level-trigger { padding: 5px 10px; font-size: 0.88rem; }
+    #game-switches { bottom: calc(env(safe-area-inset-bottom, 0px) + 6px); }
+    .mode-speed-bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 6px); }
+
+    /* 拼句/组词面板与静态点选题面在横屏平板下上移，避免占太多竖向空间 */
+    #game-screen #phrase-slot-panel {
+        top: 52px;
+        padding: 5px 10px;
+        gap: 4px;
+        max-width: min(72vw, 760px);
+    }
+    #game-screen #phrase-slot-panel .phrase-slot {
+        min-width: clamp(1.6rem, 4vw, 2.2rem);
+        min-height: clamp(1.9rem, 4.8vw, 2.6rem);
+        padding: 2px 5px;
+    }
+    #game-screen.static-find-mode .target-display { top: 52px; max-width: min(50vw, 460px); }
+    #game-screen.static-order-mode.order-hint-visible .target-display { top: 52px; }
+}
+
+@media (orientation: portrait) and (min-width: 700px) and (max-width: 1100px) {
+    /* iPad 竖屏：菜单也要充分利用高度 */
+    #language-menu .menu-title {
+        margin-top: 16px;
+        margin-bottom: 8px;
+        font-size: clamp(1.4rem, 4vw, 2rem);
+    }
+    #language-menu .topic-grid {
+        max-height: calc(100dvh - 190px) !important;
+        padding-bottom: 80px;
+        align-content: start;
+    }
+    /* 游戏页竖屏：题面和头部略紧凑 */
+    #game-screen .game-header { padding: 6px 12px; }
+    #game-screen .target-display { top: 62px; max-width: 72vw; }
+    #game-screen .target-box { padding: 5px 10px; }
+}
+
+/* ------------------------------------------------------------------
    6. 响应式 · 手机与矮横屏
    ------------------------------------------------------------------ */
 @media (max-width: 700px) {

@@ -1490,8 +1490,8 @@ async function main() {
             const log = audio.getSpeechLog().slice().reverse().find(x => x.text === text && x.kind === 'word');
             const manifest = await (await fetch('assets/audio/en-words/manifest.json')).json();
             const entry = manifest.words[String(text).toLowerCase()];
-            // v2 清单：{ female, male }；按当前音色取文件，缺该性别则退回另一性别（与运行时一致）
-            const gender = st.get('speakGender') === 'male' ? 'male' : 'female';
+            // v2 清单：{ female, male }；提问/重听统一女声（缺该性别则退回另一性别，与运行时一致）
+            const gender = 'female';
             const file = typeof entry === 'string' ? entry : (entry && (entry[gender] || entry.female || entry.male));
             const status = file ? (await fetch('assets/audio/en-words/' + file)).status : 0;
             g.exitGame();
@@ -1510,7 +1510,8 @@ async function main() {
             const log = audio.getSpeechLog().slice().reverse().find(x => x.text === expected && x.kind === 'sentence');
             const manifest = await (await fetch('assets/audio/en-sentences/manifest.json')).json();
             const entry = manifest.sentences[expected.toLowerCase()];
-            const gender = App.get('state').get('speakGender') === 'male' ? 'male' : 'female';
+            // 提问/重听统一女声（缺该性别则退回另一性别，与运行时一致）
+            const gender = 'female';
             const file = typeof entry === 'string' ? entry : (entry && (entry[gender] || entry.female || entry.male));
             const status = file ? (await fetch('assets/audio/en-sentences/' + file)).status : 0;
             g.exitGame();

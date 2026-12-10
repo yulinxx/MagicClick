@@ -124,7 +124,7 @@ test('单词显示中文：showWordZh 开关控制真实中文释义，不伪造
     assert.match(aliases.bubbleLabelHTML({ text: 'cat', meaningZh: '猫' }, 'cat'), /word-zh[^>]*>猫/);
 });
 
-test('重开本关不重置发音音色；已保存设置继续生效', () => {
+test('重开本关不重置发音音色设置值（兼容旧存档）', () => {
     const app = {
         factories: {},
         register(name, factory) { this.factories[name] = factory; },

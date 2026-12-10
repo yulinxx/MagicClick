@@ -1061,7 +1061,7 @@
 
             exports.runWhenActive(() => {
                 if (!state.get('gameActive') || state.get('paused')) return;
-                audio.speak(wordText, 'zh-CN');
+                audio.speak(wordText, 'zh-CN', { gender: 'male' }); // 答对后报词：男声
             }, speakDelay);
 
             return nextDelay;
@@ -1117,7 +1117,7 @@
             const nextDelay = speakDelay + speakMs + 120;
             exports.runWhenActive(() => {
                 if (!state.get('gameActive') || state.get('paused')) return;
-                audio.speak(speakText, lang, { kind: 'word' });   // 拼词语：成功后整个词读一遍
+                audio.speak(speakText, lang, { kind: 'word', gender: 'male' });   // 拼词语：成功后整个词读一遍（男声）
             }, speakDelay);
             return nextDelay;
         }
@@ -1792,6 +1792,7 @@
             };
             if (text) {
                 audio.speakIdiom(text, lang, {
+                    gender: 'male', // 最终整首再报：男声
                     onDone: () => exports.runWhenActive(goNext, 900)
                 });
             }

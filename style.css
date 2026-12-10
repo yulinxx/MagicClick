@@ -1,6 +1,3 @@
-@import 'assets/fonts/zcool-xiaowei.css';
-@import 'assets/fonts/zcool-qingke-huangyou.css';
-
 /* ==================================================================
    趣味学习乐园 · 儿童清新可爱主题
    仅视觉与动效层；所有玩法布局、尺寸与交互锚点保持原值
@@ -107,7 +104,7 @@ html, body {
     font-style: normal;
     font-weight: 400;
     font-display: swap;
-    src: url('assets/fonts/ZCOOLKuaiLe-Regular.ttf') format('truetype');
+    src: url('assets/fonts/ZCOOLKuaiLe-Regular.woff2') format('woff2');
 }
 @font-face {
     font-family: 'Andika';

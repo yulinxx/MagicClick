@@ -48,15 +48,18 @@ test('每局随机字体：预设本地字体池；随机选择；不绑定题�
 
 test('字体文件 + licenses 已随项目 / 发布物保留', () => {
     const style = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8');
-    const kuaiLe = path.join(ROOT, 'assets', 'fonts', 'ZCOOLKuaiLe-Regular.ttf');
+    const kuaiLe = path.join(ROOT, 'assets', 'fonts', 'ZCOOLKuaiLe-Regular.woff2');
     assert.ok(fs.existsSync(kuaiLe));
     assert.ok(fs.statSync(kuaiLe).size > 800);
-    assert.ok(style.includes("url('assets/fonts/ZCOOLKuaiLe-Regular.ttf')"));
+    assert.ok(style.includes("url('assets/fonts/ZCOOLKuaiLe-Regular.woff2')"));
 
     assert.ok(fs.existsSync(path.join(ROOT, 'assets', 'fonts', 'zcool-xiaowei.css')));
     assert.ok(fs.existsSync(path.join(ROOT, 'assets', 'fonts', 'zcool-qingke-huangyou.css')));
-    assert.ok(style.includes("@import 'assets/fonts/zcool-xiaowei.css';"));
-    assert.ok(style.includes("@import 'assets/fonts/zcool-qingke-huangyou.css';"));
+    assert.ok(!style.includes("@import 'assets/fonts/zcool-xiaowei.css';"));
+    assert.ok(!style.includes("@import 'assets/fonts/zcool-qingke-huangyou.css';"));
+    const gameFontsSrc = fs.readFileSync(path.join(ROOT, 'js', 'game-fonts.js'), 'utf8');
+    assert.ok(gameFontsSrc.includes("import('../assets/fonts/zcool-xiaowei.css')"));
+    assert.ok(gameFontsSrc.includes("import('../assets/fonts/zcool-qingke-huangyou.css')"));
 
     for (const cssFile of ['zcool-xiaowei.css', 'zcool-qingke-huangyou.css']) {
         const generated = fs.readFileSync(path.join(ROOT, 'assets', 'fonts', cssFile), 'utf8');

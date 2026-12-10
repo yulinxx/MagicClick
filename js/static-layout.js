@@ -69,7 +69,7 @@
             return cs.display !== 'none' && cs.visibility !== 'hidden' && el.getClientRects().length > 0;
         }
 
-        /** 顶部实际占用：header、静态点选题面、「换一个」按钮，取最低下沿 */
+        /** 顶部实际占用：header、题面/提示、拼句槽位面板、「换一个」按钮，取最低下沿 */
         function measureTopEdge(stageRect) {
             let bottom = 0;
             const transientHint = state.get('currentMode') === 'static-find'
@@ -77,7 +77,7 @@
             const hintCap = transientHint
                 ? 54 + (window.innerHeight <= 520 ? 52 : 108)
                 : Infinity;
-            ['game-header', 'target-display', 'skip-target-btn'].forEach(id => {
+            ['game-header', 'target-display', 'phrase-slot-panel', 'skip-target-btn'].forEach(id => {
                 const el = utils.$(id) || (id === 'game-header' ? document.querySelector('.game-header') : null);
                 if (!isVisible(el)) return;
                 const r = el.getBoundingClientRect();
@@ -174,14 +174,20 @@
             if (_resizeBound) return;
             _resizeBound = true;
             window.addEventListener('resize', onResize);
+            // iPad 横竖屏切换时部分浏览器先触发 orientationchange，布局可能晚一拍
+            window.addEventListener('orientationchange', onResize);
         }
 
         function onResize() {
             if (_resizeTimer) clearTimeout(_resizeTimer);
+            const run = () => { exports.relayout(); };
             _resizeTimer = setTimeout(() => {
                 _resizeTimer = null;
-                exports.relayout();
-            }, 160);
+                run();
+                // 横竖屏切换后地址栏/安全区/字体回流可能晚于首次 resize，分次校正
+                setTimeout(run, 180);
+                setTimeout(run, 520);
+            }, 120);
         }
 
         /** 窗口尺寸变化：只重排位置，不重建批次、不丢已放 token */
@@ -2012,12 +2018,12 @@
                 // 整首诗点完后：先把整首诗显示出来，再将整首诗念一遍（温习）
                 const g2 = game();
                 if (g2 && typeof g2.updateTargetDisplay === 'function') g2.updateTargetDisplay();
-                audio.speakIdiom(text, lang, { onDone: () => schedule(goNext, 900) });
+                audio.speakIdiom(text, lang, { gender: 'male', onDone: () => schedule(goNext, 900) }); // 最终整首再报：男声
                 const chars = text.replace(/[。，！？、；：\s]/g, '').length;
                 schedule(goNext, Math.min(30000, 2500 + chars * 360));
             } else {
                 // 普通成语 / 词句组合 / 句子：整条播放一遍；不再第二遍重读。
-                audio.speakIdiom(text, lang, { onDone: () => schedule(goNext, 700) });
+                audio.speakIdiom(text, lang, { gender: 'male', onDone: () => schedule(goNext, 700) }); // 答对后最终再报：男声
                 // 英语日常口语：完全答对后，**也提示中文意思**，让小朋友知道这句英语是什么意思
                 if (state.get('language') === 'en') showChineseMeaning(ctx);
                 const units = state.get('language') === 'en'

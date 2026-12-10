@@ -105,15 +105,6 @@
                         title: '中文词条泡泡上是否显示拼音注音'
                     },
                     {
-                        control: 'select', key: 'speakGender', id: 'gender-select',
-                        label: '🔊 发音音色', pinyin: 'Fāyīn Yīnsè',
-                        title: '学字母、学拼音用的是内置录音，分女声和男声两套；切换后下一次朗读即生效',
-                        options: [
-                            { value: 'female', label: '👩 女声' },
-                            { value: 'male', label: '👨 男声' }
-                        ]
-                    },
-                    {
                         control: 'select', key: 'skinChoice', id: 'skin-select',
                         label: '🎨 场景皮肤', pinyin: 'Chǎngjǐng Pífū',
                         title: '锁定一款场景，或每局随机。水墨 / 霓虹 / 折纸会连选项卡片和运动轨迹一起换掉',

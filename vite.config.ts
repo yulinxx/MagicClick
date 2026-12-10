@@ -51,7 +51,8 @@ export default defineConfig({
     build: {
         outDir: 'dist',
         emptyOutDir: true,
-        sourcemap: true,
+        // 生产构建默认不输出 sourcemap（减小部署体积）；需要排查线上问题时 SOURCEMAP=1 npm run build
+        sourcemap: process.env.SOURCEMAP === '1',
         rollupOptions: { input: 'index.html' }
     },
     // 当前运行时仍以 window.App 兼容；TS 不强制逐文件 strict
