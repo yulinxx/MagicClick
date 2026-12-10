@@ -902,15 +902,32 @@
             label: '找出不一样的那个',
             detect() { return false; },
             init(target, topic) {
-                const pool = decoyPool(target, topic);
-                // 选一个固定干扰字，整局只用这一个，最大化"找不同"的视觉对比
-                state.set('oddDecoy', pool.length ? pool[Math.floor(Math.random() * pool.length)] : null);
+                const core = (typeof window !== 'undefined') ? window.__gameplayCore : null;
+                if (core && typeof core.chooseOddDecoy === 'function') {
+                    const rawScreen = (App.get('screenProbe') && typeof App.get('screenProbe').visibleTexts === 'function')
+                        ? App.get('screenProbe').visibleTexts((v) => v) : [];
+                    const screen = Array.isArray(rawScreen) ? rawScreen : Array.from(rawScreen || []);
+                    state.set('oddDecoy', core.chooseOddDecoy({ target, topic, screenTexts: screen, displayText: (item) => displayTextFor(item) }));
+                } else {
+                    const pool = decoyPool(target, topic);
+                    // 选一个固定干扰字，整局只用这一个，最大化"找不同"的视觉对比
+                    state.set('oddDecoy', pool.length ? pool[Math.floor(Math.random() * pool.length)] : null);
+                }
                 state.set('targetSpawnMiss', 0);
             },
             pickSpawn() {
                 const target = state.get('currentTarget');
                 const topic = state.get('currentTopic');
                 const decoy = state.get('oddDecoy');
+                const core = (typeof window !== 'undefined') ? window.__gameplayCore : null;
+                if (core && typeof core.pickOddSpawn === 'function') {
+                    const rawScreen = (App.get('screenProbe') && typeof App.get('screenProbe').visibleTexts === 'function')
+                        ? App.get('screenProbe').visibleTexts((v) => v) : [];
+                    const screen = Array.isArray(rawScreen) ? rawScreen : Array.from(rawScreen || []);
+                    const res = core.pickOddSpawn({ target, decoy, screenTexts: screen, missCount: state.get('targetSpawnMiss') || 0, displayText: (item) => displayTextFor(item) });
+                    state.set('targetSpawnMiss', res.missCount || 0);
+                    return res.item || null;
+                }
                 if (!target || !topic) return null;
                 const screen = onScreenNormalized();
                 const targetShown = screen.has(judgeText(displayTextFor(target)));
@@ -959,16 +976,31 @@
 
         /** 拓展玩法元信息（给 UI 提示 / 随机池使用） */
         // Variant registry (extensible). Gated by access.minTier.
-        exports.PLAY_VARIANTS = [
+        const DEFAULT_PLAY_VARIANTS = [
             { id: 'find', name: '找一找', hint: '听一听，点出目标', access: { minTier: 'free' } },
             { id: 'odd', name: '火眼金睛', hint: '找出和其他不一样的那个', access: { minTier: 'free' } },
             { id: 'rush', name: '限时冲刺', hint: '每题 6 秒，快！点出目标', access: { minTier: 'free' } }
         ];
+        function getPlayVariants() {
+            const core = (typeof window !== 'undefined') ? window.__gameplayCore : null;
+            if (core && typeof core.listPlayVariants === 'function') {
+                const list = core.listPlayVariants();
+                if (Array.isArray(list) && list.length) return list;
+            }
+            return DEFAULT_PLAY_VARIANTS;
+        }
+        Object.defineProperty(exports, 'PLAY_VARIANTS', {
+            get: function () { return getPlayVariants(); },
+            enumerable: true,
+            configurable: true
+        });
         exports.isPlayVariant = function (id) {
-            return exports.PLAY_VARIANTS.some(v => v.id === id);
+            const core = (typeof window !== 'undefined') ? window.__gameplayCore : null;
+            if (core && typeof core.isPlayVariant === 'function') return core.isPlayVariant(id);
+            return getPlayVariants().some(v => v.id === id);
         };
         exports.getVariantMeta = function (id) {
-            return exports.PLAY_VARIANTS.find(v => v.id === id) || null;
+            return getPlayVariants().find(v => v.id === id) || null;
         };
         exports.RUSH_SECONDS = 6;
 

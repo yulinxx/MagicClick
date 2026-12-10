@@ -6,12 +6,14 @@ import {
   toTraditional,
   normalizeFindKey
 } from '../../domain/gameplay';
+import { pickOddSpawn, chooseOddDecoy } from '../../domain/gameplay/odd';
 import {
   isPlayVariant,
   variantAllowed,
   normalizeVariantPref,
   resolveGameplayId
 } from '../../domain/gameplay/resolve';
+import { PLAY_VARIANTS } from '../../domain/gameplay/variants';
 
 type AnyItem = { text?: string; [k: string]: unknown };
 type AnyTopic = { id?: string; items?: AnyItem[]; [k: string]: unknown };
@@ -74,6 +76,11 @@ export const gameplayFacade = {
     return normalizeVariantPref(raw);
   },
 
+  listPlayVariants() {
+    // Keep legacy shape consumed by settings/UI.
+    return PLAY_VARIANTS.map(v => ({ ...v, access: { ...v.access } }));
+  },
+
   pickFindSpawn(input: {
     target: AnyItem | null;
     topic: AnyTopic | null;
@@ -103,6 +110,21 @@ export const gameplayFacade = {
       targetDisplayText: input.targetDisplayText,
       clickedDisplayText: input.clickedDisplayText,
       normalize: (text: string, item?: AnyItem | null) => normalize(text, item)
+    });
+  },
+
+  chooseOddDecoy(input: { target: AnyItem | null; topic: AnyTopic | null; screenTexts: string[]; displayText: (item: AnyItem) => string; }) {
+    return chooseOddDecoy(input.target as never, input.topic as never, (items) => random.pick(items) as any, input.displayText as never, (text, item) => normalize(text, item, String(input.topic?.id || '')), input.screenTexts);
+  },
+
+  pickOddSpawn(input: { target: AnyItem | null; decoy: AnyItem | null; screenTexts: string[]; missCount: number; displayText: (item: AnyItem) => string; }) {
+    return pickOddSpawn({
+      target: input.target as never,
+      decoy: input.decoy as never,
+      screenTexts: input.screenTexts,
+      missCount: input.missCount || 0,
+      displayText: input.displayText as never,
+      normalize: (text, item) => normalize(text, item)
     });
   },
 
