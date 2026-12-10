@@ -312,6 +312,22 @@
             pickSpawn() {
                 const target = state.get('currentTarget');
                 const topic = state.get('currentTopic');
+                const core = (typeof window !== 'undefined') ? window.__gameplayCore : null;
+                if (core && typeof core.pickFindSpawn === 'function') {
+                    const rawScreen = (App.get('screenProbe') && typeof App.get('screenProbe').visibleTexts === 'function')
+                        ? App.get('screenProbe').visibleTexts((v) => v)
+                        : [];
+                    const screen = Array.isArray(rawScreen) ? rawScreen : Array.from(rawScreen || []);
+                    const res = core.pickFindSpawn({
+                        target,
+                        topic,
+                        screenTexts: screen,
+                        missCount: state.get('targetSpawnMiss') || 0,
+                        displayText: (item) => displayTextFor(item)
+                    });
+                    state.set('targetSpawnMiss', res.missCount || 0);
+                    return res.item || null;
+                }
                 if (!target || !topic) return null;
                 const screen = onScreenNormalized();
                 const targetShown = screen.has(judgeText(displayTextFor(target)));
@@ -341,6 +357,15 @@
                 const target = state.get('currentTarget');
                 if (!target) return exports.verdict(exports.VERDICT.IGNORE);
                 const targetText = displayTextFor(target);
+                const core = (typeof window !== 'undefined') ? window.__gameplayCore : null;
+                if (core && typeof core.judgeFindAnswer === 'function') {
+                    const r = core.judgeFindAnswer({
+                        target,
+                        targetDisplayText: targetText,
+                        clickedDisplayText: displayText
+                    });
+                    return exports.verdict(r.outcome === 'correct' ? exports.VERDICT.CORRECT : exports.VERDICT.WRONG);
+                }
                 // 英文忽略大小写；中文跨繁简先归一再比较（不清屏后屏上会存在旧形态）
                 const hit = judgeText(displayText).toLowerCase() === judgeText(targetText).toLowerCase();
                 return exports.verdict(hit ? exports.VERDICT.CORRECT : exports.VERDICT.WRONG);

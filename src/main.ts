@@ -26,6 +26,7 @@ import '../js/hints.js';
 import '../js/rush-timer.js';
 import '../js/teardown.js';
 import '../js/trad-map.js';
+import './app/legacy/gameplay-facade';
 import '../js/modes.js';
 import '../js/dialogue.js';
 import '../js/math-gen.js';
