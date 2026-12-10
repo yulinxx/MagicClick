@@ -11,12 +11,12 @@ const css = fs.readFileSync(path.join(ROOT, 'style-skins.css'), 'utf-8');
 test('落雪漂流：正确词不做 currentTime 向前回卷；自然到底后从顶部交接', () => {
     assert.ok(spawn.includes("if (flying.classList.contains('flow-down')) {"), 'snowfall needs a dedicated recycle branch');
     assert.ok(spawn.includes('respawnSnowfallNeed(flying, item, durSec, displayText);'));
-    assert.ok(spawn.includes("if (!flying.classList.contains('flow-down') && !flying.classList.contains('whack-mole-pop')) {"));
+    assert.ok(spawn.includes("if (!flying.classList.contains('flow-down')) {"));
     assert.ok(spawn.includes("scheduleNeedRecycle(flying, displayText, bornProgress, durSec);"));
-    assert.ok(spawn.includes('if (!el.classList.contains(\'flow-down\') && !el.classList.contains(\'whack-mole-pop\')) {'));
+    assert.ok(spawn.includes("if (!el.classList.contains('flow-down')) {"));
 
     const helperStart = spawn.indexOf('function respawnSnowfallNeed');
-    const helperEnd = spawn.indexOf('/** 打地鼠', helperStart);
+    const helperEnd = spawn.indexOf('function scheduleNeedRecycle', helperStart);
     assert.ok(helperStart >= 0 && helperEnd > helperStart, 'missing snowfall recycle helper');
     const helper = spawn.slice(helperStart, helperEnd);
     assert.ok(helper.includes('exports.spawnFlyingOne(needItem, durSec, skin, laneY, visualH, { startProgress: 0 });'));

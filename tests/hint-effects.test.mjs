@@ -75,10 +75,10 @@ function loadHints(options = {}) {
     return { api, td, source, slots, panel, screen, values, saved, timers };
 }
 
-test('提示淡化：默认 1.5s hide-text；只改提示文字，不删除提示 / 重听 / 答题槽位', () => {
+test('提示淡化：默认不淡化（儿童模式）；只改提示文字，不删除提示 / 重听 / 答题槽位', () => {
     const { api, td, source, slots, panel, timers } = loadHints();
     assert.equal(api.HINT_EFFECT_DELAY_MS, 1500);
-    assert.equal(api.HINT_EFFECT_DEFAULT, 'hide-text');
+    assert.equal(api.HINT_EFFECT_DEFAULT, 'off', '10 岁以下儿童默认题面常显');
     assert.deepEqual([...api.HINT_EFFECT_MODES], ['off', 'hide-text', 'translucent']);
 
     api.showHint();

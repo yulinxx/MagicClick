@@ -120,6 +120,8 @@
                     state.savePref(field.key, select.value);
                 } catch (err) { console.error(err); return; }
                 applyAfterChange(field, select.value);
+                // 依赖型设置项（如「淡化等待」只在自动淡化时有用）立即收起，减少视觉噪音
+                refreshConditionals();
             });
             row.appendChild(select);
             return row;
@@ -138,9 +140,14 @@
         }
 
         function buildGroup(group, prefix, options) {
-            const section = make('section', 'settings-section');
+            // 可折叠分组：家长可收起暂时不调的一组，设置页不再迫使孩子读完整张长表
+            const section = make('details', 'settings-section');
+            section.open = group.collapsed !== true;
             if (group.id === 'learning') section.classList.add('settings-learning-section');
-            section.appendChild(make('h4', '', group.title));
+            const summary = make('summary', 'settings-summary');
+            summary.appendChild(make('span', 'settings-summary-title', group.title));
+            summary.appendChild(make('span', 'settings-chevron', '▾'));
+            section.appendChild(summary);
 
             const grid = make('div', 'settings-grid' + (group.gridClass ? ' ' + group.gridClass : ''));
             (group.fields || []).forEach(field => {
@@ -155,8 +162,24 @@
             return section;
         }
 
-        function applyAfterChange(field, checked) {
+        /** 只在需要时出现的相关设置项：默认「不自动淡化」时隐藏等待时长 */
+        function refreshConditionals() {
+            const hideDelay = state.get('hintEffect') === 'off';
+            _instances.forEach((_, prefix) => {
+                const row = document.getElementById(prefix + 'hint-effect-delay')?.closest('.setting-row');
+                if (row) row.classList.toggle('is-conditional-hidden', hideDelay);
+            });
+        }
+
+        function applyAfterChange(field, value) {
             const game = App.get('game');
+            // 换皮肤在任何页面都立即生效（欢迎页 / 菜单 / 结算页打开设置也一样）
+            if (field.after === 'apply-skin') {
+                if (game && typeof game.applySkinById === 'function') {
+                    game.applySkinById(String(value) === 'random' ? '' : String(value));
+                }
+                return;
+            }
             if (!state.get('gameActive')) return;
             if (field.after === 'refresh-labels') {
                 if (game && typeof game.refreshAuxLabels === 'function') game.refreshAuxLabels();
@@ -165,15 +188,10 @@
                 }
             } else if (field.after === 'refresh-target') {
                 if (game && typeof game.updateTargetDisplay === 'function') game.updateTargetDisplay();
-                if (checked) game?.showHint?.();
+                if (value) game?.showHint?.();
                 else game?.hideHint?.();
             } else if (field.after === 'refresh-hint') {
                 game?.showHint?.();
-            } else if (field.after === 'apply-skin') {
-                // 游戏内暂停面板换皮肤：立即生效，不用等下一局
-                if (game && typeof game.applySkinById === 'function') {
-                    game.applySkinById(String(checked) === 'random' ? '' : String(checked));
-                }
             }
         }
 
@@ -206,6 +224,7 @@
                     input.value = state.get(field.key) || (opts[0] ? opts[0].value : '');
                 }
             }));
+            refreshConditionals();
         }
 
         function syncAll() {
@@ -216,6 +235,7 @@
         exports.init = function () {
             mount('settings-mount', '', { showNotes: true });
             mount('pause-settings-mount', 'pause-', { showNotes: false });
+            refreshConditionals();
         };
 
         exports.mount = mount;

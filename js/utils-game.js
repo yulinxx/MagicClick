@@ -26,18 +26,39 @@
         exports.awardCorrect = function (streak) {
             const coins = exports.calcCorrectCoins(streak);
             state.set('correctOnce', state.get('correctOnce') + 1);
-            state.set('streak', streak + 1);
-            if (state.get('streak') > state.get('maxStreak')) {
-                state.set('maxStreak', state.get('streak'));
+            const newStreak = streak + 1;
+            state.set('streak', newStreak);
+            if (newStreak > state.get('maxStreak')) {
+                state.set('maxStreak', newStreak);
             }
             state.addCoins(coins);
+
+            // ===== 🎉 童趣物理层钩子 =====
+            effects.bounceCoin();        // 金币胶囊弹跳
+            effects.popScore();          // 分数胶囊跳动
+
+            // ===== 连击里程碑 =====
+            // 只在到达新里程碑时触发（1-based streak）；
+            // 5 / 10 / 每 10 档（20 / 30 / 40 …）分别有不同强度
+            if (newStreak === 5) {
+                effects.comboFlash(5);
+                effects.milestoneText('5连击 好棒！', 5);
+            } else if (newStreak === 10) {
+                effects.comboFlash(10);
+                effects.milestoneText('10连击 超厉害！', 10);
+            } else if (newStreak >= 20 && newStreak % 10 === 0) {
+                effects.comboFlash('super');
+                effects.milestoneText(`${newStreak}连击 超神！`, 'super');
+            }
+            // ===== 童趣物理层钩子结束 =====
+
             // 连击奖励音效（连击 ≥3）
-            if (state.get('streak') >= 3) {
+            if (newStreak >= 3) {
                 audio.playSound('combo');
             }
             // 分数 / 进度条即时刷新（单个字答对也要走这里，不能等下一题）
             try { App.get('ui')?.updateGameDisplay?.(); } catch (e) {}
-            return { coins, correctOnce: state.get('correctOnce'), streak: state.get('streak') };
+            return { coins, correctOnce: state.get('correctOnce'), streak: newStreak };
         };
 
         /** 答错一次：重置连击 + 记录失误（不扣分、不归零进度） */

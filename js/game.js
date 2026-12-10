@@ -28,6 +28,13 @@
             return modes.resolveRunner(null, null).id === 'static';
         }
 
+        /**
+         * 儿童模式下不进入「随机皮肤池」的皮肤 id。
+         * 这两款是纯黑白 / 幽暗风格，对 10 岁以下孩子偏压抑、题面对比度也低；
+         * 家长仍可在设置里显式锁定它们（skinChoice 不经过这个过滤）。
+         */
+        const KID_UNSAFE_SKINS = new Set(['gloom-forest', 'ink']);
+
         let _currentTarget = null;
         let _locked = false;   // 答对后锁定，等待下一题，防止重复计分
         let _selectedLevelId = null;   // 菜单选中的关卡档位（拼音/汉字等有多个档位时使用）
@@ -581,7 +588,13 @@
             if (!skinToApply && skinPref && skinPref !== 'random') {
                 skinToApply = skinPool.find(s => s.id === skinPref) || null;
             }
-            if (!skinToApply && skinPool.length) skinToApply = utils.randPick(skinPool);
+            // 儿童模式随机池：排除黑白 / 幽暗类皮肤。
+            // 「幽暗森林」是纯黑白灰、「水墨卷轴」是黑白宣纸，对 10 岁以下孩子偏压抑、
+            // 且题面与飞行物对比度低。家长仍可在设置里显式锁定这两款。
+            if (!skinToApply && skinPool.length) {
+                const kidPool = skinPool.filter(s => !KID_UNSAFE_SKINS.has(s.id));
+                skinToApply = utils.randPick(kidPool.length ? kidPool : skinPool);
+            }
             applySkin(skinToApply);
 
             // v2.9：每局刷新拓展玩法（找不同/限时随机），并在开局提示当前玩法
@@ -821,11 +834,22 @@
             } catch (e) {}
 
             let title;
-            if (stars === 3) title = `🎉 出色通关！答对 ${done} / ${total}，点错 ${wrongClicks} 次`;
-            else if (pass) title = `✨ 通过！准确率 ${percent}%（点错 ${wrongClicks} 次${skipped ? `，跳过 ${skipped} 次` : ''}）`;
-            else title = `💪 继续加油！准确率 ${percent}%（点错 ${wrongClicks} 次${skipped ? `，跳过 ${skipped} 次` : ''}）`;
+            let detail;
+            if (stars === 3) {
+                title = wrongClicks === 0 ? '🎉 太棒啦！全部答对！' : '🎉 太棒啦！满分通关！';
+            } else if (pass) {
+                title = '✨ 闯关成功！';
+            } else {
+                // 不说"失败/没通过"，只说"再试一次"——低龄孩子对评价词很敏感
+                title = '💪 再试一次吧！';
+            }
+            detail = `答对 ${done} / ${total} 题`
+                + (wrongClicks ? `，点错 ${wrongClicks} 次` : '')
+                + (skipped ? `，跳过 ${skipped} 次` : '');
 
             utils.$('end-title').textContent = title;
+            const detailEl = utils.$('end-detail');
+            if (detailEl) detailEl.textContent = detail;
             const starEl = ensureEndStars();
             starEl.textContent = stars > 0
                 ? '★'.repeat(stars) + '☆'.repeat(3 - stars)
@@ -1312,6 +1336,8 @@
             // 字母朗读使用单独的慢速参数；例词 Apple/Bear 等永远不进入朗读文本。
             const alphabetSpeech = state.get('language') === 'en' && modes
                 && typeof modes.isAlphabetItem === 'function' && modes.isAlphabetItem(item);
+            // 学字母是单字题面，给样式层一个明确标记，单独放大字母而不影响其它长词题面
+            utils.$('game-screen')?.classList.toggle('alphabet-topic', !!alphabetSpeech);
             const topicId = state.get('currentTopic')?.id;
             const pinyinSpeech = state.get('language') === 'zh'
                 && (topicId === 'zh-pinyin' || topicId === 'zh-numbers');

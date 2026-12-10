@@ -1,5 +1,5 @@
 import { defineConfig, type Plugin } from 'vite';
-import { cpSync } from 'node:fs';
+import { cpSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -29,9 +29,12 @@ function copyRuntimeAssetsPlugin(): Plugin {
             cpSync(DATA_DIR, path.join(outDir, 'data'), { recursive: true, filter: withoutDsStore });
             cpSync(TWEMOJI_DIR, path.join(outDir, 'assets', 'twemoji'), { recursive: true, filter: withoutDsStore });
             cpSync(AUDIO_DIR, path.join(outDir, 'assets', 'audio'), { recursive: true, filter: withoutDsStore });
-            // 字体本体由 Vite 输出；许可证明确随发布物保留。
-            cpSync(path.join(FONTS_DIR, 'OFL.txt'), path.join(outDir, 'assets', 'fonts', 'OFL.txt'));
-            cpSync(path.join(FONTS_DIR, 'licenses'), path.join(outDir, 'assets', 'fonts', 'licenses'), {
+            // 字体本体由 Vite 输出到 dist/assets/（平铺，无 fonts 子目录），
+            // 因此许可证的目标目录需要显式创建，否则 cpSync 单文件拷贝会 ENOENT。
+            const fontsOut = path.join(outDir, 'assets', 'fonts');
+            mkdirSync(fontsOut, { recursive: true });
+            cpSync(path.join(FONTS_DIR, 'OFL.txt'), path.join(fontsOut, 'OFL.txt'));
+            cpSync(path.join(FONTS_DIR, 'licenses'), path.join(fontsOut, 'licenses'), {
                 recursive: true, filter: withoutDsStore
             });
         }

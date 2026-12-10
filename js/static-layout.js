@@ -1311,10 +1311,11 @@
             const rowGap = 6;
             // 各行实测高度：token 内容高度并不一致（长词拼音换行会更高），
             // 一律按等分 cellH 居中会让高个子 token 越出本格、压到邻行。
-            const measureRows = () => {
+            const measureRows = (forCols) => {
+                const c = forCols || cols;
                 const heights = [];
                 ctx.tokenEls.forEach((el, i) => {
-                    const r = Math.floor(i / cols);
+                    const r = Math.floor(i / c);
                     heights[r] = Math.max(heights[r] || 0, el.offsetHeight);
                 });
                 return heights;
@@ -1387,7 +1388,33 @@
                         0.94
                     );
                     const next = Math.max(minTouch, Math.floor(size * factor));
-                    if (next >= size) break;
+                    if (next >= size) {
+                        // 高度已到触控下限、但行带仍超出：token 高度被触控热区兜底，
+                        // 继续缩尺寸无效。改为横向多分一列把行数降下来（列宽变窄后
+                        // applyAll 会按新 cellW 重算 token 宽度与拼音行），从根本上
+                        // 减少堆叠高度，避免末行越过 areaBottom 压住底部固定控件。
+                        if (rowsNeeded(rowHeights) <= areaHeight) break;
+                        let changed = false;
+                        for (let tryCols = cols + 1; tryCols <= n; tryCols++) {
+                            const tryCellW = areaWidth / tryCols;
+                            if (tryCellW < minTouch + 8) break;
+                            const trySize = Math.max(minTouch, Math.min(size, Math.floor(tryCellW * 0.8)));
+                            ctx.tokenEls.forEach(el => applyTokenMetrics(el, trySize, Math.min(maxTextW, tryCellW * 0.94), tier, short));
+                            let tMaxW = 0;
+                            ctx.tokenEls.forEach(el => { tMaxW = Math.max(tMaxW, el.offsetWidth); });
+                            const tHeights = measureRows(tryCols);
+                            if (tMaxW <= tryCellW * 0.96 && rowsNeeded(tHeights) <= areaHeight) {
+                                cols = tryCols;
+                                cellW = tryCellW;
+                                size = trySize;
+                                changed = true;
+                                break;
+                            }
+                        }
+                        if (!changed) break;
+                        applyAll();
+                        continue;
+                    }
                     size = next;
                     applyAll();
                 }
@@ -1418,6 +1445,14 @@
                 rowTops[r] = cursor;
                 cursor += h + rowGap;
             });
+            // 最后一道保险：整叠行带的下沿绝不能越过 areaBottom（底部固定控件的上沿）。
+            // 瓷砖高度被触控热区兜底时，行带可能仍比可用空间高几像素；此时把整叠
+            // 行带整体上移超出的量，宁可靠近题面面板，也不压住「动态/静态/级数」按钮。
+            const stackBottom = cursor - rowGap;
+            if (stackBottom > areaBottom) {
+                const shift = stackBottom - areaBottom;
+                for (let r = 0; r < rowTops.length; r++) rowTops[r] -= shift;
+            }
             ctx.tokenEls.forEach((el, i) => {
                 if (el._slotEl) return;
                 const col = i % cols;
