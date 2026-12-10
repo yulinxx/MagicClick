@@ -1,0 +1,553 @@
+/* ==================================================================
+   趣味学习乐园 · 童趣物理层（Kids Physics Layer）
+   ------------------------------------------------------------------
+   在 style.css → style-fairytale.css → style-skins.css 之后加载。
+   只增强「弹性物理 / 微交互 / 鼓励反馈 / HUD 动效」。
+   所有样式都不改变 DOM 结构、玩法布局、控件尺寸与判定热区。
+   每一个效果都经过"孩子视角"过滤——更大胆的弹跳、更软的果冻、
+   更温和的失败反馈。
+   ================================================================== */
+
+/* ================================================================
+   0. 弹性物理缓动（给所有交互一个"果冻"手感）
+   ================================================================ */
+:root {
+    /* 弹簧/果冻/弹珠三组常用缓动，统一调用 */
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --ease-jelly:  cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    --ease-bounce: cubic-bezier(0.6, -0.28, 0.735, 0.045);
+    --ease-pop:    cubic-bezier(0.22, 1.2, 0.36, 1);
+}
+
+/* ================================================================
+   1. 欢迎页 · 入场仪式 + 可交互装饰 + 金币动画
+   ================================================================ */
+
+/* 标题入场：弹跳进场 + 彩虹抖动 */
+#welcome-screen .welcome-content h1 {
+    animation: kidsTitleEnter 1.2s var(--ease-spring) both,
+               titleBob 3.4s ease-in-out 1.2s infinite;
+}
+@keyframes kidsTitleEnter {
+    0%   { transform: translateY(-40px) scale(0.6) rotate(-4deg); opacity: 0; }
+    55%  { transform: translateY(10px) scale(1.12) rotate(2deg); opacity: 1; }
+    80%  { transform: translateY(-4px) scale(0.97) rotate(-1deg); }
+    100% { transform: translateY(0) scale(1) rotate(0); }
+}
+
+/* 副标题延迟进场 */
+#welcome-screen .subtitle {
+    animation: kidsSubtitleEnter 0.9s var(--ease-spring) 0.5s both;
+}
+@keyframes kidsSubtitleEnter {
+    0%   { transform: translateY(20px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+}
+
+/* 主菜单按钮逐个弹跳进场 */
+#welcome-screen .main-menu .big-btn:nth-child(1) { animation: kidsBtnEnter 0.7s var(--ease-spring) 0.7s both; }
+#welcome-screen .main-menu .big-btn:nth-child(2) { animation: kidsBtnEnter 0.7s var(--ease-spring) 0.9s both; }
+#welcome-screen .main-menu .big-btn:nth-child(3) { animation: kidsBtnEnter 0.7s var(--ease-spring) 1.1s both; }
+@keyframes kidsBtnEnter {
+    0%   { transform: translateY(30px) scale(0.7); opacity: 0; }
+    60%  { transform: translateY(-6px) scale(1.08); opacity: 1; }
+    100% { transform: translateY(0) scale(1); }
+}
+
+/* 金币显示：跳动进场 + 持续呼吸 */
+#welcome-screen .coin-display {
+    animation: kidsCoinPop 0.8s var(--ease-spring) 1.3s both,
+               coinBob 3.6s ease-in-out infinite 2.1s;
+}
+@keyframes kidsCoinPop {
+    0%   { transform: translateY(-20px) scale(0); opacity: 0; }
+    70%  { transform: translateY(4px) scale(1.2); opacity: 1; }
+    100% { transform: translateY(0) scale(1); }
+}
+
+/* 背景装饰：让小星星和彩虹也能 "点我点我" */
+#welcome-screen .floating-decor .decor-item {
+    cursor: pointer;
+    transition: transform 0.15s var(--ease-spring);
+}
+#welcome-screen .floating-decor .decor-item:active {
+    transform: scale(1.5) rotate(15deg);
+}
+
+/* 欢迎页标题下方的彩虹条：脉动发光 */
+#welcome-screen .welcome-content h1::after {
+    animation: kidsRainbowPulse 2.4s ease-in-out infinite;
+}
+@keyframes kidsRainbowPulse {
+    0%, 100% { opacity: 0.9; filter: brightness(1); }
+    50%      { opacity: 1;   filter: brightness(1.25) drop-shadow(0 0 10px rgba(255,180,200,0.5)); }
+}
+
+/* ================================================================
+   2. 按钮交互 · 弹性按压 + 果冻回弹
+   ================================================================ */
+
+/* 主菜单按钮：更夸张的 hover 弹性 */
+.big-btn {
+    transition: transform 0.22s var(--ease-spring),
+                box-shadow 0.22s ease,
+                filter 0.22s ease;
+}
+.big-btn:hover {
+    transform: translateY(-6px) rotate(-1.5deg) scale(1.05);
+}
+.big-btn:active {
+    /* 按下去先压扁再弹回，像按真实按钮 */
+    transform: translateY(2px) scaleY(1.15) scaleX(0.92);
+    box-shadow: 0 2px 0 rgba(120, 90, 70, 0.14), 0 4px 8px rgba(140, 110, 85, 0.16);
+    transition: transform 0.08s var(--ease-bounce);
+}
+
+/* 返回按钮 / 设置按钮：触摸时的弹跳 */
+.back-btn:active,
+.settings-btn:active,
+.welcome-settings-btn:active,
+.settings-float-btn:active {
+    transform: scale(0.88) rotate(-4deg);
+    transition: transform 0.1s var(--ease-jelly);
+}
+
+/* 主题卡片：hover 时卡片跟着图标一起跳 */
+.topic-card {
+    transition: transform 0.25s var(--ease-spring),
+                box-shadow 0.25s ease,
+                filter 0.25s ease;
+}
+.topic-card:hover {
+    transform: translateY(-10px) rotate(-2deg) scale(1.06);
+}
+.topic-card:hover .topic-icon {
+    animation: kidsIconDance 0.7s var(--ease-spring);
+}
+@keyframes kidsIconDance {
+    0%   { transform: translateY(0) scale(1) rotate(0); }
+    30%  { transform: translateY(-14px) scale(1.2) rotate(-12deg); }
+    50%  { transform: translateY(-6px) scale(1.1) rotate(8deg); }
+    70%  { transform: translateY(2px) scale(0.95) rotate(-4deg); }
+    100% { transform: translateY(0) scale(1) rotate(0); }
+}
+.topic-card:active {
+    transform: scale(0.93) rotate(1deg);
+    transition: transform 0.12s var(--ease-bounce);
+}
+
+/* 级数选择糖葫芦：选中时的果冻感 */
+#level-switch .level-pop-btn {
+    transition: transform 0.2s var(--ease-spring), box-shadow 0.2s ease;
+}
+#level-switch .level-pop-btn:hover {
+    transform: scale(1.15) rotate(-3deg);
+}
+#level-switch .level-pop-btn:active {
+    transform: scale(0.85);
+}
+
+/* ================================================================
+   3. 飞行物 · 命中庆祝 + 连击里程碑
+   ================================================================ */
+
+/* 飞行物 hover 时 "来抓我呀" 的抖动 */
+.flying-item:hover {
+    animation-play-state: paused;
+    transform: scale(1.18) rotate(6deg);
+    filter: drop-shadow(0 0 14px rgba(255,220,120,0.6));
+}
+.flying-item:hover .flying-emoji {
+    animation: kidsEmojiWiggle 0.3s ease-in-out infinite;
+}
+@keyframes kidsEmojiWiggle {
+    0%, 100% { transform: rotate(-6deg); }
+    50%      { transform: rotate(6deg); }
+}
+
+/* 静态泡泡 hover 时的 "我要被点啦" 预感 */
+.static-bubble:hover {
+    animation: kidsBubbleBreath 0.5s ease-in-out infinite alternate;
+}
+@keyframes kidsBubbleBreath {
+    0%   { transform: translate(-50%, -50%) scale(1); }
+    100% { transform: translate(-50%, -50%) scale(1.08) translateY(-3px); }
+}
+
+/* ===== 连击里程碑：连击到 5/10/15/20 时的全屏闪光 ===== */
+@keyframes kidsCombo5 {
+    0%   { background: rgba(255, 215, 0, 0.6); }
+    100% { background: rgba(255, 215, 0, 0); }
+}
+@keyframes kidsCombo10 {
+    0%   { background: rgba(255, 100, 200, 0.5); }
+    100% { background: rgba(255, 100, 200, 0); }
+}
+@keyframes kidsComboSuper {
+    0%   { background: rgba(120, 200, 255, 0.6); }
+    100% { background: rgba(120, 200, 255, 0); }
+}
+
+/* 连击里程碑闪光层（JS 创建时加 class） */
+.combo-flash-5   { animation: kidsCombo5   0.5s ease-out; }
+.combo-flash-10  { animation: kidsCombo10  0.6s ease-out; }
+.combo-flash-super { animation: kidsComboSuper 0.7s ease-out; }
+
+/* 连击里程碑文字弹层（JS 创建） */
+@keyframes kidsComboTextPop {
+    0%   { transform: translate(-50%, -50%) scale(0.2) rotate(-15deg); opacity: 0; }
+    40%  { transform: translate(-50%, -50%) scale(1.3) rotate(5deg);  opacity: 1; }
+    70%  { transform: translate(-50%, -50%) scale(0.95) rotate(-2deg); opacity: 1; }
+    100% { transform: translate(-50%, -80%) scale(1.1) rotate(0); opacity: 0; }
+}
+.combo-milestone-text {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    font-size: clamp(2.5rem, 8vw, 4.5rem);
+    font-weight: 900;
+    pointer-events: none;
+    z-index: 9999;
+    animation: kidsComboTextPop 1.4s var(--ease-spring) forwards;
+    text-shadow: 0 3px 0 rgba(255,255,255,0.8),
+                 0 6px 18px rgba(255,120,150,0.5);
+    letter-spacing: 0.04em;
+}
+
+/* ===== 大爆炸粒子（比默认更夸张）===== */
+@keyframes kidsBurstBig {
+    0%   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, calc(-50% + var(--ty, 0))) scale(0.6); }
+}
+
+/* ================================================================
+   4. HUD 改造 · 糖果进度 + 金币弹跳 + 分数跳动
+   ================================================================ */
+
+/* ===== 金币：每次变化时的弹跳动画 ===== */
+@keyframes kidsCoinBounce {
+    0%   { transform: scaleX(1); }
+    30%  { transform: scaleX(1.3) scaleY(0.7); }
+    60%  { transform: scaleX(0.85) scaleY(1.15); }
+    100% { transform: scaleX(1); }
+}
+.coin-display .coin-icon.coin-just-earned {
+    animation: kidsCoinBounce 0.5s var(--ease-spring);
+}
+
+/* ===== 得分数字跳动 ===== */
+@keyframes kidsScorePop {
+    0%   { transform: scale(1); }
+    40%  { transform: scale(1.45) rotate(-4deg); color: var(--coral-deep); }
+    100% { transform: scale(1); }
+}
+.score-display.score-just-changed {
+    animation: kidsScorePop 0.4s var(--ease-spring);
+}
+
+/* ===== HUD 顶栏：金币/分数胶囊的果冻呼吸 ===== */
+.game-header .coin-display.small,
+.game-header .score-display {
+    animation: kidsHudBreath 3.2s ease-in-out infinite;
+}
+@keyframes kidsHudBreath {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-2px); }
+}
+
+/* ===== 换题按钮（skip）：糖果弹跳诱惑 ===== */
+#skip-target-btn {
+    animation: kidsSkipBounce 2.6s ease-in-out infinite;
+}
+@keyframes kidsSkipBounce {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-4px) scale(1.04); }
+}
+
+/* ================================================================
+   5. 暂停/结算面板 · 温柔的欢迎与告别
+   ================================================================ */
+
+/* 暂停面板入场：从中心弹开 */
+.pause-content--settings {
+    animation: kidsPanelIn 0.55s var(--ease-spring) both;
+}
+@keyframes kidsPanelIn {
+    0%   { transform: scale(0.3); opacity: 0; }
+    70%  { transform: scale(1.08); opacity: 1; }
+    100% { transform: scale(1); }
+}
+
+/* 结算面板入场：星星飘落 */
+.end-content {
+    animation: kidsPanelIn 0.6s var(--ease-spring) both;
+}
+.end-content h2 {
+    animation: kidsTitleShimmer 2s ease-in-out infinite;
+}
+@keyframes kidsTitleShimmer {
+    0%, 100% { filter: brightness(1); }
+    50%      { filter: brightness(1.2) drop-shadow(0 0 12px rgba(255,180,120,0.5)); }
+}
+
+/* 结算星星：闪烁更明显 */
+.end-stars {
+    animation: kidsStarsDazzle 1.6s ease-in-out infinite;
+}
+@keyframes kidsStarsDazzle {
+    0%, 100% { opacity: 1; transform: translateY(0) scale(1); }
+    50%      { opacity: 0.85; transform: translateY(-3px) scale(1.08); }
+}
+
+/* 结算统计数字：逐个弹跳 */
+.end-stats .stat-item:nth-child(1) { animation: kidsStatPop 0.5s var(--ease-spring) 0.4s both; }
+.end-stats .stat-item:nth-child(2) { animation: kidsStatPop 0.5s var(--ease-spring) 0.55s both; }
+.end-stats .stat-item:nth-child(3) { animation: kidsStatPop 0.5s var(--ease-spring) 0.7s both; }
+@keyframes kidsStatPop {
+    0%   { transform: translateY(20px) scale(0.6); opacity: 0; }
+    70%  { transform: translateY(-4px) scale(1.1); opacity: 1; }
+    100% { transform: translateY(0) scale(1); }
+}
+
+/* 结算按钮：弹跳进场 */
+#btn-play-again { animation: kidsBtnEnter 0.5s var(--ease-spring) 0.9s both; }
+#btn-back-menu  { animation: kidsBtnEnter 0.5s var(--ease-spring) 1.05s both; }
+
+/* ================================================================
+   6. 设置面板 · 开关弹跳
+   ================================================================ */
+
+/* 设置面板整体入场 */
+.settings-panel {
+    animation: kidsPanelIn 0.45s var(--ease-spring) both;
+}
+
+/* 迷你开关：打开时的果冻感 */
+.mini-slider, .switch-slider {
+    transition: background 0.25s ease, box-shadow 0.25s ease;
+}
+.mini-switch input:checked + .mini-slider::before,
+.switch-label input:checked + .switch-slider::before {
+    animation: kidsSwitchThunk 0.25s var(--ease-spring);
+}
+@keyframes kidsSwitchThunk {
+    0%   { transform: translateX(0) scale(0.9); }
+    70%  { transform: translateX(var(--switch-x, 26px)) scale(1.1); }
+    100% { transform: translateX(var(--switch-x, 26px)) scale(1); }
+}
+
+/* 设置关闭按钮：hover 时旋转 + 弹跳 */
+.settings-close-btn:hover {
+    animation: kidsCloseSpin 0.6s var(--ease-spring);
+}
+@keyframes kidsCloseSpin {
+    0%   { transform: rotate(0deg) scale(1); }
+    50%  { transform: rotate(180deg) scale(1.15); }
+    100% { transform: rotate(360deg) scale(1); }
+}
+
+/* ================================================================
+   7. 换肤提示：底部的皮肤徽章 —— 让默认值也好看
+   ================================================================ */
+
+/* 默认皮肤徽章也来个呼吸 */
+#skin-badge {
+    animation: kidsHudBreath 2.8s ease-in-out infinite;
+}
+
+/* ================================================================
+   8. 静态点选泡泡 · 正确/错误状态的弹性反馈
+   ================================================================ */
+
+/* 静态点选：点对时的蹦跳 */
+.static-bubble.bubble-correct {
+    animation: kidsBubbleCorrect 0.55s var(--ease-spring);
+}
+@keyframes kidsBubbleCorrect {
+    0%   { transform: translate(-50%, -50%) scale(1); }
+    40%  { transform: translate(-50%, -50%) scale(1.3) rotate(12deg); }
+    70%  { transform: translate(-50%, -50%) scale(0.9) rotate(-6deg); }
+    100% { transform: translate(-50%, -50%) scale(1) rotate(0); }
+}
+
+/* 静态点选：点错时的"晃脑袋" */
+.static-bubble.wrong {
+    animation: kidsBubbleShake 0.45s var(--ease-bounce);
+}
+@keyframes kidsBubbleShake {
+    0%, 100% { transform: translate(-50%, -50%) rotate(0); }
+    20%      { transform: translate(calc(-50% - 10px), -50%) rotate(-8deg); }
+    40%      { transform: translate(calc(-50% + 10px), -50%) rotate(8deg); }
+    60%      { transform: translate(calc(-50% - 6px), -50%) rotate(-5deg); }
+    80%      { transform: translate(calc(-50% + 6px), -50%) rotate(5deg); }
+}
+
+/* ================================================================
+   9. 命中粒子特效层 · 默认 burstOut 不够活泼
+   ================================================================ */
+
+/* 让命中粒子也有 "蹦跶" 感 */
+.fx-burst .fx-particle {
+    animation: kidsBurstBounce 0.8s var(--ease-spring) forwards;
+}
+@keyframes kidsBurstBounce {
+    0%   { opacity: 1; transform: translate(-50%, -50%) scale(0.5); }
+    60%  { opacity: 1; transform: translate(calc(-50% + var(--tx, 0px)), calc(-50% + var(--ty, 0px) * 0.9)) scale(1.2); }
+    100% { opacity: 0; transform: translate(calc(-50% + var(--tx, 0px)), calc(-50% + var(--ty, 0px) * 1.2)) scale(0.5); }
+}
+
+/* ================================================================
+   10. 欢迎页 → 游戏页 过渡 · 柔和淡入
+   ================================================================ */
+
+/* 从欢迎页切到主题菜单 */
+.screen.active {
+    animation: kidsScreenIn 0.35s var(--ease-spring);
+}
+@keyframes kidsScreenIn {
+    0%   { opacity: 0; transform: scale(0.98); }
+    100% { opacity: 1; transform: scale(1); }
+}
+
+/* ================================================================
+   11. 关卡/模式选择弹层
+   ================================================================ */
+
+/* 级数选择弹层入场 */
+#level-picker-overlay {
+    animation: kidsPopupIn 0.35s var(--ease-spring);
+}
+@keyframes kidsPopupIn {
+    0%   { opacity: 0; transform: scale(0.6) translateY(20px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* 级数按钮：hover 时立起来 */
+#level-picker-overlay button {
+    transition: transform 0.2s var(--ease-spring), box-shadow 0.2s ease;
+}
+#level-picker-overlay button:hover {
+    transform: translateY(-3px) scale(1.08);
+}
+#level-picker-overlay button:active {
+    transform: scale(0.92);
+}
+
+/* ================================================================
+   12. 鼓励语弹窗（JS 创建时加 class）
+   ================================================================ */
+
+/* 温柔的鼓励语 — 失败时不是"错啦"而是"再试试看" */
+@keyframes kidsEncourageFloat {
+    0%   { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+    35%  { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+    70%  { transform: translate(-50%, -62%) scale(1); opacity: 1; }
+    100% { transform: translate(-50%, -80%) scale(0.9); opacity: 0; }
+}
+.encourage-float {
+    position: absolute;
+    pointer-events: none;
+    z-index: 200;
+    font-weight: 900;
+    font-size: clamp(1rem, 3.5vw, 1.6rem);
+    padding: 6px 16px;
+    border-radius: 20px;
+    background: linear-gradient(180deg, #FFF9E4, #FFE9A8);
+    border: 2px solid #FFD166;
+    color: #B8860B;
+    box-shadow: 0 4px 0 rgba(190,145,40,0.25), 0 12px 24px rgba(255,200,60,0.3);
+    animation: kidsEncourageFloat 1.4s ease-out forwards;
+    white-space: nowrap;
+}
+
+/* 命中时的 "太棒啦" 飞行文字 */
+@keyframes kidsGreatFloat {
+    0%   { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+    30%  { transform: translate(-50%, -50%) scale(1.4); opacity: 1; }
+    60%  { transform: translate(-50%, -70%) scale(1.1); opacity: 1; }
+    100% { transform: translate(-50%, -100%) scale(0.9); opacity: 0; }
+}
+.great-float {
+    position: absolute;
+    pointer-events: none;
+    z-index: 200;
+    font-weight: 900;
+    font-size: clamp(1.1rem, 3.8vw, 1.8rem);
+    padding: 4px 14px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, #FFF0F5, #FFD1DC);
+    border: 2px solid #FF9AB2;
+    color: #C2185B;
+    box-shadow: 0 4px 0 rgba(194,24,91,0.22), 0 12px 24px rgba(255,150,180,0.35);
+    animation: kidsGreatFloat 1.2s ease-out forwards;
+    white-space: nowrap;
+}
+
+/* ================================================================
+   13. 静态拖拽排序 · 槽位预反馈强化
+   ================================================================ */
+
+.static-slot.snap-target {
+    animation: kidsSlotPulse 0.35s ease-in-out infinite alternate;
+}
+@keyframes kidsSlotPulse {
+    0%   { transform: scale(1); }
+    100% { transform: scale(1.06); }
+}
+
+.static-slot.correct {
+    animation: kidsSlotCorrect 0.55s var(--ease-spring);
+}
+@keyframes kidsSlotCorrect {
+    0%   { transform: scale(1); }
+    45%  { transform: scale(1.2) rotate(-5deg); }
+    80%  { transform: scale(0.95) rotate(3deg); }
+    100% { transform: scale(1); }
+}
+
+/* ================================================================
+   14. 进度条（限时冲刺）· 糖果填充
+   ================================================================ */
+
+#rush-timer .rush-fill {
+    /* 糖果条效果 */
+    background:
+        repeating-linear-gradient(90deg,
+            rgba(255,255,255,0.35) 0 6px,
+            rgba(255,255,255,0) 6px 14px),
+        linear-gradient(90deg, #FFD43B, #FF922B);
+    background-size: 100% 100%, 100% 100%;
+}
+#rush-timer.rush-urgent .rush-fill {
+    background:
+        repeating-linear-gradient(90deg,
+            rgba(255,255,255,0.4) 0 4px,
+            rgba(255,255,255,0) 4px 10px),
+        linear-gradient(90deg, #FF6B6B, #F03E3E);
+}
+
+/* ================================================================
+   15. 题面框的果冻脉冲（替换硬脉冲）
+   ================================================================ */
+
+.target-box {
+    animation: kidsTargetJelly 2.8s ease-in-out infinite;
+}
+@keyframes kidsTargetJelly {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.03); }
+}
+
+/* ================================================================
+   16. 减少干扰 · 尊重 reduced-motion
+   ================================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
