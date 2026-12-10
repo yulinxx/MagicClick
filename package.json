@@ -11,7 +11,7 @@
     "data": "node scripts/generate-data.cjs",
     "speech": "python3 scripts/gen-speech.py",
     "grades": "node scripts/grade-levels.cjs",
-    "test": "node --test tests/**/*.test.mjs",
+    "test": "node scripts/run-tests.mjs",
     "test:requirements": "node --test tests/requirements-regression.test.mjs",
     "e2e": "vite build && node tests/static-modes-e2e.mjs",
     "speech:missing": "python3 scripts/gen-missing-speech.py",
