@@ -296,6 +296,9 @@
                     items: []
                 });
             }
+            // 菜单排序：学数字优先置顶
+            const numIdx = out.findIndex(t => t && t.id === 'zh-numbers');
+            if (numIdx > 0) out.unshift(out.splice(numIdx, 1)[0]);
             return out;
         }
 

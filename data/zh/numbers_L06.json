@@ -1,0 +1,116 @@
+{
+  "schema": "v1",
+  "language": "zh",
+  "topic": "numbers",
+  "level": 6,
+  "label": "学数字 · 大写数字",
+  "playType": "single",
+  "levelName": "大写数字",
+  "items": [
+    {
+      "text": "零",
+      "word": "零",
+      "pinyin": "líng",
+      "meaning": "0（大写）",
+      "emoji": "🌟"
+    },
+    {
+      "text": "壹",
+      "word": "一",
+      "pinyin": "yī",
+      "meaning": "1（大写）",
+      "emoji": "🍎"
+    },
+    {
+      "text": "贰",
+      "word": "二",
+      "pinyin": "èr",
+      "meaning": "2（大写）",
+      "emoji": "🎈"
+    },
+    {
+      "text": "叁",
+      "word": "三",
+      "pinyin": "sān",
+      "meaning": "3（大写）",
+      "emoji": "🐼"
+    },
+    {
+      "text": "肆",
+      "word": "四",
+      "pinyin": "sì",
+      "meaning": "4（大写）",
+      "emoji": "🚀"
+    },
+    {
+      "text": "伍",
+      "word": "五",
+      "pinyin": "wǔ",
+      "meaning": "5（大写）",
+      "emoji": "🌈"
+    },
+    {
+      "text": "陆",
+      "word": "六",
+      "pinyin": "liù",
+      "meaning": "6（大写）",
+      "emoji": "🍓"
+    },
+    {
+      "text": "柒",
+      "word": "七",
+      "pinyin": "qī",
+      "meaning": "7（大写）",
+      "emoji": "🎵"
+    },
+    {
+      "text": "捌",
+      "word": "八",
+      "pinyin": "bā",
+      "meaning": "8（大写）",
+      "emoji": "🦋"
+    },
+    {
+      "text": "玖",
+      "word": "九",
+      "pinyin": "jiǔ",
+      "meaning": "9（大写）",
+      "emoji": "🌻"
+    },
+    {
+      "text": "拾",
+      "word": "十",
+      "pinyin": "shí",
+      "meaning": "10（大写）",
+      "emoji": "🍭"
+    },
+    {
+      "text": "佰",
+      "word": "百",
+      "pinyin": "bǎi",
+      "meaning": "100（大写）",
+      "emoji": "🐳"
+    },
+    {
+      "text": "仟",
+      "word": "千",
+      "pinyin": "qiān",
+      "meaning": "1000（大写）",
+      "emoji": "🎁"
+    },
+    {
+      "text": "万",
+      "word": "万",
+      "pinyin": "wàn",
+      "meaning": "10000（大写）",
+      "emoji": "🌙"
+    },
+    {
+      "text": "亿",
+      "word": "亿",
+      "pinyin": "yì",
+      "meaning": "100000000（大写）",
+      "emoji": "⚡"
+    }
+  ]
+}
