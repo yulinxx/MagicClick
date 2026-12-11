@@ -54,19 +54,7 @@
                 topics = content.repository.menuTopics(lang);
             }
 
-            // 数学段位条：只展示当前段位与累计正确率，不阻断任何关卡
-            if (lang === 'math') {
-                const rank = App.get('math')?.getRankInfo?.();
-                if (rank && topicGrid.parentNode) {
-                    const bar = document.createElement('div');
-                    bar.id = 'math-rank';
-                    bar.className = 'math-rank';
-                    bar.innerHTML = `<span class="mr-icon">${rank.icon}</span>`
-                        + `<span class="mr-name">${rank.name}</span>`
-                        + `<span class="mr-meta">已答 ${rank.seen} 题 · 正确率 ${rank.accuracy}%</span>`;
-                    topicGrid.parentNode.insertBefore(bar, topicGrid);
-                }
-            }
+
 
             // 组合成一个：每个主题一张卡；进游戏后用糖葫芦「🎚️级数」选择级别
             // hiddenInMenu 只隐藏入口，不删除主题、题库或直接进入能力；
@@ -257,7 +245,9 @@
             pop.appendChild(skewer);
 
             // 每个级数可单独覆盖提示淡化效果；inherit = 跟随全局。
-            if (options.length) {
+            const isMathTopic = !!(topic && (topic.generator === 'math' || topic.type === 'math' || topic.playType === 'math'
+                || topic.lang === 'math' || String(topic.id || '').startsWith('math-')));
+            if (options.length && !isMathTopic) {
                 const hints = App.get('hints') || {};
                 const effectModes = hints.HINT_EFFECT_MODES || ['off', 'hide-text', 'translucent'];
                 const choices = [

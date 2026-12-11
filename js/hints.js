@@ -18,6 +18,8 @@
 
         let _hintTimer = null;
         let _staticOrderSettle = null;
+        // 用户在本局手动点隐藏后，后续换题不再自动弹出提示（只听语音）
+        let _userDismissedForSession = false;
 
         /** 拼句常显题面显隐/字体加载会改变高度：先按高度预算重测题面，再重排候选区。 */
         function settleStaticOrder() {
@@ -187,6 +189,13 @@
                 relayout();
                 return;
             }
+            // 用户本局手动隐藏过：保持隐藏，只靠语音/重听按钮作答。
+            if (_userDismissedForSession) {
+                const root = hintRoot();
+                if (root && root.classList) root.classList.add('hint-hidden');
+                relayout();
+                return;
+            }
             if (shouldShowHintAlways()) {
                 relayout();
                 return;
@@ -230,13 +239,18 @@
             if (!td) return;
             const root = hintRoot();
             if (!root || !root.classList) return;
+            const mode = state.get('currentMode');
+            // 数学 / 拼词语题面必须常驻，不提供手动隐藏。
+            if (mode === 'math' || mode === 'pair-word') return;
             if (_hintTimer) { clearTimeout(_hintTimer); _hintTimer = null; }
             const hidden = root.classList.contains('hint-hidden') || root.classList.contains('hint-translucent');
             if (hidden) {
                 clearAllHintState();
+                _userDismissedForSession = false;
                 // 用户主动显示：保持可见，不重新安排自动隐藏
             } else {
                 root.classList.add('hint-hidden');
+                _userDismissedForSession = true;
             }
             relayout();
         }
@@ -244,6 +258,7 @@
         /** 清空挂起的隐藏定时器（开局/换题/退出/结算） */
         function clearHint() {
             if (_hintTimer) { clearTimeout(_hintTimer); _hintTimer = null; }
+            _userDismissedForSession = false;
         }
 
         function getHintEffectOverride(levelId) {
