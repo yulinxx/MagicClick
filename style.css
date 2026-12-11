@@ -3279,6 +3279,15 @@ input:checked + .switch-slider:before {
 /* 极小横屏（如 568×320）：进一步压缩顶栏与浮栏，优先保留一行候选字。 */
 @media (max-height: 430px) {
     .game-header { padding: 5px 10px; gap: 6px; }
+    /* 悬浮控件无整条背景后，题面与返回按钮同一行，不再另占一行高度 */
+    #game-screen #target-display {
+        top: 6px !important;
+        left: 96px;
+        max-width: min(calc(100vw - 300px), 46vw);
+    }
+    #game-screen #target-display .target-box { padding: 3px 10px; }
+    #game-screen #target-display .target-label { display: none; }
+    #game-screen #target-display .replay-btn { padding: 2px 8px; }
     .back-btn.small-back { padding: 5px 10px; font-size: 0.78rem; }
     .game-info { gap: 5px; }
     .game-info .coin-display.small { padding: 4px 9px; font-size: 0.85rem; }

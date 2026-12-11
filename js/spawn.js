@@ -271,17 +271,19 @@
          */
         function topSafePx() {
             const sr = stageRect();
-            let bottom = sr.top + 54;
+            // 矮视口（小屏横屏）：顶栏已是透明悬浮按钮，气泡可飞到顶部、从其下方穿过（层级低于按钮）
+            const shortView = window.innerHeight <= 520;
+            let bottom = shortView ? sr.top : sr.top + 54;
             [
-                document.querySelector('.game-header'),
-                utils.$('skip-target-btn'),
+                shortView ? null : document.querySelector('.game-header'),
+                shortView ? null : utils.$('skip-target-btn'),
                 utils.$('phrase-slot-panel')
             ].forEach(el => {
                 if (!isRendered(el)) return;
                 const r = el.getBoundingClientRect();
                 if (r.height > 0) bottom = Math.max(bottom, r.bottom);
             });
-            const hint = utils.$('target-display');
+            const hint = shortView && !isPersistentHint() ? null : utils.$('target-display');
             if (isRendered(hint)) {
                 const r = hint.getBoundingClientRect();
                 if (r.height > 0) {
@@ -302,7 +304,10 @@
         function trackRange(vertical, visualH) {
             const sr = stageRect();
             const span = vertical ? sr.width : sr.height;
-            const minY = vertical ? 8 : Math.max(4, (topSafePx() + TRACK_MOTION_PAD) / Math.max(1, sr.height) * 100);
+            const shortView = !vertical && window.innerHeight <= 520;
+            const minY = vertical ? 8
+                : shortView ? Math.max(0, (visualH / 2 + 2) / Math.max(1, sr.height) * 100)
+                : Math.max(4, (topSafePx() + TRACK_MOTION_PAD) / Math.max(1, sr.height) * 100);
             const bottomSafe = vertical ? 10 : bottomSafePx() + TRACK_MOTION_PAD;
             const maxByHeight = (sr.height - visualH - bottomSafe) / Math.max(1, sr.height) * 100;
             // 极矮视口也不能把上限算到上限以下；后续按真实卡片尺寸再夹取。
@@ -375,9 +380,13 @@
             const range = Math.max(0, maxY - minY);
             // 实物放不下时至少虚拟分 3 条，配合出生队列把同批泡泡在入场方向上错开。
             const lanes = utils.clamp(Math.floor(range / 100 * spanPx / lanePx), 3, 12);
+            // 矮横屏：首尾车道贴住舞台上下边界，让泡泡能飞到顶部（返回按钮那一行）
+            const edgeToEdge = !vertical && window.innerHeight <= 520;
             const out = [];
             for (let i = 0; i < lanes; i++) {
-                out.push(minY + range * ((i + 0.5) / lanes));
+                out.push(edgeToEdge
+                    ? minY + range * (lanes > 1 ? i / (lanes - 1) : 0)
+                    : minY + range * ((i + 0.5) / lanes));
             }
             return { positions: out, range, lanes, laneStepPct: range / lanes };
         }

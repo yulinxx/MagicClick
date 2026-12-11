@@ -806,3 +806,19 @@
     font-size: calc(clamp(3rem, 14vw, 5rem) * var(--font-scale, 1) * var(--target-text-fit, 1)) !important;
     line-height: 1;
 }
+
+/* 题面重听：只保留一个小喇叭（文字已移除，压成圆形图标按钮） */
+#game-screen #target-display #replay-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 2.1em !important;
+    height: 2.1em !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 4px auto 0;
+    font-size: 0.95rem;
+    line-height: 1;
+    border-radius: 50%;
+}
