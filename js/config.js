@@ -14,19 +14,18 @@
         exports.SPEED_MAP = { 1: 20, 2: 15, 3: 10, 4: 7, 5: 5 };
 
         /**
-         * 临近减速（磁性辅助）— 纯视觉辅助，不参与命中判定。
-         * radiusPx：约 1.2 个飞行物横向宽度，光标进入此范围开始减速，避免大范围误触发。
-         * touchRadiusPx：触屏手指遮挡约 40~60px，半径放大到 1.6 倍，保证指下可感知。
-         * minRate：最近处仍保留 35% 速度，冻结会让孩子误以为卡顿，也失去流水线观感。
-         * measureIntervalMs：距离测量按 20Hz 节流，20 个飞行物时每秒仅 400 次矩形测量。
-         * easeTauMs：速度因子指数平滑时间常数，约 140ms 完成大部分过渡，减速/恢复无突变。
+         * 悬停减速（纯视觉辅助，不参与命中判定）：
+         * 只在鼠标实际移动时捕获光标下的那一个泡泡，并把它的播放速率降到 minRate，
+         * 即比原速慢 30%；鼠标静止后新飘进来的泡泡不会被捕获。
+         * minRate：0.7 = 慢 30%（不是冻结，孩子仍能看清它在前行）。
+         * measureIntervalMs：矩形命中检测按 20Hz 节流。
+         * easeTauMs：速率指数平滑时间常数，约 140ms 完成减速/恢复过渡。
          */
         exports.PROXIMITY_ASSIST = {
-            radiusPx: 120,
-            touchRadiusPx: 190,
-            minRate: 0.35,
+            // 悬停减速过强会让气泡看起来“乱跳/顿挫”，调成很轻微的减速
+            minRate: 0.96,
             measureIntervalMs: 50,
-            easeTauMs: 140
+            easeTauMs: 220
         };
 
         /**

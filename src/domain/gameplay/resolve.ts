@@ -2,7 +2,7 @@ import type { GameplaySettings, Topic } from '../model';
 import type { Gameplay, ResolutionContext } from './contract';
 import type { GameplayRegistry } from './registry';
 
-export const PLAY_VARIANT_IDS = ['find', 'odd', 'rush'] as const;
+export const PLAY_VARIANT_IDS = ['find', 'odd', 'rush', 'peek'] as const;
 export type PlayVariantId = (typeof PLAY_VARIANT_IDS)[number];
 
 export function isPlayVariant(id: unknown): id is PlayVariantId {
@@ -74,6 +74,11 @@ export function resolveGameplayId(topic: Topic | null | undefined, ctx: Resoluti
       return 'static-order';
     }
   } else if (!fighterMode && playStyle === 'static' && !isMatchTopic(topic) && !isMathTopic(topic) && !isPairWordTopic(topic)) {
+    // 显式选择遮遮看时：用遮挡猜字替代普通静态点选（自带整屏渲染）。
+    const pref0 = normalizeVariantPref(settings.playVariant);
+    const sv0 = ctx.sessionVariantId || null;
+    const vid0 = pref0 === 'random' ? (sv0 && isPlayVariant(sv0) ? sv0 : 'find') : pref0;
+    if (vid0 === 'peek' && !isMathTopic(topic) && !isPairWordTopic(topic) && !isDialogueTopic(topic)) return 'peek';
     return 'static-find';
   }
 
@@ -86,6 +91,8 @@ export function resolveGameplayId(topic: Topic | null | undefined, ctx: Resoluti
     const id = pref === 'random' ? (sessionVariant && isPlayVariant(sessionVariant) ? sessionVariant : 'find') : pref;
     if (id && id !== 'find' && isPlayVariant(id)) return id;
   }
+  // static playStyle but fell through (e.g. ordered-style dynamic): still allow explicit peek
+  if (!fighterMode && pref === 'peek' && !isMathTopic(topic) && !isPairWordTopic(topic) && !isDialogueTopic(topic)) return 'peek';
   return 'find';
 }
 

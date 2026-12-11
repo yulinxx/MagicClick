@@ -154,8 +154,8 @@
 /* 飞行物 hover：只做「可点」高亮，不暂停、不旋转。
    ⚠️ 不要用 animation-play-state: paused —— 它会直接盖掉 JS 的临近减速，
    让泡泡彻底停住；也不要 rotate —— 旋转会让孩子误以为目标在躲。
-   慢速前行由 spawn.js 的临近减速负责（光标进入矩形后 playbackRate 平滑降到
-   PROX_MIN_RATE=0.35，仍然持续移动）。这里只保留轻微放大 + 发光反馈。
+   慢速前行由 spawn.js 的悬停减速负责：鼠标移动时捕获光标下的那一个泡泡，
+   playbackRate 平滑降到 0.7（慢 30%，仍然持续移动）。这里只保留放大 + 发光反馈。
    ⚠️ 放大必须用独立的 scale 属性：飞行物的 transform 被 flyLeft 动画占用，
    写 transform 会被动画值覆盖。 */
 .flying-item:hover {
@@ -326,11 +326,10 @@
 }
 
 /* 迷你开关：打开时的果冻感 */
-.mini-slider, .switch-slider {
+.mini-slider {
     transition: background 0.25s ease, box-shadow 0.25s ease;
 }
-.mini-switch input:checked + .mini-slider::before,
-.switch-label input:checked + .switch-slider::before {
+.mini-switch input:checked + .mini-slider::before {
     animation: kidsSwitchThunk 0.25s var(--ease-spring);
 }
 @keyframes kidsSwitchThunk {
@@ -594,10 +593,16 @@
    ================================================================ */
 
 .settings-panel {
-    /* 居中 + 四周留白，矮屏也能完整滚动 */
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
+    /* 居中 + 四周留白，矮屏也能完整滚动。
+       不用 top:50% + translate(-50%,-50%)：任何 transform 动画/覆盖都会把面板顶到左下或右下角。
+       改为四边贴齐 + margin:auto，居中只依赖布局，与 transform 无关。 */
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    margin: auto;
+    height: max-content;
+    transform: none;
     max-height: calc(100dvh - 24px);
     /* 遮罩：spread 铺满全屏 */
     box-shadow:
@@ -750,8 +755,8 @@
    20. 主题菜单 · 卡片更大、底部浮条不再压住卡片
    ================================================================ */
 
-/* 底部「简体/设置」浮条是 fixed，会盖住最后一行卡片。
-   网格内部滚动，底部留出浮条高度，滚到底时最后一行完全露出来。 */
+/* 底部「设置」浮钮是 fixed，会盖住最后一行卡片。
+   网格内部滚动，底部留出浮钮高度，滚到底时最后一行完全露出来。 */
 #language-menu .topic-grid {
     max-height: min(70vh, calc(100dvh - 240px));
     padding-bottom: 96px;
@@ -790,12 +795,7 @@
     }
 }
 
-/* 底部浮条：加高触控区、避免与卡片视觉打架 */
-.trad-switch {
-    min-height: 52px;
-    padding: 8px 18px;
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
-}
+/* 底部浮钮：加高触控区、避免与卡片视觉打架 */
 .settings-float-btn {
     min-height: 52px;
     min-width: 52px;

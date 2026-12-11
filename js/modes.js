@@ -961,6 +961,26 @@
         };
 
         // ---- 限时冲刺：规则同 find，倒计时由 game 层驱动 ----
+        // 遮遮看：候选字被线条图形部分遮挡，多选一找出目标（static 图层渲染）。
+        MODES.peek = {
+            id: 'peek',
+            label: '遮遮看',
+            hint: '🫣 遮遮看 · 从线条遮挡里找出目标字',
+            runner: 'static',
+            detect() { return false; },
+            init() { state.set('targetSpawnMiss', 0); },
+            pickSpawn() { return null; },
+            getDisplayText(item) { return displayTextFor(item); },
+            shouldSkipEmoji() { return true; },
+            applyItemMetadata() {},
+            handleClick(el, item, displayText) { return MODES.find.handleClick(el, item, displayText); },
+            handleMissed() {},
+            mount({ layer, target, topic }) {
+                const peek = App.get('peek');
+                if (peek && target) peek.renderInto(layer, target, topic);
+            }
+        };
+
         MODES.rush = {
             id: 'rush',
             label: '限时冲刺',
@@ -979,7 +999,8 @@
         const DEFAULT_PLAY_VARIANTS = [
             { id: 'find', name: '找一找', hint: '听一听，点出目标', access: { minTier: 'free' } },
             { id: 'odd', name: '火眼金睛', hint: '找出和其他不一样的那个', access: { minTier: 'free' } },
-            { id: 'rush', name: '限时冲刺', hint: '每题 6 秒，快！点出目标', access: { minTier: 'free' } }
+            { id: 'rush', name: '限时冲刺', hint: '每题 6 秒，快！点出目标', access: { minTier: 'free' } },
+            { id: 'peek', name: '遮遮看', hint: '从遮挡里认出目标字，点出来', access: { minTier: 'free' } }
         ];
         function getPlayVariants() {
             const core = (typeof window !== 'undefined') ? window.__gameplayCore : null;
@@ -1019,7 +1040,7 @@
 
         function resolveRunner(topic, mode) {
             const modeId = (mode && mode.id) || state.get('currentMode') || 'find';
-            if (modeId === 'static-find' || modeId === 'static-order' || modeId === 'dialogue') return RUNNERS.static;
+            if (modeId === 'static-find' || modeId === 'static-order' || modeId === 'dialogue' || modeId === 'peek') return RUNNERS.static;
             if (modeId === 'pair-word') return state.get('playStyle') === 'static' ? RUNNERS.static : RUNNERS.dynamic;
             if (state.get('fighterMode')) return RUNNERS.dynamic;
             return RUNNERS.dynamic;
@@ -1125,9 +1146,10 @@
             const variant = (rawVariant === 'off' || exports.isPlayVariant(rawVariant)) ? rawVariant : 'find';
             const topicId = String((topic && topic.id) || '');
             const noVariantTopics = /^(en-alphabet|en-words|en-common|zh-pinyin|zh-numbers|math)$/;
-            if (!noVariantTopics.test(topicId) && variant && variant !== 'off' && variant !== 'find') {
+            if (variant && variant !== 'off' && variant !== 'find') {
                 const vid = variant === 'random' ? pickRandomVariantId() : variant;
-                if (vid && MODES[vid] && (!access || access.canUse(exports.getVariantMeta(vid) || { id: vid }))) return MODES[vid];
+                const blocked = (vid !== 'peek') && noVariantTopics.test(topicId);
+                if (!blocked && vid && MODES[vid] && (!access || access.canUse(exports.getVariantMeta(vid) || { id: vid }))) return MODES[vid];
             }
             return MODES.find;
         }

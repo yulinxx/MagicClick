@@ -29,6 +29,8 @@ import '../js/trad-map.js';
 import './app/legacy/gameplay-facade';
 import '../js/modes.js';
 import '../js/dialogue.js';
+import '../js/peek-shapes.js';
+import '../js/peek.js';
 import '../js/math-gen.js';
 import '../js/math.js';
 import '../js/static-layout.js';

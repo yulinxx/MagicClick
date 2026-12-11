@@ -207,9 +207,9 @@
             } catch (e) { mulLevels = []; }
             if (!mulLevels.length) {
                 mulLevels = [
-                    { level: 1, name: '初级', anchor: '1–5 口诀 · 语音报答案', count: 15 },
-                    { level: 2, name: '中级', anchor: '1–7 口诀 · 不报答案', count: 28 },
-                    { level: 3, name: '高级', anchor: '1–9 全表 · 不报答案', count: 45 }
+                    { level: 1, name: '初级', anchor: '1–5 · 报答案', count: 15 },
+                    { level: 2, name: '中级', anchor: '1–7· 不报答案', count: 28 },
+                    { level: 3, name: '高级', anchor: '全表 · 不报答案', count: 45 }
                 ];
             }
             // 舞台档位直接给"初/中/高"，随机档由 levels.optionsFor 自动追加

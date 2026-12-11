@@ -224,6 +224,23 @@
             }
         }
 
+        /** 点击题面手动切换显隐：不与自动隐藏计时器打架。 */
+        function toggleHint() {
+            const td = targetDisplay();
+            if (!td) return;
+            const root = hintRoot();
+            if (!root || !root.classList) return;
+            if (_hintTimer) { clearTimeout(_hintTimer); _hintTimer = null; }
+            const hidden = root.classList.contains('hint-hidden') || root.classList.contains('hint-translucent');
+            if (hidden) {
+                clearAllHintState();
+                // 用户主动显示：保持可见，不重新安排自动隐藏
+            } else {
+                root.classList.add('hint-hidden');
+            }
+            relayout();
+        }
+
         /** 清空挂起的隐藏定时器（开局/换题/退出/结算） */
         function clearHint() {
             if (_hintTimer) { clearTimeout(_hintTimer); _hintTimer = null; }
@@ -258,6 +275,7 @@
         exports.relayout = relayout;
         exports.showHint = showHint;
         exports.hideHint = hideHint;
+        exports.toggleHint = toggleHint;
         exports.clearHint = clearHint;
     });
 })();

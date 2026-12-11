@@ -334,6 +334,7 @@
         ];
         exports.SCATTER_TONE_CLASSES = SCATTER_TONE_CLASSES;
 
+        // 线条几何皮肤：给动态飞行文字挂一个几何形状底
         function laneVisualH(estimate) {
             return _measuredVisualH > 0 ? Math.min(estimate, Math.max(48, _measuredVisualH)) : estimate;
         }
@@ -560,9 +561,9 @@
         }
 
         const PROX = config.PROXIMITY_ASSIST || {};
-        const PROX_RADIUS = PROX.radiusPx || 120;
-        const PROX_TOUCH_RADIUS = PROX.touchRadiusPx || 190;
-        const PROX_MIN_RATE = PROX.minRate || 0.35;
+        // 悬停时慢 30%：播放速率 = 0.7 × 原速；绝不改 animation-duration，
+        // 否则带负 animation-delay 的泡泡会瞬间跳到终点、看起来"消失"。
+        const PROX_HOVER_RATE = PROX.minRate || 0.7;
         const PROX_MEASURE_MS = PROX.measureIntervalMs || 50;
         const PROX_EASE_TAU = PROX.easeTauMs || 140;
 
@@ -573,6 +574,9 @@
         let _proxLastMeasure = 0;
         let _proxLastFrame = 0;
         const _pointer = { x: 0, y: 0, active: false, touch: false };
+        // 鼠标移动那一刻主动捕获到的唯一泡泡。鼠标静止时绝不重新捕获，
+        // 因此后飘进光标范围的泡泡保持原速，屏上最多只有一个泡泡被减速。
+        let _proxLockedEl = null;
 
         // 泡泡文字统一倍率：档位表与触控下限来自 bubble-metrics，
         // 静态布局复用同一份定义，不再反向依赖 spawn。
@@ -906,20 +910,23 @@
         };
 
         // ================================================================
-        //  临近减速（磁性辅助）— 只改动画播放速率，不参与命中判定
+        //  悬停减速 — 只改动画播放速率，不参与命中判定
         // ================================================================
 
-        /** 光标/触点位置更新（game.js 接线，桌面 mousemove，移动端 touchstart/touchmove） */
+        /** 光标/触点位置更新（game.js 接线，桌面 mousemove，移动端 touchstart/touchmove）
+         *  捕获只发生在"这次真的移动了"的时刻：鼠标停住后飘进来的泡泡不会被捕获。 */
         exports.updatePointer = function (x, y, touch) {
             _pointer.x = x;
             _pointer.y = y;
             _pointer.active = true;
             _pointer.touch = !!touch;
+            _proxLockedEl = pickBubbleAt(x, y);
         };
 
-        /** 光标离开或手指抬起 — 平滑恢复原速 */
+        /** 光标离开或手指抬起 — 释放捕获，平滑恢复原速 */
         exports.clearPointer = function () {
             _pointer.active = false;
+            _proxLockedEl = null;
         };
 
         /** 速度档变化：把在飞对象换算成新的基准速率，位置不跳变 */
@@ -945,32 +952,42 @@
             return r;
         }
 
-        /** 计算某个飞行物的目标速率：
-         *  光标真正在泡泡几何矩形内部时才减速（minRate），
-         *  半径外保持正常速度 = 1。这样只有鼠标"触到"的那一个泡泡减速，
-         *  周边泡泡不受影响，避免一移动鼠标整片泡泡都挤在一起。 */
-        function targetProximityRate(el) {
-            if (!_pointer.active) return 1;
+        /** 点是否落在泡泡可见矩形内（0 尺寸容器用下方标签的矩形） */
+        function pointInsideBubble(el, x, y) {
             const r = visibleRect(el);
-            if (!r || (!r.width && !r.height)) return 1;
-            // 光标在矩形内部 = 直接命中这一个泡泡
-            const insideX = _pointer.x >= r.left && _pointer.x <= r.right;
-            const insideY = _pointer.y >= r.top && _pointer.y <= r.bottom;
-            if (insideX && insideY) return PROX_MIN_RATE;
-            // 矩形外：距离泡泡越近，减速幅度越小（靠近"触到"前有一个柔和过渡）
-            // 但只在非常近的范围内起作用，让鼠标接近时泡泡稍微放慢一点，
-            // 便于精准点中，远处完全不影响
-            const radius = _pointer.touch ? PROX_TOUCH_RADIUS : PROX_RADIUS;
-            // 改为"点到矩形边框的最短距离"判断（而非到中心），对矩形/圆形都合理
-            const dx = Math.max(r.left - _pointer.x, 0, _pointer.x - r.right);
-            const dy = Math.max(r.top - _pointer.y, 0, _pointer.y - r.bottom);
-            const dist = Math.hypot(dx, dy);
-            // 只在泡泡周围很小一圈缓冲区内减速（radius 的 15%，即约 18px）
-            const hitBuffer = Math.max(18, radius * 0.15);
-            if (dist >= hitBuffer) return 1;
-            // 极近距离（0 → hitBuffer）做一个快速过渡
-            const t = dist / hitBuffer;
-            return PROX_MIN_RATE + (1 - PROX_MIN_RATE) * (1 - t);
+            return !!r && (r.width > 0 || r.height > 0)
+                && x >= r.left && x <= r.right
+                && y >= r.top && y <= r.bottom;
+        }
+
+        /** 鼠标移动时挑出光标下的唯一泡泡：优先当前正确 token（视觉层级最高），
+         *  其余按 DOM 顺序取最上层。只在 updatePointer 里调用，静止时绝不重选。 */
+        function pickBubbleAt(x, y) {
+            const els = state.all().flyingElements || [];
+            let fallback = null;
+            for (let i = els.length - 1; i >= 0; i--) {
+                const el = els[i];
+                if (!el || !el.isConnected || el.classList.contains('already-clicked')) continue;
+                if (!pointInsideBubble(el, x, y)) continue;
+                if (el.dataset.isNeed === 'true') return el;
+                if (!fallback) fallback = el;
+            }
+            return fallback;
+        }
+
+        /** 目标速率：只有被捕获的泡泡会慢 30%；它飞出光标矩形（或鼠标移开）立即还原。
+         *  鼠标静止时不重新捕获，所以后飘进来的泡泡不会继承减速。 */
+        function targetProximityRate(el) {
+            if (!_pointer.active || el !== _proxLockedEl) return 1;
+            if (!el.isConnected || el.classList.contains('already-clicked')) {
+                _proxLockedEl = null;
+                return 1;
+            }
+            if (!pointInsideBubble(el, _pointer.x, _pointer.y)) {
+                _proxLockedEl = null;   // 出范围即释放，避免它绕回来时"自动"再被捕获
+                return 1;
+            }
+            return PROX_HOVER_RATE;
         }
 
         /** 组合基准速率（速度档）与临近减速因子，写入 Web Animations 的 playbackRate */
@@ -1005,10 +1022,12 @@
                 _proxRaf = null;
             }
             _pointer.active = false;
+            _proxLockedEl = null;
         }
 
         /** 恢复所有在飞对象为原速（暂停/结束/重开时调用） */
         function resetProximityRates() {
+            _proxLockedEl = null;
             (state.all().flyingElements || []).forEach(el => {
                 if (!el || !el.isConnected) return;
                 el._proxRate = 1;
@@ -1557,16 +1576,19 @@
                 flying.appendChild(label);
             }
 
-            if (scatterFree) {
+            const _labelEl = flying.querySelector('.flying-label');
+            if (scatterFree && _labelEl) {
                 // 每张文字框抽一种「乱七八糟」的形状；黑 / 白 / 多档灰阶在 CSS 里随机配对。
-                const labelEl = flying.querySelector('.flying-label');
-                if (labelEl) {
-                    const shapeIndex = Math.floor(Math.random() * SCATTER_SHAPE_COUNT);
-                    labelEl.classList.add('chaos-shape-' + shapeIndex);
-                    const toneClasses = SCATTER_TONE_CLASSES;
-                    const tone = toneClasses[Math.floor(Math.random() * toneClasses.length)];
-                    if (tone) labelEl.classList.add(tone);
-                }
+                const shapeIndex = Math.floor(Math.random() * SCATTER_SHAPE_COUNT);
+                _labelEl.classList.add('chaos-shape-' + shapeIndex);
+                const toneClasses = SCATTER_TONE_CLASSES;
+                const tone = toneClasses[Math.floor(Math.random() * toneClasses.length)];
+                if (tone) _labelEl.classList.add(tone);
+            }
+            // 皮肤可选能力：装饰飞行文字标签（核心不写皮肤特判）
+            if (_labelEl && !scatterFree) {
+                const _skin = (typeof currentSkinObject === 'function') ? currentSkinObject() : null;
+                _skin?.flyingLabel?.decorate?.(_labelEl, { modeId: state.get('currentMode'), skinId: _skin?.id, item });
             }
 
             const flyId = ++state.all().globalFlyingCounter;
@@ -1577,6 +1599,9 @@
             // 模式元数据（给碰撞/点击判断用）
             modes.applyItemMetadata(flying, item);
             flying._itemData = item;   // 保留原始 item（phrase/pair 元数据在点击容错时要用）
+
+            // 悬停减速统一走 updatePointer → playbackRate，不再改 animation-duration：
+            // 改时长会与负 animation-delay 叠加，让补出的泡泡瞬间跳到动画终点（看起来消失）。
 
             flying.onclick = (e) => {
                 e.stopPropagation();

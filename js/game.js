@@ -130,6 +130,8 @@
 
             // Scene decor is declared by the skin package (decor/spawnPolicy).
             spawn.applySkinDecor(skin);
+            // Generic skin capability hook (no skin-id/mode-id special case in core)
+            skin.pageDecor?.sync?.({ skinId: skin.id, modeId: state.get('currentMode') });
 
             events.emit(events.EVENTS.SKIN_CHANGE, skin);
         }
@@ -1206,12 +1208,11 @@
         //  UI 辅助
         // ================================================================
 
-        /** 乘法题提示：初级语音报答案，其它档只报题面自己想 */
-        function mulHintText(item) {
+        /** 乘法题提示：只标级数；是否语音报答案由实际播报体现，不写入左上角题面标签。 */
+        function mulHintText() {
             const lv = state.get('currentTopic')?.level || 0;
             const tier = lv === 1 ? '初级' : (lv === 2 ? '中级' : (lv === 3 ? '高级' : '随机'));
-            const speech = (item && item.speakAnswer) ? '语音报答案，跟着念' : '不报答案，自己想';
-            return `✖️ 乘法口诀 · ${tier}（${speech}）`;
+            return `✖️ 乘法口诀 · ${tier}`;
         }
 
         /**
@@ -1293,7 +1294,7 @@
                     ? (matchRel === 'synonym' ? '✨ 找近义词：' : '↔️ 找反义词：')
                     : (mode === 'pair-word' ? pwLabel
                     : (mode === 'math'
-                        ? (item && item.mulTable ? mulHintText(item) + '：'
+                        ? (item && item.mulTable ? mulHintText() + '：'
                             : (item && item.boss ? '👾 Boss 挑战 · 多步计算：'
                                 : (item && item.form === 'puzzle' ? '🧩 拼一拼，凑出目标：'
                                     : (item && item.form === 'pizza' ? '🍕 分饼实验室 · 选出正确的分数：'
@@ -1301,7 +1302,7 @@
                         : ({
                             find: '',
                             // odd: '👀 找出不一样的：',
-                            rush: '⚡ 限时！找到：',
+                            rush: '⚡ 限时！',
                             build: '🧩 听一听，拼一拼：',
                             'static-find': '',
                             'static-order': ''
@@ -1316,7 +1317,7 @@
                     : (mode === 'pair-word'
                         ? pwHint
                         : (mode === 'math'
-                        ? (item && item.mulTable ? mulHintText(item) + '，点出正确的得数'
+                        ? (item && item.mulTable ? mulHintText() + '，点出正确的得数'
                             : (item && item.form === 'puzzle' ? '🧩 算式拼图 · 点数字和符号，拼出目标'
                                 : (item && item.boss ? '👾 Boss · 两个运算，先乘除后加减'
                                     : (item && item.form === 'pizza' ? '🍕 分饼实验室 · 先看图，再选分数'
@@ -1325,6 +1326,7 @@
                             find: '🔍 找一找 · 点出听到的',
                             odd: '👀 火眼金睛 · 找出和其他不同的那个',
                             rush: '⚡ 限时冲刺 · 快！在时间内点出目标',
+                            peek: '🫣 遮遮看 · 从线条遮挡里找出目标字',
                             build: '🧩 拼一拼 · 按顺序点出',
                             'static-find': '🫧 静态点选 · 点出听到的',
                             'static-order': tapStyle ? '👆 依次点泡泡 · 按顺序拼句' : '🧩 拖拽排序 · 按顺序拖进方框'
@@ -1907,6 +1909,14 @@
                 exports.exitGame();
             });
             bind('replay-btn', exports.replayTarget);
+            // 点击题面框（非喇叭区域）切换提示文字显隐
+            const targetDisplay = utils.$('target-display');
+            if (targetDisplay) {
+                targetDisplay.addEventListener('click', (e) => {
+                    if (e.target && typeof e.target.closest === 'function' && e.target.closest('#replay-btn')) return;
+                    App.get('hints')?.toggleHint?.();
+                });
+            }
 
             // ---- 临近减速：光标/触点接线（只传给 spawn，不参与判定）----
             const stage = utils.$('stage');

@@ -28,7 +28,7 @@
 
         function isActiveMode(mode) {
             const m = mode || state.get('currentMode');
-            if (m === 'static-find' || m === 'static-order' || m === 'dialogue') return true;
+            if (m === 'static-find' || m === 'static-order' || m === 'dialogue' || m === 'peek') return true;
             // 拼词语：只在静态呈现时接管舞台；动态仍走连续生成。
             if (m === 'pair-word') return state.get('playStyle') === 'static';
             return false;
@@ -265,7 +265,7 @@
         exports.stop = function () {
             clearLayerDom();
             const gs = utils.$('game-screen');
-            gs?.classList.remove('static-order-mode', 'static-find-mode', 'dialogue-mode', 'order-hint-visible');
+            gs?.classList.remove('static-order-mode', 'static-find-mode', 'dialogue-mode', 'peek-mode', 'order-hint-visible');
             if (_layer && _layer.parentNode) _layer.parentNode.removeChild(_layer);
             _layer = null;
             if (_resizeTimer) { clearTimeout(_resizeTimer); _resizeTimer = null; }
@@ -288,7 +288,13 @@
             if (!ensureLayer()) return;
             clearLayerDom();
             const gs = utils.$('game-screen');
-            if (mode === 'dialogue') {
+            const modeDef = App.get('modes')?.getMode?.(mode);
+            if (modeDef && typeof modeDef.mount === 'function') {
+                gs?.classList.remove('static-order-mode', 'static-find-mode', 'dialogue-mode', 'pairword-static-mode');
+                // 通用模式 class：如 peek-mode
+                gs?.classList.add(mode + '-mode');
+                modeDef.mount({ layer: _layer, target: state.get('currentTarget'), topic: state.get('currentTopic') });
+            } else if (mode === 'dialogue') {
                 gs?.classList.remove('static-order-mode', 'static-find-mode');
                 gs?.classList.add('dialogue-mode');
                 renderDialogueBatch();
@@ -307,6 +313,11 @@
                 gs?.classList.add('static-find-mode');
                 renderFindBatch();
             }
+
+            // 皮肤页面装饰：由皮肤能力自行决定是否显示（核心不做皮肤/模式特判）
+            const _skinId = state.get('currentSkin');
+            const _skin = (App.get('config')?.SKINS || []).find(s => s.id === _skinId);
+            _skin?.pageDecor?.sync?.({ skinId: _skinId, modeId: mode });
         };
 
         // ================================================================

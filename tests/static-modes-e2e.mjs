@@ -1002,17 +1002,28 @@ async function main() {
             const st = App.get('state');
             const ui = App.get('ui');
             st.savePref('tradMode', true);
-            ui.showLanguageMenu('zh');
-            const on = document.getElementById('trad-label').textContent;
+            ui.openSettingsPanel();
+            const on = document.getElementById('trad-toggle-state').textContent;
             const toggle = document.getElementById('trad-toggle');
             toggle.checked = false;
             toggle.dispatchEvent(new Event('change', { bubbles: true }));
-            const off = document.getElementById('trad-label').textContent;
-            return { on, off };
+            const off = document.getElementById('trad-toggle-state').textContent;
+            const menuSwitchGone = !document.getElementById('trad-switch');
+            ui.closeSettingsPanel();
+            st.savePref('tradMode', false);
+            return { on, off, menuSwitchGone };
         })()`);
-        check('简繁标签：开启显示“繁体”，关闭显示“简体”',
-            tradLabels.on === '繁体' && tradLabels.off === '简体',
+        check('简繁设置项：开启显示“繁体”，关闭显示“简体”，中文菜单不再有浮条',
+            tradLabels.on === '繁体' && tradLabels.off === '简体' && tradLabels.menuSwitchGone,
             tradLabels);
+
+        const settingsCount = await cdp.eval(`(() => {
+            const count = id => document.querySelectorAll('#' + id + ' .setting-row').length;
+            return { main: count('settings-mount'), pause: count('pause-settings-mount') };
+        })()`);
+        check('设置页精简为 7 项，主面板与暂停面板数量一致',
+            settingsCount.main === 7 && settingsCount.pause === 7,
+            settingsCount);
 
         // ---- 10. 回归：飞行物大小迁移只执行一次 ----
         const emojiMigrate = await cdp.eval(`(() => {

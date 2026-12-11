@@ -1306,3 +1306,133 @@
 #game-screen.skin-gloom-forest .static-slot *,
 #game-screen.skin-gloom-forest .static-order-panel *,
 #game-screen.skin-gloom-forest #phrase-slot-panel * { color: inherit !important; text-shadow: none !important; }
+
+/* ---------------------------------------------------------------
+   13. 线条几何 — 方格纸底 + 连线成形面板（顶点点按 / 线条逐段画出）
+   --------------------------------------------------------------- */
+#game-screen.skin-line-art {
+    --accent: #1F4E79; --accent2: #5B8DB8; --ink: #1B2A3A;
+    background-color: #F7F7F1;
+    background-image:
+        repeating-linear-gradient(0deg, rgba(60, 110, 160, 0.14) 0 1px, transparent 1px 28px),
+        repeating-linear-gradient(90deg, rgba(60, 110, 160, 0.14) 0 1px, transparent 1px 28px),
+        linear-gradient(180deg, #FBFBF6 0%, #F1F3EC 100%);
+}
+#game-screen.skin-line-art .sky-gradient,
+#game-screen.skin-line-art .clouds,
+#game-screen.skin-line-art .ambient-decor { display: none !important; }
+#game-screen.skin-line-art .stage::before,
+#game-screen.skin-line-art .stage::after { content: none !important; background: none !important; }
+#game-screen.skin-line-art .flying-item .flying-label {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #1B2A3A;
+    padding: 12px 22px !important;
+}
+#game-screen.skin-line-art .flying-item .flying-label .lineart-label-shape {
+    display: block;
+}
+/* 动态飞行文字背后的几何形状（仅线条几何皮肤显示） */
+.lineart-label-shape {
+    display: none;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(100% + 72px);
+    height: calc(100% + 56px);
+    transform: translate(-50%, -50%);
+    z-index: 0;
+    pointer-events: none;
+    overflow: visible;
+}
+#game-screen.skin-line-art .flying-item .flying-label > :not(.lineart-label-shape) {
+    position: relative;
+    z-index: 1;
+}
+#game-screen.skin-line-art .flying-item .flying-label {
+    overflow: visible;
+}
+#game-screen.skin-line-art .flying-item .flying-emoji {
+    display: none !important;
+}
+
+/* 遮遮看：整页散落几何图形，文字无遮框，图形自然遮挡部分文字 */
+#game-screen.peek-mode .static-layer,
+#game-screen.peek-mode #static-layer { pointer-events: none; }
+.peek-board {
+    position: absolute;
+    inset: 0;
+    pointer-events: auto;
+    z-index: 6;
+    overflow: hidden;
+}
+.peek-word {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    z-index: 2;
+    background: transparent;
+    border: none;
+    padding: 18px 22px; /* 透明点按区域 */
+    margin: 0;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.peek-word .peek-text {
+    display: inline-block;
+    font-size: clamp(30px, 5.5vw, 56px);
+    font-weight: 800;
+    color: #1B2A3A;
+    line-height: 1.1;
+    text-align: center;
+    word-break: keep-all;
+    user-select: none;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.8), 0 0 18px rgba(247,247,241,0.9);
+}
+.peek-word.is-revealed .peek-text {
+    color: #1E7A4A;
+    transform: scale(1.08);
+    transition: transform 0.2s ease, color 0.2s ease;
+}
+.peek-word.is-wrong {
+    animation: peekWrong 0.36s ease;
+}
+@keyframes peekWrong {
+    0%, 100% { transform: translate(-50%, -50%) translateX(0); }
+    25% { transform: translate(-50%, -50%) translateX(-7px); }
+    50% { transform: translate(-50%, -50%) translateX(7px); }
+    75% { transform: translate(-50%, -50%) translateX(-4px); }
+}
+
+/* 散落几何图形（平面/立体、实心/虚线） */
+.peek-shape {
+    position: absolute;
+    pointer-events: none;
+    transform-origin: center;
+}
+.peek-shape.is-animated {
+    animation: peekDrift 5s ease-in-out infinite;
+}
+@keyframes peekDrift {
+    0%, 100% { margin-top: 0px; margin-left: 0px; }
+    25% { margin-top: -8px; margin-left: 4px; }
+    50% { margin-top: -2px; margin-left: -5px; }
+    75% { margin-top: 6px; margin-left: 3px; }
+}
+.peek-shape.is-occluder {
+    transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.peek-shape.is-occluder.is-open {
+    opacity: 0 !important;
+    transform: translate(-50%, -50%) scale(0.7) rotate(8deg) !important;
+}
+
+@media (max-width: 700px) {
+    .peek-word .peek-text { font-size: clamp(28px, 8vw, 44px); }
+    .peek-word { padding: 14px 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .peek-word.is-wrong { animation: none; }
+    .peek-shape.is-animated { animation: none; }
+    .peek-shape.is-occluder { transition: none; }
+}

@@ -724,74 +724,6 @@ body {
     font-weight: 700;
 }
 
-/* ====== 简繁体切换 ====== */
-.trad-switch {
-    position: fixed;
-    bottom: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: rgba(255, 255, 255, 0.9);
-    border: 3px solid #FFE6A6;
-    border-radius: 30px;
-    padding: 10px 20px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    box-shadow: 0 8px 20px rgba(150, 120, 90, 0.14);
-    z-index: 55;
-}
-
-.switch-label {
-    position: relative;
-    display: inline-block;
-    width: 60px;
-    height: 30px;
-}
-
-.switch-label input {
-    opacity: 0;
-    width: 0;
-    height: 0;
-}
-
-.switch-slider {
-    position: absolute;
-    cursor: pointer;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-color: #DCD2C8;
-    transition: .35s;
-    border-radius: 30px;
-}
-
-.switch-slider:before {
-    position: absolute;
-    content: "";
-    height: 22px;
-    width: 22px;
-    left: 4px;
-    bottom: 4px;
-    background-color: white;
-    transition: .35s cubic-bezier(0.2, 1.3, 0.4, 1);
-    border-radius: 50%;
-    box-shadow: 0 2px 5px rgba(120, 90, 70, 0.2);
-}
-
-input:checked + .switch-slider {
-    background-color: var(--coral);
-}
-
-input:checked + .switch-slider:before {
-    transform: translateX(30px);
-}
-
-#trad-label {
-    font-weight: 800;
-    color: var(--ink-soft);
-}
-
 /* ====== 设置面板 ====== */
 .settings-panel {
     position: fixed;
@@ -902,6 +834,13 @@ input:checked + .switch-slider:before {
 }
 .mini-switch input:checked + .mini-slider { background-color: var(--mint); }
 .mini-switch input:checked + .mini-slider:before { transform: translateX(26px); }
+/* 简繁体等开关的当前值文案（简体 / 繁体） */
+.setting-state-label {
+    margin-left: 8px;
+    color: var(--coral-deep);
+    font-weight: 800;
+    white-space: nowrap;
+}
 
 /* 欢迎页：游戏设置入口 + 键盘提示 */
 .welcome-settings-btn {
@@ -1350,7 +1289,9 @@ input:checked + .switch-slider:before {
 }
 
 .flying-item:hover {
-    transform: scale(1.1);
+    /* 恢复初始悬停效果：仅轻微透明度变化，避免因缩放导致的位置抖动 */
+    transition: opacity 0.15s ease;
+    opacity: 0.95;
 }
 
 .flying-item:active {
@@ -1719,6 +1660,7 @@ input:checked + .switch-slider:before {
     animation: pulse 1s ease-in-out infinite;
     display: inline-block;      /* 🆕 inline-block 内容多大就多大 */
     max-width: 95%;
+    cursor: pointer;
 }
 
 @keyframes pulse {
@@ -2456,17 +2398,10 @@ input:checked + .switch-slider:before {
     white-space: nowrap;
 }
 
-/* 拼一拼唯一原词提示：与答题槽位共用字号，不与 `.target-display` 重复。 */
+/* 拼一拼：答题槽位已逐字显示原词与拼音，左上角提示框不再重复显示一遍大字原词。
+   节点保留供题面淡化子系统定位，仅隐藏视觉呈现；小方框槽位照常显示。 */
 .phrase-source-hint {
-    flex: 1 0 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 1px;
-    min-width: 0;
-    color: var(--ink-on-light);
-    text-align: center;
+    display: none !important;
 }
 .phrase-source-text {
     display: block;

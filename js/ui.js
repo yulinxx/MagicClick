@@ -33,23 +33,16 @@
             state.set('language', lang);
             const title = utils.$('language-title');
             const topicGrid = utils.$('topic-grid');
-            const tradSwitch = utils.$('trad-switch');
             const oldRank = utils.$('math-rank');
             if (oldRank && oldRank.parentNode) oldRank.parentNode.removeChild(oldRank);
             topicGrid.innerHTML = '';
 
             if (lang === 'en') {
                 title.textContent = '📘 Choose a Topic';
-                tradSwitch.classList.add('hidden');
             } else if (lang === 'math') {
                 title.textContent = '🔢 选择数学关卡';
-                tradSwitch.classList.add('hidden');
             } else {
                 title.textContent = '📚 选择学习内容';
-                tradSwitch.classList.remove('hidden');
-                utils.$('trad-toggle').checked = state.get('tradMode');
-                const tradLabel = utils.$('trad-label');
-                if (tradLabel) tradLabel.textContent = state.get('tradMode') ? '繁体' : '简体';
             }
 
             // 主题来源：内容仓库统一提供（manifest 为准，种子 data.js 作 fallback 补充 items）
@@ -474,15 +467,7 @@
             const btnCloseSettings = document.getElementById('btn-close-settings');
             if (btnCloseSettings) btnCloseSettings.addEventListener('click', exports.closeSettingsPanel);
 
-            // 简繁体切换
-            const tradToggle = utils.$('trad-toggle');
-            if (tradToggle) {
-                tradToggle.addEventListener('change', e => {
-                    try { state.savePref('tradMode', e.target.checked); } catch (err) { console.error(err); }
-                    const tradLabel = utils.$('trad-label');
-                    if (tradLabel) tradLabel.textContent = e.target.checked ? '繁体' : '简体';
-                });
-            }
+            // 简繁体切换已迁入设置页：由 settings-schema.js 统一提供，两处面板共用
 
             // 设置按钮（菜单里的浮动按钮）
             const showSettingsBtn = document.querySelector('[onclick="showSettingsFromMenu()"]');

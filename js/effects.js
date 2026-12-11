@@ -10,6 +10,24 @@
             return list[Math.floor(Math.random() * list.length)];
         }
 
+        /** 答对浮动鼓励语：低龄儿童易懂、语气活泼 */
+        const GREAT_PHRASES = [
+            '太棒啦！', '好厉害！', '答对咯！', '真聪明！', '继续加油！',
+            '真厉害！', '好棒呀！', '太厉害了！', '答对啦！', '你真棒！',
+            '好样的！', '完美！', '了不起！', '真不错！', '赞！'
+        ];
+
+        /** 答错温柔鼓励语：不说"错"，只给正向引导 */
+        const ENCOURAGE_PHRASES = [
+            '再试试看～', '差一点点！', '没关系', '再来一次吧', '加油！',
+            '别灰心～', '再试一次吧', '你可以的！', '慢慢来～', '没关系的',
+            '快对啦！', '再想想～', '不着急哦', '下次一定行', '加油哦～'
+        ];
+
+        /** 浮动提示出现概率：避免每次点击都弹，仅 20% 的命中/失误时显示 */
+        const FLOAT_SHOW_PROBABILITY = 0.2;
+        function shouldShowFloat() { return Math.random() < FLOAT_SHOW_PROBABILITY; }
+
         /** 取飞行物的可见矩形（拆字/反义词模式容器 0 尺寸，需用下方标签） */
         function visibleRect(element) {
             let r = element.getBoundingClientRect();
@@ -201,6 +219,8 @@
         /** 命中时 "太棒啦" 浮动文字 — 从元素头顶冒出，不遮挡 hit-popping 放大效果 */
         exports.greatFloat = function (element) {
             if (!element || !document || !document.body) return;
+            // 仅 20% 的命中弹出鼓励语，避免每次点击都提示造成干扰
+            if (!shouldShowFloat()) return;
             let cx = 0, cy = 0;
             try {
                 const r = visibleRect(element);
@@ -215,8 +235,7 @@
             if (!container || typeof container.appendChild !== 'function') return;
             const el = document.createElement('div');
             el.className = 'great-float';
-            const phrases = ['太棒啦！', '好厉害！', '答对咯！', '真聪明！', '继续加油！'];
-            el.textContent = phrases[Math.floor(Math.random() * phrases.length)];
+            el.textContent = pickRandom(GREAT_PHRASES);
             el.style.left = cx + 'px';
             el.style.top = cy + 'px';
             container.appendChild(el);
@@ -226,6 +245,8 @@
         /** 答错时温柔鼓励语 — 从元素头顶冒出，不遮挡 hit-popping 放大效果 */
         exports.encourageFloat = function (element) {
             if (!element || !document || !document.body) return;
+            // 仅 20% 的失误弹出鼓励语，避免每次点击都提示造成干扰
+            if (!shouldShowFloat()) return;
             let cx = 0, cy = 0;
             try {
                 const r = visibleRect(element);
@@ -239,8 +260,7 @@
             if (!container || typeof container.appendChild !== 'function') return;
             const el = document.createElement('div');
             el.className = 'encourage-float';
-            const phrases = ['再试试看～', '差一点点！', '没关系的', '再来一次吧', '加油！'];
-            el.textContent = phrases[Math.floor(Math.random() * phrases.length)];
+            el.textContent = pickRandom(ENCOURAGE_PHRASES);
             el.style.left = cx + 'px';
             el.style.top = cy + 'px';
             container.appendChild(el);
