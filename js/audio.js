@@ -361,13 +361,44 @@
         };
 
         /** 录音 manifest key：英文查找统一小写；其余保留大小写。 */
-        function recordedLookupKey(dirKey, text) {
+        function recordedLookupKeys(dirKey, text) {
             const trimmed = String(text == null ? '' : text).trim();
-            if (dirKey === 'en-alphabet') return trimmed.toLowerCase();
+            if (!trimmed) return [];
+            if (dirKey === 'en-alphabet') return [trimmed.toLowerCase()];
+
             if (dirKey === 'en-words' || dirKey === 'en-word-pairs' || dirKey === 'en-sentences') {
-                return trimmed.toLowerCase();
+                const lower = trimmed.toLowerCase();
+                const out = [lower];
+                // 常见归一化：去尾标点（dialogue 有 "Hello!"，manifest 可能是 "hello"）
+                const noEndPunct = lower.replace(/[.!?。！？]+$/g, '').trim();
+                if (noEndPunct && !out.includes(noEndPunct)) out.push(noEndPunct);
+                // 合成词空格/连字符归一化（data: "apple juice" -> manifest: "applejuice"）
+                const compact = lower.replace(/[\s-]+/g, '');
+                if (compact && !out.includes(compact)) out.push(compact);
+                const compactNoEnd = noEndPunct.replace(/[\s-]+/g, '');
+                if (compactNoEnd && !out.includes(compactNoEnd)) out.push(compactNoEnd);
+                // 仅保留字母数字空格再折叠（兼容 smart quote / 省略号等）
+                const plain = lower.replace(/['’]/g, "'").replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+                if (plain && !out.includes(plain)) out.push(plain);
+                const plainNoEnd = noEndPunct.replace(/['’]/g, "'").replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+                if (plainNoEnd && !out.includes(plainNoEnd)) out.push(plainNoEnd);
+                return out;
             }
-            return trimmed;
+
+            return [trimmed];
+        }
+
+        function recordedLookupKey(dirKey, text) {
+            return recordedLookupKeys(dirKey, text)[0] || '';
+        }
+
+        function lookupManifestValue(manifest, dirKey, text) {
+            if (!manifest) return null;
+            const keys = recordedLookupKeys(dirKey, text);
+            for (const key of keys) {
+                if (key && Object.prototype.hasOwnProperty.call(manifest, key)) return manifest[key];
+            }
+            return null;
         }
 
         /** 根据 text + lang + explicitKind 返回候选目录数组（按优先级） */
@@ -403,6 +434,8 @@
                 if (isAllHanzi && len === 4 && !hasPunct) { out.push('zh-idioms'); out.push('zh-phrases'); out.push('zh-words'); }
                 if (isAllHanzi && len >= 5) { out.push('zh-phrases'); out.push('zh-poems'); }
                 if (hasHanzi && hasPunct) { out.push('zh-poems'); out.push('zh-phrases'); }
+                // 数字读法（如 "二分之一" / "上午七点零五分"）也可能落在 zh-numbers
+                if (hasHanzi) out.push('zh-numbers');
             } else if (prefix === 'en') {
                 const wordCount = trimmed.split(/\s+/).filter(Boolean).length;
                 if (/^[A-Za-z]$/.test(trimmed)) out.push('en-alphabet');
@@ -426,8 +459,7 @@
                 const m = entry.getManifest();
                 if (!m) continue;
 
-                const key = recordedLookupKey(dirKey, text);
-                let value = m[key];
+                const value = lookupManifestValue(m, dirKey, text);
                 if (!value) continue;
                 let file = resolveRecordedFile(value, preferredGender);
                 if (!file) continue;
@@ -570,8 +602,7 @@
                 const entry = DIR_TABLE[dk];
                 if (entry && entry.getManifest()) {
                     const m = entry.getManifest();
-                    const key = recordedLookupKey(dk, speechText);
-                    const value = m[key];
+                    const value = lookupManifestValue(m, dk, speechText);
                     if (value) {
                         const file = resolveRecordedFile(value, gender);
                         if (file && /\.(mp3|m4a)$/i.test(file)) {

@@ -24,16 +24,14 @@ function loadGameFonts() {
 
 test('每局随机字体：预设本地字体池；随机选择；不绑定题目 / 音频 / 判定', () => {
     const fonts = loadGameFonts();
-    assert.ok(fonts.GAME_FONTS.length >= 4);
+    assert.ok(fonts.GAME_FONTS.length >= 3 && fonts.GAME_FONTS.length <= 4);
     assert.equal(new Set(fonts.GAME_FONTS.map(f => f.id)).size, fonts.GAME_FONTS.length);
     for (const font of fonts.GAME_FONTS) {
-        assert.ok(font.id && font.label && font.family && font.loadFamily);
-        assert.ok(font.family.includes(font.loadFamily));
+        assert.ok(font.id && font.label && font.family);
     }
     assert.ok(fonts.GAME_FONTS.some(f => f.loadFamily === 'Andika'));
-    assert.ok(fonts.GAME_FONTS.some(f => f.loadFamily === 'ZCOOL KuaiLe'));
-    assert.ok(fonts.GAME_FONTS.some(f => f.loadFamily === 'ZCOOL XiaoWei'));
-    assert.ok(fonts.GAME_FONTS.some(f => f.loadFamily === 'ZCOOL QingKe HuangYou'));
+    assert.ok(fonts.GAME_FONTS.some(f => f.id === 'cjk-sans'));
+    assert.ok(fonts.GAME_FONTS.some(f => f.id === 'cjk-kai'));
 
     const originalRandom = Math.random;
     try {
@@ -46,42 +44,13 @@ test('每局随机字体：预设本地字体池；随机选择；不绑定题�
     }
 });
 
-test('字体文件 + licenses 已随项目 / 发布物保留', () => {
+test('字体文件 + licenses：仅保留 Andika 与说明文件', () => {
     const style = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8');
-    const kuaiLe = path.join(ROOT, 'assets', 'fonts', 'ZCOOLKuaiLe-Regular.woff2');
-    assert.ok(fs.existsSync(kuaiLe));
-    assert.ok(fs.statSync(kuaiLe).size > 800);
-    assert.ok(style.includes("url('assets/fonts/ZCOOLKuaiLe-Regular.woff2')"));
-
-    assert.ok(fs.existsSync(path.join(ROOT, 'assets', 'fonts', 'zcool-xiaowei.css')));
-    assert.ok(fs.existsSync(path.join(ROOT, 'assets', 'fonts', 'zcool-qingke-huangyou.css')));
-    assert.ok(!style.includes("@import 'assets/fonts/zcool-xiaowei.css';"));
-    assert.ok(!style.includes("@import 'assets/fonts/zcool-qingke-huangyou.css';"));
-    const gameFontsSrc = fs.readFileSync(path.join(ROOT, 'js', 'game-fonts.js'), 'utf8');
-    assert.ok(gameFontsSrc.includes("import('../assets/fonts/zcool-xiaowei.css')"));
-    assert.ok(gameFontsSrc.includes("import('../assets/fonts/zcool-qingke-huangyou.css')"));
-
-    for (const cssFile of ['zcool-xiaowei.css', 'zcool-qingke-huangyou.css']) {
-        const generated = fs.readFileSync(path.join(ROOT, 'assets', 'fonts', cssFile), 'utf8');
-        const sources = [...generated.matchAll(/url\(([^)]+\.woff2)\)/g)].map(m => m[1].replace(/['"]/g, ''));
-        assert.ok(sources.length > 0);
-        for (const source of sources) {
-            assert.ok(fs.existsSync(path.join(ROOT, 'assets', 'fonts', source)), `${cssFile}: ${source}`);
-        }
-        assert.ok(generated.includes('unicode-range:'));
-    }
-
-    const rootFont = path.join(ROOT, 'assets', 'fonts', 'OFL.txt');
-    assert.ok(fs.existsSync(rootFont));
-    for (const name of ['ZCOOLKuaiLe-OFL.txt', 'ZCOOLXiaoWei-OFL.txt', 'ZCOOLQingKeHuangYou-OFL.txt']) {
-        const license = path.join(ROOT, 'assets', 'fonts', 'licenses', name);
-        assert.ok(fs.existsSync(license), name);
-        assert.ok(fs.readFileSync(license, 'utf8').includes('SIL OPEN FONT LICENSE'));
-    }
-
-    const vite = fs.readFileSync(path.join(ROOT, 'vite.config.ts'), 'utf8');
-    assert.ok(vite.includes("cpSync(path.join(FONTS_DIR, 'OFL.txt')"));
-    assert.ok(vite.includes("cpSync(path.join(FONTS_DIR, 'licenses')"));
+    assert.ok(!style.includes('ZCOOL KuaiLe'));
+    assert.ok(!style.includes('zcool-xiaowei'));
+    assert.ok(!style.includes('zcool-qingke-huangyou'));
+    assert.ok(fs.existsSync(path.join(ROOT, 'assets', 'fonts', 'andika-regular-latin.woff2')));
+    assert.ok(fs.existsSync(path.join(ROOT, 'assets', 'fonts', 'OFL.txt')));
 });
 
 test('每局 hook：startGame 每局一次；换题不触发；字体加载只 reflow，不重新出题', () => {

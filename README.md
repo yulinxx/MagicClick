@@ -4,7 +4,7 @@
 
 当前仓库是 **Vite + TypeScript + 原生 DOM** 的纯前端项目，无需后端即可运行。内容由 `scripts/generate-data.cjs` 离线生成，存放在 `data/manifest.json` 与按级拆分的 JSON 中；`vite build` 只负责拷贝，不重新生成题库。
 
-> 在线地址：当前未提供固定公网地址；`npm run build` 生成的 `dist/` 可部署到任意静态托管。不要把仓库源码目录直接当作静态站点发布。
+> 在线地址：仓库开启 GitHub Pages 后，`main` 分支会自动发布到 `https://yulinxx.github.io/MagicClick/`；`npm run build` 生成的 `dist/` 也可部署到任意静态托管。不要把仓库源码目录直接当作静态站点发布。
 
 ---
 
@@ -68,7 +68,7 @@ E2E 需要本机安装 Chrome；会自动查找 Chrome / Chromium / Edge，也�
 - **语音**：全部走本地预生成录音（`assets/audio/` 下的字母 / 英文单词 / 日常口语 / 中文汉字 / 词语 / 成语 / 词句 / 古诗 / 拼音 / 拼词语 MP3 + manifest）。当前发布档位：全部 11 个音频目录均提供男女双音色（`female/` + `male/`，manifest v2）；某一性别缺文件时自动回退到另一性别。设置项「发音音色」切换；未覆盖的外部新增条目会回退浏览器语音合成。可用 `npm run speech:missing` 增量生成。**Web Audio API**：答对/答错音效（振荡器现场合成，无音频文件）。
 - **数据生成依赖**：`pinyin-pro`（拼音）、`opencc-js`（简繁）；只在 `npm run data` 时使用，不进入浏览器运行时。
 - **localStorage**：金币、设置、关卡进度、错词本等本地数据。
-- **GitHub Actions**：单测 + 数据校验 + 类型检查 + 构建，以及独立 E2E job。
+- **GitHub Actions（CI/CD）**：push / PR 推送时运行数据校验、领域检查、类型检查、单测、构建与浏览器 E2E；`main` 分支全部通过后自动发布到 GitHub Pages。
 
 ---
 
@@ -140,11 +140,11 @@ MagicClick/
 
 | 语言 | 主题 | 条目数 | 级数 |
 |------|------|-------:|-----:|
-| 中文 | 学汉字 | 3488 | 10 |
+| 中文 | 学汉字 | 3487 | 10 |
 | 中文 | 学词语 | 1605 | 10 |
-| 中文 | 拼词语 | 467 | 10 |
-| 中文 | 学数字（数学菜单入口，不在语言菜单显示） | 1499 | 5 |
-| 中文 | 学反义词 | 118 | 10 |
+| 中文 | 拼词语 | 466 | 10 |
+| 中文 | 学数字（数学菜单入口，不在语言菜单显示） | 1538 | 7 |
+| 中文 | 学近反义词 | 118 | 10 |
 | 中文 | 学拼音 | 61 | 3 |
 | 中文 | 学同义词 | 102 | 10 |
 | 中文 | 学成语 | 68 | 10 |
@@ -160,7 +160,7 @@ MagicClick/
 
 > **「10 级」的含义**：主词汇 / 句子主题从幼儿园到初三（初一=G7 / 初二=G8 / 初三=G9）。累计词池（汉字、成语、反义词、同义词、词句、古诗、学词语、常用词等）的 10 个级指向同一份数据，靠 `sliceTo` 取累计前缀；独立分级（英语单词、日常口语、复合词、中英文拼词语等）每级一个文件。所有分级都有 `grade` / `anchor` 标签；幼儿园最简单，初三最难，不循环填充；英语句子每级独立且平均句长逐级提升。
 >
-> **学数字**：`hiddenInMenu`，入口已移到数学菜单；题库仍是 `zh/numbers` 的 5 级。
+> **学数字**：`hiddenInMenu`，入口已移到数学菜单；题库仍是 `zh/numbers` 的 7 级。
 >
 > **学成语**：按 `scripts/kid-idioms.cjs` 的「儿童启蒙白名单」筛选，只保留常见、好懂的四字成语（47 条），不是全量成语库。
 
@@ -309,11 +309,23 @@ modes.verdict(outcome, patch) // => { outcome, countWrong, handler }
   - 控制台零错误。
 - `npm run check`：数据真实性校验（拼音、繁体、重复、数量、非填充）。
 - `npm run kid-scan`：儿童可用性扫描（字号、热区、遮挡）。
-- CI 在 push / PR 时执行单测、数据校验、类型检查、构建和 E2E。
+- CI 在 push / PR 时执行数据校验、领域边界检查、类型检查（含领域配置）、单测（含领域单测与需求回归）、构建和 E2E；工作流定义在 `.github/workflows/ci.yml`，从 `main` 推送时还会把通过门禁的构建发布到 GitHub Pages。
 
 ---
 
 ## 部署
+
+### GitHub Pages 自动发布（CI/CD）
+
+`.github/workflows/ci.yml` 包含三个 job：
+
+| job | 触发 | 内容 |
+|-----|------|------|
+| `verify` | push / PR / 手动触发 | 数据校验 → 领域边界 → 类型检查 → 单测 → 构建 |
+| `e2e` | push / PR / 手动触发 | 使用 Runner 自带 Chrome 跑真实点击、布局与控制台断言 |
+| `deploy` | `main` 分支 push / 手动触发，且前两个 job 全部通过 | 以 `GITHUB_PAGES=1` 构建，上传到 GitHub Pages |
+
+发布前需要在仓库 Settings → Pages 中将 Source 设为 **GitHub Actions**；发布地址为 `https://yulinxx.github.io/MagicClick/`。`vite.config.ts` 通过 `GITHUB_PAGES` 自动切换 `base` 为 `/MagicClick/`，本地构建仍使用 `/`。
 
 ### 构建
 
@@ -349,7 +361,7 @@ server {
 npm.cmd run preview   # 等价于启动 vite preview，默认 http://127.0.0.1:4173
 ```
 
-> 当前仓库没有写入固定线上地址；部署后请以实际平台地址为准。
+> GitHub Pages 地址以仓库 Pages 设置和实际发布结果为准；其他平台按各自生成的地址访问。
 
 ---
 

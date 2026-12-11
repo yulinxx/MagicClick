@@ -13,7 +13,7 @@
           "icon": "🀄",
           "emoji": "⛵",
           "playType": "single",
-          "totalItems": 3488,
+          "totalItems": 3487,
           "totalLevels": 10,
           "levels": [
             {
@@ -82,8 +82,8 @@
             {
               "level": 8,
               "file": "zh/chars_grade-pool.json",
-              "sliceTo": 2200,
-              "count": 2200,
+              "sliceTo": 2199,
+              "count": 2199,
               "anchor": "初一",
               "name": "初一",
               "grade": "初一"
@@ -91,8 +91,8 @@
             {
               "level": 9,
               "file": "zh/chars_grade-pool.json",
-              "sliceTo": 3000,
-              "count": 3000,
+              "sliceTo": 2999,
+              "count": 2999,
               "anchor": "初二",
               "name": "初二",
               "grade": "初二"
@@ -100,8 +100,8 @@
             {
               "level": 10,
               "file": "zh/chars_grade-pool.json",
-              "sliceTo": 3488,
-              "count": 3488,
+              "sliceTo": 3487,
+              "count": 3487,
               "anchor": "初三",
               "name": "初三",
               "grade": "初三"
@@ -828,7 +828,7 @@
           "icon": "🧩",
           "emoji": "🔤",
           "playType": "word-pair",
-          "totalItems": 467,
+          "totalItems": 466,
           "totalLevels": 10,
           "levels": [
             {
@@ -906,7 +906,7 @@
             {
               "level": 10,
               "file": "zh/word-pairs_L10.json",
-              "count": 47,
+              "count": 46,
               "anchor": "初三",
               "grade": "初三",
               "name": "初三"

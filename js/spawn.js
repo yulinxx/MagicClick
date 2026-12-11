@@ -566,6 +566,27 @@
         const PROX_HOVER_RATE = PROX.minRate || 0.7;
         const PROX_MEASURE_MS = PROX.measureIntervalMs || 50;
         const PROX_EASE_TAU = PROX.easeTauMs || 140;
+        // 锁定后的释放缓冲：鼠标在边缘微动几像素时不反复"解锁→重新捕获"，
+        // 否则速率会在 0.7 与 1 之间来回跳，看起来像泡泡在原地抖动。
+        const PROX_RELEASE_PAD = 14;
+
+        // 真正的位移动画名。:hover 会新增 opacity/filter 过渡动画，
+        // getAnimations()[0] 会临时变成那个 0.15s 过渡——减速绝不能写到它上面。
+        const TRAVEL_ANIMATIONS = new Set([
+            'flyLeft', 'flyUp', 'snowFall', 'walkLeft', 'hopLeft', 'swimLeft',
+            'flyBird', 'glideLeft', 'inkDrift', 'neonFloat', 'paperGlide'
+        ]);
+        function findFlyAnimation(el) {
+            const list = el.getAnimations ? el.getAnimations() : [];
+            let best = null, bestDur = 0;
+            for (const a of list) {
+                if (a.animationName && TRAVEL_ANIMATIONS.has(a.animationName)) return a;
+                const timing = a.effect && a.effect.getTiming && a.effect.getTiming();
+                const dur = timing && Number(timing.duration) > 0 ? Number(timing.duration) : 0;
+                if (dur > bestDur) { bestDur = dur; best = a; }
+            }
+            return best;
+        }
 
         // 每个泡泡的独立基准速度系数（区间内均匀分布，max/min 严格 ≤ 1.3）
         const SPEED = config.BUBBLE_SPEED || { min: 0.8771, max: 1.1402 };
@@ -952,17 +973,42 @@
             return r;
         }
 
-        /** 点是否落在泡泡可见矩形内（0 尺寸容器用下方标签的矩形） */
-        function pointInsideBubble(el, x, y) {
+        /** 命中判定专用矩形：把 CSS :hover 的 scale 放大还原掉。
+         *  否则泡泡一被悬停矩形就变大，鼠标在边缘会反复进出，
+         *  减速/还原来回跳，视觉上就是"泡泡在抖"。 */
+        function hitRect(el) {
             const r = visibleRect(el);
-            return !!r && (r.width > 0 || r.height > 0)
-                && x >= r.left && x <= r.right
-                && y >= r.top && y <= r.bottom;
+            if (!r || (!r.width && !r.height)) return r;
+            let s = 1;
+            const raw = (typeof getComputedStyle === 'function') && getComputedStyle(el).scale;
+            if (raw && raw !== 'none') {
+                const n = parseFloat(raw);
+                if (isFinite(n) && n > 0) s = n;
+            }
+            if (Math.abs(s - 1) < 0.001) return r;
+            const cx = r.left + r.width / 2;
+            const cy = r.top + r.height / 2;
+            const w = r.width / s;
+            const h = r.height / s;
+            return { left: cx - w / 2, right: cx + w / 2, top: cy - h / 2, bottom: cy + h / 2, width: w, height: h };
         }
 
-        /** 鼠标移动时挑出光标下的唯一泡泡：优先当前正确 token（视觉层级最高），
-         *  其余按 DOM 顺序取最上层。只在 updatePointer 里调用，静止时绝不重选。 */
+        /** 点是否落在泡泡矩形内；pad 只给已锁定泡泡用，做释放缓冲 */
+        function pointInsideBubble(el, x, y, pad) {
+            const r = hitRect(el);
+            const m = pad || 0;
+            return !!r && (r.width > 0 || r.height > 0)
+                && x >= r.left - m && x <= r.right + m
+                && y >= r.top - m && y <= r.bottom + m;
+        }
+
+        /** 鼠标移动时挑出光标下的唯一泡泡：已锁定的泡泡在缓冲范围内保持锁定，
+         *  不会因几像素抖动切换目标；新捕获时优先当前正确 token，其余按 DOM 顺序取上层。 */
         function pickBubbleAt(x, y) {
+            const locked = _proxLockedEl;
+            if (locked && locked.isConnected && !locked.classList.contains('already-clicked')
+                && pointInsideBubble(locked, x, y, PROX_RELEASE_PAD)) return locked;
+
             const els = state.all().flyingElements || [];
             let fallback = null;
             for (let i = els.length - 1; i >= 0; i--) {
@@ -975,7 +1021,7 @@
             return fallback;
         }
 
-        /** 目标速率：只有被捕获的泡泡会慢 30%；它飞出光标矩形（或鼠标移开）立即还原。
+        /** 目标速率：只有被捕获的泡泡会慢 30%；它真正离开光标范围（含缓冲）才还原。
          *  鼠标静止时不重新捕获，所以后飘进来的泡泡不会继承减速。 */
         function targetProximityRate(el) {
             if (!_pointer.active || el !== _proxLockedEl) return 1;
@@ -983,7 +1029,7 @@
                 _proxLockedEl = null;
                 return 1;
             }
-            if (!pointInsideBubble(el, _pointer.x, _pointer.y)) {
+            if (!pointInsideBubble(el, _pointer.x, _pointer.y, PROX_RELEASE_PAD)) {
                 _proxLockedEl = null;   // 出范围即释放，避免它绕回来时"自动"再被捕获
                 return 1;
             }
@@ -999,14 +1045,20 @@
 
         function setAnimationRate(el, rate) {
             if (typeof el.getAnimations !== 'function') return;   // 旧浏览器降级：不做临近减速
+            const list = el.getAnimations();
             let anim = el._flyAnimation;
-            if (!anim || anim.playState === 'idle') {
-                const list = el.getAnimations();
-                anim = list && list[0];
+            // 只要缓存的位移动画还在列表里就继续用它；:hover 临时插入的
+            // opacity/filter 过渡不能顶掉它，否则减速写到过渡上会让卡片抖一下。
+            if (!anim || anim.playState === 'idle' || list.indexOf(anim) < 0) {
+                anim = findFlyAnimation(el) || (list && list[0]);
                 el._flyAnimation = anim;
             }
             if (!anim) return;
-            if (anim.playbackRate !== rate) anim.playbackRate = rate;
+            // 量化到 0.01：平滑过渡时不再每帧改 playbackRate（WAAPI 每帧重设
+            // 会让带 rotate 的 walk/glide 关键帧出现肉眼可见的抖动），
+            // 只在速率真正变化一档时才写一次。
+            const q = Math.round(rate * 100) / 100;
+            if (Math.abs(anim.playbackRate - q) >= 0.005) anim.playbackRate = q;
         }
 
         function startProximityLoop() {
@@ -1138,7 +1190,7 @@
                 const dyPx = Math.abs(pct - laneY) / 100 * span;
                 const band = parseFloat(el.dataset.visualH) || visualH || 120;
                 if (dyPx > band * 0.8) return;   // 不同车道，允许并行/超车
-                const anim = el._flyAnimation || (el.getAnimations && el.getAnimations()[0]);
+                const anim = el._flyAnimation || (el.getAnimations ? findFlyAnimation(el) : null);
                 if (!anim || !isFinite(anim.currentTime)) return;
                 const durMs = (Number(el.dataset.spawnDuration) || 10) * 1000;
                 const p0 = utils.clamp(anim.currentTime / durMs, 0, 1);

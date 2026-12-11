@@ -1,5 +1,5 @@
 import { defineConfig, type Plugin } from 'vite';
-import { cpSync, mkdirSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -34,9 +34,13 @@ function copyRuntimeAssetsPlugin(): Plugin {
             const fontsOut = path.join(outDir, 'assets', 'fonts');
             mkdirSync(fontsOut, { recursive: true });
             cpSync(path.join(FONTS_DIR, 'OFL.txt'), path.join(fontsOut, 'OFL.txt'));
-            cpSync(path.join(FONTS_DIR, 'licenses'), path.join(fontsOut, 'licenses'), {
-                recursive: true, filter: withoutDsStore
-            });
+            const licensesDir = path.join(FONTS_DIR, 'licenses');
+            if (existsSync(licensesDir)) {
+                cpSync(licensesDir, path.join(fontsOut, 'licenses'), {
+                    recursive: true,
+                    filter: withoutDsStore
+                });
+            }
         }
     };
 }

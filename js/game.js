@@ -130,8 +130,10 @@
 
             // Scene decor is declared by the skin package (decor/spawnPolicy).
             spawn.applySkinDecor(skin);
-            // Generic skin capability hook (no skin-id/mode-id special case in core)
-            skin.pageDecor?.sync?.({ skinId: skin.id, modeId: state.get('currentMode') });
+            // Generic skin capability hook: each skin decides whether to render/clear
+            (config.SKINS || []).forEach(s => {
+                s?.pageDecor?.sync?.({ skinId: skin.id, modeId: state.get('currentMode') });
+            });
 
             events.emit(events.EVENTS.SKIN_CHANGE, skin);
         }

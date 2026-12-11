@@ -314,10 +314,11 @@
                 renderFindBatch();
             }
 
-            // 皮肤页面装饰：由皮肤能力自行决定是否显示（核心不做皮肤/模式特判）
+            // 皮肤页面装饰：各皮肤自行决定渲染/清理（核心不做皮肤/模式特判）
             const _skinId = state.get('currentSkin');
-            const _skin = (App.get('config')?.SKINS || []).find(s => s.id === _skinId);
-            _skin?.pageDecor?.sync?.({ skinId: _skinId, modeId: mode });
+            (App.get('config')?.SKINS || []).forEach(s => {
+                s?.pageDecor?.sync?.({ skinId: _skinId, modeId: mode });
+            });
         };
 
         // ================================================================

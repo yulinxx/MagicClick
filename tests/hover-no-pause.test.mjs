@@ -6,7 +6,9 @@
  *    让泡泡定住并歪头；
  * 2) spawn.js 曾给每个泡泡绑 mouseenter/mouseleave，直接把 animation-duration
  *    改成 20%。带负 animation-delay 出场的泡泡会因此跳到动画终点——看起来
- *    就像"鼠标一碰泡泡就消失"。
+ *    就像"鼠标一碰泡泡就消失"；
+ * 3) .flying-item:hover 的 scale: 1.12 会改变命中几何：泡泡在光标下缓慢移动时，
+ *    放大→边界外移→hover 丢失→缩回→hover 又命中，肉眼看到的就是"不停抖动"。
  *
  * 现在悬停减速统一走 updatePointer → playbackRate：
  *   - 只在鼠标真正移动那一刻捕获光标下的唯一泡泡；
@@ -45,10 +47,13 @@ test('悬停不旋转：hover 规则与 emoji 都不带 rotate / wiggle', () => 
     assert.doesNotMatch(kidsCss, /kidsEmojiWiggle/);
 });
 
-test('悬停仍保留可点反馈：scale 放大 + 发光', () => {
+test('悬停仍保留可点反馈：只发光，绝不放大（放大边界会让 hover 自己抖动）', () => {
     const block = hoverBlock();
-    assert.match(block, /scale\s*:\s*1\.\d+/);
     assert.match(block, /filter\s*:\s*drop-shadow/);
+    assert.doesNotMatch(block, /scale\s*:/);
+    assert.doesNotMatch(block, /transform\s*:/);
+    // 全文件也不该给飞行物 hover 加几何变化
+    assert.doesNotMatch(kidsCss, /\.flying-item:hover\s*\{[^}]*scale\s*:/);
 });
 
 test('悬停减速 = 慢 30%（minRate 0.7），且在 0~1 之间不会停住', () => {
@@ -89,4 +94,25 @@ test('目标速率只作用于被锁定的泡泡：其余一律 1（含后飘进
     assert.match(fn, /_proxLockedEl = null;\s*\n\s*return 1/, '飞出矩形立即释放并还原');
     assert.match(spawnSrc, /applyComposedRate\(el\)/, '速率写入 Web Animations playbackRate');
     assert.doesNotMatch(fn, /PROX_RADIUS|PROX_TOUCH_RADIUS/, '不再有半径缓冲区批量减速');
+});
+
+test('悬停不抖动：命中矩形还原 CSS scale，且锁定后有释放缓冲', () => {
+    const hit = spawnSrc.slice(spawnSrc.indexOf('function hitRect'), spawnSrc.indexOf('function pointInsideBubble'));
+    assert.match(hit, /getComputedStyle\(el\)\.scale/, '把 hover 放大从命中矩形里除掉');
+    assert.match(hit, /r\.width \/ s/, '按 scale 反算未放大的宽高');
+
+    const pick = spawnSrc.slice(spawnSrc.indexOf('function pickBubbleAt'), spawnSrc.indexOf('function targetProximityRate'));
+    assert.match(pick, /pointInsideBubble\(locked, x, y, PROX_RELEASE_PAD\)/, '已锁定泡泡在缓冲范围内保持锁定');
+
+    const fn = spawnSrc.slice(spawnSrc.indexOf('function targetProximityRate'), spawnSrc.indexOf('function applyComposedRate'));
+    assert.match(fn, /pointInsideBubble\(el, _pointer\.x, _pointer\.y, PROX_RELEASE_PAD\)/, '缓冲阻止边缘微动反复切换速率');
+    assert.ok(/PROX_RELEASE_PAD\s*=\s*(\d+)/.exec(spawnSrc), '存在释放缓冲常量');
+});
+
+test('减速只写给位移动画：hover 插入的 opacity/filter 过渡不能顶掉缓存', () => {
+    assert.match(spawnSrc, /const TRAVEL_ANIMATIONS = new Set\(/, '列出真正的飞行关键帧');
+    assert.match(spawnSrc, /function findFlyAnimation\(/, '按名字/时长找位移动画');
+    const fn = spawnSrc.slice(spawnSrc.indexOf('function setAnimationRate'), spawnSrc.indexOf('function startProximityLoop'));
+    assert.match(fn, /list\.indexOf\(anim\) < 0/, '缓存动画还在就不重新取 [0]');
+    assert.match(fn, /findFlyAnimation\(el\)/, '重新取时按名字找，不取 [0]');
 });

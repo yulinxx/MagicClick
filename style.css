@@ -98,14 +98,7 @@ html, body {
    识字字体：小写 t 带底部弯钩（不是十字）、单层 a/g、I/l/1 可区分。
    仅覆盖拉丁字母与拼音声调字符；汉字不在 unicode-range 内，自动回退中文字体。
    字体文件与许可证见 assets/fonts/（OFL.txt）。 */
-/* 每局随机字体池（SIL OFL；licenses 见 assets/fonts/licenses + OFL.txt） */
-@font-face {
-    font-family: 'ZCOOL KuaiLe';
-    font-style: normal;
-    font-weight: 400;
-    font-display: swap;
-    src: url('assets/fonts/ZCOOLKuaiLe-Regular.woff2') format('woff2');
-}
+/* 每局随机字体池：Andika / 中文黑体 / 中文楷体（见 js/game-fonts.js） */
 @font-face {
     font-family: 'Andika';
     font-style: normal;
@@ -1288,12 +1281,6 @@ body {
     z-index: 8;
 }
 
-.flying-item:hover {
-    /* 恢复初始悬停效果：仅轻微透明度变化，避免因缩放导致的位置抖动 */
-    transition: opacity 0.15s ease;
-    opacity: 0.95;
-}
-
 .flying-item:active {
     transform: scale(0.9);
 }
@@ -1688,6 +1675,8 @@ body {
     /* 题面框底色现在统一压深，投影也要跟着走深色，粉红投影在深底上会发灰 */
     text-shadow: 0 2px 7px rgba(20, 10, 30, 0.5), 0 1px 2px rgba(20, 10, 30, 0.32);
     margin-bottom: 8px;
+    line-height: 1.2;
+    padding-bottom: 0.1em;      /* 给 g/j/p/q/y 等下沿留空间，避免被 overflow 裁掉 */
     white-space: nowrap;       /* 🆕 强制不换行 */
     max-width: 90%;
     overflow: hidden;

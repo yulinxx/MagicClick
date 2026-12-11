@@ -27,7 +27,8 @@ App.get = function (name: string) {
 const LOAD_ORDER = [
     'settingsSchema', 'config', 'utils', 'events', 'content', 'state', 'screenProbe', 'access', 'progress',
     'audio', 'effects', 'render', 'visuals', 'bubbleMetrics', 'spawn',
-    'levels', 'settingsUI', 'hints', 'rushTimer', 'teardown', 'ui', 'modes', 'mathGen', 'math', 'game', 'fighter'
+    'levels', 'settingsUI', 'hints', 'rushTimer', 'teardown', 'ui', 'modes', 'dialogue', 'staticModes',
+    'mathGen', 'math', 'game', 'fighter'
 ];
 
 let _ready: Promise<any> | null = null;

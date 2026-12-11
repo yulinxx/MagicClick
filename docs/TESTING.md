@@ -87,11 +87,12 @@ python3 scripts/gen-missing-speech.py
 
 生成需要 `edge-tts`（`pip install edge-tts`）与网络；所有提交的运行时资产已在 `assets/audio/`。**只跑 `npm test` 不会重新生成语音。**
 
-## CI
+## CI/CD
 
-`.github/workflows/ci.yml`：
+`.github/workflows/ci.yml` 在 push、pull request 和手动触发时运行：
 
-- `unit` job：check → typecheck → test → build；
-- `e2e` job：安装 Chrome，运行完整 `npm run e2e`；
-- 本地 / PR 可直接用 `npm run verify` 一键复现；
-- 避免只改代码不跑 `check + test + typecheck + e2e`，从而把局部修复变成其它模式 / 级数 / 静态 / 动态的回归。
+- `verify` job：`check` → `check:domain` → `typecheck` → `typecheck:domain` → `test` → `test:domain` → `build`；
+- `e2e` job：使用 GitHub Runner 自带 Chrome，自动写入 `CHROME_PATH` 后运行完整 `npm run e2e`；
+- `deploy` job：仅 `main` 分支且前两个 job 全部通过时，以 `GITHUB_PAGES=1` 构建并发布到 GitHub Pages；Pages 未发布时 E2E 失败会阻断部署。
+
+本地 / PR 可直接用 `npm run verify` 一键复现主要门禁；需要完全对齐 CI 时再补跑 `npm run check:domain`、`npm run typecheck:domain` 和 `npm run test:domain`。避免只改代码不跑 `check + test + typecheck + e2e`，从而把局部修复变成其它模式 / 级数 / 静态 / 动态的回归。
