@@ -15,7 +15,7 @@
     --target-text-size: clamp(2.5rem, 10vw, 5rem);
     --replay-btn-size: clamp(1rem, 2.5vw, 1.5rem);
     /* 左上角提示 / 按钮共用留白；按玩法的覆盖只应处理真实布局冲突。 */
-    --target-display-top: 65px;
+    --target-display-top: 70px;
     --target-display-left: 15px;
     --target-display-max-width: 70vw;
     --target-box-padding: 10px 20px;
@@ -552,13 +552,18 @@ body {
 .menu-header {
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: flex-start;
     width: 100%;
-    padding: 20px;
+    padding: 12px 14px;
     position: fixed;
     top: 0;
     left: 0;
     z-index: 50;
+    pointer-events: none; /* 去掉整条顶栏感，只保留悬浮按钮可点 */
+    box-sizing: border-box;
+}
+.menu-header > * {
+    pointer-events: auto;
 }
 
 .menu-title {
@@ -1160,16 +1165,22 @@ input:checked + .switch-slider:before {
     top: 0;
     left: 0;
     width: 100%;
-    padding: 10px 15px;
+    padding: 10px 12px;
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    z-index: 10;
-    background: rgba(255, 255, 255, 0.56);
-    backdrop-filter: blur(10px);
-    border-bottom: 2px solid rgba(255, 255, 255, 0.75);
+    justify-content: flex-start;
+    align-items: flex-start;
+    z-index: 30;
+    background: transparent;
+    border-bottom: none;
     box-sizing: border-box;
     gap: 8px;
+    pointer-events: none; /* 去掉整条顶栏，只保留悬浮控件 */
+}
+.game-header > * {
+    pointer-events: auto;
+}
+.game-header .game-info {
+    margin-left: auto;
 }
 
 .game-info {
@@ -2416,7 +2427,7 @@ input:checked + .switch-slider:before {
 /* ====== 🆕 拆字模式槽位面板（左上角第一位，放大） ====== */
 #phrase-slot-panel {
     position: absolute;
-    top: 65px;             /* 左上角 */
+    top: 70px;             /* 左上角 */
     left: 15px;            /* 左上角 */
     right: auto;
     transform: none;
@@ -2762,7 +2773,7 @@ input:checked + .switch-slider:before {
 /* ---- 静态点选：题面收窄为紧凑卡片，给固定泡泡留出完整舞台 ----
    字号沿用全站共享变量，不再单独放大/缩小。 */
 #game-screen.static-find-mode .target-display {
-    top: 64px;
+    top: 70px;
     max-width: 56vw;
 }
 #game-screen.static-find-mode .target-box {
@@ -4078,8 +4089,9 @@ body { min-height: 100dvh; }
     .game-info .coin-display.small { padding: 4px 8px; font-size: .85rem; }
 }
 @media (max-width: 350px) {
-    /* 极窄屏（如 320px）：金币在菜单里仍可见，游戏顶栏让位给分数 */
-    .game-header .coin-display.small { display: none; }
+    /* 极窄屏（如 320px）：保持可见但极简，避免丢失反馈 */
+    .game-header .coin-display.small { padding: 3px 6px; font-size: .78rem; gap: 4px; }
+    .game-header .coin-display.small .coin-label { display: none; }
 }
 
 /* 级数弹层：每级覆盖提示淡化效果；inherit 表示跟随全局。 */
