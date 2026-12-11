@@ -99,18 +99,21 @@
         const RECORDED_VOICES = ['female', 'male'];
         const DEFAULT_RECORDED_VOICE = 'female';
 
-        /** 当前录音音色（female / male），取设置项 speakGender */
-        function recordedVoice() {
-            const st = App.get('state');
-            let v = '';
-            try { v = st && st.get('speakGender'); } catch (e) { v = ''; }
-            return RECORDED_VOICES.includes(v) ? v : DEFAULT_RECORDED_VOICE;
+        /**
+         * 当前录音音色（female / male）。
+         * 统一规则：使用/提问播报默认女声；点击答对/最终再报由调用方传入 male。
+         * preferredGender 优先；未指定时默认女声（不再跟随旧设置切换）。
+         */
+        function recordedVoice(preferredGender) {
+            const v = String(preferredGender || '').toLowerCase();
+            if (RECORDED_VOICES.includes(v)) return v;
+            return DEFAULT_RECORDED_VOICE;
         }
 
-        function resolveRecordedFile(value) {
+        function resolveRecordedFile(value, preferredGender) {
             if (typeof value === 'string') return value;
             if (value && typeof value === 'object') {
-                const want = recordedVoice();
+                const want = recordedVoice(preferredGender);
                 if (typeof value[want] === 'string') return value[want];
                 for (const g of RECORDED_VOICES) {
                     if (typeof value[g] === 'string') return value[g];
@@ -166,7 +169,15 @@
                 try {
                     const voices = synth.getVoices() || [];
                     const prefix = langPrefixOf(lang);
-                    return voices.find(v => v.lang && prefix && v.lang.toLowerCase().startsWith(prefix)) || null;
+                    const inLang = voices.filter(v => v.lang && prefix && v.lang.toLowerCase().startsWith(prefix));
+                    const pool = inLang.length ? inLang : voices;
+                    const want = String(o.gender || '').toLowerCase();
+                    const nameOf = (v) => String((v && (v.name || v.voiceURI)) || '').toLowerCase();
+                    const isFemale = (v) => /female|woman|girl|ting-?ting|huihui|yaoyao|samantha|victoria|karen|tessa|fiona|serena|ava|allison|susan|lili|xiaoxiao|xiaoyi|jiajia|siti/.test(nameOf(v));
+                    const isMale = (v) => /male|man|boy|kangkang|yunyang|li-?mu|daniel|alex|thomas|yunjian|yunxi|yunyang|hanhan|zhiwei|bobo/.test(nameOf(v));
+                    if (want === 'female') return pool.find(isFemale) || inLang[0] || null;
+                    if (want === 'male') return pool.find(isMale) || inLang[0] || null;
+                    return inLang[0] || null;
                 } catch (e) { return null; }
             };
 
@@ -196,7 +207,7 @@
                 };
                 utter.onerror = () => { settled = true; _ttsUtterance = null; };
                 _ttsUtterance = utter;
-                logSpeech(speechText, lang, v, { kind: o.kind || 'word', source: 'browser-tts', seq: _wordAudioSeq });
+                logSpeech(speechText, lang, v, { kind: o.kind || 'word', source: 'browser-tts', gender: o.gender || null, seq: _wordAudioSeq });
                 synth.speak(utter);
             };
 
@@ -404,7 +415,7 @@
         }
 
         /** 按 dirKeys 顺序查找本地音频文件（懒加载 manifest） */
-        async function findLocalAudio(text, lang, dirKeys) {
+        async function findLocalAudio(text, lang, dirKeys, preferredGender) {
             for (const dirKey of dirKeys) {
                 const entry = DIR_TABLE[dirKey];
                 if (!entry) continue;
@@ -418,7 +429,7 @@
                 const key = recordedLookupKey(dirKey, text);
                 let value = m[key];
                 if (!value) continue;
-                let file = resolveRecordedFile(value);
+                let file = resolveRecordedFile(value, preferredGender);
                 if (!file) continue;
                 if (!/\.(mp3|m4a)$/i.test(file)) continue;
                 return entry.base + file;
@@ -426,7 +437,7 @@
             return '';
         }
 
-        function speakRecordedFile(text, lang, o, speechText, file, gen, kind) {
+        function speakRecordedFile(text, lang, o, speechText, file, gen, kind, gender) {
             const seq = ++_wordAudioSeq;
             const gap = o.gap == null ? (kind === 'sentence' ? 420 : 300) : o.gap;
             const chineseCalm = chineseCalmDefaults(lang, o);
@@ -494,7 +505,7 @@
                     : WORD_AUDIO_BASE;
                 logSpeech(speechText, lang, null, {
                     kind: kind || 'word', source: 'local-audio',
-                    gender: recordedVoice(), file: file.slice(logBase.length), seq
+                    gender: recordedVoice(gender), file: file.slice(logBase.length), seq
                 });
                 const playPromise = audio.play();
                 if (playPromise && typeof playPromise.catch === 'function') {
@@ -514,8 +525,10 @@
 
         function speakText(text, lang, opts) {
             if (!text) return false;
-            const o = opts || {};
+            const o = Object.assign({}, opts || {});
             const speechText = normalizeSpeechText(text, lang);
+            const gender = recordedVoice(o.gender);
+            o.gender = gender; // 统一规则：默认女声（使用中），报对/最终再报显式传 male
 
             // 先让上一轮声音/定时器全部失效；录音清单返回后还要再次核对代次。
             forceStopSpeaking();
@@ -549,7 +562,7 @@
             const tryPlay = (file) => {
                 if (gen !== _speechGeneration) return false;
                 if (!file) { silentMissing('manifest 中无此条目（已查 ' + dirKeys.join(',') + '）'); return false; }
-                return speakRecordedFile(text, lang, o, speechText, file, gen, primaryKind);
+                return speakRecordedFile(text, lang, o, speechText, file, gen, primaryKind, gender);
             };
 
             // 同步快速路径：manifest 已加载的直接查
@@ -560,7 +573,7 @@
                     const key = recordedLookupKey(dk, speechText);
                     const value = m[key];
                     if (value) {
-                        const file = resolveRecordedFile(value);
+                        const file = resolveRecordedFile(value, gender);
                         if (file && /\.(mp3|m4a)$/i.test(file)) {
                             return tryPlay(entry.base + file);
                         }
@@ -569,7 +582,7 @@
             }
 
             // 异步路径：manifest 还没加载 → 逐个懒加载后查
-            findLocalAudio(speechText, lang, dirKeys).then(file => tryPlay(file)).catch(() => {
+            findLocalAudio(speechText, lang, dirKeys, gender).then(file => tryPlay(file)).catch(() => {
                 silentMissing('manifest 加载失败');
             });
             return true;

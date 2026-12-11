@@ -1,6 +1,3 @@
-@import 'assets/fonts/zcool-xiaowei.css';
-@import 'assets/fonts/zcool-qingke-huangyou.css';
-
 /* ==================================================================
    趣味学习乐园 · 儿童清新可爱主题
    仅视觉与动效层；所有玩法布局、尺寸与交互锚点保持原值
@@ -18,7 +15,7 @@
     --target-text-size: clamp(2.5rem, 10vw, 5rem);
     --replay-btn-size: clamp(1rem, 2.5vw, 1.5rem);
     /* 左上角提示 / 按钮共用留白；按玩法的覆盖只应处理真实布局冲突。 */
-    --target-display-top: 65px;
+    --target-display-top: 70px;
     --target-display-left: 15px;
     --target-display-max-width: 70vw;
     --target-box-padding: 10px 20px;
@@ -107,7 +104,7 @@ html, body {
     font-style: normal;
     font-weight: 400;
     font-display: swap;
-    src: url('assets/fonts/ZCOOLKuaiLe-Regular.ttf') format('truetype');
+    src: url('assets/fonts/ZCOOLKuaiLe-Regular.woff2') format('woff2');
 }
 @font-face {
     font-family: 'Andika';
@@ -555,13 +552,18 @@ body {
 .menu-header {
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: flex-start;
     width: 100%;
-    padding: 20px;
+    padding: 12px 14px;
     position: fixed;
     top: 0;
     left: 0;
     z-index: 50;
+    pointer-events: none; /* 去掉整条顶栏感，只保留悬浮按钮可点 */
+    box-sizing: border-box;
+}
+.menu-header > * {
+    pointer-events: auto;
 }
 
 .menu-title {
@@ -722,74 +724,6 @@ body {
     font-weight: 700;
 }
 
-/* ====== 简繁体切换 ====== */
-.trad-switch {
-    position: fixed;
-    bottom: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: rgba(255, 255, 255, 0.9);
-    border: 3px solid #FFE6A6;
-    border-radius: 30px;
-    padding: 10px 20px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    box-shadow: 0 8px 20px rgba(150, 120, 90, 0.14);
-    z-index: 55;
-}
-
-.switch-label {
-    position: relative;
-    display: inline-block;
-    width: 60px;
-    height: 30px;
-}
-
-.switch-label input {
-    opacity: 0;
-    width: 0;
-    height: 0;
-}
-
-.switch-slider {
-    position: absolute;
-    cursor: pointer;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-color: #DCD2C8;
-    transition: .35s;
-    border-radius: 30px;
-}
-
-.switch-slider:before {
-    position: absolute;
-    content: "";
-    height: 22px;
-    width: 22px;
-    left: 4px;
-    bottom: 4px;
-    background-color: white;
-    transition: .35s cubic-bezier(0.2, 1.3, 0.4, 1);
-    border-radius: 50%;
-    box-shadow: 0 2px 5px rgba(120, 90, 70, 0.2);
-}
-
-input:checked + .switch-slider {
-    background-color: var(--coral);
-}
-
-input:checked + .switch-slider:before {
-    transform: translateX(30px);
-}
-
-#trad-label {
-    font-weight: 800;
-    color: var(--ink-soft);
-}
-
 /* ====== 设置面板 ====== */
 .settings-panel {
     position: fixed;
@@ -900,6 +834,13 @@ input:checked + .switch-slider:before {
 }
 .mini-switch input:checked + .mini-slider { background-color: var(--mint); }
 .mini-switch input:checked + .mini-slider:before { transform: translateX(26px); }
+/* 简繁体等开关的当前值文案（简体 / 繁体） */
+.setting-state-label {
+    margin-left: 8px;
+    color: var(--coral-deep);
+    font-weight: 800;
+    white-space: nowrap;
+}
 
 /* 欢迎页：游戏设置入口 + 键盘提示 */
 .welcome-settings-btn {
@@ -1163,16 +1104,22 @@ input:checked + .switch-slider:before {
     top: 0;
     left: 0;
     width: 100%;
-    padding: 10px 15px;
+    padding: 10px 12px;
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    z-index: 10;
-    background: rgba(255, 255, 255, 0.56);
-    backdrop-filter: blur(10px);
-    border-bottom: 2px solid rgba(255, 255, 255, 0.75);
+    justify-content: flex-start;
+    align-items: flex-start;
+    z-index: 30;
+    background: transparent;
+    border-bottom: none;
     box-sizing: border-box;
     gap: 8px;
+    pointer-events: none; /* 去掉整条顶栏，只保留悬浮控件 */
+}
+.game-header > * {
+    pointer-events: auto;
+}
+.game-header .game-info {
+    margin-left: auto;
 }
 
 .game-info {
@@ -1342,7 +1289,9 @@ input:checked + .switch-slider:before {
 }
 
 .flying-item:hover {
-    transform: scale(1.1);
+    /* 恢复初始悬停效果：仅轻微透明度变化，避免因缩放导致的位置抖动 */
+    transition: opacity 0.15s ease;
+    opacity: 0.95;
 }
 
 .flying-item:active {
@@ -1711,6 +1660,7 @@ input:checked + .switch-slider:before {
     animation: pulse 1s ease-in-out infinite;
     display: inline-block;      /* 🆕 inline-block 内容多大就多大 */
     max-width: 95%;
+    cursor: pointer;
 }
 
 @keyframes pulse {
@@ -2419,7 +2369,7 @@ input:checked + .switch-slider:before {
 /* ====== 🆕 拆字模式槽位面板（左上角第一位，放大） ====== */
 #phrase-slot-panel {
     position: absolute;
-    top: 65px;             /* 左上角 */
+    top: 70px;             /* 左上角 */
     left: 15px;            /* 左上角 */
     right: auto;
     transform: none;
@@ -2448,17 +2398,10 @@ input:checked + .switch-slider:before {
     white-space: nowrap;
 }
 
-/* 拼一拼唯一原词提示：与答题槽位共用字号，不与 `.target-display` 重复。 */
+/* 拼一拼：答题槽位已逐字显示原词与拼音，左上角提示框不再重复显示一遍大字原词。
+   节点保留供题面淡化子系统定位，仅隐藏视觉呈现；小方框槽位照常显示。 */
 .phrase-source-hint {
-    flex: 1 0 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 1px;
-    min-width: 0;
-    color: var(--ink-on-light);
-    text-align: center;
+    display: none !important;
 }
 .phrase-source-text {
     display: block;
@@ -2765,7 +2708,7 @@ input:checked + .switch-slider:before {
 /* ---- 静态点选：题面收窄为紧凑卡片，给固定泡泡留出完整舞台 ----
    字号沿用全站共享变量，不再单独放大/缩小。 */
 #game-screen.static-find-mode .target-display {
-    top: 64px;
+    top: 70px;
     max-width: 56vw;
 }
 #game-screen.static-find-mode .target-box {
@@ -3003,6 +2946,10 @@ input:checked + .switch-slider:before {
     display: inline-flex;
     flex-direction: column;
     align-items: center;
+    /* 绝对定位 + translate(-50%) 居中时，width:auto 的收缩宽度仍按 left 到容器
+       右边的距离计算；右列 token 会被压成 min-content 导致文字/拼音换行。
+       固定 max-content，让 max-width 成为唯一的宽度上限。 */
+    width: max-content;
     justify-content: center;
     min-width: 62px;
     min-height: 62px;
@@ -3267,6 +3214,15 @@ input:checked + .switch-slider:before {
 /* 极小横屏（如 568×320）：进一步压缩顶栏与浮栏，优先保留一行候选字。 */
 @media (max-height: 430px) {
     .game-header { padding: 5px 10px; gap: 6px; }
+    /* 悬浮控件无整条背景后，题面与返回按钮同一行，不再另占一行高度 */
+    #game-screen #target-display {
+        top: 6px !important;
+        left: 96px;
+        max-width: min(calc(100vw - 300px), 46vw);
+    }
+    #game-screen #target-display .target-box { padding: 3px 10px; }
+    #game-screen #target-display .target-label { display: none; }
+    #game-screen #target-display .replay-btn { padding: 2px 8px; }
     .back-btn.small-back { padding: 5px 10px; font-size: 0.78rem; }
     .game-info { gap: 5px; }
     .game-info .coin-display.small { padding: 4px 9px; font-size: 0.85rem; }
@@ -4077,8 +4033,9 @@ body { min-height: 100dvh; }
     .game-info .coin-display.small { padding: 4px 8px; font-size: .85rem; }
 }
 @media (max-width: 350px) {
-    /* 极窄屏（如 320px）：金币在菜单里仍可见，游戏顶栏让位给分数 */
-    .game-header .coin-display.small { display: none; }
+    /* 极窄屏（如 320px）：保持可见但极简，避免丢失反馈 */
+    .game-header .coin-display.small { padding: 3px 6px; font-size: .78rem; gap: 4px; }
+    .game-header .coin-display.small .coin-label { display: none; }
 }
 
 /* 级数弹层：每级覆盖提示淡化效果；inherit 表示跟随全局。 */

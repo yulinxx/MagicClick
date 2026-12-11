@@ -1,0 +1,36 @@
+{
+  "schema": "v1",
+  "language": "zh",
+  "topic": "numbers",
+  "level": 7,
+  "label": "学数字 · 认识时间",
+  "playType": "single",
+  "levelName": "认识时间",
+  "items": [
+    {"text":"01:00","word":"一点整","pinyin":"yī diǎn zhěng","meaning":"24小时制 1:00","emoji":"🕐"},
+    {"text":"06:30","word":"六点三十分","pinyin":"liù diǎn sān shí fēn","meaning":"24小时制 6:30","emoji":"🕡"},
+    {"text":"07:05","word":"七点零五分","pinyin":"qī diǎn líng wǔ fēn","meaning":"24小时制 7:05","emoji":"⏰"},
+    {"text":"08:15","word":"八点十五分","pinyin":"bā diǎn shí wǔ fēn","meaning":"24小时制 8:15","emoji":"🕗"},
+    {"text":"09:45","word":"九点四十五分","pinyin":"jiǔ diǎn sì shí wǔ fēn","meaning":"24小时制 9:45","emoji":"🕘"},
+    {"text":"12:00","word":"十二点整","pinyin":"shí èr diǎn zhěng","meaning":"24小时制 12:00","emoji":"🕛"},
+    {"text":"12:05","word":"十二点零五分","pinyin":"shí èr diǎn líng wǔ fēn","meaning":"24小时制 12:05","emoji":"🕛"},
+    {"text":"13:20","word":"十三点二十分","pinyin":"shí sān diǎn èr shí fēn","meaning":"24小时制 13:20","emoji":"🕐"},
+    {"text":"15:30","word":"十五点三十分","pinyin":"shí wǔ diǎn sān shí fēn","meaning":"24小时制 15:30","emoji":"🕞"},
+    {"text":"18:09","word":"十八点零九分","pinyin":"shí bā diǎn líng jiǔ fēn","meaning":"24小时制 18:09","emoji":"🕕"},
+    {"text":"20:00","word":"二十点整","pinyin":"èr shí diǎn zhěng","meaning":"24小时制 20:00","emoji":"🕗"},
+    {"text":"23:59","word":"二十三点五十九分","pinyin":"èr shí sān diǎn wǔ shí jiǔ fēn","meaning":"24小时制 23:59","emoji":"🕚"},
+
+    {"text":"7:05 AM","word":"上午七点零五分","pinyin":"shàng wǔ qī diǎn líng wǔ fēn","meaning":"12小时制 AM","emoji":"🌅"},
+    {"text":"8:30 AM","word":"上午八点三十分","pinyin":"shàng wǔ bā diǎn sān shí fēn","meaning":"12小时制 AM","emoji":"🌤️"},
+    {"text":"9:15 AM","word":"上午九点十五分","pinyin":"shàng wǔ jiǔ diǎn shí wǔ fēn","meaning":"12小时制 AM","emoji":"☀️"},
+    {"text":"11:45 AM","word":"上午十一点四十五分","pinyin":"shàng wǔ shí yī diǎn sì shí wǔ fēn","meaning":"12小时制 AM","emoji":"🌞"},
+    {"text":"12:00 PM","word":"中午十二点整","pinyin":"zhōng wǔ shí èr diǎn zhěng","meaning":"12小时制 PM（中午）","emoji":"🍽️"},
+    {"text":"12:05 PM","word":"中午十二点零五分","pinyin":"zhōng wǔ shí èr diǎn líng wǔ fēn","meaning":"12小时制 PM","emoji":"🌞"},
+    {"text":"3:30 PM","word":"下午三点三十分","pinyin":"xià wǔ sān diǎn sān shí fēn","meaning":"12小时制 PM","emoji":"🌇"},
+    {"text":"6:09 PM","word":"下午六点零九分","pinyin":"xià wǔ liù diǎn líng jiǔ fēn","meaning":"12小时制 PM","emoji":"🌆"},
+    {"text":"8:00 PM","word":"晚上八点整","pinyin":"wǎn shàng bā diǎn zhěng","meaning":"12小时制 PM","emoji":"🌙"},
+    {"text":"9:15 PM","word":"晚上九点十五分","pinyin":"wǎn shàng jiǔ diǎn shí wǔ fēn","meaning":"12小时制 PM","emoji":"🌃"},
+    {"text":"11:30 PM","word":"晚上十一点三十分","pinyin":"wǎn shàng shí yī diǎn sān shí fēn","meaning":"12小时制 PM","emoji":"🌌"},
+    {"text":"12:00 AM","word":"午夜十二点整","pinyin":"wǔ yè shí èr diǎn zhěng","meaning":"12小时制 AM（午夜）","emoji":"🌑"}
+  ]
+}

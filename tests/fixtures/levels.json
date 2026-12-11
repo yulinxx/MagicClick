@@ -1,0 +1,32 @@
+{
+  "default": {
+    "default": {
+      "level": 1,
+      "speedMin": 3,
+      "speedMax": 5,
+      "spawnInterval": 2200,
+      "maxOnScreen": 4,
+      "targetChangeInterval": 18
+    },
+    "hard": {
+      "level": 5,
+      "speedMin": 6,
+      "speedMax": 10,
+      "spawnInterval": 1200,
+      "maxOnScreen": 7,
+      "targetChangeInterval": 10
+    }
+  },
+  "math": {
+    "default": {
+      "level": 1,
+      "label": "10以内加减",
+      "minNum": 0,
+      "maxNum": 10,
+      "ops": ["+", "-"],
+      "allowNegative": false,
+      "maxResult": 10,
+      "terms": 2
+    }
+  }
+}

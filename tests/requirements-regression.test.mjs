@@ -239,13 +239,13 @@ test('REQ6 学成语 / 词句组合：动态与静态完成后整条只播一次
 
     const utilsGame = readText(path.join(ROOT, 'js', 'utils-game.js'));
     const buildCorrect = utilsGame.slice(utilsGame.indexOf('exports.handleBuildCorrect'), utilsGame.indexOf('exports.handleBuildWrong'));
-    assert.ok(buildCorrect.includes('audio.speakIdiom(spoken, lang(), { onDone: () => finishAndNext(700) });'));
+    assert.ok(buildCorrect.includes('audio.speakIdiom(spoken, lang(), { gender: \'male\', onDone: () => finishAndNext(700) });'));
     assert.ok(!buildCorrect.includes('audio.speakTwice(spoken'));
 
     const staticLayout = readText(path.join(ROOT, 'js', 'static-layout.js'));
     const finish = staticLayout.slice(staticLayout.indexOf('function finishSequence'), staticLayout.indexOf('\n        });', staticLayout.indexOf('function finishSequence')));
     const ordinaryDone = finish.slice(finish.indexOf('} else {'), finish.length);
-    assert.ok(ordinaryDone.includes('audio.speakIdiom(text, lang, { onDone: () => schedule(goNext, 700) });'));
+    assert.ok(ordinaryDone.includes('audio.speakIdiom(text, lang, { gender: \'male\', onDone: () => schedule(goNext, 700) });'));
     assert.ok(!ordinaryDone.includes('audio.speakTwice'));
 });
 
@@ -263,7 +263,7 @@ test('REQ7 学古诗：全诗本地录音，完成后整首朗读', () => {
     assert.ok(game.includes('exports.showFullPoem'));
     assert.ok(game.includes('audio.speakIdiom(text, lang'));
     const staticLayout = readText(path.join(ROOT, 'js', 'static-layout.js'));
-    assert.ok(staticLayout.includes('audio.speakIdiom(text, lang, { onDone: () => schedule(goNext, 900) });'));
+    assert.ok(staticLayout.includes('audio.speakIdiom(text, lang, { gender: \'male\', onDone: () => schedule(goNext, 900) });'));
 });
 
 // 8. Pinyin: standard pinyin speaking + first + symmetric static.
@@ -315,7 +315,7 @@ test('REQ9 拼词语：完整词发音、静态/动态、每批无重复歧义',
 
     const game = readText(path.join(ROOT, 'js', 'game.js'));
     assert.ok(game.includes("if (state.get('currentMode') === 'pair-word') spawn.clearFlyingItems?.();"));
-    assert.ok(game.includes('audio.speak(speakText, lang, { kind: \'word\' })'));
+    assert.ok(game.includes('audio.speak(speakText, lang, { kind: \'word\', gender: \'male\' })'));
     const replayStart = game.indexOf('// 拼词语：重听当前完整词');
     const replay = game.slice(replayStart, game.indexOf('// 拼一拼 / 静态排序', replayStart));
     assert.ok(replay.includes("const wordText = state.get('pairWordSpeakText') || state.get('pairWordText') || text;"));

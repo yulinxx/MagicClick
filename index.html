@@ -5,18 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="color-scheme" content="light">
     <meta name="theme-color" content="#FFF8EF">
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <meta http-equiv="Pragma" content="no-cache">
-    <meta http-equiv="Expires" content="0">
 
     <title>趣味学习乐园 🎈</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎈</text></svg>">
-    <link rel="stylesheet" href="style.css?v=20261207-settings">
-    <link rel="stylesheet" href="style-fairytale.css?v=20261207-fairytale">
+    <link rel="stylesheet" href="style.css?v=20261211-settings">
+    <link rel="stylesheet" href="style-fairytale.css?v=20261211-fairytale">
     <!-- 新场景皮肤（水墨 / 霓虹 / 折纸）：在童话层之后加载，用 id+skin 选择器彻底改写外观 -->
     <link rel="stylesheet" href="style-skins.css?v=20261209-scenes">
     <!-- 童趣物理层：弹性缓动 / 微交互 / 鼓励反馈，最后加载以覆盖所有皮肤 -->
-    <link rel="stylesheet" href="style-kids.css?v=20261210-kids">
+    <link rel="stylesheet" href="style-kids.css?v=20261211-kids">
     <!-- 玩具化视觉层：首页玩具按钮 / 贴纸积木卡片 / 可折叠设置，最后加载统一覆盖 -->
     <link rel="stylesheet" href="style-playful.css?v=20261210-playful">
 </head>
@@ -102,17 +99,6 @@
         <button class="settings-float-btn" id="btn-settings-from-menu">
             <span class="btn-main">⚙️ 设置</span>
         </button>
-
-        <div id="trad-switch" class="trad-switch hidden">
-            <label class="switch-label">
-                <input type="checkbox" id="trad-toggle">
-                <span class="switch-slider"></span>
-            </label>
-            <span id="trad-label">
-                <span class="btn-main">简体</span>
-                <span class="btn-pinyin">Jiǎntǐ</span>
-            </span>
-        </div>
     </div>
 
     <!-- 游戏设置面板 -->
@@ -160,7 +146,7 @@
                 <div class="target-box">
                     <span class="target-label" id="target-label"></span>
                     <span id="target-text" class="target-text">A</span>
-                    <button id="replay-btn" class="replay-btn">🔊 再听一次</button>
+                    <button id="replay-btn" class="replay-btn" type="button" title="再听一次" aria-label="再听一次">🔊</button>
                 </div>
             </div>
 

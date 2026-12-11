@@ -28,7 +28,7 @@
 
         function isActiveMode(mode) {
             const m = mode || state.get('currentMode');
-            if (m === 'static-find' || m === 'static-order' || m === 'dialogue') return true;
+            if (m === 'static-find' || m === 'static-order' || m === 'dialogue' || m === 'peek') return true;
             // 拼词语：只在静态呈现时接管舞台；动态仍走连续生成。
             if (m === 'pair-word') return state.get('playStyle') === 'static';
             return false;
@@ -69,7 +69,7 @@
             return cs.display !== 'none' && cs.visibility !== 'hidden' && el.getClientRects().length > 0;
         }
 
-        /** 顶部实际占用：header、静态点选题面、「换一个」按钮，取最低下沿 */
+        /** 顶部实际占用：header、题面/提示、拼句槽位面板、「换一个」按钮，取最低下沿 */
         function measureTopEdge(stageRect) {
             let bottom = 0;
             const transientHint = state.get('currentMode') === 'static-find'
@@ -77,7 +77,7 @@
             const hintCap = transientHint
                 ? 54 + (window.innerHeight <= 520 ? 52 : 108)
                 : Infinity;
-            ['game-header', 'target-display', 'skip-target-btn'].forEach(id => {
+            ['game-header', 'target-display', 'phrase-slot-panel', 'skip-target-btn'].forEach(id => {
                 const el = utils.$(id) || (id === 'game-header' ? document.querySelector('.game-header') : null);
                 if (!isVisible(el)) return;
                 const r = el.getBoundingClientRect();
@@ -174,14 +174,20 @@
             if (_resizeBound) return;
             _resizeBound = true;
             window.addEventListener('resize', onResize);
+            // iPad 横竖屏切换时部分浏览器先触发 orientationchange，布局可能晚一拍
+            window.addEventListener('orientationchange', onResize);
         }
 
         function onResize() {
             if (_resizeTimer) clearTimeout(_resizeTimer);
+            const run = () => { exports.relayout(); };
             _resizeTimer = setTimeout(() => {
                 _resizeTimer = null;
-                exports.relayout();
-            }, 160);
+                run();
+                // 横竖屏切换后地址栏/安全区/字体回流可能晚于首次 resize，分次校正
+                setTimeout(run, 180);
+                setTimeout(run, 520);
+            }, 120);
         }
 
         /** 窗口尺寸变化：只重排位置，不重建批次、不丢已放 token */
@@ -259,7 +265,7 @@
         exports.stop = function () {
             clearLayerDom();
             const gs = utils.$('game-screen');
-            gs?.classList.remove('static-order-mode', 'static-find-mode', 'dialogue-mode', 'order-hint-visible');
+            gs?.classList.remove('static-order-mode', 'static-find-mode', 'dialogue-mode', 'peek-mode', 'order-hint-visible');
             if (_layer && _layer.parentNode) _layer.parentNode.removeChild(_layer);
             _layer = null;
             if (_resizeTimer) { clearTimeout(_resizeTimer); _resizeTimer = null; }
@@ -282,7 +288,13 @@
             if (!ensureLayer()) return;
             clearLayerDom();
             const gs = utils.$('game-screen');
-            if (mode === 'dialogue') {
+            const modeDef = App.get('modes')?.getMode?.(mode);
+            if (modeDef && typeof modeDef.mount === 'function') {
+                gs?.classList.remove('static-order-mode', 'static-find-mode', 'dialogue-mode', 'pairword-static-mode');
+                // 通用模式 class：如 peek-mode
+                gs?.classList.add(mode + '-mode');
+                modeDef.mount({ layer: _layer, target: state.get('currentTarget'), topic: state.get('currentTopic') });
+            } else if (mode === 'dialogue') {
                 gs?.classList.remove('static-order-mode', 'static-find-mode');
                 gs?.classList.add('dialogue-mode');
                 renderDialogueBatch();
@@ -301,6 +313,11 @@
                 gs?.classList.add('static-find-mode');
                 renderFindBatch();
             }
+
+            // 皮肤页面装饰：由皮肤能力自行决定是否显示（核心不做皮肤/模式特判）
+            const _skinId = state.get('currentSkin');
+            const _skin = (App.get('config')?.SKINS || []).find(s => s.id === _skinId);
+            _skin?.pageDecor?.sync?.({ skinId: _skinId, modeId: mode });
         };
 
         // ================================================================
@@ -980,6 +997,10 @@
         /** 降档 → 收紧槽位 → 重排；极端小屏仍放不下时移除可选干扰项，保证答案可点 */
         function fitTapBoard(ctx) {
             if (!ctx || ctx.completed || ctx.lineDone) return;
+            // 候选区高度取决于常显题面高度；先按高度预算重测题面，再收紧槽位/选档，
+            // 避免窄屏大字号时题面把两行 token 顶出屏幕。
+            const gameApi = App.get('game');
+            if (gameApi && typeof gameApi.fitTargetText === 'function') gameApi.fitTargetText();
             // 先按槽数收紧面板，再判断文字档位；否则初始 66/80px 槽高会白白触发最低档。
             resizeTapSlots(ctx);
             settleTapTier(ctx);
@@ -2008,12 +2029,12 @@
                 // 整首诗点完后：先把整首诗显示出来，再将整首诗念一遍（温习）
                 const g2 = game();
                 if (g2 && typeof g2.updateTargetDisplay === 'function') g2.updateTargetDisplay();
-                audio.speakIdiom(text, lang, { onDone: () => schedule(goNext, 900) });
+                audio.speakIdiom(text, lang, { gender: 'male', onDone: () => schedule(goNext, 900) }); // 最终整首再报：男声
                 const chars = text.replace(/[。，！？、；：\s]/g, '').length;
                 schedule(goNext, Math.min(30000, 2500 + chars * 360));
             } else {
                 // 普通成语 / 词句组合 / 句子：整条播放一遍；不再第二遍重读。
-                audio.speakIdiom(text, lang, { onDone: () => schedule(goNext, 700) });
+                audio.speakIdiom(text, lang, { gender: 'male', onDone: () => schedule(goNext, 700) }); // 答对后最终再报：男声
                 // 英语日常口语：完全答对后，**也提示中文意思**，让小朋友知道这句英语是什么意思
                 if (state.get('language') === 'en') showChineseMeaning(ctx);
                 const units = state.get('language') === 'en'

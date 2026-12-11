@@ -312,6 +312,22 @@
             pickSpawn() {
                 const target = state.get('currentTarget');
                 const topic = state.get('currentTopic');
+                const core = (typeof window !== 'undefined') ? window.__gameplayCore : null;
+                if (core && typeof core.pickFindSpawn === 'function') {
+                    const rawScreen = (App.get('screenProbe') && typeof App.get('screenProbe').visibleTexts === 'function')
+                        ? App.get('screenProbe').visibleTexts((v) => v)
+                        : [];
+                    const screen = Array.isArray(rawScreen) ? rawScreen : Array.from(rawScreen || []);
+                    const res = core.pickFindSpawn({
+                        target,
+                        topic,
+                        screenTexts: screen,
+                        missCount: state.get('targetSpawnMiss') || 0,
+                        displayText: (item) => displayTextFor(item)
+                    });
+                    state.set('targetSpawnMiss', res.missCount || 0);
+                    return res.item || null;
+                }
                 if (!target || !topic) return null;
                 const screen = onScreenNormalized();
                 const targetShown = screen.has(judgeText(displayTextFor(target)));
@@ -341,6 +357,15 @@
                 const target = state.get('currentTarget');
                 if (!target) return exports.verdict(exports.VERDICT.IGNORE);
                 const targetText = displayTextFor(target);
+                const core = (typeof window !== 'undefined') ? window.__gameplayCore : null;
+                if (core && typeof core.judgeFindAnswer === 'function') {
+                    const r = core.judgeFindAnswer({
+                        target,
+                        targetDisplayText: targetText,
+                        clickedDisplayText: displayText
+                    });
+                    return exports.verdict(r.outcome === 'correct' ? exports.VERDICT.CORRECT : exports.VERDICT.WRONG);
+                }
                 // 英文忽略大小写；中文跨繁简先归一再比较（不清屏后屏上会存在旧形态）
                 const hit = judgeText(displayText).toLowerCase() === judgeText(targetText).toLowerCase();
                 return exports.verdict(hit ? exports.VERDICT.CORRECT : exports.VERDICT.WRONG);
@@ -877,15 +902,32 @@
             label: '找出不一样的那个',
             detect() { return false; },
             init(target, topic) {
-                const pool = decoyPool(target, topic);
-                // 选一个固定干扰字，整局只用这一个，最大化"找不同"的视觉对比
-                state.set('oddDecoy', pool.length ? pool[Math.floor(Math.random() * pool.length)] : null);
+                const core = (typeof window !== 'undefined') ? window.__gameplayCore : null;
+                if (core && typeof core.chooseOddDecoy === 'function') {
+                    const rawScreen = (App.get('screenProbe') && typeof App.get('screenProbe').visibleTexts === 'function')
+                        ? App.get('screenProbe').visibleTexts((v) => v) : [];
+                    const screen = Array.isArray(rawScreen) ? rawScreen : Array.from(rawScreen || []);
+                    state.set('oddDecoy', core.chooseOddDecoy({ target, topic, screenTexts: screen, displayText: (item) => displayTextFor(item) }));
+                } else {
+                    const pool = decoyPool(target, topic);
+                    // 选一个固定干扰字，整局只用这一个，最大化"找不同"的视觉对比
+                    state.set('oddDecoy', pool.length ? pool[Math.floor(Math.random() * pool.length)] : null);
+                }
                 state.set('targetSpawnMiss', 0);
             },
             pickSpawn() {
                 const target = state.get('currentTarget');
                 const topic = state.get('currentTopic');
                 const decoy = state.get('oddDecoy');
+                const core = (typeof window !== 'undefined') ? window.__gameplayCore : null;
+                if (core && typeof core.pickOddSpawn === 'function') {
+                    const rawScreen = (App.get('screenProbe') && typeof App.get('screenProbe').visibleTexts === 'function')
+                        ? App.get('screenProbe').visibleTexts((v) => v) : [];
+                    const screen = Array.isArray(rawScreen) ? rawScreen : Array.from(rawScreen || []);
+                    const res = core.pickOddSpawn({ target, decoy, screenTexts: screen, missCount: state.get('targetSpawnMiss') || 0, displayText: (item) => displayTextFor(item) });
+                    state.set('targetSpawnMiss', res.missCount || 0);
+                    return res.item || null;
+                }
                 if (!target || !topic) return null;
                 const screen = onScreenNormalized();
                 const targetShown = screen.has(judgeText(displayTextFor(target)));
@@ -919,6 +961,26 @@
         };
 
         // ---- 限时冲刺：规则同 find，倒计时由 game 层驱动 ----
+        // 遮遮看：候选字被线条图形部分遮挡，多选一找出目标（static 图层渲染）。
+        MODES.peek = {
+            id: 'peek',
+            label: '遮遮看',
+            hint: '🫣 遮遮看 · 从线条遮挡里找出目标字',
+            runner: 'static',
+            detect() { return false; },
+            init() { state.set('targetSpawnMiss', 0); },
+            pickSpawn() { return null; },
+            getDisplayText(item) { return displayTextFor(item); },
+            shouldSkipEmoji() { return true; },
+            applyItemMetadata() {},
+            handleClick(el, item, displayText) { return MODES.find.handleClick(el, item, displayText); },
+            handleMissed() {},
+            mount({ layer, target, topic }) {
+                const peek = App.get('peek');
+                if (peek && target) peek.renderInto(layer, target, topic);
+            }
+        };
+
         MODES.rush = {
             id: 'rush',
             label: '限时冲刺',
@@ -934,16 +996,32 @@
 
         /** 拓展玩法元信息（给 UI 提示 / 随机池使用） */
         // Variant registry (extensible). Gated by access.minTier.
-        exports.PLAY_VARIANTS = [
+        const DEFAULT_PLAY_VARIANTS = [
             { id: 'find', name: '找一找', hint: '听一听，点出目标', access: { minTier: 'free' } },
             { id: 'odd', name: '火眼金睛', hint: '找出和其他不一样的那个', access: { minTier: 'free' } },
-            { id: 'rush', name: '限时冲刺', hint: '每题 6 秒，快！点出目标', access: { minTier: 'free' } }
+            { id: 'rush', name: '限时冲刺', hint: '每题 6 秒，快！点出目标', access: { minTier: 'free' } },
+            { id: 'peek', name: '遮遮看', hint: '从遮挡里认出目标字，点出来', access: { minTier: 'free' } }
         ];
+        function getPlayVariants() {
+            const core = (typeof window !== 'undefined') ? window.__gameplayCore : null;
+            if (core && typeof core.listPlayVariants === 'function') {
+                const list = core.listPlayVariants();
+                if (Array.isArray(list) && list.length) return list;
+            }
+            return DEFAULT_PLAY_VARIANTS;
+        }
+        Object.defineProperty(exports, 'PLAY_VARIANTS', {
+            get: function () { return getPlayVariants(); },
+            enumerable: true,
+            configurable: true
+        });
         exports.isPlayVariant = function (id) {
-            return exports.PLAY_VARIANTS.some(v => v.id === id);
+            const core = (typeof window !== 'undefined') ? window.__gameplayCore : null;
+            if (core && typeof core.isPlayVariant === 'function') return core.isPlayVariant(id);
+            return getPlayVariants().some(v => v.id === id);
         };
         exports.getVariantMeta = function (id) {
-            return exports.PLAY_VARIANTS.find(v => v.id === id) || null;
+            return getPlayVariants().find(v => v.id === id) || null;
         };
         exports.RUSH_SECONDS = 6;
 
@@ -962,7 +1040,7 @@
 
         function resolveRunner(topic, mode) {
             const modeId = (mode && mode.id) || state.get('currentMode') || 'find';
-            if (modeId === 'static-find' || modeId === 'static-order' || modeId === 'dialogue') return RUNNERS.static;
+            if (modeId === 'static-find' || modeId === 'static-order' || modeId === 'dialogue' || modeId === 'peek') return RUNNERS.static;
             if (modeId === 'pair-word') return state.get('playStyle') === 'static' ? RUNNERS.static : RUNNERS.dynamic;
             if (state.get('fighterMode')) return RUNNERS.dynamic;
             return RUNNERS.dynamic;
@@ -1000,42 +1078,78 @@
         };
 
         /**
-         * Resolve the mode for a topic:
-         * dedicated semantic modes → static layout resolver → match/build → play variant → find.
+         * Resolve the mode for a topic.
+         * Selection is delegated to domain resolver (registry/contract stage 2);
+         * static/dialogue resolvers are still used for side effects and runtime objects.
          */
         function resolveMode(topic) {
-            // 拼词语：专属主题固定走 pair-word 内核
-            if (topic && (topic.playType === 'word-pair' || topic.type === 'word-pair')) {
-                return MODES['pair-word'];
-            }
-            // 数学题固定走 math 内核
-            if (topic && (topic.generator === 'math' || topic.type === 'math' || topic.playType === 'math')) {
-                return MODES.math || MODES.find;
-            }
-            // 英语对话：由 static-layout 接管整屏面板
-            if (topic && (topic.playType === 'dialogue' || topic.playMode === 'dialogue' || topic.type === 'dialogue')) {
+            const core = (typeof window !== 'undefined') ? window.__gameplayCore : null;
+            const access = App.get('access');
+            const pref = core && typeof core.normalizeVariantPref === 'function'
+                ? core.normalizeVariantPref(state.get('playVariant'))
+                : currentVariantPref();
+            if (pref === 'random' && !_sessionVariantId) pickRandomVariantId();
+
+            const ctx = core && typeof core.buildResolutionContext === 'function'
+                ? core.buildResolutionContext()
+                : {
+                    settings: {
+                        playVariant: state.get('playVariant'),
+                        playStyle: state.get('playStyle'),
+                        orderedStyle: state.get('orderedStyle'),
+                        language: state.get('language')
+                    },
+                    sessionVariantId: _sessionVariantId,
+                    fighterMode: !!state.get('fighterMode'),
+                    levelId: state.get('currentLevelId')
+                };
+            // keep session variant in sync for random mode
+            if (!ctx.sessionVariantId) ctx.sessionVariantId = _sessionVariantId;
+            ctx.settings = ctx.settings || {};
+            ctx.settings.playVariant = pref;
+
+            const id = core && typeof core.resolveModeId === 'function'
+                ? core.resolveModeId(topic, ctx)
+                : null;
+
+            if (id === 'dialogue') {
                 if (typeof _dialogueResolver === 'function') {
                     const dlg = _dialogueResolver();
                     if (dlg) return dlg;
                 }
+                if (MODES.dialogue) return MODES.dialogue;
             }
-            // 静态玩法优先：交给 staticModes 解析（返回 null 表示继续动态）
-            if (typeof _staticResolver === 'function') {
-                const staticMode = _staticResolver(topic);
-                if (staticMode) return staticMode;
+            if (id === 'static-order' || id === 'static-find') {
+                if (typeof _staticResolver === 'function') {
+                    const staticMode = _staticResolver(topic);
+                    if (staticMode) return staticMode;
+                }
+                // fall through to legacy resolution if static resolver unavailable
+            } else if (id && MODES[id]) {
+                // variant access gate (keeps existing behavior)
+                if (id === 'odd' || id === 'rush') {
+                    if (access && !access.canUse(exports.getVariantMeta(id) || { id })) return MODES.find;
+                }
+                return MODES[id];
             }
+
+            // Legacy fallback (should be rare): keep old behavior if domain unavailable.
+            if (topic && (topic.playType === 'word-pair' || topic.type === 'word-pair')) return MODES['pair-word'];
+            if (topic && (topic.generator === 'math' || topic.type === 'math' || topic.playType === 'math')) return MODES.math || MODES.find;
+            if (topic && (topic.playType === 'dialogue' || topic.playMode === 'dialogue' || topic.type === 'dialogue')) {
+                if (typeof _dialogueResolver === 'function') { const dlg = _dialogueResolver(); if (dlg) return dlg; }
+            }
+            if (typeof _staticResolver === 'function') { const sm = _staticResolver(topic); if (sm) return sm; }
             if (MODES.match && MODES.match.detect(topic)) return MODES.match;
             if (MODES.build && MODES.build.detect(topic)) return MODES.build;
-
-            // 拓展玩法变体（按用户等级过滤）
             const rawVariant = state.get('playVariant');
             const variant = (rawVariant === 'off' || exports.isPlayVariant(rawVariant)) ? rawVariant : 'find';
             const topicId = String((topic && topic.id) || '');
             const noVariantTopics = /^(en-alphabet|en-words|en-common|zh-pinyin|zh-numbers|math)$/;
-            if (!noVariantTopics.test(topicId) && variant && variant !== 'off' && variant !== 'find') {
-                const id = variant === 'random' ? pickRandomVariantId() : variant;
-                const access = App.get('access');
-                if (id && MODES[id] && (!access || access.canUse(exports.getVariantMeta(id) || { id }))) return MODES[id];
+            if (variant && variant !== 'off' && variant !== 'find') {
+                const vid = variant === 'random' ? pickRandomVariantId() : variant;
+                const blocked = (vid !== 'peek') && noVariantTopics.test(topicId);
+                if (!blocked && vid && MODES[vid] && (!access || access.canUse(exports.getVariantMeta(vid) || { id: vid }))) return MODES[vid];
             }
             return MODES.find;
         }

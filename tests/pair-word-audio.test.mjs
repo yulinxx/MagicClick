@@ -33,7 +33,7 @@ test('render.chineseMeaning: 取中文释义，不拿英文 meaning 冒充', () 
 test('拼词语成功：完整词 `kind=word` + 中文意思 `.sentence-zh` + `meaningZh`', () => {
     const game = fs.readFileSync(path.join(ROOT, 'js/game.js'), 'utf-8');
     const announce = game.slice(game.indexOf('function announcePairWord'), game.indexOf('/** 飞行物点击入口', game.indexOf('function announcePairWord')));
-    assert.ok(announce.includes('audio.speak(speakText, lang, { kind: \'word\' })'));
+    assert.ok(announce.includes("kind: 'word'") && announce.includes("gender: 'male'"), '拼词语答对后应以男声再报完整词');
     assert.ok(announce.includes('renderPairWordSuccess(String(wordText), state.get(\'currentTarget\') || {})'));
     const renderSuccess = game.slice(game.indexOf('function renderPairWordSuccess'), game.indexOf('function announcePairWord'));
     assert.ok(renderSuccess.includes("className = 'sentence-zh sentence-zh-break pair-word-meaning'"));

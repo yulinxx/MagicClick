@@ -759,49 +759,65 @@
           "icon": "🐼",
           "emoji": "🎲",
           "playType": "single",
-          "totalItems": 1499,
-          "totalLevels": 5,
+          "totalItems": 1538,
+          "totalLevels": 7,
           "hiddenInMenu": true,
           "levels": [
             {
               "level": 1,
               "file": "zh/numbers_L01.json",
               "count": 10,
-              "anchor": "幼儿园 · 阿拉伯数字 0–9",
-              "name": "初级",
+              "anchor": "0–9 数字",
+              "name": "0–9数字",
               "grade": "幼儿园"
             },
             {
               "level": 2,
               "file": "zh/numbers_L02.json",
               "count": 101,
-              "anchor": "一年级 · 一百以内的整数",
-              "name": "一级",
+              "anchor": "100以内整数",
+              "name": "100以内",
               "grade": "一年级"
             },
             {
               "level": 3,
               "file": "zh/numbers_L03.json",
               "count": 1001,
-              "anchor": "二年级 · 一千以内的整数",
-              "name": "二级",
+              "anchor": "1000以内整数",
+              "name": "1000以内",
               "grade": "二年级"
             },
             {
               "level": 4,
               "file": "zh/numbers_L04.json",
               "count": 297,
-              "anchor": "三年级 · 大数 · 负数 · 小数",
-              "name": "三级",
+              "anchor": "大数·负数·小数",
+              "name": "大数小数",
               "grade": "三年级"
             },
             {
               "level": 5,
               "file": "zh/numbers_L05.json",
               "count": 90,
-              "anchor": "四年级 · 分数与百分数",
-              "name": "四级",
+              "anchor": "分数与百分数",
+              "name": "分数百分数",
               "grade": "四年级"
+            },
+            {
+              "level": 6,
+              "file": "zh/numbers_L06.json",
+              "count": 15,
+              "anchor": "大写数字",
+              "name": "大写数字",
+              "grade": "五年级"
+            },
+            {
+              "level": 7,
+              "file": "zh/numbers_L07.json",
+              "count": 24,
+              "anchor": "认识时间",
+              "name": "认识时间",
+              "grade": "六年级"
             }
           ],
           "id": "zh-numbers"

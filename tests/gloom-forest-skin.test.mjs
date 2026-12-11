@@ -36,7 +36,7 @@ test('乱形散落：随机形状 / 随机落点 / 四面八方离场，不走�
     assert.ok(spawn.includes("flying.classList.add('scatter-free');"));
     assert.ok(spawn.includes("labelEl.classList.add('chaos-shape-' + shapeIndex);"));
     assert.ok(spawn.includes('SCATTER_TONE_CLASSES'));
-    assert.ok(spawn.includes('if (tone) labelEl.classList.add(tone);'));
+    assert.ok(spawn.includes('if (tone) _labelEl.classList.add(tone);'));
     assert.ok(spawn.includes('const shapeIndex = Math.floor(Math.random() * SCATTER_SHAPE_COUNT);'));
 
     assert.ok(spawn.includes("flying.style.left = (4 + Math.random() * 82).toFixed(2) + '%';"));

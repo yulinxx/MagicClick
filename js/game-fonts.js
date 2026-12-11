@@ -24,13 +24,15 @@
                 id: 'zcool-xiaowei',
                 label: '小魏体',
                 family: `'ZCOOL XiaoWei', ${FALLBACK}`,
-                loadFamily: 'ZCOOL XiaoWei'
+                loadFamily: 'ZCOOL XiaoWei',
+                loadCss: () => import('../assets/fonts/zcool-xiaowei.css')
             },
             {
                 id: 'zcool-qingke-huangyou',
                 label: '黄油体',
                 family: `'ZCOOL QingKe HuangYou', ${FALLBACK}`,
-                loadFamily: 'ZCOOL QingKe HuangYou'
+                loadFamily: 'ZCOOL QingKe HuangYou',
+                loadCss: () => import('../assets/fonts/zcool-qingke-huangyou.css')
             }
         ];
 
@@ -66,14 +68,15 @@
             gs.dataset.gameFont = picked.id;
             gs.dataset.gameFontLabel = picked.label;
 
-            let loaded = Promise.resolve();
             const fonts = document.fonts;
-            if (fonts && typeof fonts.load === 'function') {
-                try {
+            // 字体 CSS 只在选中该字体时才加载（首屏不解析全部 @font-face）。
+            const styleReady = picked.loadCss ? Promise.resolve().then(picked.loadCss).catch(() => {}) : Promise.resolve();
+            const loaded = styleReady.then(() => {
+                if (fonts && typeof fonts.load === 'function') {
                     // 用汉字 + 拉丁字母检查，避免只加载 ASCII 子集。
-                    loaded = Promise.resolve(fonts.load(`16px "${picked.loadFamily}"`, '汉字 Aa 123 太阳'));
-                } catch (e) {}
-            }
+                    return fonts.load(`16px "${picked.loadFamily}"`, '汉字 Aa 123 太阳');
+                }
+            }).catch(() => {});
 
             const ready = fonts && fonts.ready ? Promise.resolve(fonts.ready) : Promise.resolve();
             Promise.allSettled([loaded, ready]).then(relayout).catch(relayout);

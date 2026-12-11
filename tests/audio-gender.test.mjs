@@ -143,8 +143,9 @@ function installBrowser(App, opts) {
     globalThis.Audio = opts.Audio;
 }
 
-async function playLetter(gender, manifest, letter = 'a') {
-    const App = makeApp(gender);
+async function playLetter(opts, manifest, letter = 'a') {
+    const o = (opts && typeof opts === 'object') ? opts : { setting: opts };
+    const App = makeApp(o.setting || 'female');
     const savedFetch = globalThis.fetch;
     const savedAudio = globalThis.Audio;
     let playedSrc = null;
@@ -157,7 +158,9 @@ async function playLetter(gender, manifest, letter = 'a') {
     });
     try {
         const audio = App.get('audio');
-        audio.speak(letter, 'en-US', { kind: 'alphabet', twice: false });
+        const speakOpts = { kind: 'alphabet', twice: false };
+        if (o.gender) speakOpts.gender = o.gender;
+        audio.speak(letter, 'en-US', speakOpts);
         await sleep(160);
         audio.forceStop();
         return playedSrc;
@@ -167,27 +170,27 @@ async function playLetter(gender, manifest, letter = 'a') {
     }
 }
 
-test('运行时按设置选音色：女声 / 男声各取各的目录', async () => {
+test('统一规则：默认使用女声，答对/最终再报可指定男声', async () => {
     const manifest = { letters: { a: { female: 'female/a.mp3', male: 'male/a.mp3' } } };
-    const female = await playLetter('female', manifest);
-    const male = await playLetter('male', manifest);
-    assert.ok(female && female.endsWith('en-alphabet/female/a.mp3'), '女声应播 female/，实际: ' + female);
-    assert.ok(male && male.endsWith('en-alphabet/male/a.mp3'), '男声应播 male/，实际: ' + male);
+    const promptVoice = await playLetter({}, manifest); // 使用时默认：女声
+    const reportVoice = await playLetter({ gender: 'male' }, manifest); // 点击对了/最终再报：男声
+    assert.ok(promptVoice && promptVoice.endsWith('en-alphabet/female/a.mp3'), '使用时默认应播女声，实际: ' + promptVoice);
+    assert.ok(reportVoice && reportVoice.endsWith('en-alphabet/male/a.mp3'), '最终再报应播男声，实际: ' + reportVoice);
 });
 
 test('某性别缺文件时退回另一性别，不静默', async () => {
     const manifest = { letters: { a: { female: 'female/a.mp3' } } };
-    const src = await playLetter('male', manifest);
+    const src = await playLetter({ gender: 'male' }, manifest);
     assert.ok(src && src.endsWith('female/a.mp3'), '男声缺文件应退回女声，实际: ' + src);
 });
 
 test('旧版 v1 清单（纯字符串）仍然可用', async () => {
     const manifest = { letters: { a: 'a.mp3' } };
-    const src = await playLetter('male', manifest);
+    const src = await playLetter({ gender: 'male' }, manifest);
     assert.ok(src && src.endsWith('en-alphabet/a.mp3'), 'v1 条目应直接使用，实际: ' + src);
 });
 
-test('源码从设置项读取音色，而不是写死 female', () => {
-    assert.ok(/speakGender/.test(audioSource), 'audio.js 应读取 speakGender');
-    assert.ok(!/固定取默认音色/.test(audioSource), '不应再写死默认音色');
+test('源码按场景选音色：默认女声，报对/再报支持 male', () => {
+    assert.ok(/preferredGender/.test(audioSource), 'audio.js 应支持按场景传入音色');
+    assert.ok(/DEFAULT_RECORDED_VOICE\s*=\s*'female'/.test(audioSource), '默认使用音色应为女声');
 });
