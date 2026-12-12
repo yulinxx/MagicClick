@@ -25,12 +25,18 @@
         let _resizeBound = false;
         let _settleTimer = null;
         let _fontsBound = false;
+        const _exitTimers = new Set();
 
         function isActiveMode(mode) {
             const m = mode || state.get('currentMode');
-            if (m === 'static-find' || m === 'static-order' || m === 'dialogue' || m === 'peek') return true;
-            // 拼词语：只在静态呈现时接管舞台；动态仍走连续生成。
-            if (m === 'pair-word') return state.get('playStyle') === 'static';
+            const modes = App.get('modes');
+            const def = modes?.getMode?.(m);
+            const runner = def && (typeof def.runner === 'function'
+                ? def.runner(null, state)
+                : def.runner);
+            if (runner === 'static') return true;
+            // 自定义整屏挂载模式即使尚未声明 runner，也由静态层接管。
+            if (def && typeof def.mount === 'function') return true;
             return false;
         }
         exports.isActiveMode = isActiveMode;
@@ -195,6 +201,13 @@
         exports.relayout = function () {
             const mode = state.get('currentMode');
             if (!isActiveMode(mode) || !_layer || !_layer.isConnected) return;
+            const modeDef = App.get('modes')?.getMode?.(mode);
+            if (modeDef?.layout && typeof modeDef.layout.relayout === 'function') {
+                modeDef.layout.relayout({ layer: _layer, mode, relayoutFind: () => {
+                    if (_findCtx) layoutFindBatch(_findCtx);
+                } });
+                return;
+            }
             if (mode === 'static-find' && _findCtx) layoutFindBatch(_findCtx);
             else if (mode === 'static-order') {
                 if (_tapCtx) fitTapBoard(_tapCtx);
@@ -249,6 +262,9 @@
             _orderCtx = null;
             _tapCtx = null;
             _findCtx = null;
+            _exitTimers.forEach(timer => clearTimeout(timer));
+            _exitTimers.clear();
+            document.querySelectorAll('.static-layer-exit').forEach(el => el.remove());
             if (_layer) {
                 _layer.innerHTML = '';
                 _layer.classList.remove('order-en');
@@ -257,7 +273,45 @@
             if (_settleTimer) { clearTimeout(_settleTimer); _settleTimer = null; }
         }
 
-        /** 清空当前批次（保留层与模式 class，下一批原地重建） */
+        /**
+         * 旧批次整体降级为纯视觉层并淡出。
+         * 只移除活动 id，当前题的布局与查询只访问新 #static-layer；
+         * 旧层保留候选词等视觉 class，但整层禁止指针事件，不能继续作答。
+         */
+        function retireCurrentLayer() {
+            // 空层可以直接复用，但上一模式的上下文和英文字号 class 必须复位。
+            if (!_layer || !_layer.hasChildNodes()) {
+                _drag = null;
+                _orderCtx = null;
+                _tapCtx = null;
+                _findCtx = null;
+                if (_layer) _layer.classList.remove('order-en');
+                clearStaticElements();
+                return;
+            }
+            const oldLayer = _layer;
+            oldLayer.removeAttribute('id');
+            oldLayer.classList.remove('static-layer');
+            oldLayer.classList.add('static-layer-exit');
+            oldLayer.setAttribute('data-exit-layer', 'true');
+            oldLayer.setAttribute('aria-hidden', 'true');
+            // 面板 ID 全局唯一，退场副本不能被题面/布局查询误当成活动槽位。
+            oldLayer.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+            oldLayer.inert = true;
+            const timer = setTimeout(() => {
+                _exitTimers.delete(timer);
+                oldLayer.remove();
+            }, 430);
+            _exitTimers.add(timer);
+            _layer = null;
+            _drag = null;
+            _orderCtx = null;
+            _tapCtx = null;
+            _findCtx = null;
+            clearStaticElements();
+        }
+
+        /** 立即清空当前批次（退出/重开使用；换题走 retireCurrentLayer）。 */
         exports.clear = function () {
             clearLayerDom();
         };
@@ -288,8 +342,9 @@
         exports.renderBatch = function () {
             const mode = state.get('currentMode');
             if (!isActiveMode(mode)) return;
+            // 换题/下一句：旧层短暂淡出，新层立即接管，避免整屏瞬间空白。
+            retireCurrentLayer();
             if (!ensureLayer()) return;
-            clearLayerDom();
             const gs = utils.$('game-screen');
             const modeDef = App.get('modes')?.getMode?.(mode);
             if (modeDef && typeof modeDef.mount === 'function') {
@@ -430,12 +485,8 @@
             el.addEventListener('click', (e) => {
                 e.stopPropagation();
                 if (isBusy()) return;
-                const modes = App.get('modes');
-                const result = game().handleFlyingClick(el, item, displayText);
-                if (result && result.outcome === modes.VERDICT.CORRECT) {
-                    // 命中反馈由 game/effects 播放；静态点选要求整屏清空后再出下一批
-                    exports.clear();
-                }
+                // 命中后的换题由 game 统一调度；这里绝不立即清空其余泡泡。
+                game().handleFlyingClick(el, item, displayText);
                 // 点错的失败反馈统一由玩法判定对象的 handler 调用 showWrong，
                 // 这样舞台层 72px 容错点击（spawn proximity）也能得到同样的反馈。
             });
@@ -697,6 +748,42 @@
             layoutFindBatch(ctx);
             scheduleSettleLayout();
         }
+
+        /** 拼词语选中一个中间部分后：仅在原位补入下一个待选答案，其余卡片不动。 */
+        exports.refreshPairWordChoices = function (hitElement) {
+            if (!isPairWordStatic() || !_findCtx || !_layer) return;
+            const queue = state.get('pairWordAnswerQueue') || [];
+            const picked = state.get('pairWordPicked') || 0;
+            const need = queue[picked];
+            if (!need || !need.text) return;
+
+            // 命中卡已被 popOutFlying 提到舞台层，但仍保留在原 ctx.els 中。
+            const index = hitElement ? _findCtx.els.indexOf(hitElement) : -1;
+            const old = index >= 0 ? _findCtx.els[index] : null;
+            const item = { text: need.text, pinyin: need.pinyin || '', _isPairChar: true, _isAnswer: true };
+            const el = createFindBubble(item);
+            el.dataset.isAnswer = 'true';
+            if (old) {
+                el.style.left = old.style.left;
+                el.style.top = old.style.top;
+                el.style.setProperty('--bubble-size', old.style.getPropertyValue('--bubble-size'));
+                el.style.minWidth = old.style.minWidth;
+                el.style.minHeight = old.style.minHeight;
+                el.style.maxWidth = old.style.maxWidth;
+                _layer.appendChild(el);
+                _findCtx.els[index] = el;
+                state.all().flyingElements.push(el);
+                // 先按现有网格测量新答案，再恢复原坐标，避免补位引发整批重排。
+                applyFindMetrics(el, _findCtx.size || 80, _findCtx.grid?.cellW || 160, _findCtx.tier);
+                el.style.left = old.style.left;
+                el.style.top = old.style.top;
+            } else {
+                _layer.appendChild(el);
+                _findCtx.els.push(el);
+                state.all().flyingElements.push(el);
+                layoutFindBatch(_findCtx);
+            }
+        };
 
         function renderFindBatch() {
             const target = state.get('currentTarget');

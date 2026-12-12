@@ -27,11 +27,16 @@
             if (bar) bar.remove();
         }
 
-        /** 为当前题启动倒计时；非 rush 玩法直接返回 */
+        /** 为当前题启动倒计时；未声明 timer 的玩法直接返回 */
         function startRushTimer() {
-            if (state.get('currentMode') !== 'rush' || !state.get('gameActive')) return;
+            const timer = modes.getCapability ? modes.getCapability('timer') : {};
+            if (!timer.seconds || !state.get('gameActive')) {
+                // 从限时题切到普通题时必须作废旧会话并移除上一题倒计时。
+                if (_rushTimer) clearRushTimer();
+                return;
+            }
+            const sec = Number(timer.seconds);
             clearRushTimer();
-            const sec = (modes.RUSH_SECONDS || 6);
             const mySession = _rushSession;
 
             let bar = utils.$('rush-timer');
@@ -66,7 +71,7 @@
                 clearTimeout(urgentTimer);
                 if (_rushSession !== mySession) return;
                 if (!state.get('gameActive') || state.get('paused')) return;
-                if (state.get('currentMode') !== 'rush') return;
+                if (!modes.getCapability?.('timer')?.seconds) return;
                 clearRushTimer();
                 if (_onTimeout) _onTimeout();
             }, sec * 1000);

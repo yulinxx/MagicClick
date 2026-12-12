@@ -137,6 +137,8 @@ function loadModes() {
         // eslint-disable-next-line no-eval
         eval(fs.readFileSync(path.join(ROOT, m), 'utf-8'));
     }
+    App.factories = factories;
+    App.modules = modules;
     return App;
 }
 
@@ -262,40 +264,234 @@ test('pair-word 模式: 拼写正确后念出当前拼写正确的词语（中�
     } finally { globalThis.App = prevApp; }
 });
 
-test('pair-word 题面：红色 ? 指示当前词的前 / 后空位，不污染朗读', () => {
-    const render = loadRender();
-    const beforeHTML = render.pairWordPromptHTML('朋', 'péng', { before: true });
-    const afterHTML = render.pairWordPromptHTML('朋', 'péng', { after: true });
-    const bothHTML = render.pairWordPromptHTML('朋', 'péng', { before: true, after: true });
-    const BEFORE = '<span class="pair-word-placeholder pair-word-placeholder--before" aria-label="选择前面的词">?</span>';
-    const AFTER = '<span class="pair-word-placeholder pair-word-placeholder--after" aria-label="选择后面的词">?</span>';
+function createThreePartTarget() {
+    const chars = ['\u8054', '\u5408', '\u56fd'];
+    const pinyins = ['lián', 'hé', 'guó'];
+    return {
+        text: chars.join(''),
+        pinyin: pinyins.join(' '),
+        parts: chars.map((text, index) => ({ text, pinyin: pinyins[index] })),
+        partPinyins: pinyins,
+        left: chars[0],
+        right: chars[2]
+    };
+}
 
-    assert.ok(beforeHTML.startsWith(BEFORE), '? 可放在当前词前');
-    assert.ok(!beforeHTML.includes(AFTER));
-    assert.ok(afterHTML.endsWith(AFTER), '? 可放在当前词后');
-    assert.ok(!afterHTML.includes(BEFORE));
-    assert.ok(bothHTML.startsWith(BEFORE) && bothHTML.endsWith(AFTER), '三字词可同时有前后空位');
-    assert.ok(render.pairWordPromptHTML('Apple', '', { after: true }).includes('Apple' + AFTER));
-    assert.ok(!render.pairWordPromptHTML('Apple', '', { after: true }).includes('<ruby'), '无拼音时不引入空 ruby');
+function createPairWordTopic(target) {
+    return {
+        id: 'zh-word-pairs',
+        key: TOPIC_KEY,
+        lang: 'zh',
+        type: 'word-pair',
+        playType: 'word-pair',
+        items: [target]
+    };
+}
+
+test('pair-word prompt keeps every position and fills selected parts', () => {
+    const render = loadRender({ showPinyin: false });
+    const target = createThreePartTarget();
+    const parts = target.parts.map(part => part.text);
+    const pinyins = target.partPinyins;
+    const word = target.text;
+    const promptHTML = revealed => render.pairWordPromptHTML(parts, pinyins, revealed, '');
+    const visibleText = html => html.replace(/<[^>]*>/g, '');
+
+    assert.equal(visibleText(promptHTML([0])), `${parts[0]}??`);
+    assert.equal(visibleText(promptHTML([0, 1])), `${parts[0]}${parts[1]}?`);
+    assert.equal(visibleText(promptHTML([0, 1, 2])), word);
+    assert.equal(visibleText(promptHTML([1])), `?${parts[1]}?`);
+    assert.equal(visibleText(promptHTML([1, 0])), `${parts[0]}${parts[1]}?`);
+    assert.equal((promptHTML([0]).match(/class="pair-word-placeholder"/g) || []).length, 2);
+    assert.ok(promptHTML([0]).includes('data-part-index="1"'));
+    assert.ok(promptHTML([0, 1]).includes('data-part-index="1"'));
+    assert.ok(promptHTML([0, 1]).includes(`>${parts[1]}</span>`));
+    assert.ok(!promptHTML([0, 1]).includes('pair-word-placeholder" data-part-index="1"'));
+    assert.ok(!promptHTML([0, 1, 2]).includes('pair-word-placeholder'));
+    assert.ok(!promptHTML([0]).includes('<ruby'));
+
+    const enHTML = render.pairWordPromptHTML(['hot', 'dog'], [], [0], ' ');
+    assert.equal(visibleText(enHTML), 'hot ?');
 
     const gameSource = fs.readFileSync(path.join(ROOT, 'js', 'game.js'), 'utf8');
-    assert.ok(gameSource.includes('missingIndexes.some(index => index < hintIndex)'));
-    assert.ok(gameSource.includes('missingIndexes.some(index => index > hintIndex)'));
-    assert.ok(gameSource.includes('const remaining = answerQueue.slice(picked);'), '已选部分后重新计算 ? 位置');
-    assert.ok(gameSource.includes('targetEl.dataset.plainText = prompt;'), '? 不进入纯文本');
-    assert.ok(gameSource.includes('targetEl.dataset.speakText = prompt;'), '? 不进入朗读');
+    assert.ok(gameSource.includes('answerQueue.slice(0, picked)'));
+    assert.ok(gameSource.includes('const revealedIndexes = [hintIndex].concat(pickedIndexes);'));
+    assert.ok(gameSource.includes('render.pairWordPromptHTML(parts, pinyins, revealedIndexes, separator)'));
+    assert.ok(gameSource.includes('targetEl.dataset.plainText = prompt;'));
+    assert.ok(gameSource.includes('targetEl.dataset.speakText = prompt;'));
 
     const css = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8');
     const placeholder = css.match(/\.target-text \.pair-word-placeholder\s*\{([\s\S]*?)\}/)?.[1] || '';
-    assert.match(placeholder, /color:\s*#D32F2F/, '? 使用红色');
+    assert.match(placeholder, /color:\s*#D32F2F/);
 });
 
-function loadRender() {
+test('pair-word prompt follows every hint position through all selections', () => {
+    const prevApp = globalThis.App;
+    const App = loadModes();
+    globalThis.App = App;
+    try {
+        const state = App.get('state');
+        const modes = App.get('modes');
+        const target = createThreePartTarget();
+        const topic = createPairWordTopic(target);
+        state.set('language', 'zh');
+        state.set('currentTopic', topic);
+
+        for (const hintIndex of [0, 1, 2]) {
+            const originalRandom = Math.random;
+            Math.random = () => hintIndex / 3;
+            try { modes.initForTarget(target, topic); } finally { Math.random = originalRandom; }
+
+            const queue = state.get('pairWordAnswerQueue');
+            const expected = ['?', '?', '?'];
+            expected[hintIndex] = target.parts[hintIndex].text;
+            const shown = () => {
+                const pickedQueue = queue.slice(0, state.get('pairWordPicked') || 0);
+                const revealed = [state.get('pairWordHintIndex')].concat(pickedQueue.map(item => item.index));
+                return target.parts.map((part, index) => revealed.includes(index) ? part.text : '?').join('');
+            };
+            assert.equal(shown(), expected.join(''), `initial hint at ${hintIndex}`);
+
+            for (const answer of queue) {
+                const verdict = modes.handleClick(null, { text: answer.text }, answer.text);
+                expected[answer.index] = answer.text;
+                assert.equal(shown(), expected.join(''), `selection at ${answer.index}`);
+                if (answer !== queue[queue.length - 1]) assert.equal(verdict.outcome, modes.VERDICT.PARTIAL);
+                else assert.equal(verdict.outcome, modes.VERDICT.CORRECT);
+            }
+            assert.equal(shown(), target.text);
+        }
+    } finally {
+        globalThis.App = prevApp;
+    }
+});
+
+function loadGameTarget(App, targetEl) {
+    globalThis.document = globalThis.document || {
+        documentElement: { style: { setProperty: () => {} } },
+        getElementById: () => null,
+        querySelector: () => null,
+        querySelectorAll: () => []
+    };
+    const noop = () => {};
+    const targetDisplay = { querySelector: () => null, style: { removeProperty() {} } };
+    const modules = {
+        utils: {
+            $: id => (id === 'target-text' ? targetEl : (id === 'target-display' ? targetDisplay : null)),
+            qsa: () => []
+        },
+        config: {},
+        events: { EVENTS: {} },
+        spawn: {},
+        effects: { celebrateHit: noop, showFail: noop },
+        audio: { playSound: noop, speak: noop },
+        ui: {},
+        utilsGame: { awardCorrect: noop, awardWrong: noop },
+        fighter: {},
+        levels: {},
+        hints: {},
+        content: {},
+        rushTimer: {},
+        teardown: {},
+        visuals: { fitTextToWidth: noop }
+    };
+    Object.assign(App.modules, modules);
+    globalThis.getComputedStyle = () => ({ display: 'block', maxWidth: 'none', paddingLeft: '0', paddingRight: '0' });
+    const source = fs.readFileSync(path.join(ROOT, 'js/game.js'), 'utf-8');
+    // eslint-disable-next-line no-eval
+    eval(source);
+    const game = {};
+    App.factories.game(game, App);
+    return game;
+}
+
+test('pair-word game target updates immediately on each correct click', () => {
+    const prevApp = globalThis.App;
+    const App = loadModes();
+    globalThis.App = App;
+    try {
+        const state = App.get('state');
+        const modes = App.get('modes');
+        const target = createThreePartTarget();
+        const topic = createPairWordTopic(target);
+        state.set('language', 'zh');
+        state.set('currentTopic', topic);
+        state.set('currentTarget', target);
+        state.set('gameActive', true);
+        state.set('paused', false);
+        state.set('showPinyin', false);
+        let html = '';
+        let text = '';
+        const targetEl = {
+            get innerHTML() { return html; },
+            set innerHTML(value) {
+                html = String(value);
+                text = html.replace(/<[^>]*>/g, '');
+            },
+            get textContent() { return text; },
+            set textContent(value) {
+                text = String(value);
+                html = text;
+            },
+            dataset: {},
+            classList: { toggle() {} },
+            querySelector: () => null,
+            querySelectorAll: () => []
+        };
+        const game = loadGameTarget(App, targetEl);
+        // 截获换题与命中动画的延迟任务，避免测试结束后访问未初始化的模块。
+        game.runWhenActive = () => {};
+        const originalRandom = Math.random;
+        Math.random = () => 0;
+        try { modes.initForTarget(target, topic); } finally { Math.random = originalRandom; }
+
+        game.updateTargetDisplay();
+        const visibleText = () => targetEl.innerHTML.replace(/<[^>]*>/g, '');
+        assert.equal(visibleText(), `${target.parts[0].text}??`);
+
+        const queue = state.get('pairWordAnswerQueue');
+        const first = queue[0];
+        const firstEl = {
+            classList: { contains: () => false, add() {} },
+            style: {},
+            dataset: {},
+            remove() {}
+        };
+        const clickPart = part => {
+            const el = {
+                classList: { contains: () => false, add() {} },
+                style: {},
+                dataset: {},
+                remove() {}
+            };
+            return game.handleFlyingClick(el, { text: part.text }, part.text);
+        };
+        const firstVerdict = clickPart(first);
+        assert.equal(firstVerdict.outcome, modes.VERDICT.PARTIAL);
+        assert.equal(visibleText(), first.index === 1
+            ? `${target.parts[0].text}${target.parts[1].text}?`
+            : `${target.parts[0].text}?${target.parts[2].text}`);
+
+        const second = queue[1];
+        const secondVerdict = clickPart(second);
+        assert.equal(secondVerdict.outcome, modes.VERDICT.CORRECT);
+        assert.equal(targetEl.textContent, target.text);
+        assert.equal(targetEl.dataset.speakText, target.text);
+        assert.ok(!targetEl.textContent.includes('?'));
+    } finally {
+        globalThis.App = prevApp;
+    }
+});
+
+function loadRender(values = {}) {
     const reg = {};
     const win = {};
     const App = {
         register(n, f) { reg[n] = f; },
-        get() { return null; }
+        get(name) {
+            if (name === 'state') return { get(key) { return values[key]; } };
+            return null;
+        }
     };
     const src = fs.readFileSync(path.join(ROOT, 'js', 'render.js'), 'utf8');
     new Function('App', 'window', src)(App, win);

@@ -56,6 +56,35 @@
         const MOBILE_PORTRAIT_LIVE_CAP = 4;   // 同屏可见飞行物软上限
         const MOBILE_PORTRAIT_BATCH_DECOYS = 1; // 成批补发时的干扰项数量（原来 2~3）
 
+        function spawnPolicy() {
+            return modes.getCapability ? modes.getCapability('spawn') : {};
+        }
+
+        /** 换题后让上一题的飞行物退出判定与生成统计，但保留节点自然淡出。 */
+        function isExpiredFlying(el) {
+            return !!(el && el.classList
+                && (el.classList.contains('target-expired') || el.classList.contains('math-choice-expired')));
+        }
+
+        /**
+         * 动态玩法换题不清屏：旧泡泡降低存在感并停止响应点击，
+         * 但仍按各自的飞行寿命自然离场，不做延时集体删除。
+         * 已点中的命中动画由 game 层负责，不能被这里提前移除。
+         */
+        exports.expireCurrentChoices = function () {
+            (state.all().flyingElements || []).slice().forEach(el => {
+                if (!el || !el.isConnected || el.classList.contains('static-bubble')) return;
+                if (el.classList.contains('already-clicked') || isExpiredFlying(el)) return;
+                el.classList.add('target-expired');
+                el.dataset.expired = 'true';
+                el.onclick = null;
+                if (el._needRecycleTimer) {
+                    clearTimeout(el._needRecycleTimer);
+                    el._needRecycleTimer = null;
+                }
+            });
+        };
+
         function isMobilePortraitDynamic() {
             if (window.innerWidth > 600 || !isVerticalFlow()) return false;
             // 静态玩法不走持续生成引擎；这里再判断一次，避免未来调用方误用
@@ -256,48 +285,38 @@
         }
         exports.bottomSafePx = bottomSafePx;
 
-        /** 题面是否常驻（数学 / 题面常显 / 拼句）；这类模式不能忽略题面高度 */
-        function isPersistentHint() {
-            const mode = state.get('currentMode');
-            return !!(state.get('showHintAlways') || mode === 'math'
-                || mode === 'build' || mode === 'static-order' || mode === 'pair-word');
-        }
-
         /**
-         * 顶部 header、题面、换一个和拼句槽位的真实下沿。
-         * 左上角的「听一听，找到」只是 10 秒后自动收起的瞬态提示：展开态在平板横屏
-         * 可达近 300px，若按展开高度算安全区，会把整条飞行轨道压成同一行（泡泡互相遮挡），
-         * 竖屏则会截短所有泡泡的上升距离。因此动态轨道只按收起态的紧凑卡片预留。
+         * 顶部只避让会占用游戏区的拼句槽位面板。
+         * 透明 header、题面卡片和换一个按钮都是悬浮控件，层级高于泡泡；
+         * 若把它们的高度计入边界，横屏轨道会被整体下压，竖屏泡泡也无法升到顶部。
+         * 左上角的「听一听，找到」只是瞬态提示，同样不能压缩整条飞行轨道。
          */
         function topSafePx() {
             const sr = stageRect();
-            // 矮视口（小屏横屏）：顶栏已是透明悬浮按钮，气泡可飞到顶部、从其下方穿过（层级低于按钮）
-            const shortView = window.innerHeight <= 520;
-            let bottom = shortView ? sr.top : sr.top + 54;
+            let bottom = sr.top;
             [
-                shortView ? null : document.querySelector('.game-header'),
-                shortView ? null : utils.$('skip-target-btn'),
                 utils.$('phrase-slot-panel')
             ].forEach(el => {
                 if (!isRendered(el)) return;
                 const r = el.getBoundingClientRect();
                 if (r.height > 0) bottom = Math.max(bottom, r.bottom);
             });
-            // 目标提示是悬浮按钮/卡片：泡泡可在其后方空间飞行，按钮层级保持在上方即可。
+            // 统一的顶部留白：轨道生成、运行时夹取和竖屏上升终点共用这一个边界。
             return Math.max(0, bottom - sr.top + 10);
         }
         exports.topSafePx = topSafePx;
 
-        /** 生物动画最多再上下偏移约 30px，轨道与 UI 之间额外留量。 */
+        /** 底部生物动画最多再偏移约 30px，轨道与底部控件之间额外留量。 */
         const TRACK_MOTION_PAD = 22;
+        /** 横屏跳/飞等关键帧自身还会向上偏移约 30px，只用于防止卡片被舞台裁掉。 */
+        const TOP_MOTION_PAD = 34;
 
         function trackRange(vertical, visualH) {
             const sr = stageRect();
             const span = vertical ? sr.width : sr.height;
-            const shortView = !vertical && window.innerHeight <= 520;
+            // 横向 top 是卡片顶部；顶部只加动画防裁切余量，不再叠加 header/题面高度。
             const minY = vertical ? 8
-                : shortView ? Math.max(0, (visualH / 2 + 2) / Math.max(1, sr.height) * 100)
-                : Math.max(4, (topSafePx() + TRACK_MOTION_PAD) / Math.max(1, sr.height) * 100);
+                : Math.max(0, (topSafePx() + TOP_MOTION_PAD) / Math.max(1, sr.height) * 100);
             const bottomSafe = vertical ? 10 : bottomSafePx() + TRACK_MOTION_PAD;
             const maxByHeight = (sr.height - visualH - bottomSafe) / Math.max(1, sr.height) * 100;
             // 极矮视口也不能把上限算到上限以下；后续按真实卡片尺寸再夹取。
@@ -365,14 +384,15 @@
             const spanPx = Math.max(1, vertical ? sr.width : sr.height);
             // 数学答案卡是矮数字牌，不能沿用大字卡的间距：
             // 横屏可用高度有限时会把轨道算成 1 条，四个答案从同一位置叠着出来。
-            const isMath = state.get('currentMode') === 'math';
+            const isMath = spawnPolicy().cardSize === 'math';
             const size = laneCardSize(visualH, vertical);
             const lanePx = isMath ? Math.max(34, size * 0.55) : Math.max(38, size * 0.8);
             const range = Math.max(0, maxY - minY);
             // 实物放不下时至少虚拟分 3 条，配合出生队列把同批泡泡在入场方向上错开。
             const lanes = utils.clamp(Math.floor(range / 100 * spanPx / lanePx), 3, 12);
-            // 矮横屏：首尾车道贴住舞台上下边界，让泡泡能飞到顶部（返回按钮那一行）
-            const edgeToEdge = !vertical && window.innerHeight <= 520;
+            // 横屏首尾轨道直接使用合法边界：top 是卡片顶部，再取半条车道会把首行无谓下压。
+            // 竖屏的 laneY 是横坐标，仍按车道居中分配。
+            const edgeToEdge = !vertical;
             const out = [];
             for (let i = 0; i < lanes; i++) {
                 out.push(edgeToEdge
@@ -482,7 +502,7 @@
             let queued = 0;
             const list = state.all().flyingElements || [];
             for (const el of list) {
-                if (!el || !el.isConnected || el.classList.contains('already-clicked')) continue;
+                if (!el || !el.isConnected || el.classList.contains('already-clicked') || isExpiredFlying(el)) continue;
                 if (el.dataset && el.dataset.laneY != null
                     && Math.abs(Number(el.dataset.laneY) - laneY) >= tol) continue;
                 // 排队中的卡片 display:none，包围盒为 0；用记录的出生位置判断它是否仍占着队列
@@ -504,9 +524,7 @@
 
         /** 相邻两个泡泡的出生间隔（毫秒）。大字卡模式留更宽间隔，横向拉开更明显 */
         function staggerGapMs() {
-            const modeId = state.get('currentMode');
-            const bigCard = (modeId === 'build' || modeId === 'match' || modeId === 'math');
-            return bigCard ? 480 : 300;
+            return spawnPolicy().staggerMs || 300;
         }
 
         /**
@@ -553,16 +571,14 @@
         const PROX = config.PROXIMITY_ASSIST || {};
         // 悬停减速：播放速率 = PROX.minRate × 原速；只改 playbackRate，
         // 绝不改 animation-duration（带负 delay 的泡泡会跳到终点）。
-        const PROX_HOVER_RATE = PROX.minRate || 0.7;
+        const PROX_HOVER_RATE = PROX.minRate || 0.3;
         const PROX_MEASURE_MS = PROX.measureIntervalMs || 50;
-        const PROX_EASE_TAU = PROX.easeTauMs || 140;
 
         // 每个泡泡的独立基准速度系数（区间内均匀分布，max/min 严格 ≤ 1.3）
         const SPEED = config.BUBBLE_SPEED || { min: 0.8771, max: 1.1402 };
 
         let _proxRaf = null;
         let _proxLastMeasure = 0;
-        let _proxLastFrame = 0;
         const _pointer = { x: 0, y: 0, active: false, touch: false };
         // 鼠标移动那一刻主动捕获到的唯一泡泡。鼠标静止时绝不重新捕获，
         // 因此后飘进光标范围的泡泡保持原速，屏上最多只有一个泡泡被减速。
@@ -698,10 +714,9 @@
         function computeTiming() {
             const duration = config.SPEED_MAP[state.get('speedLevel')] || 10;
             const count = state.get('itemCount');
-            const modeId = state.get('currentMode');
-            // 拼一拼 / 配一配 / 数学 的字卡更高，屏上数量适当减少，避免叠在一起
-            let effectiveCount = (modeId === 'build' || modeId === 'match' || modeId === 'math')
-                ? Math.min(count, 4) : count;
+            const maxOnScreen = spawnPolicy().maxOnScreen;
+            // 大字卡玩法通过自身密度上限减少同屏数量，避免叠在一起。
+            let effectiveCount = maxOnScreen ? Math.min(count, maxOnScreen) : count;
             // 屏上数 ≈ effectiveCount → spawnsPerSec = count / duration
             const spawnsPerSec = utils.clamp(effectiveCount / duration, 0.5, 15);
             return {
@@ -742,7 +757,7 @@
                 // 英文按词拼句是紧凑横条（实测约 38px），不能沿用中文大字卡的
                 // 100~155px 估算；估太高会让轨道只剩 2 条，整批泡泡挤在同一位置。
                 const englishBuild = state.get('language') === 'en' && state.get('currentMode') === 'build';
-                const mathMode = state.get('currentMode') === 'math';
+                const mathMode = spawnPolicy().cardSize === 'math';
                 // 数学答案是紧凑小牌（spawnFlyingOne 里字号不乘 bubble-text-scale），估算必须
                 // 从第一批就是 50px 档；否则首批 visualH≈96 把横屏轨道算成 1 条，四张卡叠着出。
                 const baseVisualH = englishBuild
@@ -783,7 +798,7 @@
                 if (_batchPending) return;
                 _batchPending = true;
                 const fireBatch = () => {
-                    const isMath = state.get('currentMode') === 'math';
+                    const isMath = spawnPolicy().batchDelay === 'math';
                     const delay = isMath
                         ? 90 + Math.random() * 160          // 数学：90~250ms，衔接换题几乎无空窗
                         : 250 + Math.random() * 850;        // 拼一拼：沿用原随机节奏
@@ -815,7 +830,7 @@
                 // 拼句屏上数量封顶：成批补发会带干扰项，普通生成只在不拥挤时补
                 if (state.get('currentMode') === 'build') {
                     const live = (state.all().flyingElements || []).filter(el =>
-                        el && el.isConnected && !el.classList.contains('already-clicked')).length;
+                        el && el.isConnected && !el.classList.contains('already-clicked') && !isExpiredFlying(el)).length;
                     if (live >= 8) return;
                 }
                 const { duration } = computeTiming();
@@ -838,17 +853,15 @@
                 const vw = window.innerWidth;
                 const vertical = isColumnFlow();
                 const narrow = vw <= 600;
-                const noEmojiMode = state.get('currentMode') === 'build'
-                    || state.get('currentMode') === 'match'
-                    || state.get('currentMode') === 'pair-word'
-                    || state.get('currentMode') === 'math';
+                const policy = spawnPolicy();
+                const noEmojiMode = !!policy.noEmoji;
                 // 视觉高度估算（v2.8：泡泡文字统一倍率 ×2，按倍率增加轨道间距防压字）；
                 // 有实测卡片高度时以实测为准，避免估算过大把轨道算窄。
                 const bubbleTextScale = bubbleMetrics.textScale(utils.$('game-screen') || document.documentElement);
                 // 英文按词拼句的飞行卡很矮（约 38px），若按中文大字卡估算，
                 // 可用车道会被压成 1~2 条，所有词都从同一处出来。
                 const englishBuild = state.get('language') === 'en' && state.get('currentMode') === 'build';
-                const mathMode = state.get('currentMode') === 'math';
+                const mathMode = policy.cardSize === 'math';
                 const baseVisualH = englishBuild
                     ? (narrow ? 46 : 52)
                     : mathMode
@@ -920,9 +933,10 @@
             _pointer.active = true;
             _pointer.touch = !!touch;
             _proxLockedEl = pickBubbleAt(x, y);
+            if (_proxLockedEl) _proxLockedEl._hoverAssistUsed = true;
         };
 
-        /** 光标离开或手指抬起 — 释放捕获，平滑恢复原速 */
+        /** 光标离开或手指抬起 — 释放捕获，恢复原速 */
         exports.clearPointer = function () {
             _pointer.active = false;
             _proxLockedEl = null;
@@ -966,7 +980,7 @@
             let fallback = null;
             for (let i = els.length - 1; i >= 0; i--) {
                 const el = els[i];
-                if (!el || !el.isConnected || el.classList.contains('already-clicked')) continue;
+                if (!el || !el.isConnected || el.classList.contains('already-clicked') || isExpiredFlying(el)) continue;
                 if (!pointInsideBubble(el, x, y)) continue;
                 if (el.dataset.isNeed === 'true') return el;
                 if (!fallback) fallback = el;
@@ -974,10 +988,15 @@
             return fallback;
         }
 
+        /** 当前泡泡是否正被光标捕获；回收逻辑据此避免在悬停时强制回卷。 */
+        function isPointerLocked(el) {
+            return !!_pointer.active && el === _proxLockedEl;
+        }
+
         /** 目标速率：只有被捕获的泡泡会减速；它飞出光标矩形（或鼠标移开）立即还原。
          *  鼠标静止时不重新捕获，所以后飘进来的泡泡不会继承减速。 */
         function targetProximityRate(el) {
-            if (!_pointer.active || el !== _proxLockedEl) return 1;
+            if (!isPointerLocked(el)) return 1;
             if (!el.isConnected || el.classList.contains('already-clicked')) {
                 _proxLockedEl = null;
                 return 1;
@@ -1011,7 +1030,6 @@
         function startProximityLoop() {
             if (_proxRaf != null) return;
             _proxLastMeasure = 0;
-            _proxLastFrame = 0;
             _proxRaf = requestAnimationFrame(stepProximity);
         }
 
@@ -1035,32 +1053,23 @@
         }
 
         /**
-         * 每帧只做指数平滑与 playbackRate 写入；矩形测量按 measureIntervalMs 节流，
+         * 按固定倍率写入 playbackRate；矩形测量按 measureIntervalMs 节流，
          * 20 个飞行物时测量成本约 20 次/50ms，不在鼠标事件里做全量重排。
          */
         function stepProximity(now) {
             _proxRaf = requestAnimationFrame(stepProximity);
-            if (!state.get('gameActive') || state.get('paused')) {
-                _proxLastFrame = now;
-                return;
-            }
-            const dt = _proxLastFrame ? Math.min(64, now - _proxLastFrame) : 16;
-            _proxLastFrame = now;
-
+            if (!state.get('gameActive') || state.get('paused')) return;
             const measure = now - _proxLastMeasure >= PROX_MEASURE_MS;
             if (measure) _proxLastMeasure = now;
 
             const els = state.all().flyingElements || [];
             for (let i = 0; i < els.length; i++) {
                 const el = els[i];
-                if (!el.isConnected || el.classList.contains('already-clicked')) continue;
+                if (!el.isConnected || el.classList.contains('already-clicked') || isExpiredFlying(el)) continue;
                 if (measure) el._proxTarget = targetProximityRate(el);
                 const target = el._proxTarget == null ? 1 : el._proxTarget;
-                const cur = el._proxRate == null ? 1 : el._proxRate;
-                const k = 1 - Math.exp(-dt / PROX_EASE_TAU);
-                let next = cur + (target - cur) * k;
-                if (Math.abs(next - target) < 0.01) next = target;
-                el._proxRate = next;
+                // 不做缓动：捕获/释放时立即切换倍率，绝不触碰动画进度或布局位置。
+                el._proxRate = target;
                 applyComposedRate(el);
             }
         }
@@ -1084,7 +1093,7 @@
                 const TOLERANCE = 72;   // 容错半径（px）— 移动目标 + 儿童点击精度，宁大勿小
                 let best = null, bestD = Infinity;
                 state.all().flyingElements.forEach(el => {
-                    if (el.classList.contains('already-clicked')) return;
+                    if (el.classList.contains('already-clicked') || isExpiredFlying(el)) return;
                     let r = el.getBoundingClientRect();
                     // 拆字/反义词模式的容器本身 0 尺寸，用下方标签的实际位置做命中判定
                     if (!r.width || !r.height) {
@@ -1130,7 +1139,7 @@
             const span = vertical ? window.innerWidth : window.innerHeight;
             const D = vertical ? (window.innerHeight + 200) : (window.innerWidth + 200);   // 与 CSS 关键帧总位移一致
             els.forEach(el => {
-                if (!el || !el.isConnected || el.classList.contains('already-clicked')) return;
+                if (!el || !el.isConnected || el.classList.contains('already-clicked') || isExpiredFlying(el)) return;
                 const fOld = Number(el.dataset.speedFactor);
                 const pct = parseFloat(el.dataset.topPct);
                 if (!isFinite(fOld) || !isFinite(pct)) return;
@@ -1188,30 +1197,35 @@
             exports.spawnFlyingOne(needItem, durSec, skin, laneY, visualH, { startProgress: 0 });
         }
 
+        const NEED_RECYCLE_AT = 0.65;
+        const NEED_RECYCLE_RESET_AT = 0.12;
+
         /**
          * 正确 token 原地回收：在可见寿命 65% 处跳回 12% 继续飞（同一元素、同一 DOM 位置）。
          * 屏上始终保留一份可点，且不会产生"最新出现的那个必对"的新泡泡。
+         * 定时器只负责唤醒，是否到点以动画真实进度为准；悬停越过回收点后本次飞行不再回卷。
          * 落雪主题不走此函数：避免向上回卷，改由 respawnSnowfallNeed 自然交接。
          */
         function scheduleNeedRecycle(el, displayText, bornProgress, duration) {
-            const RECYCLE_AT = 0.65;
-            const delay = Math.max(200, (RECYCLE_AT - bornProgress) * duration * 1000);
+            const delay = Math.max(200, (NEED_RECYCLE_AT - bornProgress) * duration * 1000);
             el._needRecycleTimer = setTimeout(() => {
                 el._needRecycleTimer = null;
-                if (!el.isConnected || el.classList.contains('already-clicked')) return;
+                if (!el.isConnected || el.classList.contains('already-clicked') || isExpiredFlying(el)) return;
                 if (!state.get('gameActive') || state.get('paused')) return;
                 if (state.get('currentMode') !== 'build') return;
                 const chars = state.get('phraseChars') || [];
                 if (chars[state.get('phraseNextIdx') || 0] !== displayText) return;
+                // 悬停减速后墙钟会先于动画进度到达；这个元素不再执行会造成下跳的强制回卷。
+                if (el._hoverAssistUsed) return;
                 const anims = el.getAnimations ? el.getAnimations() : [];
                 const a = anims[0];
                 if (!a || !a.effect || !a.effect.getTiming) return;
                 const d = a.effect.getTiming().duration;
                 const total = (typeof d === 'number' && d > 0) ? d : duration * 1000;
                 a.pause();
-                a.currentTime = total * 0.12;
+                a.currentTime = total * NEED_RECYCLE_RESET_AT;
                 if (a.play) a.play();
-                scheduleNeedRecycle(el, displayText, 0.12, duration);
+                scheduleNeedRecycle(el, displayText, NEED_RECYCLE_RESET_AT, duration);
             }, delay);
         }
 
@@ -1270,9 +1284,10 @@
 
             // 还在右侧屏外等待入场，或已经从左侧离场：不要把它强行拉回屏幕。
             if (b.left >= b.sr.right - 2 || b.right <= b.sr.left + 2) return;
-            // 走路旋转、跳跃/游动还会产生约 40px 的额外 Y 位移；只按静止
-            // 包围盒摆放会在动画中途侵入题面或底部开关，这里预留运动幅度。
-            const topLimit = b.sr.top + topSafePx() + 34;
+            // 顶部只有悬浮 HUD，但关键帧仍可能把卡片向上抬约 30px；
+            // 运行时夹取必须与初始轨道一样预留动画量，否则长词会被移出屏幕顶部。
+            // 底部仍需避开开关，并给走路/跳跃等动画的上下偏移留出空间。
+            const topLimit = b.sr.top + topSafePx() + TOP_MOTION_PAD;
             const bottomLimit = b.sr.top + b.sr.height - bottomSafePx() - 10;
             // 卡片真实高度可能超过顶部到底部控件之间的剩余空间（尤其英文长词/大字号）。
             // 此时不能继续向下推，否则会整个压到开关和提示条下面；优先保证卡片顶部
@@ -1401,7 +1416,7 @@
             // 外层 top 再减去整个卡片高度，否则会把卡片错误地放到顶部题面附近。
             const labelBottomOffset = b.bottom - b.vr.top;
             const desiredTop = bottomControlTop - 12 - labelBottomOffset;
-            const topLimitViewport = sr.top + topSafePx() + 8;
+            const topLimitViewport = sr.top + topSafePx();
             const minOuterTop = topLimitViewport - offsetParentTop(flying) + (b.vr.top - b.top);
             const startTop = Math.max(minOuterTop, desiredTop) + (Number(flying.dataset.spawnQueuePx) || 0);
             flying.style.top = startTop + 'px';
@@ -1420,7 +1435,7 @@
                 ? offsetParentTop(flying) + parsedTop
                 : b.vr.top;
             const baseLabelTop = baseOuterTop + (b.top - b.vr.top);
-            const topLimit = b.sr.top + topSafePx() + 8;
+            const topLimit = b.sr.top + topSafePx();
             const rise = Math.max(24, baseLabelTop - topLimit);
             flying.style.setProperty('--fly-rise', (-rise).toFixed(1) + 'px');
         }
@@ -1690,34 +1705,42 @@
                     && state.get('currentMode') === 'build'
                     && !flying.classList.contains('already-clicked')
                     && chars[nextIdx] === displayText;
+                let skipMissed = false;
                 if (stillNeeded && state.get('gameActive') && !state.get('paused')) {
                     // 落雪：自然下落到底后移除旧词，从顶部投放新词；绝不把 currentTime 回卷到更早位置。
                     if (flying.classList.contains('flow-down')) {
                         respawnSnowfallNeed(flying, item, durSec, displayText);
                         return;
                     }
-                    // 正确 token 原地回收重飞：同一个元素、同一 DOM 位置，从右侧重新进入。
-                    // 这样屏上始终有一份可点，又不会凭空产生"最新那个必对"的新泡泡。
-                    const anims = flying.getAnimations ? flying.getAnimations() : [];
-                    const a = anims[0];
-                    if (a && a.effect && a.effect.getTiming) {
-                        const d = a.effect.getTiming().duration;
-                        const total = (typeof d === 'number' && d > 0) ? d : durSec * 1000;
-                        // 先暂停再定位再恢复：避免 play() 把已结束的动画重置到 0（屏外）
-                        a.pause();
-                        a.currentTime = total * 0.12;
-                        if (a.play) a.play();
-                        scheduleNeedRecycle(flying, displayText, 0.12, durSec);
-                        return;
+                    if (flying._hoverAssistUsed) {
+                        // 不把旧元素拉回 12%；走下方统一移除，并由 pickBatch 按既有缺场规则补批。
+                        if (_proxLockedEl === flying) _proxLockedEl = null;
+                        skipMissed = true;
+                    } else {
+                        // 正确 token 原地回收重飞：同一个元素、同一 DOM 位置，从右侧重新进入。
+                        // 这样屏上始终有一份可点，又不会凭空产生"最新那个必对"的新泡泡。
+                        const anims = flying.getAnimations ? flying.getAnimations() : [];
+                        const a = anims[0];
+                        if (a && a.effect && a.effect.getTiming) {
+                            const d = a.effect.getTiming().duration;
+                            const total = (typeof d === 'number' && d > 0) ? d : durSec * 1000;
+                            // 先暂停再定位再恢复：避免 play() 把已结束的动画重置到 0（屏外）
+                            a.pause();
+                            a.currentTime = total * NEED_RECYCLE_RESET_AT;
+                            if (a.play) a.play();
+                            scheduleNeedRecycle(flying, displayText, NEED_RECYCLE_RESET_AT, durSec);
+                            return;
+                        }
                     }
                 }
                 // 已有同字副本在场 → 这是"交接"不是漏点，不记失误
                 const others = (state.all().flyingElements || []).filter(el =>
                     el && el !== flying && el.isConnected
                     && !el.classList.contains('already-clicked')
+                    && !isExpiredFlying(el)
                     && el.dataset.itemText === displayText
                 );
-                if (others.length === 0) getGame()?.handleFlyingMissed?.(flying, item);
+                if (!skipMissed && others.length === 0) getGame()?.handleFlyingMissed?.(flying, item);
                 const idx = state.all().flyingElements.indexOf(flying);
                 if (idx >= 0) state.all().flyingElements.splice(idx, 1);
                 if (flying.parentNode) flying.parentNode.removeChild(flying);
@@ -1746,7 +1769,7 @@
             const normalize = text => String(text == null ? '' : text).trim().toLowerCase();
             const wanted = normalize(needed);
             (state.all().flyingElements || []).forEach(el => {
-                if (!el || !el.isConnected || el.classList.contains('already-clicked')) return;
+                if (!el || !el.isConnected || el.classList.contains('already-clicked') || isExpiredFlying(el)) return;
                 if (normalize(el.dataset.itemText) !== wanted) return;
                 const item = el._itemData || {};
                 if (item._isNeed) return;

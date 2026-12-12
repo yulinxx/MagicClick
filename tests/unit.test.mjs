@@ -407,6 +407,162 @@ test('动态泡泡：竖屏垂直、横屏水平，且皮肤动画不能覆盖�
     assert.match(css, /\.flying-item\.flow-up\.creature-swim[\s\S]*?animation-name:\s*flyUp/);
 });
 
+function createFighterHarness({ verdict, targetText = 'B', withNearbyTarget = false } = {}) {
+    const source = fs.readFileSync(path.join(ROOT, 'js', 'fighter.js'), 'utf-8');
+    let fighterApi = null;
+    let fighterFactory = null;
+    const app = {
+        register(name, factory) {
+            if (name !== 'fighter') return;
+            fighterApi = {};
+            fighterFactory = factory;
+        },
+        get(name) {
+            if (name === 'utils') return { $: id => id === 'game-screen' ? gameScreen : null };
+            if (name === 'state') return state;
+            if (name === 'audio') return { playSound() {} };
+            if (name === 'config') return { SPEED_MAP: { 3: 10 } };
+            if (name === 'modes') return {
+                VERDICT: { WRONG: 'wrong' },
+                displayTextFor: item => item.text,
+                judgeText: text => String(text == null ? '' : text)
+            };
+            if (name === 'game') return game;
+            return null;
+        }
+    };
+    const state = {
+        all: () => ({ flyingElements: bubbles }),
+        get(key) {
+            const values = {
+                fighterMode: true,
+                gameActive: true,
+                paused: false,
+                speedLevel: 3,
+                currentMode: 'find',
+                currentTarget: { text: targetText }
+            };
+            return values[key];
+        }
+    };
+    const game = {
+        hits: [],
+        handleFlyingClick(el) {
+            this.hits.push(el);
+            return typeof verdict === 'function' ? verdict(el) : verdict;
+        }
+    };
+    const gameScreen = { appendChild(node) { node.parentNode = gameScreen; } };
+    const frames = [];
+    const timeouts = [];
+    const document = {
+        createElement(tag) {
+            assert.equal(tag, 'div');
+            return {
+                className: '',
+                style: {},
+                isConnected: true,
+                remove() { this.isConnected = false; },
+                getBoundingClientRect() { return { left: 100, top: 100, width: 10, height: 30 }; }
+            };
+        }
+    };
+    function bubble(text, rect) {
+        const classes = new Set();
+        return {
+            dataset: { itemText: text },
+            _itemData: { text },
+            style: {},
+            isConnected: true,
+            animateCalls: 0,
+            animations: [],
+            classes,
+            classList: {
+                contains: name => classes.has(name),
+                add: name => classes.add(name),
+                remove: name => classes.delete(name)
+            },
+            getBoundingClientRect: () => rect,
+            querySelector: () => null,
+            animate(keyframes, options) {
+                this.animateCalls += 1;
+                const animation = { keyframes, options, onfinish: null };
+                this.animations.push(animation);
+                return animation;
+            },
+            remove() { this.isConnected = false; }
+        };
+    }
+    const wrong = bubble('A', { left: 80, right: 120, top: 80, bottom: 130, width: 40, height: 50 });
+    const answer = bubble('B', withNearbyTarget
+        ? { left: 116, right: 156, top: 80, bottom: 130, width: 40, height: 50 }
+        : { left: 300, right: 340, top: 80, bottom: 130, width: 40, height: 50 });
+    const bubbles = [wrong, answer];
+    const context = {
+        App: app,
+        document,
+        requestAnimationFrame: fn => { frames.push(fn); return frames.length; },
+        setTimeout: fn => { timeouts.push(fn); return timeouts.length; },
+        console
+    };
+    new Function(...Object.keys(context), source)(...Object.values(context));
+    fighterFactory(fighterApi, app);
+    return {
+        fighterApi,
+        game,
+        wrong,
+        answer,
+        bubbles,
+        fireAndFrame() {
+            fighterApi.onFire();
+            assert.equal(frames.length, 1);
+            frames.shift()(0);
+        }
+    };
+}
+
+test('fighter collision must hit the actual nearest bubble and respect ignored verdicts', () => {
+    const nearest = createFighterHarness({
+        verdict: { outcome: 'wrong' },
+        withNearbyTarget: true
+    });
+    nearest.fireAndFrame();
+    assert.deepEqual(nearest.game.hits, [nearest.wrong], 'must not replace the actual collision with the answer text');
+    assert.equal(nearest.wrong.animateCalls, 1, 'a clear wrong verdict may play the drop animation');
+    assert.equal(nearest.answer.animateCalls, 1, 'the correct target may receive a hint animation');
+    const fighterKeyframes = [...nearest.wrong.animations, ...nearest.answer.animations]
+        .flatMap(animation => animation.keyframes);
+    assert.ok(fighterKeyframes.every(frame => !('transform' in frame)),
+        'fighter feedback must use independent translate/scale properties instead of replacing flight transform');
+    nearest.wrong.animations[0].onfinish();
+    assert.equal(nearest.wrong.isConnected, false);
+    assert.equal(nearest.bubbles.includes(nearest.wrong), false,
+        'finished drop must remove the hit bubble from runtime state');
+    assert.equal(nearest.answer.isConnected, true);
+    assert.equal(nearest.bubbles.includes(nearest.answer), true);
+
+    const ignored = createFighterHarness({ verdict: { outcome: 'ignore' } });
+    ignored.fireAndFrame();
+    assert.deepEqual(ignored.game.hits, [ignored.wrong]);
+    assert.equal(ignored.wrong.animateCalls, 0, 'ignored or locked clicks must not be force-removed by fighter');
+    assert.equal(ignored.wrong.classes.has('already-clicked'), false);
+
+    const locked = createFighterHarness({ verdict: undefined });
+    locked.fireAndFrame();
+    assert.equal(locked.wrong.animateCalls, 0, 'a locked game handler must not cause fighter-side removal');
+    assert.equal(locked.wrong.classes.has('already-clicked'), false);
+});
+
+test('fighter hint styles must not replace the bubble flight animation', () => {
+    const css = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf-8');
+    const hintRule = css.match(/\.fighter-hint-target\s*\{([^}]*)\}/);
+    assert.ok(hintRule, 'fighter hint class should exist');
+    assert.doesNotMatch(hintRule[1], /(?:^|;)\s*animation\s*:/,
+        'hint class must not replace the bubble flight animation');
+    assert.doesNotMatch(css, /@keyframes fighterHintPulse\s*\{/,
+        'old transform-based hint keyframes must not come back');
+});
+
 test('英文口语三种呈现方式共用字号；中文泡泡汉字与拼音同行；成批出生分车道', () => {
     const css = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf-8');
     const renderSource = fs.readFileSync(path.join(ROOT, 'js', 'render.js'), 'utf-8');
@@ -432,10 +588,17 @@ test('英文口语三种呈现方式共用字号；中文泡泡汉字与拼音�
 
 test('题面弹窗不压缩飞行轨道：横竖屏泡泡按车道分散落点', () => {
     const spawnSource = fs.readFileSync(path.join(ROOT, 'js', 'spawn.js'), 'utf-8');
-    // 题面改为悬浮卡片/按钮：泡泡可在其后方空间飞行，topSafePx 不再按题面高度压缩轨道
+    // 透明顶栏、题面和换一个按钮都是悬浮层：只有实体拼句槽位面板能压缩顶部边界
     assert.match(spawnSource, /function topSafePx\(\)/);
     const topSafeBody = spawnSource.slice(spawnSource.indexOf('function topSafePx'), spawnSource.indexOf('exports.topSafePx = topSafePx'));
-    assert.ok(!/target-display/.test(topSafeBody), 'topSafePx 不再读取题面(target-display)高度压缩飞行轨道');
+    assert.ok(!/target-display|game-header|skip-target-btn/.test(topSafeBody),
+        'topSafePx 不再读取题面、透明顶栏或换一个按钮的高度');
+    assert.match(topSafeBody, /utils\.\$\('phrase-slot-panel'\)/);
+    const clampBody = spawnSource.slice(spawnSource.indexOf('function clampFlyingWithinViewport'), spawnSource.indexOf('exports.clampFlyingWithinViewport'));
+    assert.match(clampBody, /const topLimit = b\.sr\.top \+ topSafePx\(\) \+ TOP_MOTION_PAD;/,
+        '横屏运行时夹取只保留动画防裁切余量，不再叠加 header/题面高度');
+    assert.match(spawnSource, /const edgeToEdge = !vertical;/,
+        '所有横屏首尾车道都应使用真实顶部边界，而不是只对矮屏放开');
     // 落点由离散车道 + 最大最小间距决定，不能退回纯随机扎堆
     assert.ok(spawnSource.includes('function pickLaneY('));
     assert.match(spawnSource, /const bestY = pickLaneY\(MIN_Y, MAX_Y, visualH, vertical\)/);
@@ -748,7 +911,13 @@ test('Find 动态/静态：删除冗长「听一听，找到」，保留题目�
     assert.ok(!html.includes('听一听，找到：'), '页面不残留「听一听，找到」');
     assert.ok(!gameSource.includes("find: '🔍 听一听，找到：'"), 'find 不再写入冗长说明');
     assert.ok(!gameSource.includes("'static-find': '🫧 静态点选 · 找到：'"), 'static-find 不再写入冗长说明');
-    assert.ok(gameSource.includes("const hideFindPrompt = mode === 'find' || mode === 'static-find';"));
+    assert.ok(gameSource.includes("const hideFindPrompt = presentationValue('hideLabel', !!modes.isPlayVariant?.(mode));"));
+    const modesSource = fs.readFileSync(path.join(ROOT, 'js', 'modes.js'), 'utf8');
+    assert.ok(modesSource.includes("MODES.find = {") && modesSource.includes('presentation: { hideLabel: true }'),
+        'find 声明隐藏冗长标签');
+    const staticModesSource = fs.readFileSync(path.join(ROOT, 'js', 'modes-static.js'), 'utf8');
+    assert.ok(staticModesSource.includes("MODES['static-find']") && staticModesSource.includes('presentation: { hideLabel: true'),
+        'static-find 声明隐藏冗长标签');
     assert.ok(gameSource.includes("labelEl.style.display = hideFindPrompt ? 'none' : '';"));
     assert.ok(html.includes('id="target-text" class="target-text"'), '题目本身保留');
 
@@ -814,5 +983,7 @@ test('静态拼句：题面上方不再重复「拖一拖 / 点一点」说明�
 
     assert.ok(!source.includes('拖一拖，排一排'), '不再显示「拖一拖，排一排」');
     assert.ok(!source.includes('点一点，拼一拼'), '不再显示「点一点，拼一拼」');
-    assert.ok(/'static-order':\s*''/.test(source), 'static-order 题面标签为空');
+    const modesSource = fs.readFileSync(path.join(ROOT, 'js', 'modes-static.js'), 'utf8');
+    const orderMode = modesSource.slice(modesSource.indexOf("MODES['static-order']"), modesSource.indexOf('MODES.dialogue'));
+    assert.ok(/presentation:\s*\{[^}]*label:\s*''/.test(orderMode), 'static-order 通过能力声明将题面标签置空');
 });

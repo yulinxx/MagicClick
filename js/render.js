@@ -90,20 +90,23 @@
         };
 
         /**
-         * 拼词语题面：在已提示部分的前 / 后位置显示红色 `?`，标出还需要选哪些位置。
-         * `?` 仅用于视觉提示，不改变朗读、判题或题面纯文本。
+         * 拼词语题面：始终按完整词的位置数量渲染，未揭示的位置逐个显示 `?`。
+         * revealedIndexes 包含初始提示位置和已经选对的位置，`?` 不进入朗读与判题。
          */
-        exports.pairWordPromptHTML = function (prompt, pinyin, options = {}) {
-            const beforeHTML = options.before
-                ? '<span class="pair-word-placeholder pair-word-placeholder--before" aria-label="选择前面的词">?</span>'
-                : '';
-            const afterHTML = options.after
-                ? '<span class="pair-word-placeholder pair-word-placeholder--after" aria-label="选择后面的词">?</span>'
-                : '';
-            const promptText = String(prompt || '');
-            const pinyinText = String(pinyin || '').trim();
-            const promptHTML = pinyinText ? exports.makeRuby(promptText, pinyinText) : esc(promptText);
-            return `${beforeHTML}${promptHTML}${afterHTML}`;
+        exports.pairWordPromptHTML = function (parts, pinyins, revealedIndexes, separator = '') {
+            const list = Array.isArray(parts) ? parts : [];
+            const pyList = Array.isArray(pinyins) ? pinyins : [];
+            const revealed = new Set((Array.isArray(revealedIndexes) ? revealedIndexes : []).map(Number));
+            return list.map((part, index) => {
+                const isRevealed = revealed.has(index);
+                if (!isRevealed) {
+                    return `<span class="pair-word-placeholder" data-part-index="${index}" aria-label="Missing part ${index + 1}">?</span>`;
+                }
+                const text = String(part == null ? '' : part);
+                const pinyin = String(pyList[index] || '').trim();
+                const content = pinyin ? exports.makeRuby(text, pinyin) : esc(text);
+                return `<span class="pair-word-part" data-part-index="${index}">${content}</span>`;
+            }).join(separator);
         };
 
         /**

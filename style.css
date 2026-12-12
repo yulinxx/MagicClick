@@ -1695,7 +1695,7 @@ body {
     max-height: 200px;
 }
 
-/* 拼词语：红色 ? 标出还需要填的前 / 后位置；不影响朗读与判题。 */
+/* 拼词语：每个未选位置单独显示红色 ?；不影响朗读与判题。 */
 .target-text .pair-word-placeholder {
     display: inline-block;
     color: #D32F2F;
@@ -2197,7 +2197,8 @@ body {
     position: absolute;
     left: 0;
     right: 0;
-    top: 0;
+    /* 顶栏底边位于按钮下方，避免 5px 进度条与按钮顶部重叠 */
+    top: 100%;
     height: 5px;
     z-index: 1;
     pointer-events: none;
@@ -2308,15 +2309,9 @@ body {
     50% { transform: translateY(-8px); }
 }
 .fighter-hint-target {
-    animation: fighterHintPulse 0.7s ease-out;
+    /* 只加描边；缩放由 WAAPI 的独立 scale 属性完成，不能覆盖泡泡的飞行动画。 */
     box-shadow: 0 0 0 4px rgba(255, 214, 102, 0.95), 0 0 22px rgba(255, 214, 102, 0.75) !important;
     z-index: 50;
-}
-@keyframes fighterHintPulse {
-    0%   { transform: scale(1); }
-    30%  { transform: scale(1.12); }
-    60%  { transform: scale(0.98); }
-    100% { transform: scale(1); }
 }
 .missile {
     position: absolute;
@@ -2597,11 +2592,26 @@ body {
    ================================================================ */
 
 /* ---- 静态层容器（挂在 #stage 内，铺满舞台） ---- */
-.static-layer {
+.static-layer,
+.static-layer-exit {
     position: absolute;
     inset: 0;
     z-index: 6;
     pointer-events: none;
+}
+
+/* 换题时旧批次只做短暂视觉残留，不响应任何点击或拖拽。 */
+.static-layer-exit {
+    z-index: 5;
+    pointer-events: none;
+    animation: static-batch-fade-out 0.42s ease-out forwards;
+}
+@keyframes static-batch-fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .static-layer-exit { animation-duration: 0.01ms; }
 }
 
 /* ---- 静态点选：固定泡泡 ---- */
@@ -3126,7 +3136,8 @@ body {
 /* 英文按词成句（日常口语 / 英文词语）：静态点击与拖拽的候选词卡
    和动态飞行词共用 --word-token-font，不再按 --token-size 放大。
    长词仍由 JS 写入 --token-text-fit 继续收缩。 */
-#static-layer.order-en .static-token:not(.in-slot) {
+#static-layer.order-en .static-token:not(.in-slot),
+.static-layer-exit.order-en .static-token:not(.in-slot) {
     font-size: calc(var(--word-token-font) * var(--font-scale, 1) * var(--bubble-text-scale, 1) * var(--token-text-fit, 1));
 }
 /* 七言诗等长句：候选区同步压缩间距/高度，给底部操作栏留出空间 */
@@ -3489,7 +3500,7 @@ body { min-height: 100dvh; }
     #level-picker-overlay { max-width: min(92vw, 260px) !important; max-height: 70dvh !important; }
 
     /* 游戏舞台不溢出 */
-    #game-screen, #stage, #flying-items, #static-layer { max-width: 100vw; }
+    #game-screen, #stage, #flying-items, #static-layer, .static-layer-exit { max-width: 100vw; }
     #target-display { max-width: calc(100vw - 24px); overflow-wrap: anywhere; }
 
     /* 结算/暂停/设置层 */
@@ -3547,7 +3558,8 @@ body { min-height: 100dvh; }
 
 /* 上一题残留的过期选项：缓缓淡化、继续飞走，不与当前题的新选项争抢注意力。
    点击判定在 math.js / game.js 中拦截为 stale，不计对错。 */
-.flying-item.math-choice-expired {
+.flying-item.math-choice-expired,
+.flying-item.target-expired {
     opacity: 0.28 !important;
     filter: grayscale(0.7);
     transition: opacity 0.5s ease, filter 0.5s ease;
@@ -4067,13 +4079,68 @@ body { min-height: 100dvh; }
     display: block;
     margin: 2px auto 8px;
     max-width: 100%;
-    font-size: calc(clamp(0.95rem, 3.6vw, 1.45rem) * var(--font-scale));
+    font-size: calc(clamp(0.95rem, 3.6vw, 1.45rem) * var(--font-scale) * var(--pair-meaning-fit, 1));
     font-weight: 800;
     line-height: 1.35;
     letter-spacing: 0.04em;
     color: #FFFDF5;
     text-shadow: 0 1px 3px rgba(20, 10, 25, 0.45);
     animation: pair-word-meaning-in 0.28s ease-out;
+}
+
+/* 拼词语的中文说明、英文词和释义必须完整可读：各自保持单行，
+   宽度不足时由 game.js 实测并缩小字号，不允许逐字换行或省略号截断。 */
+#game-screen:not(.phrase-mode):not(.static-order-mode) .target-display.pair-word-target:not(.hint-hidden) .target-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 2px 10px;
+    flex-direction: row;
+    width: max-content;
+    max-width: 100%;
+}
+#game-screen:not(.phrase-mode):not(.static-order-mode) .target-display.pair-word-target:not(.hint-hidden) .target-label,
+#game-screen.pair-word-mode #target-display.pair-word-target:not(.hint-hidden) .target-label {
+    order: 1;
+    display: block;
+    flex: 0 0 100%;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    max-height: none;
+    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: visible;
+    text-overflow: clip;
+    font-size: calc(var(--target-label-size) * var(--font-scale) * var(--target-label-fit, 1));
+}
+#game-screen:not(.phrase-mode):not(.static-order-mode) .target-display.pair-word-target:not(.hint-hidden) .target-text {
+    order: 2;
+    flex: 0 0 auto;
+    max-width: none;
+    max-height: none;
+    margin-bottom: 2px;
+    overflow: visible;
+    text-overflow: clip;
+}
+#game-screen:not(.phrase-mode):not(.static-order-mode) .target-display.pair-word-target:not(.hint-hidden) .replay-btn {
+    order: 3;
+    flex: 0 0 auto;
+}
+#game-screen:not(.phrase-mode):not(.static-order-mode) .target-display.pair-word-target:not(.hint-hidden) .pair-word-meaning {
+    order: 4;
+    flex: 0 0 100%;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    white-space: nowrap;
+    overflow: visible;
+    text-overflow: clip;
+}
+/* 童话皮肤的固定 top 使用 !important；避让位置必须通过同优先级变量覆盖。 */
+#game-screen.pair-word-mode #target-display.pair-word-target.pair-word-avoid-skip {
+    top: var(--pair-target-top, 108px) !important;
 }
 
 @keyframes pair-word-meaning-in {

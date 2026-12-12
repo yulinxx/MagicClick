@@ -1,8 +1,8 @@
 // ====== modes-static.js — 静态玩法内核（静态点选 / 静态拖拽排序）======
 // 与动态流水线并列，不改动 find/build/match 的判定语义：
-//   static-find  静态点选：一批固定泡泡，必含目标；点对整屏清空换下一批，点错只反馈不换批
+//   static-find  静态点选：一批固定泡泡，必含目标；点对只收走命中卡，下一批淡入时旧批次短暂保留
 //   static-order 静态排序：把散落的 token 拖进预设槽位，顺序完全一致才算过关
-// 该模块只做“出题数据 + 命中判定”，具体摆放 / 拖拽 / 清屏由 js/static-layout.js 负责。
+// 该模块只做“出题数据 + 命中判定”，具体摆放 / 拖拽 / 换题交接由 js/static-layout.js 负责。
 
 (function () {
     'use strict';
@@ -247,6 +247,9 @@
         MODES['static-find'] = {
             id: 'static-find',
             label: '静态点选',
+            runner: 'static',
+            presentation: { hideLabel: true, hint: '🫧 静态点选 · 点出听到的' },
+            layout: { reflow: 'staticFind', hintRelayout: 'staticFind' },
             detect() { return false; },
             init() { state.set('targetSpawnMiss', 0); },
             // 静态模式不参与持续生成；布局层一次铺满整批
@@ -276,6 +279,17 @@
         MODES['static-order'] = {
             id: 'static-order',
             label: '拖拽排序',
+            runner: 'static',
+            presentation: {
+                label: '',
+                hint() {
+                    const staticModes = App.get('staticModes');
+                    const tap = !!(staticModes && typeof staticModes.isTapStyle === 'function' && staticModes.isTapStyle());
+                    return tap ? '👆 依次点泡泡 · 按顺序拼句' : '🧩 拖拽排序 · 按顺序拖进方框';
+                }
+            },
+            speech: { strategy: 'idiom', beforeNext: 'idiom' },
+            layout: { fit: 'order', reflow: 'staticOrder', hintRelayout: 'order' },
             detect() { return false; },
             init(target, topic) {
                 _order = buildOrderData(target, topic);

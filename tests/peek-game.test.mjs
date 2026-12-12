@@ -171,22 +171,25 @@ test('peek 接线：variant/模式/运行器/静态分支/状态枚举已替换 
     const state = read('js/state.js');
     const main = read('src/main.ts');
     const resolve = read('src/domain/gameplay/resolve.ts');
-    assert.ok(modes.includes("{ id: 'peek', name: '遮遮看'"));
-    assert.ok(modes.includes('MODES.peek = {'));
-    assert.ok(modes.includes("modeId === 'peek') return RUNNERS.static"));
+    const variants = read('src/domain/gameplay/variants.ts');
+    assert.ok(variants.includes("id: 'peek'") && variants.includes("name: '遮遮看'"));
+    assert.ok(modes.includes('MODES.peek = {') && modes.includes("runner: 'static'"));
+    assert.ok(modes.includes('const declared = typeof selected.runner'));
     assert.ok(!modes.includes("MODES.connect"));
     // static-layout 通过通用 mode.mount 分发，不直连 peek
     assert.ok(layout.includes('modeDef.mount'));
     assert.ok(!layout.includes("App.get('peek')"));
     assert.ok(!layout.includes("App.get('connect')"));
-    assert.ok(game.includes("peek: '🫣 遮遮看"));
-    assert.ok(state.includes("'peek'"));
+    assert.ok(modes.includes("presentation: { hint: '🫣 遮遮看"));
+    const playVariantSchema = state.match(/playVariant:\s*\{[^}]*\}/)?.[0] || '';
+    assert.ok(playVariantSchema && !playVariantSchema.includes('enum:'), '偏好不再用固定 ID 枚举阻挡扩展');
     assert.ok(!state.includes("'connect'"));
     assert.ok(main.includes("import '../js/peek-shapes.js';"));
     assert.ok(main.includes("import '../js/peek.js';"));
     assert.ok(!main.includes("connect.js"));
     assert.ok(!main.includes("line-figures.js"));
-    assert.ok(resolve.includes("'peek'"));
+    assert.ok(variants.includes("id: 'peek'"), 'peek 只在变体元信息中声明，不在解析器里写 ID 分支');
+    assert.ok(!resolve.includes("'peek'"));
     assert.ok(!resolve.includes("'connect'"));
     // 核心不应直连 peek/line-art（由模式 mount / 皮肤能力 hook 承载）
     const spawn = read('js/spawn.js');
@@ -195,6 +198,26 @@ test('peek 接线：variant/模式/运行器/静态分支/状态枚举已替换 
     assert.ok(!spawn.includes('attachLineArtLabelShape'));
     assert.ok(spawn.includes('flyingLabel?.decorate'));
     assert.ok(gameJs.includes('pageDecor?.sync'));
+});
+
+test('几何背景：装饰层可见，随机中心按图形尺寸留边，样式版本刷新', () => {
+    const { App } = loadPeek();
+    const randomCenter = App.mods.peekShapes.randomCenterPercent;
+    for (let i = 0; i < 100; i++) {
+        const x = randomCenter(1000, 120, 8);
+        const y = randomCenter(700, 120, 12);
+        assert.ok(x >= 8.72 && x <= 91.28, `横向中心越界: ${x}`);
+        assert.ok(y >= 12.457 && y <= 87.543, `纵向中心越界: ${y}`);
+    }
+    assert.equal(randomCenter(100, 500, 10), 50, '舞台过小时应居中而非生成反向区间');
+    delete global.document;
+
+    const css = read('style-skins.css');
+    assert.ok(css.includes('#game-screen.skin-line-art .ambient-decor .ambient-emoji'));
+    assert.ok(!css.includes('#game-screen.skin-line-art .ambient-decor { display: none !important; }'));
+    assert.ok(/\.peek-shape \{\s*position: absolute;/s.test(css));
+    const html = read('index.html');
+    assert.ok(!html.includes('style-skins.css?v=20261209-scenes'), '新增几何样式后必须刷新缓存版本');
 });
 
 test('peek 样式与皮肤：线条几何皮肤保留，整页散落无遮框，无 connect 残留', () => {

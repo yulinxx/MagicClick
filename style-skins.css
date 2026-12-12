@@ -1320,7 +1320,7 @@
 }
 #game-screen.skin-line-art .sky-gradient,
 #game-screen.skin-line-art .clouds,
-#game-screen.skin-line-art .ambient-decor { display: none !important; }
+#game-screen.skin-line-art .ambient-decor .ambient-emoji { display: none !important; }
 #game-screen.skin-line-art .stage::before,
 #game-screen.skin-line-art .stage::after { content: none !important; background: none !important; }
 #game-screen.skin-line-art .flying-item .flying-label {

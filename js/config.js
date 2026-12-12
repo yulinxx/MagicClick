@@ -16,15 +16,13 @@
         /**
          * 悬停减速（纯视觉辅助，不参与命中判定）：
          * 只在鼠标实际移动时捕获光标下的那一个泡泡，并把它的播放速率降到 minRate，
-         * 即比原速慢 30%；鼠标静止后新飘进来的泡泡不会被捕获。
-         * minRate：0.7 = 慢 30%（不是冻结，孩子仍能看清它在前行）。
+         * 即原速的 30%；鼠标静止后新飘进来的泡泡不会被捕获。
+         * minRate：0.3 = 原速的 30%（不是冻结，孩子仍能看清它在前行）。
          * measureIntervalMs：矩形命中检测按 20Hz 节流。
-         * easeTauMs：速率指数平滑时间常数，约 220ms 完成减速/恢复过渡。
          */
         exports.PROXIMITY_ASSIST = {
-            minRate: 0.7,
-            measureIntervalMs: 50,
-            easeTauMs: 220
+            minRate: 0.3,
+            measureIntervalMs: 50
         };
 
         /**

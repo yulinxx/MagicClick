@@ -176,11 +176,11 @@ const PAGE_HELPERS = `window.__ftest = {
       correctOnce: st.get('correctOnce'),
       wrongAttempts: st.get('wrongAttempts'),
       order: order ? { expected: order.expected.slice(), distractors: order.distractors.map(d => d.text) } : null,
-      slots: [...document.querySelectorAll('.static-slot')].map(s => {
+      slots: [...document.querySelectorAll('#static-layer .static-slot')].map(s => {
         const t = s.querySelector('.static-token');
         return { filled: s.classList.contains('filled'), wrong: s.classList.contains('wrong'), correct: s.classList.contains('correct'), text: t ? t.dataset.text : null };
       }),
-      tokens: [...document.querySelectorAll('.static-token')].map(t => ({ text: t.dataset.text, inSlot: t.classList.contains('in-slot'), selected: t.classList.contains('selected') }))
+      tokens: [...document.querySelectorAll('#static-layer .static-token')].map(t => ({ text: t.dataset.text, inSlot: t.classList.contains('in-slot'), selected: t.classList.contains('selected') }))
     };
   },
   rects() {
@@ -198,7 +198,7 @@ const PAGE_HELPERS = `window.__ftest = {
   clickBubble(matchTarget) {
     const st = App.get('state');
     const text = String(App.get('modes').displayTextFor(st.get('currentTarget'))).toLowerCase();
-    const b = [...document.querySelectorAll('.static-bubble')].find(x => {
+    const b = [...document.querySelectorAll('#static-layer .static-bubble')].find(x => {
       const same = String(x.dataset.itemText).toLowerCase() === text;
       return matchTarget ? same : !same;
     });
@@ -212,21 +212,21 @@ const PAGE_HELPERS = `window.__ftest = {
     let placed = 0;
     for (let i = 0; i < n; i++) {
       const text = exp[n - 1 - i];
-      const t = [...document.querySelectorAll('.static-token')].find(x => x.dataset.text === text && !x.classList.contains('in-slot'));
-      const s = document.querySelectorAll('.static-slot')[i];
+      const t = [...document.querySelectorAll('#static-layer .static-token')].find(x => x.dataset.text === text && !x.classList.contains('in-slot'));
+      const s = document.querySelectorAll('#static-layer .static-slot')[i];
       if (t && s) { this.tap(t); s.click(); placed++; }
     }
     return n > 0 && placed === n;
   },
   ejectAll() {
-    document.querySelectorAll('.static-slot').forEach(s => s.click());
+    document.querySelectorAll('#static-layer .static-slot').forEach(s => s.click());
     return true;
   },
   placeCorrect() {
     const exp = App.get('staticModes').getOrderData().expected.slice();
     for (let i = 0; i < exp.length; i++) {
-      const t = [...document.querySelectorAll('.static-token')].find(x => x.dataset.text === exp[i] && !x.classList.contains('in-slot'));
-      const s = document.querySelectorAll('.static-slot')[i];
+      const t = [...document.querySelectorAll('#static-layer .static-token')].find(x => x.dataset.text === exp[i] && !x.classList.contains('in-slot'));
+      const s = document.querySelectorAll('#static-layer .static-slot')[i];
       if (t && s) { this.tap(t); s.click(); }
     }
     return true;
@@ -240,8 +240,8 @@ const PAGE_HELPERS = `window.__ftest = {
       if (data.lineIdx >= data.lines.length) return true;
       const exp = data.expected.slice();
       for (let i = 0; i < exp.length; i++) {
-        const t = [...document.querySelectorAll('.static-token')].find(x => x.dataset.text === exp[i] && !x.classList.contains('in-slot'));
-        const s = document.querySelectorAll('.static-slot')[i];
+        const t = [...document.querySelectorAll('#static-layer .static-token')].find(x => x.dataset.text === exp[i] && !x.classList.contains('in-slot'));
+        const s = document.querySelectorAll('#static-layer .static-slot')[i];
         if (t && s) { this.tap(t); s.click(); }
       }
       await new Promise(r => setTimeout(r, 850));
@@ -251,8 +251,8 @@ const PAGE_HELPERS = `window.__ftest = {
     return false;
   },
   dragCoords(text, index) {
-    const t = [...document.querySelectorAll('.static-token')].find(x => x.dataset.text === text && !x.classList.contains('in-slot'));
-    const s = document.querySelectorAll('.static-slot')[index];
+    const t = [...document.querySelectorAll('#static-layer .static-token')].find(x => x.dataset.text === text && !x.classList.contains('in-slot'));
+    const s = document.querySelectorAll('#static-layer .static-slot')[index];
     const tr = t.getBoundingClientRect();
     const sr = s.getBoundingClientRect();
     return { tx: tr.left + tr.width / 2, ty: tr.top + tr.height / 2, sx: sr.left + sr.width / 2, sy: sr.top + sr.height / 2 };
@@ -298,7 +298,7 @@ const PAGE_HELPERS = `window.__ftest = {
     const data = App.get('staticModes').getOrderData();
     if (!data || !data.distractors || !data.distractors.length) return false;
     const wanted = new Set(data.distractors.map(d => d.text));
-    const t = [...document.querySelectorAll('.static-token')].find(x => !x.classList.contains('in-slot') && wanted.has(x.dataset.text));
+    const t = [...document.querySelectorAll('#static-layer .static-token')].find(x => !x.classList.contains('in-slot') && wanted.has(x.dataset.text));
     if (!t) return false;
     t.click();
     return true;
@@ -453,8 +453,19 @@ const PAGE_HELPERS = `window.__ftest = {
     const phraseSource = isBuild
       ? document.querySelector('#phrase-slot-panel .phrase-source-text')
       : null;
+    const phraseSlots = isBuild ? document.querySelector('#phrase-slot-panel .phrase-slots') : null;
     const target = phraseSource || document.getElementById('target-text');
-    const tr = target.getBoundingClientRect();
+    const measureTarget = phraseSlots || target;
+    const tr = measureTarget.getBoundingClientRect();
+    const slotFit = !isBuild || (!!phraseSlots && expected.length > 0
+      && [...phraseSlots.querySelectorAll('.phrase-slot')].length === expected.length
+      && [...phraseSlots.querySelectorAll('.phrase-slot')].every(slot => {
+        const sr = slot.getBoundingClientRect();
+        const label = slot.querySelector('.slot-char');
+        return sr.width > 0 && sr.height > 0
+          && sr.left >= -1 && sr.right <= innerWidth + 1
+          && (!label || label.scrollWidth <= label.clientWidth + 2);
+      }));
     const panels = [...document.querySelectorAll('.tap-progress-panel, #static-order-panel, #phrase-slot-panel')]
       .filter(el => visible(el)).map(el => el.getBoundingClientRect());
     return {
@@ -469,9 +480,10 @@ const PAGE_HELPERS = `window.__ftest = {
       stageTop: sr.top,
       controls,
       targetRect: { left: tr.left, right: tr.right, top: tr.top, bottom: tr.bottom,
-        width: tr.width, height: tr.height, display: getComputedStyle(target.closest('.target-display') || target).display },
-      target: target.textContent.trim(),
-      targetFits: tr.width > 0 && tr.height > 0 && target.scrollWidth <= target.clientWidth + 2
+        width: tr.width, height: tr.height, display: getComputedStyle(measureTarget.closest('.target-display, .phrase-slot-panel') || measureTarget).display },
+      target: isBuild ? expected.join(' ') : target.textContent.trim(),
+      targetFits: tr.width > 0 && tr.height > 0
+        && (isBuild ? slotFit : target.scrollWidth <= target.clientWidth + 2)
         && tr.left >= -1 && tr.right <= innerWidth + 1,
       panels: panels.map(r => ({ left: r.left, right: r.right, top: r.top, bottom: r.bottom })),
       panelCount: panels.length,
@@ -522,8 +534,8 @@ const PAGE_HELPERS = `window.__ftest = {
     const st = App.get('state');
     const expected = App.get('staticModes').getOrderData().expected;
     const word = expected[0];
-    const token = [...document.querySelectorAll('.static-token')].find(t => t.dataset.text === word && !t.classList.contains('in-slot'));
-    const slot = document.querySelectorAll('.static-slot')[0];
+    const token = [...document.querySelectorAll('#static-layer .static-token')].find(t => t.dataset.text === word && !t.classList.contains('in-slot'));
+    const slot = document.querySelectorAll('#static-layer .static-slot')[0];
     if (!token || !slot) return null;
     const tapStyle = st.get('orderedStyle') === 'tap';
     if (tapStyle) {
@@ -663,9 +675,9 @@ async function main() {
         await cdp.eval(`(async () => { if (window.App && App.ready) await App.ready(); })()`);
         await cdp.eval(PAGE_HELPERS);
         await cdp.eval(`localStorage.removeItem('funnytype_play_style'); App.get('state').loadPrefs();`);
-        // Deterministic skin: random skins (snowfall/ink/...) change motion direction and would
-        // make vertical/horizontal layout assertions flaky.
-        await cdp.eval(`App.get('state').savePref('skinChoice', 'sky');`);
+        // 经典点选与布局用例需要直接点击泡泡，使用无战斗机能力的稳定皮肤；
+        // 天空皮肤的动态战斗机行为由专门用例验证，静态玩法另由静态用例覆盖。
+        await cdp.eval(`App.get('state').savePref('skinChoice', 'candy');`);
 
         // ---- 0. 首页英语/中文按钮 ----
         await cdp.eval(`App.get('ui').goHome()`); await sleep(120);
@@ -732,7 +744,7 @@ async function main() {
             && mulInfo.choiceCount === 4,
             mulInfo);
 
-        // 乘法分级：初/中/高 + 随机；初级语音报答案，其它级不报
+        // 乘除法分级：乘法/除法各初、中、高 3 档；仅乘法初级语音报答案
         const mulTiers = await cdp.eval(`(async () => {
           const topic = App.get('math').listTopics().find(t => t.id === 'zh-math-mul');
           const out = { labels: [], cases: [] };
@@ -748,6 +760,7 @@ async function main() {
             out.cases.push({
               level: lv.level,
               name: lv.name,
+              op: q.op,
               speakAnswer: !!q.speakAnswer,
               promptSpeak: q.promptSpeak || '',
               answer: q.answer,
@@ -759,12 +772,22 @@ async function main() {
           return out;
         })()`);
         const mulCases = mulTiers.cases || [];
-        check('乘法初/中/高分级：因数范围递增，仅初级语音报答案',
-            JSON.stringify(mulTiers.labels) === JSON.stringify(['初级', '中级', '高级'])
-            && mulCases.length === 3
-            && mulCases[0].speakAnswer === true && /[得十]/.test(mulCases[0].promptSpeak)
-            && mulCases[1].speakAnswer === false && mulCases[2].speakAnswer === false
-            && mulCases[1].maxFactor <= 7 && mulCases[2].maxFactor <= 9
+        const expectedMulTiers = [
+            { name: '乘法·初级', op: '×', maxFactor: 5, speakAnswer: true },
+            { name: '乘法·中级', op: '×', maxFactor: 7, speakAnswer: false },
+            { name: '乘法·高级', op: '×', maxFactor: 9, speakAnswer: false },
+            { name: '除法·初级', op: '÷', maxFactor: 5, speakAnswer: false },
+            { name: '除法·中级', op: '÷', maxFactor: 7, speakAnswer: false },
+            { name: '除法·高级', op: '÷', maxFactor: 9, speakAnswer: false }
+        ];
+        check('Mul/div tiers: 6 levels use expected operations and factors; only mul L1 speaks answer',
+            JSON.stringify(mulTiers.labels) === JSON.stringify(expectedMulTiers.map(t => t.name))
+            && mulCases.length === expectedMulTiers.length
+            && mulCases.every((c, i) => c.level === i + 1
+                && c.op === expectedMulTiers[i].op
+                && c.maxFactor >= 1 && c.maxFactor <= expectedMulTiers[i].maxFactor
+                && c.speakAnswer === expectedMulTiers[i].speakAnswer)
+            && /[得十]/.test(mulCases[0]?.promptSpeak || '')
             && mulCases.every(c => !c.promptSpeak.includes(String(c.answer)) || c.speakAnswer),
             mulTiers);
 
@@ -828,6 +851,9 @@ async function main() {
         check('静态点选：进入 static-find 且一批 6 个泡泡', info.mode === 'static-find' && info.bubbleCount === 6, { mode: info.mode, count: info.bubbleCount });
         check('静态点选：本批必含当前目标', info.hasTarget === true, { target: info.target, bubbles: info.bubbles });
 
+        // 等随机字体加载和重排结束，避免把一次性的字体度量补偿误判为泡泡移动
+        await cdp.eval(`document.fonts ? document.fonts.ready : Promise.resolve()`);
+        await sleep(500);
         const r1 = await cdp.eval('__ftest.rects()');
         await sleep(2000);
         const r2 = await cdp.eval('__ftest.rects()');
@@ -846,8 +872,16 @@ async function main() {
 
         await cdp.eval('__ftest.clickBubble(true)');
         await sleep(120);
-        const rightAfter = await cdp.eval('__ftest.info()');
-        check('静态点选：点对后整屏立即清空', rightAfter.bubbleCount === 0, { count: rightAfter.bubbleCount });
+        const rightAfter = await cdp.eval(`(() => {
+            const info = __ftest.info();
+            info.exitLayers = document.querySelectorAll('.static-layer-exit').length;
+            return info;
+        })()`);
+        check('Static find: correct click removes only the hit bubble and keeps the rest',
+            rightAfter.bubbleCount >= beforeWrong.bubbleCount - 1
+            && rightAfter.bubbleCount >= 4
+            && rightAfter.exitLayers === 0,
+            { before: beforeWrong.bubbleCount, after: rightAfter.bubbleCount, exits: rightAfter.exitLayers });
 
         await sleep(1400);
         const nextBatch = await cdp.eval('__ftest.info()');
@@ -857,6 +891,271 @@ async function main() {
             && nextBatch.bubbleCount >= 4
             && nextBatch.hasTarget === true,
             { correctOnce: nextBatch.correctOnce, target: nextBatch.target, old: beforeWrong.target, count: nextBatch.bubbleCount });
+
+        // 所有动态玩法换题都不清屏：旧节点原地停用并自然飞走，新题继续补入。
+        await cdp.eval(`(async () => {
+            App.get('state').savePref('playStyle','dynamic');
+            App.get('ui').showLanguageMenu('en');
+            const meta = DataLoader.listTopics('en').find(t => t.id === 'en-word-pairs');
+            const data = await DataLoader.loadLevel('en', 'word-pairs', 1);
+            const topic = Object.assign({}, meta, data, { items: data.items.slice(0, 12) });
+            await App.get('game').enterTopic(topic);
+        })()`);
+        await cdp.waitFor(`document.querySelectorAll('#flying-items .flying-item').length >= 4`, 12000, 'pair-word choices spawned');
+        const pairSkip = await cdp.eval(`(() => {
+            const st = App.get('state');
+            const before = [...document.querySelectorAll('#flying-items .flying-item')];
+            const beforeIds = before.map(el => el.dataset.flyId);
+            const target = st.get('currentTarget')?.text;
+            const correct = st.get('correctOnce');
+            const wrong = st.get('wrongAttempts');
+            document.getElementById('skip-target-btn').click();
+            const all = [...document.querySelectorAll('#flying-items .flying-item')];
+            const old = all.filter(el => beforeIds.includes(el.dataset.flyId));
+            return {
+                target, before: before.length, kept: old.length,
+                expired: old.filter(el => el.classList.contains('target-expired')).length,
+                clickThrough: old.every(el => getComputedStyle(el).pointerEvents === 'none'),
+                correctUnchanged: st.get('correctOnce') === correct,
+                wrongUnchanged: st.get('wrongAttempts') === wrong
+            };
+        })()`);
+        check('Dynamic pair-word: skip keeps every old bubble and disables its judgement',
+            pairSkip.before >= 4
+            && pairSkip.kept === pairSkip.before
+            && pairSkip.expired === pairSkip.before
+            && pairSkip.clickThrough
+            && pairSkip.correctUnchanged && pairSkip.wrongUnchanged,
+            pairSkip);
+        await cdp.waitFor(`[...document.querySelectorAll('#flying-items .flying-item')].some(el => !el.classList.contains('target-expired') && !el.classList.contains('already-clicked'))`, 12000, 'new pair-word choices spawned');
+        const pairNext = await cdp.eval(`(() => {
+            const st = App.get('state');
+            const bubbles = [...document.querySelectorAll('#flying-items .flying-item')];
+            return { mode: st.get('currentMode'), target: st.get('currentTarget')?.text,
+                active: bubbles.filter(el => !el.classList.contains('target-expired') && !el.classList.contains('already-clicked')).length };
+        })()`);
+        check('Dynamic pair-word: next target spawns while old bubbles are fading',
+            pairNext.mode === 'pair-word' && pairNext.target !== pairSkip.target && pairNext.active > 0,
+            pairNext);
+
+        // 三字词只完成第一部分时，不能重建整批；其它节点保持原位，命中位置补入下一个字。
+        const pairPartial = await cdp.eval(`(async () => {
+            const st = App.get('state');
+            st.savePref('playStyle', 'static');
+            const meta = DataLoader.listTopics('zh').find(t => t.id === 'zh-word-pairs');
+            let data = null;
+            let three = null;
+            for (let level = 1; level <= 10 && !three; level++) {
+                data = await DataLoader.loadLevel('zh', 'word-pairs', level);
+                three = data.items.find(it => Array.isArray(it.parts) && it.parts.length === 3
+                    && new Set(it.parts.map(part => part.text)).size === 3);
+            }
+            if (!three) return { error: 'missing three-part item' };
+            const topic = Object.assign({}, meta, data);
+            topic.items = [three, ...data.items.slice(0, 20)];
+            await App.get('game').enterTopic(topic);
+            st.set('targetPool', [three]);
+            App.get('game').pickNewTarget();
+            await new Promise(r => setTimeout(r, 500));
+            const queue = st.get('pairWordAnswerQueue') || [];
+            const first = queue[0]?.text;
+            const next = queue[1]?.text;
+            const bubbles = [...document.querySelectorAll('#static-layer .static-bubble')];
+            const hit = bubbles.find(el => el.dataset.itemText === first);
+            if (!hit || !next) return { error: 'missing first answer', first, next, count: bubbles.length };
+            const hitRect = { left: hit.style.left, top: hit.style.top };
+            const others = bubbles.filter(el => el !== hit);
+            window.__pairPartialOthers = others;
+            window.__pairPartialLayer = document.getElementById('static-layer');
+            hit.click();
+            const after = [...document.querySelectorAll('#static-layer .static-bubble')];
+            const replacement = after.find(el => el.dataset.itemText === next);
+            return {
+                targetUnchanged: st.get('currentTarget') === three,
+                picked: st.get('pairWordPicked'),
+                beforeCount: bubbles.length,
+                afterCount: after.length,
+                othersKept: others.every(el => el.isConnected && el.parentNode === window.__pairPartialLayer),
+                noLayerRetire: document.querySelectorAll('.static-layer-exit').length === 0,
+                replacement: !!replacement,
+                sameSlot: !!replacement && replacement.style.left === hitRect.left && replacement.style.top === hitRect.top,
+                next
+            };
+        })()`);
+        check('Static pair-word: partial answer replaces only the hit card',
+            pairPartial.targetUnchanged && pairPartial.picked === 1
+            && pairPartial.beforeCount >= 2
+            && pairPartial.afterCount === pairPartial.beforeCount
+            && pairPartial.othersKept && pairPartial.noLayerRetire
+            && pairPartial.replacement && pairPartial.sameSlot,
+            pairPartial);
+
+        // 英语拼词语：中文说明不逐字换行；最长英文词和答对后的中文释义都不能被省略。
+        const pairPromptLayouts = [];
+        for (const [width, height] of [[1280, 800], [390, 844], [667, 375], [320, 568], [568, 320]]) {
+            await cdp.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 600 });
+            const promptLayout = await cdp.eval(`(async () => {
+                const st = App.get('state'), g = App.get('game');
+                st.savePref('playStyle', 'static');
+                st.savePref('playVariant', 'off');
+                App.get('ui').showLanguageMenu('en');
+                const meta = DataLoader.listTopics('en').find(t => t.id === 'en-word-pairs');
+                const data = await DataLoader.loadLevel('en', 'word-pairs', 10);
+                const item = data.items.find(it => it.text === 'water fountain');
+                if (!item) return { error: 'water fountain fixture missing' };
+                await g.enterTopic(Object.assign({}, meta, data, { items: [item] }));
+                st.set('targetPool', [item]);
+                g.pickNewTarget();
+                document.getElementById('target-display').classList.remove('hint-hidden');
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+                const read = phase => {
+                    const display = document.getElementById('target-display');
+                    const box = display.querySelector('.target-box');
+                    const label = document.getElementById('target-label');
+                    const text = document.getElementById('target-text');
+                    const meaning = document.getElementById('pair-word-meaning');
+                    const skip = document.getElementById('skip-target-btn');
+                    const snapshot = (el, allowHidden = false) => {
+                        if (!el || (!allowHidden && getComputedStyle(el).display === 'none')) return null;
+                        const cs = getComputedStyle(el);
+                        let r = el.getBoundingClientRect();
+                        const positioning = el.id === 'target-display' ? {
+                            top: cs.top,
+                            inlineTop: el.style.top,
+                            avoidSkip: el.classList.contains('pair-word-avoid-skip'),
+                            pairTop: el.style.getPropertyValue('--pair-target-top')
+                        } : undefined;
+                        const range = document.createRange();
+                        range.selectNodeContents(el);
+                        const lines = [...range.getClientRects()].filter(rect => rect.width > 1 && rect.height > 1);
+                        // 脉冲动画会整体缩放题面；临时关闭后测量未变换的排版边界。
+                        const animatedBox = el.closest('.target-box');
+                        const previousAnimation = animatedBox?.style.animation;
+                        if (animatedBox) animatedBox.style.animation = 'none';
+                        r = el.getBoundingClientRect();
+                        const boxRect = animatedBox?.getBoundingClientRect();
+                        const contentOutsideBox = boxRect && (
+                            r.left < boxRect.left - 1 || r.right > boxRect.right + 1
+                            || r.top < boxRect.top - 1 || r.bottom > boxRect.bottom + 1);
+                        const paintedOutside = contentOutsideBox
+                            || el.scrollWidth > el.clientWidth + 2;
+                        if (animatedBox) animatedBox.style.animation = previousAnimation || '';
+                        return {
+                            text: el.textContent,
+                            display: cs.display,
+                            whiteSpace: cs.whiteSpace,
+                            overflow: cs.overflow,
+                            textOverflow: cs.textOverflow,
+                            fontSize: parseFloat(cs.fontSize),
+                            scrollWidth: el.scrollWidth,
+                            clientWidth: el.clientWidth,
+                            lines: new Set(lines.map(rect => Math.round(rect.top))).size,
+                            paintedOutside,
+                            positioning,
+                            left: r.left, right: r.right, top: r.top, bottom: r.bottom
+                        };
+                    };
+                    return {
+                        phase,
+                        expectedQuestion: window.__pairPromptExpected?.question || '',
+                        expectedWord: window.__pairPromptExpected?.word || '',
+                        label: snapshot(label),
+                        text: snapshot(text),
+                        meaning: snapshot(meaning),
+                        box: snapshot(box),
+                        display: snapshot(display),
+                        skip: snapshot(skip),
+                        viewport: { width: innerWidth, height: innerHeight }
+                    };
+                };
+                const parts = st.get('pairWordParts') || [];
+                const hintIndex = st.get('pairWordHintIndex');
+                const expectedQuestion = parts.map((part, index) => index === hintIndex ? part : '?').join(' ');
+                const expectedWord = st.get('pairWordText');
+                window.__pairPromptExpected = { question: expectedQuestion, word: expectedWord };
+                const before = read('question');
+                // 走真实成功反馈入口；冻结延迟换题和语音，避免测量期间进入下一题。
+                const originalRunWhenActive = g.runWhenActive;
+                g.runWhenActive = () => null;
+                let verdict = null;
+                try {
+                    const answer = st.get('pairWordAnswer');
+                    const hit = [...document.querySelectorAll('#static-layer .static-bubble')]
+                        .find(el => el.dataset.itemText === answer && !el.classList.contains('already-clicked'));
+                    if (!hit) return { error: 'correct pair-word bubble missing', answer };
+                    verdict = g.handleFlyingClick(hit, hit._itemData, hit.dataset.itemText);
+                } finally {
+                    g.runWhenActive = originalRunWhenActive;
+                }
+                if (!document.getElementById('pair-word-meaning')) {
+                    return { error: 'real correct click did not render meaning', verdict: verdict && verdict.outcome };
+                }
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+                g.fitTargetText();
+                const after = read('success');
+                g.exitGame();
+                return { before, after };
+            })()`);
+            pairPromptLayouts.push({ width, height, ...promptLayout });
+        }
+        const promptFailures = [];
+        for (const entry of pairPromptLayouts) {
+            for (const snap of [entry.before, entry.after]) {
+                if (!snap || snap.error) {
+                    promptFailures.push(`${entry.width}x${entry.height}:setup`);
+                    continue;
+                }
+                const text = snap.text;
+                const label = snap.label;
+                const meaning = snap.meaning;
+                const expectedText = snap.phase === 'question' ? snap.expectedQuestion : snap.expectedWord;
+                if (!text || !expectedText
+                    || text.text.replace(/\s+/g, ' ').trim() !== expectedText
+                    || text.scrollWidth > text.clientWidth + 2
+                    || text.textOverflow === 'ellipsis'
+                    || text.paintedOutside
+                    || text.whiteSpace !== 'nowrap') {
+                    promptFailures.push(`${entry.width}x${entry.height}:${snap.phase}:english`);
+                }
+                if (!label || label.display === 'none' || label.whiteSpace !== 'nowrap'
+                    || label.textOverflow === 'ellipsis' || label.paintedOutside) {
+                    promptFailures.push(`${entry.width}x${entry.height}:${snap.phase}:label`);
+                }
+                if ((snap.phase === 'success' && !meaning)
+                    || (meaning && (meaning.text !== '喷泉' || meaning.scrollWidth > meaning.clientWidth + 2
+                    || meaning.whiteSpace !== 'nowrap' || meaning.textOverflow === 'ellipsis'
+                    || meaning.paintedOutside))) {
+                    promptFailures.push(`${entry.width}x${entry.height}:${snap.phase}:meaning`);
+                }
+                const box = snap.box;
+                if (box && (box.left < -1 || box.right > snap.viewport.width + 1
+                    || box.top < -1 || box.bottom > snap.viewport.height + 1)) {
+                    promptFailures.push(`${entry.width}x${entry.height}:${snap.phase}:outside`);
+                }
+                if (box && snap.skip) {
+                    const overlaps = box.left < snap.skip.right - 2 && box.right > snap.skip.left + 2
+                        && box.top < snap.skip.bottom - 2 && box.bottom > snap.skip.top + 2;
+                    if (overlaps) promptFailures.push(`${entry.width}x${entry.height}:${snap.phase}:skip-overlap`);
+                }
+            }
+        }
+        check('English pair-word prompt: Chinese label and full English/meaning stay on one untruncated line at five sizes',
+            !pairPromptLayouts.some(x => x.error) && promptFailures.length === 0,
+            { failures: promptFailures, layouts: pairPromptLayouts.map(x => ({
+                size: `${x.width}x${x.height}`,
+                before: x.before && { label: x.before.label?.text, labelFit: x.before.label?.fontSize,
+                    english: x.before.text?.text, englishFit: x.before.text?.fontSize,
+                    englishOverflow: x.before.text && x.before.text.scrollWidth - x.before.text.clientWidth,
+                    box: x.before.box && [Math.round(x.before.box.left), Math.round(x.before.box.right), Math.round(x.before.box.bottom)],
+                    skip: x.before.skip && [Math.round(x.before.skip.left), Math.round(x.before.skip.right), Math.round(x.before.skip.top)] },
+                after: x.after && { english: x.after.text?.text, meaning: x.after.meaning?.text,
+                    meaningFit: x.after.meaning?.fontSize,
+                    meaningOverflow: x.after.meaning && x.after.meaning.scrollWidth - x.after.meaning.clientWidth,
+                    box: x.after.box && [Math.round(x.after.box.left), Math.round(x.after.box.right), Math.round(x.after.box.bottom)],
+                    skip: x.after.skip && [Math.round(x.after.skip.left), Math.round(x.after.skip.right), Math.round(x.after.skip.top)] }
+            })) });
+        await cdp.send('Emulation.clearDeviceMetricsOverride');
+        await sleep(200);
 
         // ---- 3. 静态拖拽排序（拼音/古诗）----
         await cdp.eval(`App.get('state').savePref('playStyle','static'); App.get('state').savePref('orderedStyle','drag'); __ftest.enter('zh','zh-poems', 2);`);
@@ -896,7 +1195,7 @@ async function main() {
             orderNext = await cdp.eval('__ftest.info()');
         }
         const nextExpected = (orderNext.order && orderNext.order.expected) ? orderNext.order.expected.length : orderNext.slots.length;
-        check('静态排序：过关后清空进入下一批', orderNext.target !== orderBefore.target && orderNext.slots.length === nextExpected && !orderNext.slots.some(s => s.correct),
+        check('静态排序：过关后进入下一批且新槽位可作答', orderNext.target !== orderBefore.target && orderNext.slots.length === nextExpected && !orderNext.slots.some(s => s.correct),
             { target: orderNext.target, old: orderBefore.target, slots: orderNext.slots.length });
 
         // ---- 4. 触屏拖拽（CDP Input.dispatchTouchEvent）----
@@ -1069,8 +1368,8 @@ async function main() {
             && randomAfter.items === randomBefore.items,
             { before: randomBefore, after: randomAfter });
 
-        // ---- 10.5 静态偏好回归（战斗机入口已下线，不应残留开关或强制动态） ----
-        await cdp.eval(`App.get('state').savePref('playStyle','static'); App.get('state').savePref('orderedStyle','tap');`);
+        // ---- 10.5 静态偏好回归（天空战斗机皮肤也不能锁住静态模式） ----
+        await cdp.eval(`App.get('state').savePref('playStyle','static'); App.get('state').savePref('orderedStyle','tap'); App.get('state').savePref('skinChoice','sky');`);
         await cdp.eval(`App.get('ui').showLanguageMenu('zh')`); await sleep(150);
         const fighterEntry = await cdp.eval(`!!document.getElementById('fighter-mode-toggle')`);
         const staticCardClicked = await cdp.eval(`__ftest.enterByCard('zh','学汉字')`);
@@ -1100,7 +1399,7 @@ async function main() {
             normalCardClicked && normalInfo.mode === 'static-find'
             && normalInfo.fighter === false && normalInfo.staticLayer === true,
             { clicked: normalCardClicked, info: normalInfo });
-        await cdp.eval(`App.get('state').savePref('playStyle','dynamic'); App.get('state').savePref('orderedStyle','tap');`);
+        await cdp.eval(`App.get('state').savePref('playStyle','dynamic'); App.get('state').savePref('orderedStyle','tap'); App.get('state').savePref('skinChoice','candy');`);
 
         // ---- 10.6 深色皮肤下白卡片文字必须保持高对比，底部提示不与级数按钮重叠 ----
         const contrastInfo = await cdp.eval(`(async () => {
@@ -1199,11 +1498,22 @@ async function main() {
                 const hint = document.getElementById('target-display').getBoundingClientRect();
                 const panel = document.querySelector('.tap-progress-panel').getBoundingClientRect();
                 const hit = (r, c) => r.bottom > c.top && r.top < c.bottom && r.right > c.left && r.left < c.right;
+                const targetDisplay = document.getElementById('target-display');
                 return {
                     expected: sm.getOrderData().expected.join(''),
                     lineIdx: sm.getOrderData().lineIdx,
+                    mode: st.get('currentMode'),
+                    targetClass: targetDisplay.className,
+                    gameClass: document.getElementById('game-screen').className,
                     hintText: document.getElementById('target-text').textContent.trim(),
                     hintVisible: hint.width > 0 && hint.height > 0,
+                    hintTop: Math.round(hint.top),
+                    hintBottom: Math.round(hint.bottom),
+                    panelTop: Math.round(panel.top),
+                    displayTop: getComputedStyle(targetDisplay).top,
+                    inlineTop: targetDisplay.style.top,
+                    displayMaxWidth: targetDisplay.style.maxWidth,
+                    boxMaxWidth: targetDisplay.querySelector('.target-box')?.style.maxWidth || '',
                     hintSeparated: hint.bottom <= panel.top + 2,
                     covered: tokens.filter(r => hit(r, modeBar) || hit(r, lv)).map(r => r.text),
                     out: tokens.filter(r => r.left < -1 || r.right > 321 || r.top < 0 || r.bottom > 569).map(r => r.text),
@@ -1265,7 +1575,7 @@ async function main() {
             { count: landscapeFind.count, bad: landscapeFind.bad });
         await cdp.send('Emulation.clearDeviceMetricsOverride');
 
-        // ---- 10.10 动态拼一拼：题面常显同样有效，且定位在槽位面板下方 ----
+        // ---- 10.10 动态拼一拼：槽位完整展示词句，重复原句保持隐藏 ----
         const buildHintInfo = await cdp.eval(`(async () => {
             const g = App.get('game'), st = App.get('state');
             st.savePref('playStyle','dynamic'); st.savePref('orderedStyle','dynamic'); st.savePref('showHintAlways',false);
@@ -1280,28 +1590,38 @@ async function main() {
             const panel = document.getElementById('phrase-slot-panel');
             const source = panel.querySelector('.phrase-source-hint');
             const sourceText = panel.querySelector('.phrase-source-text');
-            const sr = source ? source.getBoundingClientRect() : null;
             const pr = panel.getBoundingClientRect();
+            const slots = [...panel.querySelectorAll('.phrase-slot .slot-char')];
             const chars = (st.get('phraseChars') || []).join('');
             const shown = sourceText ? sourceText.textContent.trim() : '';
-            const visible = !!source && sr.width > 0 && sr.height > 0
-                && !source.classList.contains('hint-hidden');
-            const inPanel = !!source && panel.contains(source) && sr.top >= pr.top - 2 && sr.bottom <= pr.bottom + 2;
+            const slotText = slots.map(s => s.textContent.trim()).join('');
+            const sourceHidden = !!source && getComputedStyle(source).display === 'none';
+            const slotsVisible = slots.length > 0 && slots.every(s => {
+                const r = s.getBoundingClientRect();
+                return r.width > 0 && r.height > 0;
+            });
+            const slotsInPanel = slots.every(s => {
+                const r = s.getBoundingClientRect();
+                return r.top >= pr.top - 2 && r.bottom <= pr.bottom + 2;
+            });
             toggle.checked = false;
             toggle.dispatchEvent(new Event('change', { bubbles: true }));
             await new Promise(r => setTimeout(r, 300));
-            const immediateHidden = !source || source.classList.contains('hint-hidden')
-                || source.getBoundingClientRect().height === 0;
+            const slotsAfterOff = [...panel.querySelectorAll('.phrase-slot .slot-char')]
+                .map(s => s.textContent.trim()).join('');
             g.exitGame();
             st.savePref('showHintAlways', false);
             st.savePref('playStyle','static');
-            return { mode: st.get('currentMode'), hiddenDisplay, shown, chars, visible, inPanel, immediateHidden,
-                targetTop: sr ? Math.round(sr.top) : 0, panelTop: Math.round(pr.top), panelBottom: Math.round(pr.bottom) };
+            return { mode: st.get('currentMode'), hiddenDisplay, shown, chars, slotText, sourceHidden,
+                slotsVisible, slotsInPanel, slotsAfterOff,
+                panelTop: Math.round(pr.top), panelBottom: Math.round(pr.bottom) };
         })()`);
-        check('动态拼一拼：常显当前词句，不遮挡槽位，开关即时生效',
+        check('动态拼一拼：槽位完整展示当前词句，重复原句隐藏且开关不改变槽位',
             buildHintInfo.mode === 'build' && buildHintInfo.hiddenDisplay === 'none'
-            && buildHintInfo.shown === buildHintInfo.chars && buildHintInfo.visible && buildHintInfo.inPanel
-            && buildHintInfo.immediateHidden,
+            && buildHintInfo.shown === buildHintInfo.chars
+            && buildHintInfo.slotText === buildHintInfo.chars
+            && buildHintInfo.sourceHidden && buildHintInfo.slotsVisible && buildHintInfo.slotsInPanel
+            && buildHintInfo.slotsAfterOff === buildHintInfo.slotText,
             buildHintInfo);
 
         // ---- 10.11 学数字：可爱动物图标 + 本地 SVG 必须随发布产物提供 ----
@@ -2092,7 +2412,7 @@ async function main() {
             target,
             text: card ? (card.querySelector('.token-text') || {}).textContent || '' : '',
             pinyin: card ? (card.querySelector('.token-pinyin') || {}).textContent || '' : '',
-            slots: document.querySelectorAll('.static-slot').length
+            slots: document.querySelectorAll('#static-layer .static-slot').length
           };
         })()`);
         check('学词语：整词在一行、整串拼音在下一行',
@@ -2137,12 +2457,18 @@ async function main() {
           if (!bar) return { bar: false };
           const r = bar.getBoundingClientRect();
           const overlap = (b) => { if (!b) return false; return r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top; };
+          const backRect = document.getElementById('btn-exit-game')?.getBoundingClientRect();
+          const pauseRect = document.getElementById('btn-toggle-pause')?.getBoundingClientRect();
           return {
             bar: true,
             mode: App.get('state').get('currentMode'),
-            overlapBack: overlap(document.getElementById('btn-exit-game')?.getBoundingClientRect()),
-            overlapPause: overlap(document.getElementById('btn-toggle-pause')?.getBoundingClientRect()),
-            overlapTarget: overlap(document.getElementById('target-display')?.getBoundingClientRect())
+            overlapBack: overlap(backRect),
+            overlapPause: overlap(pauseRect),
+            overlapTarget: overlap(document.getElementById('target-display')?.getBoundingClientRect()),
+            barRect: { left: r.left, right: r.right, top: r.top, bottom: r.bottom,
+              height: r.height, position: getComputedStyle(bar).position },
+            backRect: backRect && { top: backRect.top, bottom: backRect.bottom, left: backRect.left, right: backRect.right },
+            pauseRect: pauseRect && { top: pauseRect.top, bottom: pauseRect.bottom, left: pauseRect.left, right: pauseRect.right }
           };
         })()`);
         check('限时冲刺进度条不与按钮/题面重叠',

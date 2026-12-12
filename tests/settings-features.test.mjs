@@ -44,6 +44,15 @@ function loadHints(values = {}, classes = new Set(['hint-hidden'])) {
         utils: { $(id) { return id === 'target-display' ? targetDisplay : null; } },
         staticLayout: { relayout() {} },
         utilsGame: { positionBuildHint() {} },
+        modes: {
+            // 与运行时模式声明保持一致，避免提示测试依赖具体源码分支。
+            getCapability(namespace) {
+                if (namespace === 'presentation') {
+                    return { persistentHint: values.currentMode === 'math' || values.currentMode === 'pair-word' };
+                }
+                return {};
+            }
+        },
     });
     const sandbox = {
         App: app,
@@ -87,8 +96,8 @@ test('显示拼音：中文泡泡 / 汉字卡 / 题面 / 拼句均受 showPinyin
     assert.doesNotMatch(rubyOff, /<rt>/);
     assert.match(rubyOff, /太/);
 
-    const promptOn = on.pairWordPromptHTML('太', 'tài', { before: true });
-    const promptOff = off.pairWordPromptHTML('太', 'tài', { before: true });
+    const promptOn = on.pairWordPromptHTML(['太', '阳'], ['tài', 'yáng'], [0]);
+    const promptOff = off.pairWordPromptHTML(['太', '阳'], ['tài', 'yáng'], [0]);
     assert.match(promptOn, /<rt>tài<\/rt>/);
     assert.doesNotMatch(promptOff, /<rt>/);
     assert.match(promptOff, /pair-word-placeholder/);

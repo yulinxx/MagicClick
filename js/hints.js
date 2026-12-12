@@ -9,6 +9,14 @@
         const utils = App.get('utils');
         const state = App.get('state');
 
+        function presentation() {
+            return App.get('modes')?.getCapability?.('presentation') || {};
+        }
+
+        function layoutCapability() {
+            return App.get('modes')?.getCapability?.('layout') || {};
+        }
+
         /** 提示出现后，只淡化文字；不删除提示框、槽位或重听按钮。 */
         const HINT_EFFECT_MODES = ['off', 'hide-text', 'translucent'];
         // 儿童默认不淡化题面：10 岁以下孩子需要一直看得见题目。
@@ -76,9 +84,13 @@
             return panel && panel.querySelector ? panel.querySelector('.phrase-source-hint') : null;
         }
 
-        /** build 使用保留的 `.phrase-source-hint`；其它玩法使用 `.target-display`。 */
+        /** 模式可声明提示根节点选择器；默认使用 `.target-display`。 */
         function hintRoot() {
-            if (state.get('currentMode') === 'build') return phraseSourceHint() || targetDisplay();
+            const rootSelector = presentation().hintRoot;
+            if (rootSelector === 'phrase-source') return phraseSourceHint() || targetDisplay();
+            if (typeof rootSelector === 'function') {
+                return rootSelector({ targetDisplay, phraseSourceHint }) || targetDisplay();
+            }
             return targetDisplay();
         }
 
@@ -90,6 +102,8 @@
         function clearAllHintState() {
             resetHintRoot(targetDisplay());
             resetHintRoot(phraseSourceHint());
+            // 自定义挂载玩法可能使用独立提示节点，恢复时必须覆盖当前 hintRoot。
+            resetHintRoot(hintRoot());
         }
 
         /** 当前级数（用于提示词策略）；随机视为高级 */
@@ -140,8 +154,12 @@
         }
 
         function relayout() {
-            const mode = state.get('currentMode');
-            if (mode === 'static-order') {
+            const hintRelayout = layoutCapability().hintRelayout;
+            // 拼词语的换题按钮在题面之后显示；等按钮就位、提示恢复可见后再测一次完整宽度。
+            if (state.get('currentMode') === 'pair-word') {
+                requestAnimationFrame(() => App.get('game')?.fitTargetText?.());
+            }
+            if (hintRelayout === 'order') {
                 // 常显题面显隐/字体加载会改变高度：先按高度预算重测题面，再重排候选区。
                 // 题面在显示后可能因字体/换行继续变高（见 probe），需要一次延迟补偿。
                 const run = () => { _staticOrderSettle = null; settleStaticOrder(); };
@@ -149,8 +167,11 @@
                 if (_staticOrderSettle && typeof clearTimeout === 'function') clearTimeout(_staticOrderSettle);
                 _staticOrderSettle = typeof setTimeout === 'function' ? setTimeout(run, 260) : null;
             }
-            if (mode === 'static-find') requestAnimationFrame(() => App.get('staticLayout')?.relayout?.());
-            if (mode === 'build') requestAnimationFrame(() => App.get('utilsGame')?.positionBuildHint?.());
+            if (hintRelayout === 'staticFind') requestAnimationFrame(() => App.get('staticLayout')?.relayout?.());
+            if (hintRelayout === 'build') requestAnimationFrame(() => App.get('utilsGame')?.positionBuildHint?.());
+            if (typeof hintRelayout === 'function') {
+                requestAnimationFrame(() => hintRelayout({ App, state }));
+            }
             requestAnimationFrame(clampTargetDisplay);
             requestAnimationFrame(() => App.get('spawn')?.reflowVisible?.());
         }
@@ -175,17 +196,13 @@
             const td = targetDisplay();
             if (!td) return;
             const mode = state.get('currentMode');
+            const persistent = !!presentation().persistentHint;
             if (_hintTimer) { clearTimeout(_hintTimer); _hintTimer = null; }
             clearAllHintState();
             td.classList.remove('hint-hidden');
 
-            // 数学题面必须常驻：算式不是“听写提示”，隐藏后无法作答。
-            if (mode === 'math') {
-                relayout();
-                return;
-            }
-            // 拼词语：题面提示（含已答正确的中文意思）不隐藏、不因级数收回；一直显示。
-            if (mode === 'pair-word') {
+            // 声明常驻的题面（数学 / 拼词语等）不因级别或自动淡化隐藏。
+            if (persistent) {
                 relayout();
                 return;
             }
@@ -214,22 +231,21 @@
 
         function hideHint() {
             if (_hintTimer) { clearTimeout(_hintTimer); _hintTimer = null; }
-            const mode = state.get('currentMode');
-            if (mode === 'math') {
-                clearAllHintState();
-                return;
-            }
-            if (mode === 'pair-word') {
+            const persistent = !!presentation().persistentHint;
+            if (persistent) {
                 clearAllHintState();
                 return;
             }
             clearAllHintState();
             const root = hintRoot();
             if (root && root.classList) root.classList.add('hint-hidden');
-            if (mode === 'static-order' || mode === 'static-find') {
+            const hintRelayout = layoutCapability().hintRelayout;
+            if (hintRelayout === 'staticFind' || hintRelayout === 'order') {
                 requestAnimationFrame(() => App.get('staticLayout')?.relayout?.());
-            } else if (mode === 'build') {
+            } else if (hintRelayout === 'build') {
                 requestAnimationFrame(() => App.get('utilsGame')?.positionBuildHint?.());
+            } else if (typeof hintRelayout === 'function') {
+                requestAnimationFrame(() => hintRelayout({ App, state }));
             }
         }
 
@@ -239,9 +255,8 @@
             if (!td) return;
             const root = hintRoot();
             if (!root || !root.classList) return;
-            const mode = state.get('currentMode');
-            // 数学 / 拼词语题面必须常驻，不提供手动隐藏。
-            if (mode === 'math' || mode === 'pair-word') return;
+            // 常驻题面不提供手动隐藏。
+            if (presentation().persistentHint) return;
             if (_hintTimer) { clearTimeout(_hintTimer); _hintTimer = null; }
             const hidden = root.classList.contains('hint-hidden') || root.classList.contains('hint-translucent');
             if (hidden) {

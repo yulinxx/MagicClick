@@ -519,6 +519,9 @@
         const mode = {
             id: 'dialogue',
             label: '小剧场对话',
+            runner: 'static',
+            presentation: { hint: '🗣️ 英语对话 · 选出最合适的回应' },
+            speech: { strategy: 'dialogue' },
             detect: isDialogueTopic,
             init(target, topic) {
                 resetScene(target, topic);

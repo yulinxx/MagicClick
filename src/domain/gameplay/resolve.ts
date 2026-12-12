@@ -1,17 +1,62 @@
 import type { GameplaySettings, Topic } from '../model';
 import type { Gameplay, ResolutionContext } from './contract';
 import type { GameplayRegistry } from './registry';
+import {
+  getPlayVariantMeta,
+  PLAY_VARIANT_IDS,
+  type PlayVariantMeta
+} from './variants';
 
-export const PLAY_VARIANT_IDS = ['find', 'odd', 'rush', 'peek'] as const;
-export type PlayVariantId = (typeof PLAY_VARIANT_IDS)[number];
+export { PLAY_VARIANT_IDS };
+export type PlayVariantId = string;
 
 export function isPlayVariant(id: unknown): id is PlayVariantId {
-  return typeof id === 'string' && (PLAY_VARIANT_IDS as readonly string[]).includes(id);
+  return typeof id === 'string' && PLAY_VARIANT_IDS.includes(id);
 }
 
-export function variantAllowed(topic: Topic | null | undefined): boolean {
+function blockedByTopicKind(topic: Topic | null | undefined, meta: PlayVariantMeta): boolean {
+  const excluded = meta.excludedTopicKinds || [];
+  if (excluded.includes('math') && isMathTopic(topic)) return true;
+  if (excluded.includes('pair-word') && isPairWordTopic(topic)) return true;
+  if (excluded.includes('dialogue') && isDialogueTopic(topic)) return true;
+  return false;
+}
+
+function variantMetaAllowed(topic: Topic | null | undefined, meta: PlayVariantMeta): boolean {
   const topicId = String(topic?.id || '');
-  return !/^(en-alphabet|en-words|en-common|zh-pinyin|zh-numbers|math)$/.test(topicId);
+  if ((meta.deniedTopicIds || []).includes(topicId)) return false;
+  if (blockedByTopicKind(topic, meta)) return false;
+  return !meta.allowTopic || meta.allowTopic(topic);
+}
+
+export function variantAllowed(topic: Topic | null | undefined, id?: string): boolean {
+  if (id) {
+    const meta = getPlayVariantMeta(id);
+    return !!meta && variantMetaAllowed(topic, meta);
+  }
+  const fallback = getPlayVariantMeta('find');
+  return !!fallback && variantMetaAllowed(topic, fallback);
+}
+
+function staticPreferenceAllowed(topic: Topic | null | undefined, meta: PlayVariantMeta): boolean {
+  // 静态优先变体沿用 peek 的显式许可：不套用普通动态认读主题黑名单。
+  return !blockedByTopicKind(topic, meta)
+    && (!meta.allowTopic || meta.allowTopic(topic));
+}
+
+function explicitOverrideAllowed(topic: Topic | null | undefined, meta: PlayVariantMeta): boolean {
+  if (!meta.allowExplicitTopicOverride) return variantMetaAllowed(topic, meta);
+  return !blockedByTopicKind(topic, meta)
+    && (!meta.allowTopic || meta.allowTopic(topic));
+}
+
+function selectedVariantId(settings: GameplaySettings, sessionVariantId?: string | null): string | null {
+  const pref = normalizeVariantPref(settings.playVariant);
+  if (pref === 'off') return null;
+  if (pref === 'random') {
+    return sessionVariantId && isPlayVariant(sessionVariantId) ? sessionVariantId : 'find';
+  }
+  return pref;
 }
 
 export function isOrderedTopic(topic: Topic | null | undefined, lang?: string): boolean {
@@ -67,6 +112,9 @@ export function resolveGameplayId(topic: Topic | null | undefined, ctx: Resoluti
   if (isDialogueTopic(topic)) return 'dialogue';
 
   // static resolver (mirrors js/modes-static.js)
+  const selectedId = selectedVariantId(settings, ctx.sessionVariantId);
+  const selectedMeta = selectedId ? getPlayVariantMeta(selectedId) : null;
+
   if (!fighterMode && isOrderedTopic(topic, lang)) {
     if (orderedStyle === 'dynamic') {
       // fall through to build detect
@@ -74,25 +122,20 @@ export function resolveGameplayId(topic: Topic | null | undefined, ctx: Resoluti
       return 'static-order';
     }
   } else if (!fighterMode && playStyle === 'static' && !isMatchTopic(topic) && !isMathTopic(topic) && !isPairWordTopic(topic)) {
-    // 显式选择遮遮看时：用遮挡猜字替代普通静态点选（自带整屏渲染）。
-    const pref0 = normalizeVariantPref(settings.playVariant);
-    const sv0 = ctx.sessionVariantId || null;
-    const vid0 = pref0 === 'random' ? (sv0 && isPlayVariant(sv0) ? sv0 : 'find') : pref0;
-    if (vid0 === 'peek' && !isMathTopic(topic) && !isPairWordTopic(topic) && !isDialogueTopic(topic)) return 'peek';
+    // 静态优先变体会替代普通静态点选，并使用自己的整屏挂载实现。
+    if (selectedId && selectedId !== 'find' && selectedMeta?.preferStatic
+      && staticPreferenceAllowed(topic, selectedMeta)) return selectedId;
     return 'static-find';
   }
 
   if (isMatchTopic(topic)) return 'match';
   if (isBuildTopic(topic, lang)) return 'build';
 
-  const pref = normalizeVariantPref(settings.playVariant);
-  const sessionVariant = ctx.sessionVariantId || null;
-  if (variantAllowed(topic) && pref && pref !== 'off' && pref !== 'find') {
-    const id = pref === 'random' ? (sessionVariant && isPlayVariant(sessionVariant) ? sessionVariant : 'find') : pref;
-    if (id && id !== 'find' && isPlayVariant(id)) return id;
-  }
-  // static playStyle but fell through (e.g. ordered-style dynamic): still allow explicit peek
-  if (!fighterMode && pref === 'peek' && !isMathTopic(topic) && !isPairWordTopic(topic) && !isDialogueTopic(topic)) return 'peek';
+  if (selectedId && selectedId !== 'find' && selectedMeta && selectedId !== 'off'
+    && variantMetaAllowed(topic, selectedMeta)) return selectedId;
+  // 普通主题许可未通过时，显式覆盖可处理旧版 peek 的黑名单例外；build 已在上方优先返回。
+  if (!fighterMode && selectedId && selectedId !== 'find' && selectedMeta
+    && selectedMeta.allowExplicitTopicOverride && explicitOverrideAllowed(topic, selectedMeta)) return selectedId;
   return 'find';
 }
 

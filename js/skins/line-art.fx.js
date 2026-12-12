@@ -37,6 +37,9 @@
             if (modeId === 'peek' || gs.classList.contains('peek-mode')) return;
             const shapes = App.get('peekShapes');
             if (!shapes || !shapes.makeShape) return;
+            const stage = gs.querySelector('.stage') || gs;
+            const width = decor.clientWidth || stage.clientWidth || window.innerWidth;
+            const height = decor.clientHeight || stage.clientHeight || window.innerHeight;
             const count = 14 + Math.floor(Math.random() * 6);
             for (let i = 0; i < count; i++) {
                 const kinds3d = ['cube', 'cylinder', 'sphere', 'cone', 'pyramid', 'prism', 'doublePyramid'];
@@ -49,8 +52,8 @@
                 const wrap = el('div', 'peek-shape peek-page-shape' + (Math.random() < 0.35 ? ' is-animated' : ''));
                 wrap.style.width = size.toFixed(0) + 'px';
                 wrap.style.height = size.toFixed(0) + 'px';
-                wrap.style.left = rand(5, 95).toFixed(2) + '%';
-                wrap.style.top = rand(10, 90).toFixed(2) + '%';
+                wrap.style.left = shapes.randomCenterPercent(width, size, 6).toFixed(2) + '%';
+                wrap.style.top = shapes.randomCenterPercent(height, size, 10).toFixed(2) + '%';
                 wrap.style.zIndex = '1';
                 wrap.style.opacity = rand(0.28, 0.62).toFixed(2);
                 wrap.style.transform = `translate(-50%, -50%) rotate(${rand(-18, 18).toFixed(1)}deg)`;

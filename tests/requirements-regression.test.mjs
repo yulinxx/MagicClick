@@ -156,17 +156,42 @@ test('REQ3 英语拼词语：答对显示中文；左上角提示常驻；支持
 
     const hints = readText(path.join(ROOT, 'js', 'hints.js'));
     const showHint = hints.slice(hints.indexOf('function showHint'), hints.indexOf('function hideHint'));
-    assert.ok(showHint.includes("if (mode === 'pair-word')"));
+    assert.ok(showHint.includes('presentation().persistentHint'));
     assert.ok(showHint.includes("td.classList.remove('hint-hidden');"));
     const hideHint = hints.slice(hints.indexOf('function hideHint'), hints.indexOf('function clearHint'));
-    assert.ok(hideHint.includes("if (mode === 'pair-word')"));
+    assert.ok(hideHint.includes('presentation().persistentHint'));
+    const modes = readText(path.join(ROOT, 'js', 'modes.js'));
+    const pairMode = modes.slice(modes.indexOf("MODES['pair-word']"), modes.indexOf('MODES.odd'));
+    assert.ok(pairMode.includes('presentation: { persistentHint: true }'), '拼词语声明常驻题面');
     const playStyleInfo = game.slice(game.indexOf('function playStyleSwitchInfo'), game.indexOf('function currentOrderStyle'));
     assert.ok(playStyleInfo.includes('isPairWord'));
     assert.ok(playStyleInfo.includes('(isOrder || isFind || isPairWord)'));
 
     const staticLayout = readText(path.join(ROOT, 'js', 'static-layout.js'));
     assert.ok(staticLayout.includes('renderPairWordStaticBatch'));
-    assert.ok(staticLayout.includes("if (m === 'pair-word') return state.get('playStyle') === 'static';"));
+    assert.ok(pairMode.includes("runner(topic, currentState)")
+        && pairMode.includes("currentState.get('playStyle') === 'static'"), '拼词语按呈现偏好声明 runner');
+
+    // 儿童阅读：中文操作说明不能逐字换行；英文提示和中文释义不得用省略号隐藏内容。
+    assert.ok(renderSuccess.includes('fitTargetText(targetEl)'), '答对显示释义后重新测量题面');
+    const fitPair = game.slice(game.indexOf('function fitPairWordTarget'), game.indexOf('function fitTargetText'));
+    assert.ok(fitPair.includes("utils.$('target-label')") && fitPair.includes("getElementById('pair-word-meaning')"));
+    assert.ok(fitPair.includes("property: '--target-label-fit'") && fitPair.includes("property: '--pair-meaning-fit'"));
+    assert.ok(fitPair.includes("property: '--target-text-fit'"), '英文题面按实际宽度缩放');
+    assert.ok(fitPair.includes('pair-word-avoid-skip') && fitPair.includes('--pair-target-top'),
+        '窄屏避让必须覆盖皮肤的固定题面定位');
+    const css = readText(path.join(ROOT, 'style.css'));
+    const pairStart = css.indexOf('.target-display.pair-word-target');
+    const pairCss = css.slice(pairStart, css.indexOf('@keyframes pair-word-meaning-in', pairStart));
+    const pairRule = selector => {
+        const start = pairCss.indexOf(selector);
+        assert.ok(start >= 0, `missing ${selector} rule`);
+        return pairCss.slice(start, pairCss.indexOf('}', start) + 1);
+    };
+    assert.ok(/white-space:\s*nowrap/.test(pairRule('.target-label')));
+    assert.ok(/overflow:\s*visible/.test(pairRule('.target-text')));
+    assert.ok(/white-space:\s*nowrap/.test(pairRule('.pair-word-meaning')));
+    assert.ok(!/text-overflow:\s*ellipsis/.test(pairCss), '拼词语题面不能出现省略号');
 });
 
 // 4. Chinese character playback: source + robust lifecycle + L01-used chars only (档位甲).
@@ -314,7 +339,13 @@ test('REQ9 拼词语：完整词发音、静态/动态、每批无重复歧义',
     assert.ok(!loaded.stateData.pairWordDistractors.some(d => d.text === '熊'), '熊 would make 小熊 a second correct choice');
 
     const game = readText(path.join(ROOT, 'js', 'game.js'));
-    assert.ok(game.includes("if (state.get('currentMode') === 'pair-word') spawn.clearFlyingItems?.();"));
+    assert.ok(!game.includes('clearOnTargetChange'), 'No mode may clear the whole screen on target change');
+    assert.ok(game.includes('if (!isStaticRunner()) spawn.expireCurrentChoices?.();'),
+        'Dynamic target changes retire old choices without clearing them');
+    const pairModeSource = readText(path.join(ROOT, 'js', 'modes.js'));
+    const pairMode = pairModeSource.slice(pairModeSource.indexOf("MODES['pair-word']"), pairModeSource.indexOf('MODES.odd'));
+    assert.ok(!pairMode.includes('clearOnTargetChange'), 'Pair-word must not clear all bubbles on target change');
+    assert.ok(game.includes("element.classList.contains('target-expired')"), 'Expired choices cannot be judged by the next target');
     assert.ok(game.includes('audio.speak(speakText, lang, { kind: \'word\', gender: \'male\' })'));
     const replayStart = game.indexOf('// 拼词语：重听当前完整词');
     const replay = game.slice(replayStart, game.indexOf('// 拼一拼 / 静态排序', replayStart));

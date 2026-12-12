@@ -13,7 +13,12 @@ import {
   normalizeVariantPref,
   resolveGameplayId
 } from '../../domain/gameplay/resolve';
-import { PLAY_VARIANTS } from '../../domain/gameplay/variants';
+import {
+  listPlayVariants,
+  getPlayVariantMeta,
+  registerPlayVariant,
+  unregisterPlayVariant
+} from '../../domain/gameplay/variants';
 
 type AnyItem = { text?: string; [k: string]: unknown };
 type AnyTopic = { id?: string; items?: AnyItem[]; [k: string]: unknown };
@@ -68,8 +73,8 @@ export const gameplayFacade = {
     return isPlayVariant(id);
   },
 
-  variantAllowed(topic: AnyTopic | null | undefined) {
-    return variantAllowed(topic as any);
+  variantAllowed(topic: AnyTopic | null | undefined, id?: string) {
+    return variantAllowed(topic as any, id);
   },
 
   normalizeVariantPref(raw: unknown) {
@@ -78,7 +83,19 @@ export const gameplayFacade = {
 
   listPlayVariants() {
     // Keep legacy shape consumed by settings/UI.
-    return PLAY_VARIANTS.map(v => ({ ...v, access: { ...v.access } }));
+    return listPlayVariants();
+  },
+
+  getPlayVariantMeta(id: string) {
+    return getPlayVariantMeta(id);
+  },
+
+  registerPlayVariant(meta: Parameters<typeof registerPlayVariant>[0]) {
+    registerPlayVariant(meta);
+  },
+
+  unregisterPlayVariant(id: string) {
+    return unregisterPlayVariant(id);
   },
 
   pickFindSpawn(input: {

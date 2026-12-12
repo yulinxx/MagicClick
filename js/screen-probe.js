@@ -13,7 +13,8 @@
         /** 元素是否真的落在视口内（而不是仅仅存在于 DOM 里） */
         function isVisible(el) {
             if (!el || !el.isConnected) return false;
-            if (el.classList.contains('already-clicked')) return false;
+            if (el.classList.contains('already-clicked') || el.classList.contains('target-expired')
+                || el.classList.contains('math-choice-expired')) return false;
             const label = el.querySelector('.flying-label');
             const r = (label || el).getBoundingClientRect();
             return r.width > 0 && r.height > 0
@@ -28,7 +29,8 @@
         exports.visibleItems = function () {
             return (state.all().flyingElements || []).filter((el) => {
                 if (!el || !el.isConnected) return false;
-                if (el.classList.contains('already-clicked')) return false;
+                if (el.classList.contains('already-clicked') || el.classList.contains('target-expired')
+                || el.classList.contains('math-choice-expired')) return false;
                 if (!el.dataset || !el.dataset.itemText) return false;
                 return isVisible(el);
             });

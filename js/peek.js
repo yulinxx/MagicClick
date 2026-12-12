@@ -126,9 +126,13 @@
             const isLineArt = state.get('currentSkin') === 'line-art';
             // 先放一层背景散落图形（在字下面）——仅 line-art 皮肤
             const bgCount = isLineArt ? (6 + Math.floor(Math.random() * 4)) : 0;
+            const layerWidth = layer.clientWidth || globalThis.innerWidth || 1000;
+            const layerHeight = layer.clientHeight || globalThis.innerHeight || 700;
             for (let i = 0; i < bgCount; i++) {
+                const size = rand(50, 120);
                 placeShape(board, {
-                    x: rand(8, 92), y: rand(12, 88), size: rand(50, 120),
+                    x: _shapes.randomCenterPercent(layerWidth, size, 8),
+                    y: _shapes.randomCenterPercent(layerHeight, size, 12), size,
                     z: 1, opacity: rand(0.35, 0.6), animated: Math.random() < 0.35
                 });
             }

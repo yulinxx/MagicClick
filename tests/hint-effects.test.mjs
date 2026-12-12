@@ -56,6 +56,20 @@ function loadHints(options = {}) {
             if (name === 'utils') return { $(id) { return nodes[id] || null; } };
             if (name === 'config') return { LEVELS: options.levels || [] };
             if (name === 'state') return state;
+            if (name === 'modes') return {
+                // 最小运行环境按当前模式提供与 modes.js 相同的提示能力。
+                getCapability(namespace) {
+                    const id = values.currentMode;
+                    if (namespace === 'presentation') return {
+                        hintRoot: id === 'build' ? 'phrase-source' : undefined,
+                        persistentHint: id === 'math' || id === 'pair-word'
+                    };
+                    if (namespace === 'layout') return {
+                        hintRelayout: id === 'build' ? 'build' : undefined
+                    };
+                    return {};
+                }
+            };
             return null;
         }
     };

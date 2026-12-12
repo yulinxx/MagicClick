@@ -17,6 +17,16 @@
         function rand(min, max) { return min + Math.random() * (max - min); }
         function choice(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
+        /** 按图形尺寸和旋转外接范围计算居中随机区间，避免贴边或被舞台裁掉。 */
+        function randomCenterPercent(spanPx, sizePx, minPercent) {
+            const span = Math.max(1, Number(spanPx) || 1);
+            const size = Math.max(0, Number(sizePx) || 0);
+            // 18 度旋转时外接正方形半宽约为 0.655 倍边长，再留 8px 视觉间距
+            const clearancePx = size * 0.66 + 8;
+            const lower = Math.min(50, Math.max(Number(minPercent) || 0, clearancePx / span * 100));
+            return rand(lower, 100 - lower);
+        }
+
         function makeShape(kind, size) {
             const s = svgEl('svg', { viewBox: '0 0 40 40', width: '100%', height: '100%', 'aria-hidden': 'true' });
             const palettes = [
@@ -200,5 +210,6 @@
         exports.svgEl = svgEl;
         exports.rand = rand;
         exports.choice = choice;
+        exports.randomCenterPercent = randomCenterPercent;
     });
 })();

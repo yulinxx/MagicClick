@@ -121,10 +121,11 @@
                 const tipY = mr.top;
                 const MARGIN = 16;
                 const targetText = getTargetText();
-                let best = null, fallback = null;
+                let victim = null;
+                let nearestDistance = Infinity;
                 for (const el of state.all().flyingElements) {
                     if (el.classList.contains('already-clicked')) continue;
-                    if (el.classList.contains('math-choice-expired')) continue;   // 上一题残留的过期选项，子弹直接穿过
+                    if (el.classList.contains('target-expired') || el.classList.contains('math-choice-expired')) continue;   // 上一题残留的过期选项，子弹直接穿过
                     let r = el.getBoundingClientRect();
                     // 拆字/反义词模式容器 0 尺寸，用标签实际矩形做碰撞
                     if (!r.width || !r.height) {
@@ -135,19 +136,25 @@
                     }
                     if (tipX >= r.left - MARGIN && tipX <= r.right + MARGIN &&
                         tipY >= r.top - MARGIN && tipY <= r.bottom + MARGIN) {
-                        // 正确目标优先：弹道上的干扰物不挡子弹，避免"瞄对了却打错"
-                        if (targetText && el.dataset.itemText === targetText) { best = el; break; }
-                        if (!fallback) fallback = el;
+                        // 多个泡泡的容差区域重叠时，只结算离弹头最近的真实碰撞对象。
+                        // 不能按答案文本改选另一个泡泡，否则会出现没打到的答案被收走。
+                        const dx = Math.max(r.left - tipX, 0, tipX - r.right);
+                        const dy = Math.max(r.top - tipY, 0, tipY - r.bottom);
+                        const distance = dx * dx + dy * dy;
+                        if (distance < nearestDistance) {
+                            nearestDistance = distance;
+                            victim = el;
+                        }
                     }
                 }
-                const victim = best || fallback;
                 if (victim) {
                     hitDone = true;
                     missile.remove();
-                    const isCorrect = !!best;
                     const item = victim._itemData || { text: victim.dataset.itemText, emoji: '' };
-                    App.get('game').handleFlyingClick(victim, item, victim.dataset.itemText);
-                    if (!isCorrect) {
+                    const verdict = App.get('game').handleFlyingClick(victim, item, victim.dataset.itemText);
+                    const verdictModes = App.get('modes');
+                    // 答题锁定期、过期选项或其它忽略结果都不能由战斗层强制删除。
+                    if (verdict && verdict.outcome === verdictModes.VERDICT.WRONG) {
                         // 错误反馈：被打中的泡泡坠落消失；正确目标轻提示（读音由通用错题逻辑负责）
                         victim.classList.add('already-clicked');
                         dropWrongBubble(victim);
@@ -170,18 +177,30 @@
             try { el.style.animationPlayState = 'paused'; } catch (e) {}
             try {
                 const anim = el.animate([
-                    { transform: 'translateY(0px) rotate(0deg) scale(1)', opacity: 1 },
-                    { transform: 'translateY(14px) rotate(-8deg) scale(0.96)', opacity: 0.95, offset: 0.25 },
-                    { transform: 'translateY(180px) rotate(20deg) scale(0.72)', opacity: 0 }
+                    { translate: '0px 0px', rotate: '0deg', scale: '1', opacity: 1 },
+                    { translate: '0px 14px', rotate: '-8deg', scale: '0.96', opacity: 0.95, offset: 0.25 },
+                    { translate: '0px 180px', rotate: '20deg', scale: '0.72', opacity: 0 }
                 ], { duration: 460, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
-                anim.onfinish = () => { if (el.isConnected) el.remove(); };
+                anim.onfinish = () => removeHitBubble(el);
             } catch (e) {
                 // fallback
-                el.style.transition = 'transform .42s ease-in, opacity .42s ease-in';
-                el.style.transform = 'translateY(160px) rotate(18deg) scale(.75)';
+                el.style.transition = 'translate .42s ease-in, rotate .42s ease-in, scale .42s ease-in, opacity .42s ease-in';
+                el.style.translate = '0px 160px';
+                el.style.rotate = '18deg';
+                el.style.scale = '.75';
                 el.style.opacity = '0';
-                setTimeout(() => { if (el.isConnected) el.remove(); }, 460);
+                setTimeout(() => removeHitBubble(el), 460);
             }
+        }
+
+        function removeHitBubble(el) {
+            if (!el) return;
+            if (el._needRecycleTimer) clearTimeout(el._needRecycleTimer);
+            const list = state.all().flyingElements || [];
+            const index = list.indexOf(el);
+            if (index >= 0) list.splice(index, 1);
+            if (el.parentNode) el.parentNode.removeChild(el);
+            else if (el.isConnected) el.remove();
         }
 
         function hintCorrectTarget(targetText) {
@@ -189,14 +208,16 @@
             const candidates = Array.from(state.all().flyingElements || [])
                 .filter(el => el && el.isConnected
                     && !el.classList.contains('already-clicked')
+                    && !el.classList.contains('target-expired')
+                    && !el.classList.contains('math-choice-expired')
                     && el.dataset.itemText === targetText);
             candidates.slice(0, 2).forEach(el => {
                 try {
                     el.animate([
-                        { transform: 'scale(1)', filter: 'brightness(1)' },
-                        { transform: 'scale(1.12)', filter: 'brightness(1.25)', offset: 0.35 },
-                        { transform: 'scale(0.98)', filter: 'brightness(1.05)', offset: 0.65 },
-                        { transform: 'scale(1)', filter: 'brightness(1)' }
+                        { scale: '1', filter: 'brightness(1)' },
+                        { scale: '1.12', filter: 'brightness(1.25)', offset: 0.35 },
+                        { scale: '0.98', filter: 'brightness(1.05)', offset: 0.65 },
+                        { scale: '1', filter: 'brightness(1)' }
                     ], { duration: 650, easing: 'ease-out' });
                 } catch (e) {}
                 // 轻量可见描边

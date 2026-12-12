@@ -92,6 +92,9 @@
         const MODE = {
             id: 'math',
             label: '算一算，点答案',
+            presentation: { persistentHint: true },
+            speech: { strategy: 'math' },
+            spawn: { cardSize: 'math', staggerMs: 480, maxOnScreen: 4, noEmoji: true, requestRefill: true, batchDelay: 'math' },
             detect(topic) { return isMathTopic(topic); },
 
             init(target) {
