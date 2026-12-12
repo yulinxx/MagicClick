@@ -576,6 +576,10 @@ const PAGE_HELPERS = `window.__ftest = {
       .map(text => pool.find(it => it.text === text)).filter(Boolean);
     if (longs.length !== 4) throw new Error('long-word fixtures missing');
     await App.get('game').enterTopic(Object.assign({}, base, { items: longs }));
+    // 本用例固定测量 grandmother；竖屏限流只保证当前答案出生，不能把它当随机干扰项等待。
+    const target = longs.find(it => it.text === 'grandmother');
+    st.set('targetPool', [target]);
+    App.get('game').pickNewTarget();
     return longs.map(it => it.text);
   },
   wordLayout() {
@@ -1868,8 +1872,8 @@ async function main() {
                 });
                 await cdp.eval(`__ftest.enterLongWords(${JSON.stringify(style)})`);
                 if (style === 'dynamic') {
-                    // 4 个长词靠随机补发，低速/窄视口下 5s 偶尔还轮不到 grandmother；
-                    // 给足两三个生成周期，避免把随机节奏误判成布局失败。
+                    // grandmother 已被固定为当前目标，竖屏限流也会优先放行答案；
+                    // 仍给足真实出生周期，避免把生成延迟误判成布局失败。
                     await cdp.waitFor(`[...document.querySelectorAll('#flying-items .flying-item')].some(el => el.dataset.itemText === 'grandmother')`, 9000, 'grandmother spawned');
                     await sleep(700);
                 } else {
