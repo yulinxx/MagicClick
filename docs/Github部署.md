@@ -483,3 +483,10 @@ git push origin main
 # 5. 部署完成后刷新网站
 # https://yulinxx.github.io/MagicClick/
 ```
+
+## 十一、TTS 语音与静态部署说明
+
+- **GitHub Pages 是纯静态托管**，不能运行 `services/tts-cache`（Node 服务）。
+- 现阶段线上：`SPEECH_ENDPOINT` 留空（默认）→ 前端走浏览器 `speechSynthesis` 兜底；`assets/audio/` 本地素材不入库、不随 Pages 发布。
+- 后期自有服务器：部署 `services/tts-cache`，前端注入 `window.__MC_CONFIG__.speechEndpoint` 指向 `/speak`；服务端按需合成并缓存（命中不再调 TTS），上线前可用 `services/tts-cache` 的 `npm run pre-generate` 预热缺失音频。
+- 详细方案见 [`docs/TTS语音方案.md`](TTS语音方案.md)（含缓存键规则、预生成命令、存储可替换说明）。

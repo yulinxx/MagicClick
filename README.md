@@ -65,7 +65,7 @@ E2E 需要本机安装 Chrome；会自动查找 Chrome / Chromium / Edge，也�
 - **Vite 5**：开发服务器、生产构建、静态资源与 `data/` 拷贝。
 - **TypeScript（strict）**：`src/main.ts` 启动入口、`js/app.ts` 根命名空间；运行时仍保留 `window.App` / `App.register` 兼容层，便于逐步收敛为显式 `export`。
 - **原生 DOM / CSS**：无 React/Vue 等运行时框架。
-- **语音**：全部走本地预生成录音（`assets/audio/` 下的字母 / 英文单词 / 日常口语 / 中文汉字 / 词语 / 成语 / 词句 / 古诗 / 拼音 / 拼词语 MP3 + manifest）。当前发布档位：全部 11 个音频目录均提供男女双音色（`female/` + `male/`，manifest v2）；某一性别缺文件时自动回退到另一性别。设置项「发音音色」切换；未覆盖的外部新增条目会回退浏览器语音合成。可用 `npm run speech:missing` 增量生成。**Web Audio API**：答对/答错音效（振荡器现场合成，无音频文件）。
+- **语音**：优先本地预生成录音（`assets/audio/`，manifest + mp3，本地/离线可用但不入库）；可选配置远程 `/speak` TTS 缓存服务（`services/tts-cache`，按需合成、命中不重复计费、支持上线前批量预生成）；未命中/未配置时回退浏览器 `speechSynthesis`（GitHub Pages 静态部署默认走此兜底）。详见 [`docs/TTS语音方案.md`](docs/TTS语音方案.md)。**Web Audio API**：答对/答错音效（振荡器现场合成，无音频文件）。
 - **数据生成依赖**：`pinyin-pro`（拼音）、`opencc-js`（简繁）；只在 `npm run data` 时使用，不进入浏览器运行时。
 - **localStorage**：金币、设置、关卡进度、错词本等本地数据。
 - **GitHub Actions（CI/CD）**：push / PR 推送时运行数据校验、领域检查、类型检查、单测、构建与浏览器 E2E；`main` 分支全部通过后自动发布到 GitHub Pages。
