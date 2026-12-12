@@ -793,7 +793,8 @@ async function main() {
             && !numbersNoPinyin.targetHTML.includes('<rt>'),
             numbersNoPinyin);
 
-        // ---- 1. 模式解析 ----
+        // ---- 1. 模式解析 —— 若未设过偏好，此处先写入 static 以免 CI  fresh-run 取得 dynamic 模式
+        await cdp.eval(`App.get('state').savePref('playStyle','static'); App.get('state').savePref('orderedStyle','tap');`);
         const ids = await cdp.eval('__ftest.resolveIds()');
         check('静态开关下：字母/汉字/英文单词 → static-find', ids.alphabet === 'static-find' && ids.chars === 'static-find' && ids.enWords === 'static-find', ids);
         check('古诗/日常口语句 → static-order（无需开关）', ids.poems === 'static-order' && ids.sentences === 'static-order', ids);
