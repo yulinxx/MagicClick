@@ -14,7 +14,7 @@
     "test": "node scripts/run-tests.mjs",
     "test:domain": "vitest run",
     "test:requirements": "node --test tests/requirements-regression.test.mjs",
-    "e2e": "vite build && node tests/static-modes-e2e.mjs",
+    "e2e": "vite build && node --experimental-websocket tests/static-modes-e2e.mjs",
     "speech:missing": "python3 scripts/gen-missing-speech.py",
     "check": "node scripts/check-data.cjs",
     "check:domain": "node scripts/check-domain-boundaries.mjs",
