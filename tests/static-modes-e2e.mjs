@@ -274,9 +274,9 @@ const PAGE_HELPERS = `window.__ftest = {
     App.get('state').savePref('playVariant', 'off');
     const m = App.get('modes');
     const g = (lang, id) => window.topicsByLanguage[lang].find(t => t.id === id);
-    // 注意：不要在此切换 state.language（state.set('language') 会触发重置/重载，
-    // 导致刚设置的 static/off 偏好丢失，模式解析退回 dynamic）。
-    const rid = (lang, id) => m.resolveModeId(g(lang, id));
+    // 纯解析检查不切换全局语言，避免引入菜单等副作用；
+    // 主题需像真实内容仓库返回的数据一样携带 lang。
+    const rid = (lang, id) => m.resolveModeId(Object.assign({ lang }, g(lang, id)));
     return {
       alphabet: rid('en', 'en-alphabet'),
       enWords: rid('en', 'en-words'),

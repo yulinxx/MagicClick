@@ -30,7 +30,8 @@
         function isOrderedTopic(topic) {
             if (!topic) return false;
             if (topic.playMode === 'static-order') return true;
-            if (state.get('language') === 'en') return topic.type === 'sentence';
+            // 与领域解析保持一致：优先使用主题自身语言，避免跨语言批量解析时误判。
+            if ((topic.lang || state.get('language')) === 'en') return topic.type === 'sentence';
             if (topic.type === 'phrase') return true;
             // 词库按难度重排后，首个词可能是单字；只要批内有多字词就仍按拼句处理。
             if (topic.type === 'word' && topic.items && Array.isArray(topic.items)
