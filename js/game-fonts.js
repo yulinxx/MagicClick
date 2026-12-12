@@ -3,34 +3,27 @@
     'use strict';
 
     App.register('gameFonts', function (exports, App) {
-        const FALLBACK = "'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif";
-        const LATIN_FALLBACK = "'Chalkboard SE', 'Comic Sans MS', 'Marker Felt', sans-serif";
+        const LATIN_FALLBACK = "'Chalkboard SE', 'Comic Sans MS', 'Marker Felt', cursive, sans-serif";
+        const CJK_SANS = "'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Heiti SC', sans-serif";
+        const CJK_KAI = "'Kaiti SC', 'STKaiti', 'KaiTi', 'PingFang SC', 'Microsoft YaHei', serif";
 
-        /** 本地打包字体；不依赖系统是否安装，也不访问远程字体服务。 */
+        // 仅保留 3 种、风格差异明显：识字友好拉丁+中英混排 / 中文黑体 / 中文楷体
         const GAME_FONTS = [
             {
                 id: 'andika',
-                label: 'Andika',
-                family: `'Andika', ${LATIN_FALLBACK.replace('sans-serif', FALLBACK)}`,
+                label: 'Andika（识字体）',
+                family: `'Andika', ${LATIN_FALLBACK.replace(/,\s*cursive.*$/, '')}, ${CJK_SANS}`,
                 loadFamily: 'Andika'
             },
             {
-                id: 'zcool-kuaile',
-                label: '快乐体',
-                family: `'ZCOOL KuaiLe', ${FALLBACK}`,
-                loadFamily: 'ZCOOL KuaiLe'
+                id: 'cjk-sans',
+                label: '黑体',
+                family: CJK_SANS
             },
             {
-                id: 'zcool-xiaowei',
-                label: '小魏体',
-                family: `'ZCOOL XiaoWei', ${FALLBACK}`,
-                loadFamily: 'ZCOOL XiaoWei'
-            },
-            {
-                id: 'zcool-qingke-huangyou',
-                label: '黄油体',
-                family: `'ZCOOL QingKe HuangYou', ${FALLBACK}`,
-                loadFamily: 'ZCOOL QingKe HuangYou'
+                id: 'cjk-kai',
+                label: '楷体',
+                family: CJK_KAI
             }
         ];
 
@@ -47,8 +40,6 @@
                 App.get('utilsGame')?.positionBuildHint?.();
                 App.get('game')?.reflowFontMetrics?.();
             };
-            // 不因字体重新出题；只重新测量现有题面 / 槽位 / 泡泡。
-            // 不调用 updateTargetDisplay，避免清掉 `.pair-word-meaning` / 重建题面。
             if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run);
             else run();
         }
@@ -66,18 +57,17 @@
             gs.dataset.gameFont = picked.id;
             gs.dataset.gameFontLabel = picked.label;
 
-            let loaded = Promise.resolve();
             const fonts = document.fonts;
-            if (fonts && typeof fonts.load === 'function') {
-                try {
-                    // 用汉字 + 拉丁字母检查，避免只加载 ASCII 子集。
-                    loaded = Promise.resolve(fonts.load(`16px "${picked.loadFamily}"`, '汉字 Aa 123 太阳'));
-                } catch (e) {}
-            }
+            const loadFamily = picked.loadFamily;
+            const styleReady = picked.loadCss ? Promise.resolve().then(picked.loadCss).catch(() => {}) : Promise.resolve();
+            const loaded = styleReady.then(() => {
+                if (loadFamily && fonts && typeof fonts.load === 'function') {
+                    return fonts.load(`16px "${loadFamily}"`, '汉字 Aa 123 太阳');
+                }
+            }).catch(() => {});
 
             const ready = fonts && fonts.ready ? Promise.resolve(fonts.ready) : Promise.resolve();
             Promise.allSettled([loaded, ready]).then(relayout).catch(relayout);
-            // 字体 swap 先按 fallback 重测一次；字体真正加载后再测一次。
             relayout();
             return picked;
         }

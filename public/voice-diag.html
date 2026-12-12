@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>跨设备音色诊断 · MagicClick</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 20px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.55; color: #1f2328; background: #f6f8fa;
+  }
+  @media (prefers-color-scheme: dark) {
+    body { color: #e6edf3; background: #0d1117; }
+    .card { background: #161b22 !important; border-color: #30363d !important; }
+    table { color: #e6edf3; }
+    th { background: #21262d !important; }
+    tr:nth-child(even) { background: #161b22; }
+    input[type=text], select, textarea { background: #0d1117 !important; color: #e6edf3 !important; border-color: #30363d !important; }
+    .mono { color: #8b949e; }
+  }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: #656d76; font-size: 13px; margin-bottom: 16px; }
+  .card {
+    background: #fff; border: 1px solid #d0d7de; border-radius: 10px;
+    padding: 14px 16px; margin-bottom: 14px;
+  }
+  .card h2 { font-size: 15px; margin: 0 0 10px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; }
+  .row > label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+  input[type=range] { width: 140px; }
+  input[type=text], select, textarea {
+    font: inherit; padding: 5px 8px; border: 1px solid #d0d7de; border-radius: 6px;
+    background: #fff; color: #1f2328;
+  }
+  textarea { width: 100%; min-height: 60px; resize: vertical; }
+  button {
+    font: inherit; padding: 6px 12px; border-radius: 6px; cursor: pointer;
+    border: 1px solid #d0d7de; background: #f6f8fa; color: #1f2328;
+  }
+  button:hover { background: #eaeef2; }
+  button.primary { background: #0969da; border-color: #0969da; color: #fff; }
+  button.primary:hover { background: #0860c8; }
+  button.danger { background: #cf222e; border-color: #cf222e; color: #fff; }
+  .badge {
+    display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 10px;
+    margin-left: 4px; font-weight: 600;
+  }
+  .b-good { background: #dafbe1; color: #1a7f37; }
+  .b-warn { background: #fff8c5; color: #9a6700; }
+  .b-bad  { background: #ffebe9; color: #cf222e; }
+  .b-info { background: #ddf4ff; color: #0969da; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #d0d7de; vertical-align: top; }
+  th { background: #f6f8fa; position: sticky; top: 0; }
+  tr:nth-child(even) { background: #f6f8fa; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: #57606a; }
+  .scroll { max-height: 360px; overflow: auto; border: 1px solid #d0d7de; border-radius: 8px; }
+  .kv { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; font-size: 13px; }
+  .kv b { color: #656d76; font-weight: 600; }
+  .log { font-family: ui-monospace, monospace; font-size: 12px; max-height: 160px; overflow: auto;
+         background: #0d1117; color: #c9d1d9; padding: 8px; border-radius: 6px; }
+  .log .t { color: #8b949e; }
+  .log .ok { color: #3fb950; } .log .err { color: #f85149; } .log .ev { color: #58a6ff; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 720px) { .grid2 { grid-template-columns: 1fr; } }
+  .small { font-size: 12px; color: #656d76; }
+</style>
+</head>
+<body>
+
+<h1>跨设备音色诊断页</h1>
+<div class="sub">用于评估「方案 A：浏览器 TTS 为主」在各设备上的实际音色与可用性。在每台目标设备上打开本页，按下方步骤操作，最后点「导出报告」把结果贴回。</div>
+
+<!-- 1. 设备指纹 -->
+<div class="card">
+  <h2>① 当前设备信息</h2>
+  <div class="kv" id="deviceInfo"></div>
+</div>
+
+<!-- 2. 能力检测 -->
+<div class="card">
+  <h2>② TTS 能力检测</h2>
+  <div id="capInfo"></div>
+</div>
+
+<!-- 3. 试听控制 -->
+<div class="card">
+  <h2>③ 试听控制</h2>
+  <div class="row" style="margin-bottom:8px;">
+    <label>样例文本
+      <select id="sampleSelect">
+        <option value="zh">中文词（苹果 香蕉 你好 一二三四五）</option>
+        <option value="en">英文词（apple banana hello one two three）</option>
+        <option value="pinyin">裸拼音（ang zhi chi shi ri）</option>
+        <option value="sentence">中文长句（春眠不觉晓，处处闻啼鸟）</option>
+        <option value="number">中文数字（三十五 一百二十八 二分之一）</option>
+        <option value="custom">自定义…</option>
+      </select>
+    </label>
+    <label>语速 <input type="range" id="rate" min="0.5" max="1.5" step="0.05" value="0.9"><span id="rateVal">0.9</span></label>
+    <label>音调 <input type="range" id="pitch" min="0" max="2" step="0.1" value="1"><span id="pitchVal">1</span></label>
+    <label>音量 <input type="range" id="volume" min="0" max="1" step="0.05" value="1"><span id="volumeVal">1</span></label>
+  </div>
+  <div class="row">
+    <button id="btnStop" class="danger">■ 停止</button>
+    <button id="btnZhFemale" class="primary">▶ 试听全部中文女声</button>
+    <button id="btnEnFemale" class="primary">▶ 试听全部英文女声</button>
+    <button id="btnAll" class="primary">▶ 试听全部语音</button>
+    <span class="small">点表格里某一行的「试听」按钮可单独听该音色。</span>
+  </div>
+  <textarea id="customText" placeholder="自定义试听文本（选「自定义…」后生效）" style="margin-top:8px; display:none;"></textarea>
+</div>
+
+<!-- 4. 语音列表 -->
+<div class="card">
+  <h2>④ 可用语音列表 <span id="voiceCount" class="badge b-info">加载中…</span></h2>
+  <div class="row" style="margin-bottom:8px;">
+    <label>筛选
+      <select id="filterLang">
+        <option value="all">全部</option>
+        <option value="zh">仅中文 (zh)</option>
+        <option value="en">仅英文 (en)</option>
+        <option value="other">其它语言</option>
+      </select>
+    </label>
+    <label>性别筛选
+      <select id="filterGender">
+        <option value="all">全部</option>
+        <option value="female">女声</option>
+        <option value="male">男声</option>
+        <option value="unknown">未知</option>
+      </select>
+    </label>
+    <span id="emptyWarn" class="small" style="color:#cf222e; display:none;">⚠ getVoices() 未返回任何语音——此设备无法使用浏览器 TTS！</span>
+  </div>
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:32px;">#</th>
+          <th>语音名称 (name)</th>
+          <th>语言 (lang)</th>
+          <th>性别</th>
+          <th>类型</th>
+          <th>标志</th>
+          <th style="width:80px;">操作</th>
+        </tr>
+      </thead>
+      <tbody id="voiceBody"></tbody>
+    </table>
+  </div>
+  <div class="small" style="margin-top:6px;">
+    「类型」：<b>neural</b>=神经语音（自然），<b>legacy</b>=传统 SAPI/系统语音（偏机械），<b>?</b>=名称无法判断。
+    「本地」=离线可用；「在线」=需网络。
+  </div>
+</div>
+
+<div class="grid2">
+  <!-- 5. 关键结论 -->
+  <div class="card">
+    <h2>⑤ 关键结论（本设备）</h2>
+    <div id="summary" class="kv"></div>
+  </div>
+  <!-- 6. 事件日志 -->
+  <div class="card">
+    <h2>⑥ 播放事件日志</h2>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+
+<!-- 7. 导出 -->
+<div class="card">
+  <h2>⑦ 导出报告</h2>
+  <div class="row">
+    <button id="btnExport" class="primary">复制报告到剪贴板</button>
+    <button id="btnDownload">下载 report.json</button>
+    <span class="small">把复制的内容贴回来，我据此判断该设备是否适合方案 A。</span>
+  </div>
+  <textarea id="exportBox" readonly placeholder="点上方按钮后报告显示在这里，也可手动复制" style="margin-top:8px;"></textarea>
+</div>
+
+<script>
+'use strict';
+
+const $ = (id) => document.getElementById(id);
+const logEl = $('log');
+function log(msg, cls) {
+  const t = new Date().toLocaleTimeString();
+  const line = document.createElement('div');
+  line.innerHTML = '<span class="t">[' + t + ']</span> ' + (cls ? '<span class="' + cls + '">' : '') + msg + (cls ? '</span>' : '');
+  logEl.appendChild(line);
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+/* ---------- 设备指纹 ---------- */
+function renderDevice() {
+  const nv = navigator;
+  const scr = screen;
+  const info = [
+    ['UA', nv.userAgent],
+    ['平台 (platform)', nv.platform || '(未知)'],
+    ['系统 (vendor)', nv.vendor || '(未知)'],
+    ['语言 (language)', nv.language],
+    ['屏幕', scr.width + '×' + scr.height + ' @ ' + (window.devicePixelRatio || 1) + 'x'],
+    ['视口', window.innerWidth + '×' + window.innerHeight],
+    ['是否在线', nv.onLine ? '是' : '否'],
+    ['安全上下文', window.isSecureContext ? '是' : '否（部分浏览器在非 HTTPS 下会限制 TTS）'],
+  ];
+  $('deviceInfo').innerHTML = info.map(([k, v]) => '<b>' + k + '</b><span class="mono">' + v + '</span>').join('');
+}
+
+/* ---------- 能力检测 ---------- */
+function renderCapabilities() {
+  const hasSynth = typeof window !== 'undefined' && !!window.speechSynthesis;
+  const hasUtter = typeof window.SpeechSynthesisUtterance === 'function';
+  const lines = [];
+  lines.push('<b>speechSynthesis 支持</b><span>' + (hasSynth ? '<span class="badge b-good">是</span>' : '<span class="badge b-bad">否，此设备完全不能用浏览器 TTS</span>') + '</span>');
+  lines.push('<b>SpeechSynthesisUtterance</b><span>' + (hasUtter ? '<span class="badge b-good">是</span>' : '<span class="badge b-bad">否</span>') + '</span>');
+  if (hasSynth) {
+    lines.push('<b>当前是否正在播放</b><span>' + (speechSynthesis.speaking ? '是' : '否') + '</span>');
+    lines.push('<b>是否暂停</b><span>' + (speechSynthesis.paused ? '是' : '否') + '</span>');
+    lines.push('<b>是否有待播放</b><span>' + (speechSynthesis.pending ? '是' : '否') + '</span>');
+  }
+  $('capInfo').innerHTML = '<div class="kv">' + lines.join('') + '</div>';
+}
+
+/* ---------- 语音枚举（关键：异步加载，必须等 voiceschanged） ---------- */
+let voices = [];
+function classifyGender(name) {
+  const n = String(name).toLowerCase();
+  if (/female|woman|girl|xiaoxiao|xiaoyi|yaoyao|huihui|samantha|victoria|karen|tessa|fiona|serena|ava|allison|susan|lili|ting-?ting|sin-?ji|meijia|hanhan/.test(n)) return 'female';
+  if (/male|man|boy|kangkang|yunyang|yunxi|yunjian|li-?mu|daniel|alex|thomas|zhiwei|bobo|sin-?ji|aaron|fred|mark/.test(n)) return 'male';
+  return 'unknown';
+}
+function classifyEngine(name) {
+  const n = String(name).toLowerCase();
+  if (/neural|natural|siri|google|premium|enhanced/.test(n)) return 'neural';
+  if (/sapi|desktop|legacy|sam|espeak/.test(n)) return 'legacy';
+  return '?';
+}
+
+function loadVoices() {
+  if (!('speechSynthesis' in window)) return;
+  const v = speechSynthesis.getVoices();
+  if (v && v.length) {
+    voices = v.slice();
+    renderVoices();
+    log('getVoices() 返回 ' + v.length + ' 条语音', 'ok');
+  } else {
+    log('getVoices() 当前为空，等待 voiceschanged…', 'ev');
+  }
+}
+
+function renderVoices() {
+  const filterLang = $('filterLang').value;
+  const filterGender = $('filterGender').value;
+  const body = $('voiceBody');
+  let rows = [];
+  let shown = 0;
+  voices.forEach((v, i) => {
+    const lang = v.lang || '';
+    const prefix = lang.toLowerCase().split(/[-_]/)[0];
+    if (filterLang === 'zh' && prefix !== 'zh') return;
+    if (filterLang === 'en' && prefix !== 'en') return;
+    if (filterLang === 'other' && (prefix === 'zh' || prefix === 'en')) return;
+    const gender = classifyGender(v.name);
+    if (filterGender !== 'all' && filterGender !== gender) return;
+    shown++;
+    const genderBadge = gender === 'female' ? '<span class="badge b-good">女</span>' : gender === 'male' ? '<span class="badge b-info">男</span>' : '<span class="badge b-warn">?</span>';
+    const engine = classifyEngine(v.name);
+    const engineBadge = engine === 'neural' ? '<span class="badge b-good">neural</span>' : engine === 'legacy' ? '<span class="badge b-bad">legacy</span>' : '<span class="badge b-warn">?</span>';
+    const localBadge = v.localService ? '<span class="badge b-good">本地</span>' : '<span class="badge b-warn">在线</span>';
+    const defBadge = v.default ? '<span class="badge b-info">默认</span>' : '';
+    rows.push(
+      '<tr>' +
+        '<td>' + (i + 1) + '</td>' +
+        '<td class="mono">' + v.name + '</td>' +
+        '<td>' + lang + '</td>' +
+        '<td>' + genderBadge + '</td>' +
+        '<td>' + engineBadge + '</td>' +
+        '<td>' + localBadge + defBadge + '</td>' +
+        '<td><button data-i="' + i + '" class="audition">试听</button></td>' +
+      '</tr>'
+    );
+  });
+  body.innerHTML = rows.join('') || '<tr><td colspan="7" style="text-align:center;color:#656d76;">无匹配语音</td></tr>';
+  $('voiceCount').textContent = '共 ' + voices.length + ' 条（显示 ' + shown + '）';
+  $('voiceCount').className = 'badge ' + (voices.length ? 'b-good' : 'b-bad');
+  $('emptyWarn').style.display = voices.length ? 'none' : 'inline';
+  renderSummary();
+}
+
+/* ---------- 摘要（关键结论） ---------- */
+function renderSummary() {
+  const zh = voices.filter(v => (v.lang || '').toLowerCase().startsWith('zh'));
+  const en = voices.filter(v => (v.lang || '').toLowerCase().startsWith('en'));
+  const zhF = zh.filter(v => classifyGender(v.name) === 'female');
+  const enF = en.filter(v => classifyGender(v.name) === 'female');
+  const local = voices.filter(v => v.localService);
+  const online = voices.filter(v => !v.localService);
+  const neural = voices.filter(v => classifyEngine(v.name) === 'neural');
+  const legacy = voices.filter(v => classifyEngine(v.name) === 'legacy');
+
+  const verdict = (() => {
+    if (!voices.length) return ['<span class="badge b-bad">不可用</span>', '无任何语音，不能走方案 A'];
+    if (!zh.length) return ['<span class="badge b-warn">中文缺失</span>', '有语音但无中文，中文内容会无声或用错误语言念'];
+    if (!zhF.length) return ['<span class="badge b-warn">无中文女声</span>', '中文存在但无女声，会回退到男声/未知音色'];
+    if (zhF.some(v => classifyEngine(v.name) === 'neural')) return ['<span class="badge b-good">推荐可用</span>', '存在中文神经女声，音色自然，方案 A 可行'];
+    return ['<span class="badge b-warn">仅 legacy</span>', '中文女声均为传统语音（可能偏机械），需人工听感确认'];
+  })();
+
+  const rows = [
+    ['总语音数', voices.length],
+    ['中文语音', zh.length + (zhF.length ? '（女声 ' + zhF.length + '）' : '')],
+    ['英文语音', en.length + (enF.length ? '（女声 ' + enF.length + '）' : '')],
+    ['神经语音', neural.length],
+    ['传统/legacy 语音', legacy.length],
+    ['本地（离线可用）', local.length],
+    ['在线（需网络）', online.length],
+    ['本设备方案 A 判定', verdict[0] + ' ' + verdict[1]],
+  ];
+  $('summary').innerHTML = rows.map(([k, v]) => '<b>' + k + '</b><span>' + v + '</span>').join('');
+}
+
+/* ---------- 播放 ---------- */
+const SAMPLES = {
+  zh: '苹果 香蕉 你好 一二三四五',
+  en: 'apple banana hello one two three',
+  pinyin: 'ang zhi chi shi ri',
+  sentence: '春眠不觉晓，处处闻啼鸟。',
+  number: '三十五 一百二十八 二分之一',
+};
+
+function currentText() {
+  const s = $('sampleSelect').value;
+  if (s === 'custom') return $('customText').value.trim();
+  return SAMPLES[s] || '';
+}
+function currentOpts() {
+  return {
+    rate: parseFloat($('rate').value),
+    pitch: parseFloat($('pitch').value),
+    volume: parseFloat($('volume').value),
+  };
+}
+
+function speakOne(voice, text, opts) {
+  return new Promise((resolve) => {
+    if (!('speechSynthesis' in window)) { resolve('no-synth'); return; }
+    const u = new SpeechSynthesisUtterance(text);
+    if (voice) { u.voice = voice; u.lang = voice.lang; }
+    u.rate = opts.rate; u.pitch = opts.pitch; u.volume = opts.volume;
+    const label = (voice ? voice.name : '(默认语音)') + ' [' + (voice ? voice.lang : '?') + ']';
+    log('开始：' + label, 'ev');
+    let done = false;
+    const finish = (why) => { if (done) return; done = true; log('结束(' + why + ')：' + label, why === 'end' ? 'ok' : 'err'); resolve(why); };
+    u.onend = () => finish('end');
+    u.onerror = (e) => finish('error:' + (e && e.error ? e.error : '?'));
+    try { speechSynthesis.speak(u); }
+    catch (e) { finish('throw:' + e.message); }
+  });
+}
+
+async function speakSequence(list) {
+  if (!('speechSynthesis' in window)) { log('speechSynthesis 不可用', 'err'); return; }
+  speechSynthesis.cancel();
+  const text = currentText();
+  const opts = currentOpts();
+  if (!text) { log('试听文本为空', 'err'); return; }
+  log('—— 顺序试听 ' + list.length + ' 条，文本："' + text + '" ——', 'ev');
+  for (const v of list) {
+    await speakOne(v, text, opts);
+    await new Promise(r => setTimeout(r, 350));
+  }
+  log('—— 全部试听完成 ——', 'ok');
+}
+
+/* ---------- 绑定事件 ---------- */
+function bind() {
+  // 滑块实时显示
+  ['rate', 'pitch', 'volume'].forEach(id => {
+    $(id).addEventListener('input', () => { $(id + 'Val').textContent = $(id).value; });
+  });
+
+  $('sampleSelect').addEventListener('change', (e) => {
+    $('customText').style.display = e.target.value === 'custom' ? 'block' : 'none';
+  });
+
+  $('filterLang').addEventListener('change', renderVoices);
+  $('filterGender').addEventListener('change', renderVoices);
+
+  $('btnStop').addEventListener('click', () => {
+    if ('speechSynthesis' in window) { speechSynthesis.cancel(); log('已停止', 'ev'); }
+  });
+
+  // 表格委托：试听单条
+  $('voiceBody').addEventListener('click', (e) => {
+    const btn = e.target.closest('button.audition');
+    if (!btn) return;
+    const i = parseInt(btn.dataset.i, 10);
+    speakSequence([voices[i]]);
+  });
+
+  $('btnZhFemale').addEventListener('click', () => {
+    const list = voices.filter(v => (v.lang || '').toLowerCase().startsWith('zh') && classifyGender(v.name) === 'female');
+    if (!list.length) { log('没有中文女声可试听', 'err'); return; }
+    speakSequence(list);
+  });
+  $('btnEnFemale').addEventListener('click', () => {
+    const list = voices.filter(v => (v.lang || '').toLowerCase().startsWith('en') && classifyGender(v.name) === 'female');
+    if (!list.length) { log('没有英文女声可试听', 'err'); return; }
+    speakSequence(list);
+  });
+  $('btnAll').addEventListener('click', () => speakSequence(voices.slice()));
+
+  // 导出
+  $('btnExport').addEventListener('click', exportReport);
+  $('btnDownload').addEventListener('click', downloadReport);
+}
+
+/* ---------- 导出报告 ---------- */
+function buildReport() {
+  return {
+    exportedAt: new Date().toISOString(),
+    device: {
+      userAgent: navigator.userAgent,
+      platform: navigator.platform,
+      vendor: navigator.vendor,
+      language: navigator.language,
+      screen: screen.width + 'x' + screen.height,
+      devicePixelRatio: window.devicePixelRatio || 1,
+      onLine: navigator.onLine,
+      secureContext: window.isSecureContext,
+    },
+    capability: {
+      speechSynthesis: typeof window.speechSynthesis !== 'undefined',
+      SpeechSynthesisUtterance: typeof window.SpeechSynthesisUtterance === 'function',
+    },
+    voices: voices.map(v => ({
+      name: v.name,
+      lang: v.lang,
+      gender: classifyGender(v.name),
+      engine: classifyEngine(v.name),
+      default: !!v.default,
+      localService: !!v.localService,
+    })),
+    summary: (() => {
+      const zh = voices.filter(v => (v.lang || '').toLowerCase().startsWith('zh'));
+      const zhF = zh.filter(v => classifyGender(v.name) === 'female');
+      return {
+        total: voices.length,
+        zh: zh.length, zhFemale: zhF.length,
+        neural: voices.filter(v => classifyEngine(v.name) === 'neural').length,
+      };
+    })(),
+  };
+}
+function exportReport() {
+  const r = buildReport();
+  const text = JSON.stringify(r, null, 2);
+  $('exportBox').value = text;
+  navigator.clipboard && navigator.clipboard.writeText(text).then(
+    () => log('报告已复制到剪贴板', 'ok'),
+    () => log('剪贴板写入失败，请手动复制下方文本框', 'err')
+  );
+}
+function downloadReport() {
+  const blob = new Blob([JSON.stringify(buildReport(), null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'voice-report-' + Date.now() + '.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/* ---------- 启动 ---------- */
+function init() {
+  renderDevice();
+  renderCapabilities();
+  bind();
+  renderVoices(); // 先渲染空表
+
+  if (!('speechSynthesis' in window)) {
+    log('此浏览器不支持 speechSynthesis', 'err');
+    $('emptyWarn').style.display = 'inline';
+    return;
+  }
+  loadVoices();
+  // 绝大多数浏览器需要等 voiceschanged 才能拿到完整列表
+  speechSynthesis.addEventListener('voiceschanged', loadVoices);
+  // 兜底：部分设备不触发 voiceschanged，轮询几次
+  let tries = 0;
+  const timer = setInterval(() => {
+    tries++;
+    const v = speechSynthesis.getVoices();
+    if (v && v.length) { clearInterval(timer); loadVoices(); }
+    else if (tries >= 10) {
+      clearInterval(timer);
+      if (!voices.length) log('轮询 10 次仍无语音，确认此设备语音列表为空', 'err');
+    }
+  }, 600);
+}
+init();
+</script>
+</body>
+</html>

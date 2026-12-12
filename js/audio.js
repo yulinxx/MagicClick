@@ -1,4 +1,7 @@
 // ====== audio.js — 本地音频播放 + Web Audio 音效 ======
+// buildSpeakUrl 不做顶层静态 import：部分单测夹具用 eval / vm.runInNewContext 按 Script
+// 解析本文件，静态 import 声明会触发语法错误。改为首次远程朗读时动态加载并缓存——
+// 夹具从不配置 SPEECH_ENDPOINT，不会走到这条路径；浏览器/Vite 构建正常处理动态 import。
 (function () {
     'use strict';
 
@@ -46,6 +49,8 @@
         // 浏览器语音合成兜底：本地录音缺失 / 播放失败时用系统 TTS 念出，
         // 保证每个模式都能出声（录音仍然优先）。_ttsUtterance 供 forceStop 取消。
         let _ttsUtterance = null;
+        // 远程合成请求控制器：forceStop 时主动 abort（超时回退时不 abort，让后台暖缓存）。
+        let _remoteController = null;
 
         function clearSpeechTimers() {
             _speechTimers.forEach(id => clearTimeout(id));
@@ -80,6 +85,10 @@
             _wordAudioSeq++;
             clearSpeechTimers();
             cancelTTS();
+            if (_remoteController) {
+                try { _remoteController.abort(); } catch (e) {}
+                _remoteController = null;
+            }
             if (_wordAudio) {
                 try { _wordAudio.pause(); _wordAudio.currentTime = 0; } catch (e) {}
                 _wordAudio = null;
@@ -99,18 +108,21 @@
         const RECORDED_VOICES = ['female', 'male'];
         const DEFAULT_RECORDED_VOICE = 'female';
 
-        /** 当前录音音色（female / male），取设置项 speakGender */
-        function recordedVoice() {
-            const st = App.get('state');
-            let v = '';
-            try { v = st && st.get('speakGender'); } catch (e) { v = ''; }
-            return RECORDED_VOICES.includes(v) ? v : DEFAULT_RECORDED_VOICE;
+        /**
+         * 当前录音音色（female / male）。
+         * 统一规则：使用/提问播报默认女声；点击答对/最终再报由调用方传入 male。
+         * preferredGender 优先；未指定时默认女声（不再跟随旧设置切换）。
+         */
+        function recordedVoice(preferredGender) {
+            const v = String(preferredGender || '').toLowerCase();
+            if (RECORDED_VOICES.includes(v)) return v;
+            return DEFAULT_RECORDED_VOICE;
         }
 
-        function resolveRecordedFile(value) {
+        function resolveRecordedFile(value, preferredGender) {
             if (typeof value === 'string') return value;
             if (value && typeof value === 'object') {
-                const want = recordedVoice();
+                const want = recordedVoice(preferredGender);
                 if (typeof value[want] === 'string') return value[want];
                 for (const g of RECORDED_VOICES) {
                     if (typeof value[g] === 'string') return value[g];
@@ -166,7 +178,15 @@
                 try {
                     const voices = synth.getVoices() || [];
                     const prefix = langPrefixOf(lang);
-                    return voices.find(v => v.lang && prefix && v.lang.toLowerCase().startsWith(prefix)) || null;
+                    const inLang = voices.filter(v => v.lang && prefix && v.lang.toLowerCase().startsWith(prefix));
+                    const pool = inLang.length ? inLang : voices;
+                    const want = String(o.gender || '').toLowerCase();
+                    const nameOf = (v) => String((v && (v.name || v.voiceURI)) || '').toLowerCase();
+                    const isFemale = (v) => /female|woman|girl|ting-?ting|huihui|yaoyao|samantha|victoria|karen|tessa|fiona|serena|ava|allison|susan|lili|xiaoxiao|xiaoyi|jiajia|siti/.test(nameOf(v));
+                    const isMale = (v) => /male|man|boy|kangkang|yunyang|li-?mu|daniel|alex|thomas|yunjian|yunxi|yunyang|hanhan|zhiwei|bobo/.test(nameOf(v));
+                    if (want === 'female') return pool.find(isFemale) || inLang[0] || null;
+                    if (want === 'male') return pool.find(isMale) || inLang[0] || null;
+                    return inLang[0] || null;
                 } catch (e) { return null; }
             };
 
@@ -196,7 +216,7 @@
                 };
                 utter.onerror = () => { settled = true; _ttsUtterance = null; };
                 _ttsUtterance = utter;
-                logSpeech(speechText, lang, v, { kind: o.kind || 'word', source: 'browser-tts', seq: _wordAudioSeq });
+                logSpeech(speechText, lang, v, { kind: o.kind || 'word', source: 'browser-tts', gender: o.gender || null, seq: _wordAudioSeq });
                 synth.speak(utter);
             };
 
@@ -350,13 +370,44 @@
         };
 
         /** 录音 manifest key：英文查找统一小写；其余保留大小写。 */
-        function recordedLookupKey(dirKey, text) {
+        function recordedLookupKeys(dirKey, text) {
             const trimmed = String(text == null ? '' : text).trim();
-            if (dirKey === 'en-alphabet') return trimmed.toLowerCase();
+            if (!trimmed) return [];
+            if (dirKey === 'en-alphabet') return [trimmed.toLowerCase()];
+
             if (dirKey === 'en-words' || dirKey === 'en-word-pairs' || dirKey === 'en-sentences') {
-                return trimmed.toLowerCase();
+                const lower = trimmed.toLowerCase();
+                const out = [lower];
+                // 常见归一化：去尾标点（dialogue 有 "Hello!"，manifest 可能是 "hello"）
+                const noEndPunct = lower.replace(/[.!?。！？]+$/g, '').trim();
+                if (noEndPunct && !out.includes(noEndPunct)) out.push(noEndPunct);
+                // 合成词空格/连字符归一化（data: "apple juice" -> manifest: "applejuice"）
+                const compact = lower.replace(/[\s-]+/g, '');
+                if (compact && !out.includes(compact)) out.push(compact);
+                const compactNoEnd = noEndPunct.replace(/[\s-]+/g, '');
+                if (compactNoEnd && !out.includes(compactNoEnd)) out.push(compactNoEnd);
+                // 仅保留字母数字空格再折叠（兼容 smart quote / 省略号等）
+                const plain = lower.replace(/['’]/g, "'").replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+                if (plain && !out.includes(plain)) out.push(plain);
+                const plainNoEnd = noEndPunct.replace(/['’]/g, "'").replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+                if (plainNoEnd && !out.includes(plainNoEnd)) out.push(plainNoEnd);
+                return out;
             }
-            return trimmed;
+
+            return [trimmed];
+        }
+
+        function recordedLookupKey(dirKey, text) {
+            return recordedLookupKeys(dirKey, text)[0] || '';
+        }
+
+        function lookupManifestValue(manifest, dirKey, text) {
+            if (!manifest) return null;
+            const keys = recordedLookupKeys(dirKey, text);
+            for (const key of keys) {
+                if (key && Object.prototype.hasOwnProperty.call(manifest, key)) return manifest[key];
+            }
+            return null;
         }
 
         /** 根据 text + lang + explicitKind 返回候选目录数组（按优先级） */
@@ -392,6 +443,8 @@
                 if (isAllHanzi && len === 4 && !hasPunct) { out.push('zh-idioms'); out.push('zh-phrases'); out.push('zh-words'); }
                 if (isAllHanzi && len >= 5) { out.push('zh-phrases'); out.push('zh-poems'); }
                 if (hasHanzi && hasPunct) { out.push('zh-poems'); out.push('zh-phrases'); }
+                // 数字读法（如 "二分之一" / "上午七点零五分"）也可能落在 zh-numbers
+                if (hasHanzi) out.push('zh-numbers');
             } else if (prefix === 'en') {
                 const wordCount = trimmed.split(/\s+/).filter(Boolean).length;
                 if (/^[A-Za-z]$/.test(trimmed)) out.push('en-alphabet');
@@ -404,7 +457,7 @@
         }
 
         /** 按 dirKeys 顺序查找本地音频文件（懒加载 manifest） */
-        async function findLocalAudio(text, lang, dirKeys) {
+        async function findLocalAudio(text, lang, dirKeys, preferredGender) {
             for (const dirKey of dirKeys) {
                 const entry = DIR_TABLE[dirKey];
                 if (!entry) continue;
@@ -415,10 +468,9 @@
                 const m = entry.getManifest();
                 if (!m) continue;
 
-                const key = recordedLookupKey(dirKey, text);
-                let value = m[key];
+                const value = lookupManifestValue(m, dirKey, text);
                 if (!value) continue;
-                let file = resolveRecordedFile(value);
+                let file = resolveRecordedFile(value, preferredGender);
                 if (!file) continue;
                 if (!/\.(mp3|m4a)$/i.test(file)) continue;
                 return entry.base + file;
@@ -426,7 +478,7 @@
             return '';
         }
 
-        function speakRecordedFile(text, lang, o, speechText, file, gen, kind) {
+        function speakRecordedFile(text, lang, o, speechText, file, gen, kind, gender) {
             const seq = ++_wordAudioSeq;
             const gap = o.gap == null ? (kind === 'sentence' ? 420 : 300) : o.gap;
             const chineseCalm = chineseCalmDefaults(lang, o);
@@ -472,6 +524,9 @@
                     settled = true;
                     if (watchdog) clearTimeout(watchdog);
                     if (_wordAudio === audio) _wordAudio = null;
+                    if (typeof file === 'string' && file.startsWith('blob:')) {
+                        try { URL.revokeObjectURL(file); } catch (e) {}
+                    }
                     if (seq !== _wordAudioSeq || gen !== _speechGeneration) return;
                     copies--;
                     firstPass.value = false;
@@ -494,7 +549,7 @@
                     : WORD_AUDIO_BASE;
                 logSpeech(speechText, lang, null, {
                     kind: kind || 'word', source: 'local-audio',
-                    gender: recordedVoice(), file: file.slice(logBase.length), seq
+                    gender: recordedVoice(gender), file: file.slice(logBase.length), seq
                 });
                 const playPromise = audio.play();
                 if (playPromise && typeof playPromise.catch === 'function') {
@@ -514,19 +569,31 @@
 
         function speakText(text, lang, opts) {
             if (!text) return false;
-            const o = opts || {};
+            const o = Object.assign({}, opts || {});
             const speechText = normalizeSpeechText(text, lang);
+            const gender = recordedVoice(o.gender);
+            o.gender = gender; // 统一规则：默认女声（使用中），报对/最终再报显式传 male
 
             // 先让上一轮声音/定时器全部失效；录音清单返回后还要再次核对代次。
             forceStopSpeaking();
             const gen = _speechGeneration;
 
+            // 远程优先：配置了 SPEECH_ENDPOINT 时走远程合成，失败/超时回退。
+            // 空端点 = 不启用远程，直接走本地/浏览器合成，行为与现状一致。
+            const audioCfg = config.audio || {};
+            if (audioCfg.SPEECH_ENDPOINT) {
+                return speakRemote(speechText, text, lang, o, gen);
+            }
+            return playLocal(speechText, text, lang, o, gen);
+        }
+
+        /** 本地 manifest 录音优先，缺则浏览器合成（原有行为，抽离供远程回退复用）。 */
+        function playLocal(speechText, text, lang, o, gen) {
+            const gender = o.gender;
             // 推断候选目录数组（按优先级轮询）
             const dirKeys = inferDirKeys(text, lang, o.kind);
 
             // 缺本地录音时回退浏览器语音合成，保证每个模式都能出声（录音仍然优先）。
-            // 合成念完会正常触发 onDone；环境不支持合成时则静默、不触发 onDone，
-            // 由业务侧按字数估算的兜底计时保持正常停留节奏。
             const silentMissing = (reason) => {
                 if (gen !== _speechGeneration) return;
                 console.warn('[audio] 缺少本地音频，回退语音合成：', reason, { text, lang, dirKeys });
@@ -545,11 +612,10 @@
                 : firstDir === 'zh-pinyin' || firstDir === 'en-alphabet' ? 'alphabet'
                 : 'word';
 
-            // 用 findLocalAudio 查（会懒加载 manifest）
             const tryPlay = (file) => {
                 if (gen !== _speechGeneration) return false;
                 if (!file) { silentMissing('manifest 中无此条目（已查 ' + dirKeys.join(',') + '）'); return false; }
-                return speakRecordedFile(text, lang, o, speechText, file, gen, primaryKind);
+                return speakRecordedFile(text, lang, o, speechText, file, gen, primaryKind, gender);
             };
 
             // 同步快速路径：manifest 已加载的直接查
@@ -557,10 +623,9 @@
                 const entry = DIR_TABLE[dk];
                 if (entry && entry.getManifest()) {
                     const m = entry.getManifest();
-                    const key = recordedLookupKey(dk, speechText);
-                    const value = m[key];
+                    const value = lookupManifestValue(m, dk, speechText);
                     if (value) {
-                        const file = resolveRecordedFile(value);
+                        const file = resolveRecordedFile(value, gender);
                         if (file && /\.(mp3|m4a)$/i.test(file)) {
                             return tryPlay(entry.base + file);
                         }
@@ -569,9 +634,81 @@
             }
 
             // 异步路径：manifest 还没加载 → 逐个懒加载后查
-            findLocalAudio(speechText, lang, dirKeys).then(file => tryPlay(file)).catch(() => {
+            findLocalAudio(speechText, lang, dirKeys, gender).then(file => tryPlay(file)).catch(() => {
                 silentMissing('manifest 加载失败');
             });
+            return true;
+        }
+
+        /**
+         * 远程合成优先：fetch /speak 拿 mp3 → 转 blob URL 走 speakRecordedFile
+         * （复用两遍/语速/看门狗/onDone）。首字节超时（默认 800ms）先回退浏览器合成出声，
+         * 但不 abort fetch——让服务端继续合成写缓存，二次请求命中秒播。
+         * 远程失败 / 非音频响应 / 体积过小 → 回退；USE_LOCAL_AUDIO 时先试本地录音。
+         */
+        let _buildSpeakUrlPromise = null;
+        function loadBuildSpeakUrl() {
+            // 懒加载并缓存纯函数（首次远程朗读时才加载；夹具不配置端点，不会走到这里）。
+            if (!_buildSpeakUrlPromise) {
+                _buildSpeakUrlPromise = import('./audio-url.mjs').then(m => m.buildSpeakUrl);
+            }
+            return _buildSpeakUrlPromise;
+        }
+
+        function speakRemote(speechText, text, lang, o, gen) {
+            const audioCfg = config.audio || {};
+
+            const dirKeys = inferDirKeys(text, lang, o.kind);
+            const firstDir = dirKeys[0] || '';
+            const primaryKind = firstDir.includes('sentences')
+                || firstDir === 'zh-phrases' || firstDir === 'zh-poems' ? 'sentence'
+                : firstDir === 'zh-pinyin' || firstDir === 'en-alphabet' ? 'alphabet'
+                : 'word';
+
+            let done = false;
+            const controller = new AbortController();
+            _remoteController = controller;
+
+            const fallback = () => {
+                if (done || gen !== _speechGeneration) return;
+                done = true;
+                if (audioCfg.USE_LOCAL_AUDIO) { playLocal(speechText, text, lang, o, gen); return; }
+                if (!speakWithTTS(text, lang, o, gen)) {
+                    if (typeof o.onDone === 'function') { try { o.onDone(); } catch (e) {} }
+                }
+            };
+
+            // 首字节超时：先出声；不 abort（后台暖缓存，二次命中秒播）
+            const timer = setTimeout(fallback, audioCfg.REMOTE_TIMEOUT_MS || 800);
+            _speechTimers.add(timer);
+
+            loadBuildSpeakUrl()
+                .then(buildSpeakUrl => buildSpeakUrl(audioCfg.SPEECH_ENDPOINT, speechText, lang, o.gender))
+                .then(url => {
+                    if (!url) { fallback(); return null; }
+                    return fetch(url, { signal: controller.signal }).then(res => ({ res, url }));
+                })
+                .then(async (got) => {
+                    if (!got) return;
+                    const { res, url } = got;
+                    if (done || gen !== _speechGeneration) return; // 已回退或代次失效，忽略（服务端仍会缓存）
+                    const ct = res.headers.get('content-type') || '';
+                    if (!res.ok || !/^audio\//i.test(ct)) { fallback(); return; }
+                    const buf = await res.arrayBuffer();
+                    if (done || gen !== _speechGeneration) return;
+                    if (buf.byteLength < 200) { fallback(); return; }
+                    // 拿到有效音频：取消超时回退，播放
+                    clearTimeout(timer); _speechTimers.delete(timer);
+                    done = true;
+                    const objectUrl = URL.createObjectURL(new Blob([buf], { type: ct }));
+                    logSpeech(speechText, lang, null, { kind: primaryKind, source: 'remote-tts', gender: o.gender, url });
+                    speakRecordedFile(text, lang, o, speechText, objectUrl, gen, primaryKind, o.gender);
+                })
+                .catch(() => {
+                    if (controller.signal.aborted) return; // forceStop 主动取消，不回退
+                    fallback();
+                });
+
             return true;
         }
 

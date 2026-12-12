@@ -6,6 +6,8 @@ import './skins/fireworks.js';
 import './skins/forest.js';
 import './skins/gloom-forest.js';
 import './skins/ink.js';
+import './skins/line-art.js';
+import './skins/line-art.fx.js';
 import './skins/jungle.js';
 import './skins/magic.js';
 import './skins/neon.js';

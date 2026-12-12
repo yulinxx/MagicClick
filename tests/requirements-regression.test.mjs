@@ -239,13 +239,13 @@ test('REQ6 学成语 / 词句组合：动态与静态完成后整条只播一次
 
     const utilsGame = readText(path.join(ROOT, 'js', 'utils-game.js'));
     const buildCorrect = utilsGame.slice(utilsGame.indexOf('exports.handleBuildCorrect'), utilsGame.indexOf('exports.handleBuildWrong'));
-    assert.ok(buildCorrect.includes('audio.speakIdiom(spoken, lang(), { onDone: () => finishAndNext(700) });'));
+    assert.ok(buildCorrect.includes('audio.speakIdiom(spoken, lang(), { gender: \'male\', onDone: () => finishAndNext(700) });'));
     assert.ok(!buildCorrect.includes('audio.speakTwice(spoken'));
 
     const staticLayout = readText(path.join(ROOT, 'js', 'static-layout.js'));
     const finish = staticLayout.slice(staticLayout.indexOf('function finishSequence'), staticLayout.indexOf('\n        });', staticLayout.indexOf('function finishSequence')));
     const ordinaryDone = finish.slice(finish.indexOf('} else {'), finish.length);
-    assert.ok(ordinaryDone.includes('audio.speakIdiom(text, lang, { onDone: () => schedule(goNext, 700) });'));
+    assert.ok(ordinaryDone.includes('audio.speakIdiom(text, lang, { gender: \'male\', onDone: () => schedule(goNext, 700) });'));
     assert.ok(!ordinaryDone.includes('audio.speakTwice'));
 });
 
@@ -263,7 +263,7 @@ test('REQ7 学古诗：全诗本地录音，完成后整首朗读', () => {
     assert.ok(game.includes('exports.showFullPoem'));
     assert.ok(game.includes('audio.speakIdiom(text, lang'));
     const staticLayout = readText(path.join(ROOT, 'js', 'static-layout.js'));
-    assert.ok(staticLayout.includes('audio.speakIdiom(text, lang, { onDone: () => schedule(goNext, 900) });'));
+    assert.ok(staticLayout.includes('audio.speakIdiom(text, lang, { gender: \'male\', onDone: () => schedule(goNext, 900) });'));
 });
 
 // 8. Pinyin: standard pinyin speaking + first + symmetric static.
@@ -315,13 +315,38 @@ test('REQ9 拼词语：完整词发音、静态/动态、每批无重复歧义',
 
     const game = readText(path.join(ROOT, 'js', 'game.js'));
     assert.ok(game.includes("if (state.get('currentMode') === 'pair-word') spawn.clearFlyingItems?.();"));
-    assert.ok(game.includes('audio.speak(speakText, lang, { kind: \'word\' })'));
+    assert.ok(game.includes('audio.speak(speakText, lang, { kind: \'word\', gender: \'male\' })'));
     const replayStart = game.indexOf('// 拼词语：重听当前完整词');
     const replay = game.slice(replayStart, game.indexOf('// 拼一拼 / 静态排序', replayStart));
     assert.ok(replay.includes("const wordText = state.get('pairWordSpeakText') || state.get('pairWordText') || text;"));
     const audio = readText(path.join(ROOT, 'js', 'audio.js'));
     assert.ok(audio.includes("if (prefix === 'zh') out.push('zh-word-pairs');"));
     assert.ok(audio.includes("else if (prefix === 'en') { out.push('en-words'); out.push('en-word-pairs'); }"));
+});
+
+// 9b. 英语日常口语答对后：static-order 题面只显示中文释义，不再重复下方槽位已展示的英文整句。
+test('REQ9B 日常口语答对后：static-order 题面不重复英文整句，只留中文释义', () => {
+    const staticLayout = readText(path.join(ROOT, 'js', 'static-layout.js'));
+    const start = staticLayout.indexOf('function showChineseMeaning');
+    const end = staticLayout.indexOf('function ', start + 10);
+    assert.ok(start >= 0 && end > start, 'showChineseMeaning 存在');
+    const fn = staticLayout.slice(start, end);
+    assert.ok(
+        fn.includes("const showEnglish = state.get('currentMode') !== 'static-order';"),
+        'static-order 下关闭英文原文追加'
+    );
+    assert.ok(
+        fn.includes('if (showEnglish && english) targetEl.appendChild(document.createTextNode(english));'),
+        '英文原文节点受 showEnglish 守卫'
+    );
+    assert.ok(
+        fn.includes('if (showEnglish) {') && fn.includes("br.className = 'sentence-zh-break';"),
+        '换行占位也受 showEnglish 守卫'
+    );
+    assert.ok(
+        fn.includes("span.className = 'sentence-zh';") && fn.includes('targetEl.appendChild(span);'),
+        '中文释义始终显示'
+    );
 });
 
 // 10. English reading generated for actual content; reproducible script + translations.

@@ -12,24 +12,29 @@
     "speech": "python3 scripts/gen-speech.py",
     "grades": "node scripts/grade-levels.cjs",
     "test": "node scripts/run-tests.mjs",
+    "test:domain": "vitest run",
     "test:requirements": "node --test tests/requirements-regression.test.mjs",
     "e2e": "vite build && node tests/static-modes-e2e.mjs",
     "speech:missing": "python3 scripts/gen-missing-speech.py",
     "check": "node scripts/check-data.cjs",
+    "check:domain": "node scripts/check-domain-boundaries.mjs",
     "serve": "vite",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "typecheck:domain": "tsc -p tsconfig.domain.json --noEmit",
     "kid-scan": "node scripts/kid-scan.cjs",
     "check-deps": "node scripts/check-deps.cjs",
-    "verify": "npm run check && npm test && npm run typecheck && npm run e2e"
+    "verify": "npm run check && npm run check:domain && npm test && npm run typecheck && npm run typecheck:domain && npm run test:domain && npm run e2e",
+    "e2e:dialogue": "node tests/dialogue-e2e.mjs"
   },
   "devDependencies": {
     "@types/node": "^20.19.43",
     "opencc-js": "^1.4.2",
     "pinyin-pro": "^3.29.5",
     "typescript": "^5.9.3",
-    "vite": "^5.4.21"
+    "vite": "^5.4.21",
+    "vitest": "^2.1.9"
   }
 }

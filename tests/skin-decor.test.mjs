@@ -8,7 +8,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = rel => fs.readFileSync(path.join(ROOT, rel), 'utf-8');
 
 function loadSkins() {
-    const App = { skins: [] };
+    const App = { skins: [], register() {} };
     const dir = path.join(ROOT, 'js/skins');
     for (const f of fs.readdirSync(dir)) {
         if (!f.endsWith('.js')) continue;

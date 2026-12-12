@@ -34,15 +34,17 @@
             // 有序拼合类主题（古诗/日常口语/成语/词语）的呈现方式：tap=点击 drag=拖拽 dynamic=动态飘入
             orderedStyle: { type: 'string', default: 'tap', storage: 'funnytype_ordered_style', enum: ['tap', 'drag', 'dynamic'] },
             // 随机玩法：random=每局从找不同/限时里随机；也可锁定某个玩法；off=关闭拓展玩法
-            playVariant: { type: 'string', default: 'random', storage: 'funnytype_play_variant', enum: ['random', 'off', 'find', 'odd', 'rush'] },
-            // 辅助信息：学单词泡泡显示中文释义；中文词条显示拼音。均可关闭。
+            playVariant: { type: 'string', default: 'random', storage: 'funnytype_play_variant', enum: ['random', 'off', 'find', 'odd', 'rush', 'peek'] },
+            // 辅助信息：学单词泡泡显示中文释义；中文词条显示拼音；对话舞台显示中文。均可关闭。
             showWordZh: { type: 'boolean', default: true, storage: 'funnytype_show_word_zh' },
             showPinyin: { type: 'boolean', default: true, storage: 'funnytype_show_pinyin' },
+            // 英语对话：是否在气泡与回应卡上显示中文释义（关闭后纯英文，鼓励听读理解）
+            showDialogueZh: { type: 'boolean', default: true, storage: 'funnytype_show_dialogue_zh' },
             // 是否在数学题中语音报出答案（包含"等于几"等提示）
             // false 时仅报算式本身，不报"等于几"等冗长提示，减少干扰
             speakAnswer: { type: 'boolean', default: true, storage: 'funnytype_speak_answer' },
-            // 发音音色：本地录音当前仅发布 female 一套（为满足部署文件数上限裁剪）。
-            // 选 male 时运行时会回退到 female；manifest 保留 {female} 结构，后续补回 male 音频即可恢复切换。
+            // 发音音色（兼容旧存档保留字段）：统一规则为“使用/提问=女声，答对/最终再报=男声”，
+            // 不再提供手动切换；本地录音按 manifest 的 {female,male} 取文件，缺失时回退另一性别。
             speakGender: { type: 'string', default: 'female', storage: 'funnytype_speak_gender', enum: ['female', 'male'] },
             // 场景皮肤：random=每局随机；其它值为 js/skins/<id>.js 注册的皮肤 id
             skinChoice: { type: 'string', default: 'random', storage: 'funnytype_skin_choice' },
@@ -67,7 +69,8 @@
             flyingElements: { type: 'array', default: [] },
             globalFlyingCounter: { type: 'number', default: 0 },
             currentSkin: { type: 'string', default: null },
-            currentMode: { type: 'string', default: 'find', enum: ['find', 'build', 'match', 'static-find', 'static-order', 'dialogue', 'math', 'basic', 'phrase', 'pair', 'fighter', 'odd', 'rush', 'pair-word'] },
+            // 玩法 id 由领域注册表决定；这里仅做字符串兜底，非法值在运行时回退 find。
+            currentMode: { type: 'string', default: 'find' },
             // 英语对话：当前幕内的第几组 A/B 来回（从 0 开始）与本幕总组数
             dialogueStep: { type: 'number', default: 0 },
             dialogueStepTotal: { type: 'number', default: 0 },
@@ -167,7 +170,7 @@
                 'coins', 'itemCount', 'speedLevel', 'fontScaleValue',
                 'emojiScaleValue', 'tradMode', 'showHintAlways', 'hintEffect', 'hintEffectByLevel', 'hintEffectDelayMs', 'playStyle',
                 'pairRelation',
-                'staticOrderStyle', 'orderedStyle', 'playVariant', 'showWordZh', 'showPinyin', 'speakAnswer',
+                'staticOrderStyle', 'orderedStyle', 'playVariant', 'showWordZh', 'showPinyin', 'showDialogueZh', 'speakAnswer',
                 'speakGender', 'skinChoice', 'language', 'currentTopic', 'currentSkin', 'fighterMode',
                 // v2.0/P1：关卡进度 / 易错词应跨局保留
                 'levelStars', 'levelBest', 'levelCleared', 'easyWords',
@@ -195,8 +198,8 @@
                 }
             });
 
-            // 确保 currentMode 有效
-            if (!_state.currentMode || !STATE_STRUCTURE.currentMode.enum.includes(_state.currentMode)) {
+            // 确保 currentMode 有效（玩法 id 由注册表扩展；这里仅要求非空字符串）
+            if (typeof _state.currentMode !== 'string' || !_state.currentMode) {
                 _state.currentMode = 'find';
             }
         };

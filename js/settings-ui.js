@@ -7,7 +7,6 @@
     'use strict';
 
     App.register('settingsUI', function (exports, App) {
-        const utils = App.get('utils');
         const state = App.get('state');
         const schema = App.get('settingsSchema');
 
@@ -73,7 +72,10 @@
 
             const label = make('label');
             label.htmlFor = id;
-            label.innerHTML = labelHtml(field);
+            label.innerHTML = labelHtml(field)
+                + (field.stateLabels
+                    ? `<span class="setting-state-label" id="${id}-state"></span>`
+                    : '');
             row.appendChild(label);
 
             const switchLabel = make('label', 'mini-switch');
@@ -91,39 +93,12 @@
                     console.error(err);
                     return;
                 }
+                if (field.stateLabels) {
+                    // 主设置面板与暂停面板共用一项：改一处，两处标签同步
+                    syncAll();
+                }
                 applyAfterChange(field, input.checked);
             });
-            return row;
-        }
-
-        function buildSelect(field, prefix) {
-            const id = prefix + field.id;
-            const row = make('div', 'setting-row');
-            if (field.title) row.title = field.title;
-
-            const label = make('label');
-            label.htmlFor = id;
-            label.innerHTML = labelHtml(field);
-            row.appendChild(label);
-
-            const select = make('select', 'setting-select');
-            select.id = id;
-            const fieldOptions = typeof field.options === 'function' ? field.options() : (field.options || []);
-            fieldOptions.forEach(opt => {
-                const option = document.createElement('option');
-                option.value = opt.value;
-                option.textContent = opt.label;
-                select.appendChild(option);
-            });
-            select.addEventListener('change', () => {
-                try {
-                    state.savePref(field.key, select.value);
-                } catch (err) { console.error(err); return; }
-                applyAfterChange(field, select.value);
-                // 依赖型设置项（如「淡化等待」只在自动淡化时有用）立即收起，减少视觉噪音
-                refreshConditionals();
-            });
-            row.appendChild(select);
             return row;
         }
 
@@ -131,7 +106,6 @@
             let row = null;
             if (field.control === 'slider') row = buildSlider(field, prefix);
             else if (field.control === 'toggle') row = buildToggle(field, prefix);
-            else if (field.control === 'select') row = buildSelect(field, prefix);
             if (!row) return null;
             if (field.full) row.dataset.full = '1';
             row.dataset.settingControl = field.control;
@@ -162,24 +136,8 @@
             return section;
         }
 
-        /** 只在需要时出现的相关设置项：默认「不自动淡化」时隐藏等待时长 */
-        function refreshConditionals() {
-            const hideDelay = state.get('hintEffect') === 'off';
-            _instances.forEach((_, prefix) => {
-                const row = document.getElementById(prefix + 'hint-effect-delay')?.closest('.setting-row');
-                if (row) row.classList.toggle('is-conditional-hidden', hideDelay);
-            });
-        }
-
         function applyAfterChange(field, value) {
             const game = App.get('game');
-            // 换皮肤在任何页面都立即生效（欢迎页 / 菜单 / 结算页打开设置也一样）
-            if (field.after === 'apply-skin') {
-                if (game && typeof game.applySkinById === 'function') {
-                    game.applySkinById(String(value) === 'random' ? '' : String(value));
-                }
-                return;
-            }
             if (!state.get('gameActive')) return;
             if (field.after === 'refresh-labels') {
                 if (game && typeof game.refreshAuxLabels === 'function') game.refreshAuxLabels();
@@ -190,8 +148,10 @@
                 if (game && typeof game.updateTargetDisplay === 'function') game.updateTargetDisplay();
                 if (value) game?.showHint?.();
                 else game?.hideHint?.();
-            } else if (field.after === 'refresh-hint') {
-                game?.showHint?.();
+            } else if (field.after === 'refresh-dialogue') {
+                // 英语对话中文开关：立即重绘当前面板，不必等到下一幕
+                const dialogue = App.get('dialogue');
+                if (dialogue && typeof dialogue.repaintCurrent === 'function') dialogue.repaintCurrent();
             }
         }
 
@@ -206,7 +166,7 @@
             return host;
         }
 
-        /** 把 state 的当前值同步到面板（打开面板 / 音色列表变化 / 另一面板改值后调用） */
+        /** 把 state 的当前值同步到面板（打开面板 / 另一面板改值后调用） */
         function sync(prefix) {
             const inst = _instances.get(prefix);
             if (!inst) return;
@@ -219,12 +179,12 @@
                     if (valueEl) valueEl.textContent = schema.getLabel(field.key, state.get(field.key));
                 } else if (field.control === 'toggle') {
                     input.checked = !!state.get(field.key);
-                } else if (field.control === 'select') {
-                    const opts = typeof field.options === 'function' ? field.options() : (field.options || []);
-                    input.value = state.get(field.key) || (opts[0] ? opts[0].value : '');
+                    if (field.stateLabels) {
+                        const stateEl = document.getElementById(prefix + field.id + '-state');
+                        if (stateEl) stateEl.textContent = input.checked ? field.stateLabels.on : field.stateLabels.off;
+                    }
                 }
             }));
-            refreshConditionals();
         }
 
         function syncAll() {
@@ -235,7 +195,6 @@
         exports.init = function () {
             mount('settings-mount', '', { showNotes: true });
             mount('pause-settings-mount', 'pause-', { showNotes: false });
-            refreshConditionals();
         };
 
         exports.mount = mount;

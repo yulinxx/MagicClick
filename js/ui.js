@@ -33,23 +33,16 @@
             state.set('language', lang);
             const title = utils.$('language-title');
             const topicGrid = utils.$('topic-grid');
-            const tradSwitch = utils.$('trad-switch');
             const oldRank = utils.$('math-rank');
             if (oldRank && oldRank.parentNode) oldRank.parentNode.removeChild(oldRank);
             topicGrid.innerHTML = '';
 
             if (lang === 'en') {
                 title.textContent = '📘 Choose a Topic';
-                tradSwitch.classList.add('hidden');
             } else if (lang === 'math') {
                 title.textContent = '🔢 选择数学关卡';
-                tradSwitch.classList.add('hidden');
             } else {
                 title.textContent = '📚 选择学习内容';
-                tradSwitch.classList.remove('hidden');
-                utils.$('trad-toggle').checked = state.get('tradMode');
-                const tradLabel = utils.$('trad-label');
-                if (tradLabel) tradLabel.textContent = state.get('tradMode') ? '繁体' : '简体';
             }
 
             // 主题来源：内容仓库统一提供（manifest 为准，种子 data.js 作 fallback 补充 items）
@@ -61,19 +54,7 @@
                 topics = content.repository.menuTopics(lang);
             }
 
-            // 数学段位条：只展示当前段位与累计正确率，不阻断任何关卡
-            if (lang === 'math') {
-                const rank = App.get('math')?.getRankInfo?.();
-                if (rank && topicGrid.parentNode) {
-                    const bar = document.createElement('div');
-                    bar.id = 'math-rank';
-                    bar.className = 'math-rank';
-                    bar.innerHTML = `<span class="mr-icon">${rank.icon}</span>`
-                        + `<span class="mr-name">${rank.name}</span>`
-                        + `<span class="mr-meta">已答 ${rank.seen} 题 · 正确率 ${rank.accuracy}%</span>`;
-                    topicGrid.parentNode.insertBefore(bar, topicGrid);
-                }
-            }
+
 
             // 组合成一个：每个主题一张卡；进游戏后用糖葫芦「🎚️级数」选择级别
             // hiddenInMenu 只隐藏入口，不删除主题、题库或直接进入能力；
@@ -264,7 +245,9 @@
             pop.appendChild(skewer);
 
             // 每个级数可单独覆盖提示淡化效果；inherit = 跟随全局。
-            if (options.length) {
+            const isMathTopic = !!(topic && (topic.generator === 'math' || topic.type === 'math' || topic.playType === 'math'
+                || topic.lang === 'math' || String(topic.id || '').startsWith('math-')));
+            if (options.length && !isMathTopic) {
                 const hints = App.get('hints') || {};
                 const effectModes = hints.HINT_EFFECT_MODES || ['off', 'hide-text', 'translucent'];
                 const choices = [
@@ -474,15 +457,7 @@
             const btnCloseSettings = document.getElementById('btn-close-settings');
             if (btnCloseSettings) btnCloseSettings.addEventListener('click', exports.closeSettingsPanel);
 
-            // 简繁体切换
-            const tradToggle = utils.$('trad-toggle');
-            if (tradToggle) {
-                tradToggle.addEventListener('change', e => {
-                    try { state.savePref('tradMode', e.target.checked); } catch (err) { console.error(err); }
-                    const tradLabel = utils.$('trad-label');
-                    if (tradLabel) tradLabel.textContent = e.target.checked ? '繁体' : '简体';
-                });
-            }
+            // 简繁体切换已迁入设置页：由 settings-schema.js 统一提供，两处面板共用
 
             // 设置按钮（菜单里的浮动按钮）
             const showSettingsBtn = document.querySelector('[onclick="showSettingsFromMenu()"]');

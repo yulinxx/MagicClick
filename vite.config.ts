@@ -1,5 +1,5 @@
 import { defineConfig, type Plugin } from 'vite';
-import { cpSync, mkdirSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -26,17 +26,30 @@ function copyRuntimeAssetsPlugin(): Plugin {
             outDir = path.resolve(config.root, config.build.outDir);
         },
         closeBundle() {
-            cpSync(DATA_DIR, path.join(outDir, 'data'), { recursive: true, filter: withoutDsStore });
-            cpSync(TWEMOJI_DIR, path.join(outDir, 'assets', 'twemoji'), { recursive: true, filter: withoutDsStore });
-            cpSync(AUDIO_DIR, path.join(outDir, 'assets', 'audio'), { recursive: true, filter: withoutDsStore });
+            // 源目录可能不存在（如 assets/audio 已从仓库移除、仅本地保留）——缺失时跳过并 warn，
+            // 不能让 cpSync 抛 ENOENT 中断整个构建（CI 上没有本地 audio 也必须能 build）。
+            const copyIfExists = (src: string, dest: string, label: string) => {
+                if (!existsSync(src)) {
+                    console.warn(`[build] 跳过复制 ${label}：源目录不存在 (${src})`);
+                    return;
+                }
+                cpSync(src, dest, { recursive: true, filter: withoutDsStore });
+            };
+            copyIfExists(DATA_DIR, path.join(outDir, 'data'), 'data/');
+            copyIfExists(TWEMOJI_DIR, path.join(outDir, 'assets', 'twemoji'), 'assets/twemoji/');
+            copyIfExists(AUDIO_DIR, path.join(outDir, 'assets', 'audio'), 'assets/audio/');
             // 字体本体由 Vite 输出到 dist/assets/（平铺，无 fonts 子目录），
             // 因此许可证的目标目录需要显式创建，否则 cpSync 单文件拷贝会 ENOENT。
             const fontsOut = path.join(outDir, 'assets', 'fonts');
             mkdirSync(fontsOut, { recursive: true });
             cpSync(path.join(FONTS_DIR, 'OFL.txt'), path.join(fontsOut, 'OFL.txt'));
-            cpSync(path.join(FONTS_DIR, 'licenses'), path.join(fontsOut, 'licenses'), {
-                recursive: true, filter: withoutDsStore
-            });
+            const licensesDir = path.join(FONTS_DIR, 'licenses');
+            if (existsSync(licensesDir)) {
+                cpSync(licensesDir, path.join(fontsOut, 'licenses'), {
+                    recursive: true,
+                    filter: withoutDsStore
+                });
+            }
         }
     };
 }
@@ -54,7 +67,8 @@ export default defineConfig({
     build: {
         outDir: 'dist',
         emptyOutDir: true,
-        sourcemap: true,
+        // 生产构建默认不输出 sourcemap（减小部署体积）；需要排查线上问题时 SOURCEMAP=1 npm run build
+        sourcemap: process.env.SOURCEMAP === '1',
         rollupOptions: { input: 'index.html' }
     },
     // 当前运行时仍以 window.App 兼容；TS 不强制逐文件 strict

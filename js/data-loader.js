@@ -19,9 +19,24 @@ const DataLoader = (() => {
     let initPromise = null;
     // 缓存已加载的等级数据，避免重复 fetch
     const cache = new Map(); // key: 'lang/topic/level' => data
+    // 年级累计词池：同一个文件被多个 level 共用，只下载并解析一次（key: file）
+    const fileCache = new Map();
 
     // 数据文件统一放在 data/ 下；manifest 里的 file 形如 zh/chars_L01.json
     const DATA_BASE = 'data/';
+
+    function fetchDataFile(file) {
+        if (!fileCache.has(file)) {
+            const p = fetch(DATA_BASE + file, { cache: 'no-cache' })
+                .then(res => {
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    return res.json();
+                });
+            p.catch(() => fileCache.delete(file));
+            fileCache.set(file, p);
+        }
+        return fileCache.get(file);
+    }
 
     const FALLBACK = window.topicsByLanguage || {};
 
@@ -133,10 +148,7 @@ const DataLoader = (() => {
         }
 
         try {
-            const url = DATA_BASE + lvEntry.file;   // ← 修复：data/ 前缀，否则 404
-            const res = await fetch(url, { cache: 'no-cache' });
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            const data = await res.json();
+            const data = { ...(await fetchDataFile(lvEntry.file)) };   // data/ 前缀在 fetchDataFile 内拼接
             // 年级档位：同一份按难度排好序的词池，按 sliceTo 取「最简单累计到该年级」的前缀
             if (lvEntry.sliceTo && Array.isArray(data.items)) {
                 if (data.items.length > lvEntry.sliceTo) data.items = data.items.slice(0, lvEntry.sliceTo);

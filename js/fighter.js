@@ -27,7 +27,6 @@
                 <div id="fighter" class="fighter">
                     <span class="fighter-icon">✈️</span>
                 </div>
-                <div id="fighter-dot" class="fighter-dot"></div>
             `;
             gameScreen.appendChild(_fighterContainer);
 
@@ -87,8 +86,6 @@
                 const rect = utils.$('game-screen').getBoundingClientRect();
                 _fighterX = Math.max(5, Math.min(95, ((e.clientX - rect.left) / rect.width) * 100));
                 if (_fighterEl) _fighterEl.style.left = _fighterX + '%';
-                const dot = utils.$('fighter-dot');
-                if (dot) dot.style.left = _fighterX + '%';
             }
 
             audio.playSound('shoot');
@@ -147,8 +144,15 @@
                 if (victim) {
                     hitDone = true;
                     missile.remove();
+                    const isCorrect = !!best;
                     const item = victim._itemData || { text: victim.dataset.itemText, emoji: '' };
                     App.get('game').handleFlyingClick(victim, item, victim.dataset.itemText);
+                    if (!isCorrect) {
+                        // 错误反馈：被打中的泡泡坠落消失；正确目标轻提示（读音由通用错题逻辑负责）
+                        victim.classList.add('already-clicked');
+                        dropWrongBubble(victim);
+                        hintCorrectTarget(targetText);
+                    }
                     return;
                 }
 
@@ -161,6 +165,46 @@
             }
             requestAnimationFrame(step);
         }
+        function dropWrongBubble(el) {
+            if (!el) return;
+            try { el.style.animationPlayState = 'paused'; } catch (e) {}
+            try {
+                const anim = el.animate([
+                    { transform: 'translateY(0px) rotate(0deg) scale(1)', opacity: 1 },
+                    { transform: 'translateY(14px) rotate(-8deg) scale(0.96)', opacity: 0.95, offset: 0.25 },
+                    { transform: 'translateY(180px) rotate(20deg) scale(0.72)', opacity: 0 }
+                ], { duration: 460, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
+                anim.onfinish = () => { if (el.isConnected) el.remove(); };
+            } catch (e) {
+                // fallback
+                el.style.transition = 'transform .42s ease-in, opacity .42s ease-in';
+                el.style.transform = 'translateY(160px) rotate(18deg) scale(.75)';
+                el.style.opacity = '0';
+                setTimeout(() => { if (el.isConnected) el.remove(); }, 460);
+            }
+        }
+
+        function hintCorrectTarget(targetText) {
+            if (!targetText) return;
+            const candidates = Array.from(state.all().flyingElements || [])
+                .filter(el => el && el.isConnected
+                    && !el.classList.contains('already-clicked')
+                    && el.dataset.itemText === targetText);
+            candidates.slice(0, 2).forEach(el => {
+                try {
+                    el.animate([
+                        { transform: 'scale(1)', filter: 'brightness(1)' },
+                        { transform: 'scale(1.12)', filter: 'brightness(1.25)', offset: 0.35 },
+                        { transform: 'scale(0.98)', filter: 'brightness(1.05)', offset: 0.65 },
+                        { transform: 'scale(1)', filter: 'brightness(1)' }
+                    ], { duration: 650, easing: 'ease-out' });
+                } catch (e) {}
+                // 轻量可见描边
+                el.classList.add('fighter-hint-target');
+                setTimeout(() => el.classList.remove('fighter-hint-target'), 700);
+            });
+        }
+
         exports.onFire = onFire;
     });
 })();

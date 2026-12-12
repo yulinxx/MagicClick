@@ -1,14 +1,14 @@
 # MagicClick 当前实现架构
 
-> 最后校正：2026-12-02。本文只描述**代码里已经落地**的结构；产品目标与后续演进见 [../架构.md](../架构.md)。
+> 最后校正：2026-12-12。本文只描述**代码里已经落地**的结构；产品目标与后续演进见 [../架构.md](../架构.md)。
 
 ## 1. 运行形态
 
 - 单页应用：`index.html` 只有一个 `<script type="module" src="/src/main.ts">`。
-- `src/main.ts` 按依赖顺序 `import` 全部运行时模块，最后 `App.init()`。
+- `src/main.ts` 按依赖顺序 `import` 全部运行时模块（含 `dialogue`、`peek`、`peek-shapes`、`game-fonts`、`gameplay-facade`），最后 `App.init()`。
 - `js/app.ts` 提供 `window.App`、`App.register(name, factory)`、`App.get(name)`、`App.init()`、`App.ready()`。
-- 运行时仍是“注册中心 + 惰性单例”，尚未全部改为显式 `export`；这是后续渐进收敛项。
-- 构建：Vite 5；开发 `npm run dev`，生产 `npm run build → dist/`。
+- 运行时仍是“注册中心 + 惰性单例”，尚未全部改为显式 `export`；`src/domain/gameplay` + `src/ports` 已开始承载纯 TS 领域规则，通过 `src/app/legacy/gameplay-facade.ts` 接入。
+- 构建：Vite 5；开发 `npm run dev`，生产 `npm run build → dist/`。生产默认不输出 sourcemap（`SOURCEMAP=1` 可开启）；构建会复制 `data/`、`assets/twemoji/`、`assets/audio/`、字体许可证。
 - 不能 `file://` 直接打开；`DataLoader` 在 `file://` 或 fetch 失败时回退到 `data.js` 种子。
 
 ## 2. 启动流程
@@ -59,36 +59,41 @@ js/content.js  content.repository
 game.enterTopic() → state.currentTopic / config.LEVELS
 ```
 
-- `window.DataLoader` 是底层实现，只有 `js/content.js` 的 repository 适配层和 `js/data-loader.js` 自身可以直连；
-  其余模块（`ui` / `levels` / `game` / `math` / `math-gen`）一律走 `App.get('content').repository.*`，避免绕过抽象层。
+- `window.DataLoader` 是底层实现，只有 `js/content.js` 的 repository 适配层和 `js/data-loader.js` 自身可以直连；其余模块（`ui` / `levels` / `game` / `math` / `math-gen` 等）一律走 `App.get('content').repository.*`。
 - `manifestTopics()` 在 manifest 不可用时返回 `null`，与「清单为空」严格区分，保证 `topics()` 的种子回退语义不变。
-- `content` 模块只暴露 `repository` 一个出口，不再保留无调用方的旧接口与 `window.content` 全局。
+- `data-loader` 对等级文件做缓存；多个年级 level 共用同一个词池文件时（`sliceTo` 累计前缀模式），只下载/解析一次并复用。
 - `data.js` 只保留种子数据，供 `file://` 或网络失败时兜底。
 - `scripts/check-data.cjs` 校验拼音、繁体、重复、数量、空填充等。
-- `public/data` 是本地符号链接；Vite 构建时把 `data/` 拷入 `dist/data/`，运行时通过 `data/manifest.json` 访问。
+- Vite 构建时把 `data/` 拷入 `dist/data/`，运行时通过 `data/manifest.json` 访问。
 
 ## 4. 模块与职责
 
-| 模块                               | 职责                                                |
-| -------------------------------- | ------------------------------------------------- |
-| `app`                            | 注册中心、依赖装配、启动                                      |
-| `config`                         | 皮肤、声音、速度、音效包、星级阈值、种子 LEVELS                       |
-| `data-loader`                    | manifest/分级加载、缓存、fallback（底层实现）                   |
-| `content`                        | 内容仓库 `repository`：主题/元信息/关卡/菜单查询与 manifest 初始化    |
-| `state`                          | 状态定义、校验、localStorage、设置范围                         |
-| `progress`                       | 星级、最高分、通关、易错词                                     |
-| `modes`                          | 动态内核注册表与模式解析                                      |
-| `modes-static`                   | 静态内核：static-find / static-order 的判定与出题            |
-| `static-layout`                  | 静态网格、槽位、拖拽、点选布局                                   |
-| `spawn`                          | 动态飞行物生成、回收、可见性修正、临近减速                             |
-| `screen-probe`                   | 视口可见性探测：可见飞行元素 / 可见文本集合（`modes` 与 `spawn` 共用同一口径） |
-| `game`                           | 游戏状态机、答题分发、暂停/重开/结算/清理                            |
-| `fighter`                        | 战斗机跟随、导弹、碰撞检测                                     |
-| `ui`                             | 屏幕切换、菜单、设置、暂停、级数选择器                               |
-| `audio`                          | 本地预生成录音（英语 / 中文 / 拼音 / 拼词语）、双音色、音效包、forceStop     |
-| `effects` / `render` / `visuals` | 爆炸/庆祝/粒子、DOM 渲染、视觉辅助                              |
-| `skins/*`                        | 天空、海洋、森林、太空、糖果、沙漠、雪地                              |
-| `events`                         | EventBus + `EVENTS` 事件常量表（事件名的唯一来源）               |
+| 模块 | 职责 |
+|---|---|
+| `app` | 注册中心、依赖装配、启动 |
+| `config` | 皮肤、声音、速度、音效包、星级阈值、种子 LEVELS |
+| `data-loader` | manifest/分级加载、缓存、年级词池去重、fallback（底层实现） |
+| `content` | 内容仓库 `repository`：主题/元信息/关卡/菜单查询与 manifest 初始化 |
+| `state` | 状态定义、校验、localStorage、设置范围 |
+| `progress` | 星级、最高分、通关、易错词 |
+| `modes` | 动态内核注册表与模式解析（find/build/match/pair-word/dialogue 等） |
+| `modes-static` | 静态内核：static-find / static-order 的判定与出题 |
+| `static-layout` | 静态网格、槽位、拖拽、点选布局 |
+| `peek` / `peek-shapes` | “遮遮看”玩法与形状生成 |
+| `spawn` | 动态飞行物生成、回收、可见性修正、临近减速 |
+| `screen-probe` | 视口可见性探测：可见飞行元素 / 可见文本集合（`modes` 与 `spawn` 共用） |
+| `game` | 游戏状态机、答题分发、暂停/重开/结算/清理 |
+| `fighter` | 战斗机跟随、导弹、碰撞检测 |
+| `ui` | 屏幕切换、菜单、设置、暂停、级数选择器 |
+| `dialogue` | 英语对话播放/交互 |
+| `audio` | 本地预生成录音、TTS/音频播放、音效包、forceStop |
+| `effects` / `render` / `visuals` | 爆炸/庆祝/粒子、DOM 渲染、视觉辅助 |
+| `game-fonts` | 每局随机字体（Andika + 系统中英文字体），按需加载字体资源 |
+| `skins/*` / `skin-packages` | 场景皮肤（含线条几何等）与皮肤包注册 |
+| `events` | EventBus + `EVENTS` 事件常量表（事件名的唯一来源） |
+| `src/domain/gameplay/*` | 纯 TS 领域规则（contract/descriptors/find/odd/resolve/registry/text-policy/variants） |
+| `src/app/legacy/gameplay-facade.ts` | 领域规则与现有 `window.App` 运行时的桥接 |
+| `src/ports/*` | 端口接口（如随机数） |
 
 事件约定：
 
@@ -187,19 +192,18 @@ modes.verdict(outcome, patch) // => { outcome, countWrong, handler }
 
 ## 8. 状态与持久化
 
-`js/state.js` 的 `STATE_STRUCTURE` 统一声明字段、类型、默认值和存储键。持久化配置：
+`js/state.js` 的 `STATE_STRUCTURE` 统一声明字段、类型、默认值和存储键。持久化字段包括金币、设置项（题量/速度/字号/提示/拼音/简繁/英语对话中文等）、关卡进度与易错词等（以 `STATE_STRUCTURE` 为准）。代表性字段：
 
-| 字段                 | 存储键                            | 默认         |
-| ------------------ | ------------------------------ | ---------- |
-| `coins`            | `funnytype_coins`              | 0          |
-| `itemCount`        | `funnytype_count`              | 5（范围 1–20） |
-| `speedLevel`       | `funnytype_speed`              | 3（1–5）     |
-| `fontScaleValue`   | `funnytype_font`               | 10（6–14）   |
-| `emojiScaleValue`  | `funnytype_emoji`              | 20（8–30）   |
-| `tradMode`         | `funnytype_trad`               | false      |
-| `playStyle`        | `funnytype_play_style`         | `dynamic`  |
-| `staticOrderStyle` | `funnytype_static_order_style` | `drag`     |
-| `orderedStyle`     | `funnytype_ordered_style`      | `tap`      |
+| 字段 | 存储键 | 默认 |
+|---|---|---|
+| `coins` | `funnytype_coins` | 0 |
+| `itemCount` | `funnytype_count` | 5（范围 1–20） |
+| `speedLevel` | `funnytype_speed` | 3（1–5） |
+| `fontScaleValue` | `funnytype_font` | 10（6–14） |
+| `tradMode` | `funnytype_trad` | false |
+| `playStyle` | `funnytype_play_style` | `dynamic` |
+| `staticOrderStyle` | `funnytype_static_order_style` | `drag` |
+| `orderedStyle` | `funnytype_ordered_style` | `tap` |
 
 关卡进度 / 最高分 / 通关 / 易错词保存在 `progress` 模块对应字段；答错时 `awardWrong` 会写入当前易错词。
 
@@ -226,22 +230,23 @@ percent  = round(accuracy × 100)
 
 ## 10. 测试与构建
 
-- `npm run verify`：一键完整验证（check → test → typecheck → e2e，E2E 含 build）。
-- `npm test`：`node --test tests/**/*.test.mjs`，领域 / 数据 / 状态迁移 + 需求回归。
-- `npm run test:requirements`：专项需求回归。
-- `npm run e2e`：`vite build` 后用无头 Chrome + CDP 对 `dist` 跑真实点击、拖拽、音频请求与布局；Chrome / Chromium / Edge 自动发现，可用 `CHROME_PATH`。
-- `npm run check`：数据校验。
-- `npm run typecheck`：TS strict 检查。
+- `npm run verify`：一键完整验证（check → check:domain → test → typecheck → typecheck:domain → test:domain → e2e；E2E 内部会先 build）。
+- `npm test`：`node scripts/run-tests.mjs`（运行 `tests/**/*.test.mjs`）。
+- `npm run test:domain`：vitest，运行 `tests/unit/domain/*.test.ts` 与 `tests/parity/*.test.ts`。
+- `npm run check` / `check:domain`：数据校验 / 领域边界检查。
+- `npm run typecheck` / `typecheck:domain`：TS 类型检查（主项目 / 领域 tsconfig）。
+- `npm run e2e`：`vite build` 后用无头 Chrome + CDP 对 `dist` 跑真实浏览器流程；可用 `CHROME_PATH` 指定浏览器。
 - `npm run speech:missing`：增量生成缺失英语 / 中文录音，不覆盖已有资产。
-- CI：`.github/workflows/ci.yml`，单测 + 数据 + 类型 + 构建，独立 E2E job。
-- 详细命令、覆盖矩阵与故障定位：[TESTING.md](TESTING.md)。
+- CI：`.github/workflows/ci.yml` 三个 job：`verify`（校验+单测+构建）、`e2e`（无头 Chrome）、`deploy`（main push / workflow_dispatch 且前两者通过后发布 GitHub Pages）。
+- 详细命令、覆盖矩阵与已知失败项：[TESTING.md](TESTING.md)。
 
-E2E 覆盖包括：首页/语言菜单/主题卡、动态点选/拼句/配对、静态点选/拖拽/点击拼句、暂停/继续/重开/快捷键、简繁切换、设置滑块、战斗机模式、随机级切换呈现方式、静态玩法下开战斗机、控制台零错误。
+> 说明：`npm test` 的结果以当前代码为准。若存在已知失败用例，应在 TESTING.md 中记录，不要在文档里宣称“全绿”。
 
 ## 11. 后续收敛方向
 
-1. 把 `App.register` / `window.*` 逐步改为显式 `export` + `import`。
-2. 将判题、出题、难度、奖励抽为无 DOM 的纯 TS 领域层。
-3. 内容读取收敛到 repository，再接后端 API。
+1. 把 `App.register` / `window.*` 逐步改为显式 `export` + `import`（进行中，仍有兼容层）。
+2. 将判题、出题、难度、奖励抽为无 DOM 的纯 TS 领域层（已开始：`src/domain/gameplay` + `src/ports` + facade；需继续迁移）。
+3. 内容读取收敛到 repository，再接后端 API（repository 已落地）。
 4. 账号、孩子档案、练习记录、错词和金币改为服务端权威数据。
-5. 具体路线与数据模型见 [../架构.md](../架构.md)。
+5. 音频体积与按需 TTS 方案见 `docs/superpowers/specs/2026-12-11-audio-on-demand-tts-design.md`（未落地）。
+6. 具体路线与数据模型见 [../架构.md](../架构.md)。

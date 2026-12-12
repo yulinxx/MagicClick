@@ -1,0 +1,56 @@
+[
+  {
+    "name": "default-zh-find",
+    "topic": { "lang": "zh", "mode": "find", "id": "fixture-find-zh" },
+    "ctx": { "settings": { "playVariant": "random", "playStyle": "dynamic" } },
+    "expectedFamily": "find"
+  },
+  {
+    "name": "zh-match",
+    "topic": { "lang": "zh", "mode": "match", "id": "fixture-match-zh" },
+    "ctx": { "settings": { "playVariant": "random", "playStyle": "dynamic" } },
+    "expectedFamily": "match"
+  },
+  {
+    "name": "zh-pair-word",
+    "topic": { "lang": "zh", "mode": "pair-word", "id": "fixture-pair-word" },
+    "ctx": { "settings": { "playVariant": "random", "playStyle": "dynamic" } },
+    "expectedFamily": "pair-word"
+  },
+  {
+    "name": "en-odd",
+    "topic": { "lang": "en", "mode": "odd", "id": "fixture-odd-en" },
+    "ctx": { "settings": { "playVariant": "random", "playStyle": "dynamic" } },
+    "expectedFamily": "odd"
+  },
+  {
+    "name": "zh-rush",
+    "topic": { "lang": "zh", "mode": "rush", "id": "fixture-rush-zh" },
+    "ctx": { "settings": { "playVariant": "random", "playStyle": "dynamic" } },
+    "expectedFamily": "rush"
+  },
+  {
+    "name": "en-dialogue",
+    "topic": { "lang": "en", "mode": "dialogue", "id": "fixture-dialogue-en" },
+    "ctx": { "settings": { "playVariant": "random", "playStyle": "dynamic" } },
+    "expectedFamily": "dialogue"
+  },
+  {
+    "name": "math",
+    "topic": { "lang": "math", "mode": "math", "id": "fixture-math" },
+    "ctx": { "settings": { "playVariant": "random", "playStyle": "dynamic" } },
+    "expectedFamily": "math"
+  },
+  {
+    "name": "static-find",
+    "topic": { "lang": "zh", "mode": "find", "id": "fixture-static-find" },
+    "ctx": { "settings": { "playVariant": "off", "playStyle": "static" } },
+    "expectedFamily": "static-find"
+  },
+  {
+    "name": "static-order",
+    "topic": { "lang": "zh", "mode": "build", "id": "fixture-static-order" },
+    "ctx": { "settings": { "playVariant": "off", "playStyle": "static" }, "orderedStyle": "tap" },
+    "expectedFamily": "static-order"
+  }
+]

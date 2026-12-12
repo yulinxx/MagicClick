@@ -1334,38 +1334,6 @@
       "blockedLeft": []
     },
     {
-      "text": "共产党",
-      "pinyin": "gòng chǎn dǎng",
-      "parts": [
-        {
-          "text": "共",
-          "pinyin": "gòng"
-        },
-        {
-          "text": "产",
-          "pinyin": "chǎn"
-        },
-        {
-          "text": "党",
-          "pinyin": "dǎng"
-        }
-      ],
-      "partPinyins": [
-        "gòng",
-        "chǎn",
-        "dǎng"
-      ],
-      "left": "共",
-      "right": "党",
-      "leftPinyin": "gòng",
-      "rightPinyin": "dǎng",
-      "emoji": "",
-      "mid": "产",
-      "midPinyin": "chǎn",
-      "blockedRight": [],
-      "blockedLeft": []
-    },
-    {
       "text": "现代化",
       "pinyin": "xiàn dài huà",
       "parts": [

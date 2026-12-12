@@ -14,19 +14,17 @@
         exports.SPEED_MAP = { 1: 20, 2: 15, 3: 10, 4: 7, 5: 5 };
 
         /**
-         * 临近减速（磁性辅助）— 纯视觉辅助，不参与命中判定。
-         * radiusPx：约 1.2 个飞行物横向宽度，光标进入此范围开始减速，避免大范围误触发。
-         * touchRadiusPx：触屏手指遮挡约 40~60px，半径放大到 1.6 倍，保证指下可感知。
-         * minRate：最近处仍保留 35% 速度，冻结会让孩子误以为卡顿，也失去流水线观感。
-         * measureIntervalMs：距离测量按 20Hz 节流，20 个飞行物时每秒仅 400 次矩形测量。
-         * easeTauMs：速度因子指数平滑时间常数，约 140ms 完成大部分过渡，减速/恢复无突变。
+         * 悬停减速（纯视觉辅助，不参与命中判定）：
+         * 只在鼠标实际移动时捕获光标下的那一个泡泡，并把它的播放速率降到 minRate，
+         * 即比原速慢 30%；鼠标静止后新飘进来的泡泡不会被捕获。
+         * minRate：0.7 = 慢 30%（不是冻结，孩子仍能看清它在前行）。
+         * measureIntervalMs：矩形命中检测按 20Hz 节流。
+         * easeTauMs：速率指数平滑时间常数，约 220ms 完成减速/恢复过渡。
          */
         exports.PROXIMITY_ASSIST = {
-            radiusPx: 120,
-            touchRadiusPx: 190,
-            minRate: 0.35,
+            minRate: 0.7,
             measureIntervalMs: 50,
-            easeTauMs: 140
+            easeTauMs: 220
         };
 
         /**
@@ -152,6 +150,21 @@
             { levelId: 'zh-poem-lv1', subjectId: 'language', categoryId: 'zh-poems', difficulty: 1, mode: 'static-order', vocabSize: 12, targetTotal: 15, passRate: 0.9, speedLevel: 3, skinId: 'default', soundPackId: 'classic' },
             { levelId: 'en-sentence-lv1', subjectId: 'language', categoryId: 'en-sentences', difficulty: 1, mode: 'static-order', vocabSize: 10, targetTotal: 15, passRate: 0.9, speedLevel: 3, skinId: 'default', soundPackId: 'classic' }
         ];
+
+        /**
+         * 音频远程合成配置（按需 TTS 服务）。
+         * 运行时可被 window.__MC_CONFIG__ 覆盖——部署时在 index.html 注入，不写死在仓库。
+         *   SPEECH_ENDPOINT：远程 /speak 端点。空串 = 不启用远程，直接走浏览器 speechSynthesis，
+         *     保证未配置的部署行为与现状一致、不破坏玩法。
+         *   USE_LOCAL_AUDIO：true 时远程失败后额外尝试本地 manifest 录音（过渡期回滚用），默认 false。
+         *   REMOTE_TIMEOUT_MS：远程首字节超时（ms），超时先回退浏览器合成，但不取消请求（后台暖缓存）。
+         */
+        const _mcRuntimeAudio = (typeof window !== 'undefined' && window.__MC_CONFIG__) || {};
+        exports.audio = {
+            SPEECH_ENDPOINT: _mcRuntimeAudio.speechEndpoint || '',
+            USE_LOCAL_AUDIO: !!_mcRuntimeAudio.useLocalAudio,
+            REMOTE_TIMEOUT_MS: Number(_mcRuntimeAudio.remoteTimeoutMs) || 800
+        };
 
     });
 })();

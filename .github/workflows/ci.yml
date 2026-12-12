@@ -1,70 +1,125 @@
-name: CI
+name: CI/CD
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [main, master]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '20'
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  unit:
-    name: Unit + data + typecheck + build
+  verify:
+    name: 校验 + 单测 + 构建
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: ${{ env.NODE_VERSION }}
           cache: npm
-      - run: npm ci
-      # data/*.json 已提交；校验真实性（拼音/繁体/不填充/数量）
-      - run: npm run check
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run build
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 数据真实性校验
+        run: npm run check
+
+      - name: 领域边界检查
+        run: npm run check:domain
+
+      - name: TypeScript 类型检查
+        run: npm run typecheck
+
+      - name: 领域类型检查
+        run: npm run typecheck:domain
+
+      - name: 单元测试（含需求回归）
+        run: npm test
+
+      - name: 领域单元测试
+        run: npm run test:domain
+
+      - name: 生产构建
+        run: npm run build
 
   e2e:
-    name: E2E (headless Chrome + CDP)
+    name: E2E（无头 Chrome）
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: ${{ env.NODE_VERSION }}
           cache: npm
-      - run: npm ci
-      - name: Install Chrome
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 定位 Chrome
+        shell: bash
         run: |
-          sudo apt-get update
-          sudo apt-get install -y google-chrome-stable || sudo apt-get install -y chromium-browser
-      - run: npm run e2e
+          for bin in google-chrome google-chrome-stable chromium chromium-browser microsoft-edge; do
+            if command -v "$bin" >/dev/null 2>&1; then
+              echo "CHROME_PATH=$(command -v "$bin")" >> "$GITHUB_ENV"
+              "$bin" --version
+              exit 0
+            fi
+          done
+          echo "::error::未找到 Chrome/Chromium，E2E 无法运行"
+          exit 1
+
+      - name: 浏览器 E2E
+        run: npm run e2e
         env:
-          CHROME_PATH: /usr/bin/google-chrome
           CI: '1'
 
-  # GitHub Pages 自动部署
   deploy:
-    name: Deploy to GitHub Pages
+    name: 发布到 GitHub Pages
+    needs: [verify, e2e]
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    needs: unit
-    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 30
     permissions:
       contents: read
       pages: write
       id-token: write
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: ${{ env.NODE_VERSION }}
           cache: npm
-      - run: npm ci
-      # 构建时设置 GITHUB_PAGES 环境变量，vite.config.ts 据此切换 base 为 /MagicClick/
-      - run: npm run build
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 构建 Pages 版本
+        run: npm run build
         env:
           GITHUB_PAGES: '1'
+
       - uses: actions/configure-pages@v5
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+
       - id: deployment
         uses: actions/deploy-pages@v4

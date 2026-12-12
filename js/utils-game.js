@@ -164,6 +164,8 @@
                 ? String(currentTarget.pinyin || pinyins.join(english ? ' ' : ' ') || '')
                 : '';
             sourcePinyinEl.style.display = sourcePinyinEl.textContent ? '' : 'none';
+            // 槽位已展示完整词序/拼音，顶部原句提示会重复显示，直接隐藏
+            source.style.display = 'none';
 
             // ======== 答题进度槽位：不参与自动淡化 ========
             let slotsWrap = panel.querySelector('.phrase-slots');
@@ -271,7 +273,7 @@
                         advancedNext = true;
                         schedule(() => { if (game && game.pickNewTarget) game.pickNewTarget(); }, delay);
                     };
-                    audio.speakIdiom(spoken, lang(), { onDone: () => finishAndNext(700) });
+                    audio.speakIdiom(spoken, lang(), { gender: 'male', onDone: () => finishAndNext(700) });
                     // 兜底：TTS 不可用 / 没有触发 onend 时，按字数估算单遍朗读时长
                     const units = state.get('language') === 'en'
                         ? spoken.split(/\s+/).filter(Boolean).length

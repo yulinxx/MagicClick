@@ -9,6 +9,7 @@
         name: '天空',
         access: { minTier: 'free' },
         flying: ['✈️', '🛩️', '🛫', '🚁'],
-        motion: ''
+        motion: '',
+        fighter: true
     });
 })();

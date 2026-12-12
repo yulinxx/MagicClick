@@ -1,0 +1,17 @@
+{
+  "name": "tts-cache",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "On-demand TTS synthesis + cache for MagicClick",
+  "main": "src/server.mjs",
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test \"src/**/*.test.mjs\"",
+    "pre-generate": "node scripts/pre-generate.mjs",
+    "pre-generate:dry": "node scripts/pre-generate.mjs --dry-run"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

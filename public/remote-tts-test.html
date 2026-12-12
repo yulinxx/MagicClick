@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>远程 TTS 试听 · MagicClick</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 20px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.55; color: #1f2328; background: #f6f8fa;
+  }
+  @media (prefers-color-scheme: dark) {
+    body { color: #e6edf3; background: #0d1117; }
+    .card { background: #161b22 !important; border-color: #30363d !important; }
+    input[type=text], select, textarea { background: #0d1117 !important; color: #e6edf3 !important; border-color: #30363d !important; }
+    .mono { color: #8b949e; }
+  }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: #656d76; font-size: 13px; margin-bottom: 16px; }
+  .card {
+    background: #fff; border: 1px solid #d0d7de; border-radius: 10px;
+    padding: 14px 16px; margin-bottom: 14px;
+  }
+  .card h2 { font-size: 15px; margin: 0 0 10px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; }
+  .row > label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+  input[type=text], select, textarea {
+    font: inherit; padding: 5px 8px; border: 1px solid #d0d7de; border-radius: 6px;
+    background: #fff; color: #1f2328;
+  }
+  textarea { width: 100%; min-height: 56px; resize: vertical; }
+  input.ep { width: 340px; max-width: 100%; }
+  button {
+    font: inherit; padding: 6px 12px; border-radius: 6px; cursor: pointer;
+    border: 1px solid #d0d7de; background: #f6f8fa; color: #1f2328;
+  }
+  button:hover { background: #eaeef2; }
+  button.primary { background: #0969da; border-color: #0969da; color: #fff; }
+  button.primary:hover { background: #0860c8; }
+  button.primary:disabled { background: #8c959f; border-color: #8c959f; cursor: not-allowed; }
+  .badge {
+    display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 10px; font-weight: 600;
+  }
+  .b-good { background: #dafbe1; color: #1a7f37; }
+  .b-warn { background: #fff8c5; color: #9a6700; }
+  .b-bad  { background: #ffebe9; color: #cf222e; }
+  .b-info { background: #ddf4ff; color: #0969da; }
+  .b-mono { background: #eaeef2; color: #1f2328; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: #57606a; }
+  .kv { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; font-size: 13px; }
+  .kv b { color: #656d76; font-weight: 600; }
+  .log { font-family: ui-monospace, monospace; font-size: 12px; max-height: 180px; overflow: auto;
+         background: #0d1117; color: #c9d1d9; padding: 8px; border-radius: 6px; margin-top: 8px; }
+  .log .t { color: #8b949e; }
+  .log .ok { color: #3fb950; } .log .err { color: #f85149; } .log .ev { color: #58a6ff; } .log .dim { color: #6e7681; }
+  audio { width: 100%; margin-top: 8px; }
+  .small { font-size: 12px; color: #656d76; }
+  .errbox { background: #ffebe9; color: #82071e; border: 1px solid #ffb3b8; border-radius: 6px; padding: 8px 10px; font-size: 12px; margin-top: 8px; white-space: pre-wrap; word-break: break-all; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 720px) { .grid2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<h1>远程 TTS 试听页</h1>
+<div class="sub">调 <code>/speak</code> 接口合成并播放，用于对齐 B 音色（x4_yezi）的听感。注意：直接打开 <code>http://localhost:8787/</code> 根路径会返回 <code>{"error":"not found"}</code>——那是纯 API 服务，本页才是试听入口。</div>
+
+<!-- 1. 服务连接 -->
+<div class="card">
+  <h2>① 服务连接</h2>
+  <div class="row">
+    <label>端点 <input id="endpoint" class="ep" type="text" value="http://localhost:8787/speak" /></label>
+    <button id="btnProbe" class="primary">探测连接</button>
+    <span id="connStatus" class="badge b-warn">未探测</span>
+  </div>
+  <div class="small" style="margin-top:6px;">
+    探测会请求一次空文本（预期返回 400 <code>empty text</code>）。只要收到 HTTP 响应即说明服务在线；若报网络错误，说明 8787 端口没起服务。
+  </div>
+</div>
+
+<!-- 2. 试听控制 -->
+<div class="card">
+  <h2>② 试听控制</h2>
+  <div class="row" style="margin-bottom:8px;">
+    <label>样例文本
+      <select id="sampleSelect">
+        <option value="words">中文词（苹果 香蕉 你好 一二三四五）</option>
+        <option value="pinyin">裸拼音（ang zhi chi shi ri）</option>
+        <option value="sentence">中文长句（春眠不觉晓，处处闻啼鸟）</option>
+        <option value="number">中文数字（三十五 一百二十八 二分之一）</option>
+        <option value="en">英文词（apple banana hello one two three）</option>
+        <option value="custom">自定义…</option>
+      </select>
+    </label>
+    <label>语言
+      <select id="lang">
+        <option value="zh">zh（中文）</option>
+        <option value="en">en（英文）</option>
+      </select>
+    </label>
+    <label>音色
+      <select id="voice">
+        <option value="male">male（B：x4_yezi 男声，已授权）</option>
+        <option value="female">female（x_xiaoyan，未授权→自动回退男声）</option>
+      </select>
+    </label>
+  </div>
+  <textarea id="customText" placeholder="自定义试听文本（选「自定义…」后生效，限 200 字）" style="margin-bottom:8px; display:none;"></textarea>
+  <div class="row">
+    <button id="btnPlay" class="primary">▶ 试听（远程 TTS）</button>
+    <button id="btnAB">A/B：用浏览器 TTS 念同一句</button>
+    <button id="btnStop">■ 停止</button>
+  </div>
+</div>
+
+<!-- 3. 结果 -->
+<div class="card">
+  <h2>③ 结果</h2>
+  <div class="kv" id="result"></div>
+  <audio id="player" controls style="display:none;"></audio>
+  <div id="errbox" class="errbox" style="display:none;"></div>
+</div>
+
+<div class="grid2">
+  <!-- 4. 说明 -->
+  <div class="card">
+    <h2>④ 当前授权状态</h2>
+    <ul class="small" style="margin:0; padding-left:18px;">
+      <li><b>zh / male</b>（x4_yezi）：已授权，正常合成。</li>
+      <li><b>zh / female</b>（x_xiaoyan）：控制台显示已开通但实际返回 11200，服务端会自动回退到同语言备用音色（即男声 B），所以选 female 听到的仍是男声。需在讯飞控制台授权后才有真女声。</li>
+      <li><b>en / male</b>（x4_enus_ryan_assist，Ryan）、<b>en / female</b>（x4_enus_luna_assist，luna）：控制台「特色发音人」已授权，正常合成。</li>
+      <li>服务端对同一文本+音色做内容哈希缓存：首次 <b>MISS</b>（合成扣费），之后 <b>HIT</b>（毫秒级返回）。改文本会变哈希，自动重新合成。</li>
+    </ul>
+  </div>
+  <!-- 5. 日志 -->
+  <div class="card">
+    <h2>⑤ 请求日志</h2>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const logEl = $('log');
+function log(msg, cls) {
+  const t = new Date().toLocaleTimeString();
+  const line = document.createElement('div');
+  line.innerHTML = '<span class="t">[' + t + ']</span> ' + (cls ? '<span class="' + cls + '">' : '') + msg + (cls ? '</span>' : '');
+  logEl.appendChild(line);
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+const SAMPLES = {
+  words: '苹果 香蕉 你好 一二三四五',
+  pinyin: 'ang zhi chi shi ri',
+  sentence: '春眠不觉晓，处处闻啼鸟。',
+  number: '三十五 一百二十八 二分之一',
+  en: 'apple banana hello one two three',
+};
+
+// 镜像 js/audio-url.mjs 的构造逻辑，保持本页自包含
+function buildSpeakUrl(endpoint, text, lang, voice) {
+  const u = new URL(endpoint);
+  const v = String(voice || '').toLowerCase() === 'male' ? 'male' : 'female';
+  const l = String(lang || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+  u.searchParams.set('text', String(text == null ? '' : text));
+  u.searchParams.set('lang', l);
+  u.searchParams.set('voice', v);
+  return u.toString();
+}
+
+function currentText() {
+  const s = $('sampleSelect').value;
+  if (s === 'custom') return $('customText').value.trim();
+  return SAMPLES[s] || '';
+}
+
+let currentBlobUrl = null;
+function revokeBlob() {
+  if (currentBlobUrl) { URL.revokeObjectURL(currentBlobUrl); currentBlobUrl = null; }
+}
+
+function renderResult(rows) {
+  $('result').innerHTML = rows.map(([k, v]) => '<b>' + k + '</b><span>' + v + '</span>').join('');
+}
+function showErr(html) {
+  const e = $('errbox');
+  e.innerHTML = html;
+  e.style.display = 'block';
+}
+function hideErr() { $('errbox').style.display = 'none'; }
+
+/* ---------- 连接探测 ---------- */
+async function probe() {
+  const ep = $('endpoint').value.trim();
+  $('connStatus').textContent = '探测中…';
+  $('connStatus').className = 'badge b-warn';
+  log('探测 ' + ep + ' …', 'ev');
+  const t0 = performance.now();
+  try {
+    const url = buildSpeakUrl(ep, '', 'zh', 'male'); // 空文本 → 预期 400
+    const r = await fetch(url, { cache: 'no-store' });
+    const ms = Math.round(performance.now() - t0);
+    const txt = await r.text();
+    $('connStatus').textContent = '在线 ' + r.status + ' (' + ms + 'ms)';
+    $('connStatus').className = 'badge b-good';
+    log('服务在线：HTTP ' + r.status + '，' + ms + 'ms，响应：' + txt.slice(0, 80), 'ok');
+  } catch (e) {
+    const ms = Math.round(performance.now() - t0);
+    $('connStatus').textContent = '不可达';
+    $('connStatus').className = 'badge b-bad';
+    log('连接失败（' + ms + 'ms）：' + e.message, 'err');
+    log('提示：确认已在终端执行 cd services/tts-cache && npm start（监听 8787）', 'dim');
+  }
+}
+
+/* ---------- 远程试听 ---------- */
+async function playRemote() {
+  const ep = $('endpoint').value.trim();
+  const text = currentText();
+  const lang = $('lang').value;
+  const voice = $('voice').value;
+  hideErr();
+  revokeBlob();
+  $('player').style.display = 'none';
+
+  if (!text) { showErr('试听文本为空'); log('文本为空，已中止', 'err'); return; }
+  if (!ep) { showErr('端点为空'); return; }
+
+  const url = buildSpeakUrl(ep, text, lang, voice);
+  log('请求 ' + url, 'ev');
+  const btn = $('btnPlay');
+  btn.disabled = true;
+  const t0 = performance.now();
+  let ttfb = null;
+  try {
+    const r = await fetch(url, { cache: 'no-store' });
+    ttfb = Math.round(performance.now() - t0);
+    const xcache = r.headers.get('X-Cache') || '—';
+    const ct = r.headers.get('Content-Type') || '';
+    const len = r.headers.get('Content-Length');
+    const buf = await r.arrayBuffer();
+    const total = Math.round(performance.now() - t0);
+
+    if (!r.ok || !ct.startsWith('audio/')) {
+      let detail = '';
+      try { detail = new TextDecoder().decode(buf); } catch (_) {}
+      $('connStatus').textContent = '在线';
+      renderResult([
+        ['HTTP 状态', '<span class="badge b-bad">' + r.status + '</span>'],
+        ['Content-Type', '<span class="mono">' + ct + '</span>'],
+        ['X-Cache', '<span class="badge b-mono">' + xcache + '</span>'],
+        ['大小', (len != null ? len : buf.byteLength) + ' B'],
+        ['首字节', ttfb + 'ms'],
+        ['总耗时', total + 'ms'],
+      ]);
+      showErr('请求失败：' + detail);
+      log('失败 HTTP ' + r.status + '：' + detail.slice(0, 120), 'err');
+      return;
+    }
+
+    const blob = new Blob([buf], { type: ct });
+    currentBlobUrl = URL.createObjectURL(blob);
+    const player = $('player');
+    player.src = currentBlobUrl;
+    player.style.display = 'block';
+
+    renderResult([
+      ['HTTP 状态', '<span class="badge b-good">' + r.status + '</span>'],
+      ['X-Cache', xcache === 'HIT' ? '<span class="badge b-good">HIT</span>' : '<span class="badge b-info">MISS</span>'],
+      ['Content-Type', '<span class="mono">' + ct + '</span>'],
+      ['大小', (len != null ? len : buf.byteLength) + ' B'],
+      ['首字节 (TTFB)', ttfb + 'ms'],
+      ['下载总耗时', total + 'ms'],
+      ['音频时长', '<span id="dur">读取中…</span>'],
+    ]);
+    player.onloadedmetadata = () => {
+      $('dur').textContent = player.duration ? player.duration.toFixed(2) + ' s' : '—';
+    };
+    log('成功 ' + r.status + ' · ' + xcache + ' · ' + buf.byteLength + 'B · TTFB ' + ttfb + 'ms', 'ok');
+    try { await player.play(); } catch (e) { log('自动播放被拦截，请点播放键：' + e.message, 'warn'); }
+  } catch (e) {
+    renderResult([['错误', '<span class="badge b-bad">网络异常</span>']]);
+    showErr('fetch 失败：' + e.message);
+    log('fetch 异常：' + e.message, 'err');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/* ---------- A/B 浏览器 TTS ---------- */
+function playBrowserTTS() {
+  if (!('speechSynthesis' in window)) { showErr('此浏览器不支持 speechSynthesis'); return; }
+  const text = currentText();
+  if (!text) { showErr('试听文本为空'); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = $('lang').value === 'zh' ? 'zh-CN' : 'en-US';
+  log('A/B 浏览器 TTS："' + text + '" [' + u.lang + ']', 'ev');
+  u.onend = () => log('浏览器 TTS 结束', 'ok');
+  u.onerror = (e) => log('浏览器 TTS 错误：' + (e && e.error || '?'), 'err');
+  speechSynthesis.speak(u);
+}
+
+/* ---------- 绑定 ---------- */
+$('btnProbe').addEventListener('click', probe);
+$('btnPlay').addEventListener('click', playRemote);
+$('btnAB').addEventListener('click', playBrowserTTS);
+$('btnStop').addEventListener('click', () => {
+  if ('speechSynthesis' in window) { speechSynthesis.cancel(); log('已停止浏览器 TTS', 'ev'); }
+  const p = $('player');
+  if (!p.paused) { p.pause(); log('已暂停远程音频', 'ev'); }
+});
+$('sampleSelect').addEventListener('change', (e) => {
+  $('customText').style.display = e.target.value === 'custom' ? 'block' : 'none';
+});
+// 选英文样例时自动切语言
+$('sampleSelect').addEventListener('change', (e) => {
+  if (e.target.value === 'en') $('lang').value = 'en';
+});
+
+// 启动时自动探测一次
+probe();
+</script>
+</body>
+</html>

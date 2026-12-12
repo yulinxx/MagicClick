@@ -5,18 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="color-scheme" content="light">
     <meta name="theme-color" content="#FFF8EF">
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <meta http-equiv="Pragma" content="no-cache">
-    <meta http-equiv="Expires" content="0">
 
     <title>趣味学习乐园 🎈</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎈</text></svg>">
-    <link rel="stylesheet" href="style.css?v=20261207-settings">
-    <link rel="stylesheet" href="style-fairytale.css?v=20261207-fairytale">
+    <link rel="stylesheet" href="style.css?v=20261211-sentence-caption4">
+    <link rel="stylesheet" href="style-fairytale.css?v=20261211-fairytale">
     <!-- 新场景皮肤（水墨 / 霓虹 / 折纸）：在童话层之后加载，用 id+skin 选择器彻底改写外观 -->
     <link rel="stylesheet" href="style-skins.css?v=20261209-scenes">
     <!-- 童趣物理层：弹性缓动 / 微交互 / 鼓励反馈，最后加载以覆盖所有皮肤 -->
-    <link rel="stylesheet" href="style-kids.css?v=20261210-kids">
+    <link rel="stylesheet" href="style-kids.css?v=20261211-kids">
     <!-- 玩具化视觉层：首页玩具按钮 / 贴纸积木卡片 / 可折叠设置，最后加载统一覆盖 -->
     <link rel="stylesheet" href="style-playful.css?v=20261210-playful">
 </head>
@@ -46,21 +43,21 @@
                     <span class="btn-emoji">📘</span>
                     <span class="btn-text">
                         <span class="btn-main">English 英语</span>
-                        <span class="btn-pinyin">Yīngyǔ</span>
+                        <span class="btn-pinyin">yīng yǔ</span>
                     </span>
                 </button>
                 <button id="btn-zh" class="big-btn chinese-btn">
                     <span class="btn-emoji">📖</span>
                     <span class="btn-text">
                         <span class="btn-main">中文</span>
-                        <span class="btn-pinyin">Zhōngwén</span>
+                        <span class="btn-pinyin">zhōng wén</span>
                     </span>
                 </button>
                 <button id="btn-math" class="big-btn math-btn">
                     <span class="btn-emoji">🔢</span>
                     <span class="btn-text">
                         <span class="btn-main">数学 Math</span>
-                        <span class="btn-pinyin">Shùxué</span>
+                        <span class="btn-pinyin">shù xué</span>
                     </span>
                 </button>
             </div>
@@ -71,7 +68,7 @@
             </div>
             <button class="welcome-settings-btn" id="btn-settings-from-welcome" type="button">
                 <span class="btn-main">⚙️ 游戏设置</span>
-                <span class="btn-pinyin">Yóuxì Shèzhì</span>
+                <span class="btn-pinyin">yóu xì shè zhì</span>
             </button>
         </div>
         <div class="floating-decor">
@@ -88,7 +85,7 @@
         <div class="menu-header">
             <button class="back-btn" id="btn-home-menu">
                 <span class="btn-main">🏠 首页</span>
-                <span class="btn-pinyin">Shǒuyè</span>
+                <span class="btn-pinyin">shǒu yè</span>
             </button>
             <div class="coin-display small">
                 <span class="coin-icon">🪙</span>
@@ -102,17 +99,6 @@
         <button class="settings-float-btn" id="btn-settings-from-menu">
             <span class="btn-main">⚙️ 设置</span>
         </button>
-
-        <div id="trad-switch" class="trad-switch hidden">
-            <label class="switch-label">
-                <input type="checkbox" id="trad-toggle">
-                <span class="switch-slider"></span>
-            </label>
-            <span id="trad-label">
-                <span class="btn-main">简体</span>
-                <span class="btn-pinyin">Jiǎntǐ</span>
-            </span>
-        </div>
     </div>
 
     <!-- 游戏设置面板 -->
@@ -126,7 +112,7 @@
             </p>
             <button class="start-btn" id="btn-start-from-settings">
                 <span class="btn-main">🚀 开始游戏</span>
-                <span class="btn-pinyin">Kāishǐ Yóuxì</span>
+                <span class="btn-pinyin">kā shi yóu xì</span>
             </button>
         </div>
     </div>
@@ -160,7 +146,7 @@
                 <div class="target-box">
                     <span class="target-label" id="target-label"></span>
                     <span id="target-text" class="target-text">A</span>
-                    <button id="replay-btn" class="replay-btn">🔊 再听一次</button>
+                    <button id="replay-btn" class="replay-btn" type="button" title="再听一次" aria-label="再听一次">🔊</button>
                 </div>
             </div>
 
@@ -239,6 +225,11 @@
     <!-- 服务层 -->
     <!-- 业务层 -->
     <script>window.App=window.App||{};window.App.skins=window.App.skins||[];globalThis.App=window.App;</script>
+    <!--
+      部署时按需注入远程 TTS 端点（不要写死在仓库）。取消下一行注释并替换为你的 /speak 地址：
+      <script>window.__MC_CONFIG__={speechEndpoint:'https://your-host/speak',remoteTimeoutMs:800};</script>
+      不注入时 SPEECH_ENDPOINT 为空，走浏览器 speechSynthesis，行为与现状一致。
+    -->
     <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

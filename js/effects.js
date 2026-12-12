@@ -10,6 +10,49 @@
             return list[Math.floor(Math.random() * list.length)];
         }
 
+        /** 答对浮动鼓励语：低龄儿童易懂、语气活泼 */
+        const GREAT_PHRASES = [
+            '太棒啦！', '好厉害！', '答对咯！', '真聪明！', '继续加油！',
+            '真厉害！', '好棒呀！', '太厉害了！', '答对啦！', '你真棒！',
+            '好样的！', '完美！', '了不起！', '真不错！', '赞！',
+            'Good Job!', 'Great!', 'Awesome!', 'Excellent!', 'Well Done!',
+            'Amazing!', 'Fantastic!', 'Super!', 'Bravo!', 'Cool!',
+            'Nice!', 'Wonderful!', 'Perfect!', 'You Rock!', 'Hooray!'
+        ];
+
+        /** 过程与努力夸奖：侧重肯定专注、进步与方法，潜移默化培养成长型思维 */
+        const EFFORT_PHRASES = [
+            '你很专注哦！', '进步很大！', '坚持就是胜利！', '你的思路很清晰！',
+            '你找到了好方法！', '越来越熟练了！', '认真的样子真帅！', '努力就有收获！',
+            '你思考得很深入！', '比上次更棒了！',
+            'Focus!', 'Progress!', 'Keep trying!', 'Smart thinking!',
+            'Nice work!', 'You are improving!', 'Great effort!', 'Well done!'
+        ];
+
+        /** 答对夸奖抽取：基础夸奖与过程/努力夸奖各占一半，平衡即时情绪反馈与成长引导 */
+        function pickGreatPhrase() {
+            const pool = Math.random() < 0.5 ? GREAT_PHRASES : EFFORT_PHRASES;
+            return pickRandom(pool);
+        }
+
+        /** 答错温柔鼓励语：不说"错"，只给正向引导 */
+        const ENCOURAGE_PHRASES = [
+            '再试试看～', '差一点点！', '没关系', '再来一次吧', '加油！',
+            '别灰心～', '再试一次吧', '你可以的！', '慢慢来～', '没关系的',
+            '快对啦！', '再想想～', '不着急哦', '下次一定行', '加油哦～',
+            'Try Again', 'Keep Going', 'Almost!', 'Nice Try', "Don't Give Up",
+            'You Can Do It', 'Take Your Time', 'So Close', 'One More Time',
+            'Keep It Up', 'Never Mind', 'Almost There', 'You Got This',
+            // 温和引导：把失误视为学习机会，避免负面感受
+            '我们一起找找答案～', '深呼吸，再想想', '离成功不远啦！',
+            '换个思路试试？', '错误也是学习的机会哦',
+            'Let us figure it out', 'Learning from mistakes', 'One step closer'
+        ];
+
+        /** 浮动提示出现概率：避免每次点击都弹，仅 20% 的命中/失误时显示 */
+        const FLOAT_SHOW_PROBABILITY = 0.2;
+        function shouldShowFloat() { return Math.random() < FLOAT_SHOW_PROBABILITY; }
+
         /** 取飞行物的可见矩形（拆字/反义词模式容器 0 尺寸，需用下方标签） */
         function visibleRect(element) {
             let r = element.getBoundingClientRect();
@@ -201,6 +244,8 @@
         /** 命中时 "太棒啦" 浮动文字 — 从元素头顶冒出，不遮挡 hit-popping 放大效果 */
         exports.greatFloat = function (element) {
             if (!element || !document || !document.body) return;
+            // 仅 20% 的命中弹出鼓励语，避免每次点击都提示造成干扰
+            if (!shouldShowFloat()) return;
             let cx = 0, cy = 0;
             try {
                 const r = visibleRect(element);
@@ -215,8 +260,7 @@
             if (!container || typeof container.appendChild !== 'function') return;
             const el = document.createElement('div');
             el.className = 'great-float';
-            const phrases = ['太棒啦！', '好厉害！', '答对咯！', '真聪明！', '继续加油！'];
-            el.textContent = phrases[Math.floor(Math.random() * phrases.length)];
+            el.textContent = pickGreatPhrase();
             el.style.left = cx + 'px';
             el.style.top = cy + 'px';
             container.appendChild(el);
@@ -226,6 +270,8 @@
         /** 答错时温柔鼓励语 — 从元素头顶冒出，不遮挡 hit-popping 放大效果 */
         exports.encourageFloat = function (element) {
             if (!element || !document || !document.body) return;
+            // 仅 20% 的失误弹出鼓励语，避免每次点击都提示造成干扰
+            if (!shouldShowFloat()) return;
             let cx = 0, cy = 0;
             try {
                 const r = visibleRect(element);
@@ -239,8 +285,7 @@
             if (!container || typeof container.appendChild !== 'function') return;
             const el = document.createElement('div');
             el.className = 'encourage-float';
-            const phrases = ['再试试看～', '差一点点！', '没关系的', '再来一次吧', '加油！'];
-            el.textContent = phrases[Math.floor(Math.random() * phrases.length)];
+            el.textContent = pickRandom(ENCOURAGE_PHRASES);
             el.style.left = cx + 'px';
             el.style.top = cy + 'px';
             container.appendChild(el);

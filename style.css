@@ -1,6 +1,3 @@
-@import 'assets/fonts/zcool-xiaowei.css';
-@import 'assets/fonts/zcool-qingke-huangyou.css';
-
 /* ==================================================================
    趣味学习乐园 · 儿童清新可爱主题
    仅视觉与动效层；所有玩法布局、尺寸与交互锚点保持原值
@@ -18,7 +15,7 @@
     --target-text-size: clamp(2.5rem, 10vw, 5rem);
     --replay-btn-size: clamp(1rem, 2.5vw, 1.5rem);
     /* 左上角提示 / 按钮共用留白；按玩法的覆盖只应处理真实布局冲突。 */
-    --target-display-top: 65px;
+    --target-display-top: 70px;
     --target-display-left: 15px;
     --target-display-max-width: 70vw;
     --target-box-padding: 10px 20px;
@@ -101,14 +98,7 @@ html, body {
    识字字体：小写 t 带底部弯钩（不是十字）、单层 a/g、I/l/1 可区分。
    仅覆盖拉丁字母与拼音声调字符；汉字不在 unicode-range 内，自动回退中文字体。
    字体文件与许可证见 assets/fonts/（OFL.txt）。 */
-/* 每局随机字体池（SIL OFL；licenses 见 assets/fonts/licenses + OFL.txt） */
-@font-face {
-    font-family: 'ZCOOL KuaiLe';
-    font-style: normal;
-    font-weight: 400;
-    font-display: swap;
-    src: url('assets/fonts/ZCOOLKuaiLe-Regular.ttf') format('truetype');
-}
+/* 每局随机字体池：Andika / 中文黑体 / 中文楷体（见 js/game-fonts.js） */
 @font-face {
     font-family: 'Andika';
     font-style: normal;
@@ -489,7 +479,8 @@ body {
 
 .coin-display.small {
     position: static;
-    padding: 8px 15px;
+    height: var(--hud-height);
+    padding: 0 15px;
     font-size: 1.2rem;
     animation: none;
 }
@@ -545,23 +536,30 @@ body {
 }
 
 .back-btn.small-back {
-    position: static;       /* 🆕 在 game-header flex 流内正常排列（绝对定位会被金币/分数胶囊盖住） */
-    padding: 8px 15px;
+    position: static;       /* 在 game-header flex 流内正常排列（绝对定位会被金币/分数胶囊盖住） */
+    height: var(--hud-height);
+    padding: 0 18px;
     font-size: 0.9rem;
     flex-shrink: 0;
+    justify-content: center;
 }
 
 /* ====== 语言菜单 ====== */
 .menu-header {
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: flex-start;
     width: 100%;
-    padding: 20px;
+    padding: 12px 14px;
     position: fixed;
     top: 0;
     left: 0;
     z-index: 50;
+    pointer-events: none; /* 去掉整条顶栏感，只保留悬浮按钮可点 */
+    box-sizing: border-box;
+}
+.menu-header > * {
+    pointer-events: auto;
 }
 
 .menu-title {
@@ -722,74 +720,6 @@ body {
     font-weight: 700;
 }
 
-/* ====== 简繁体切换 ====== */
-.trad-switch {
-    position: fixed;
-    bottom: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: rgba(255, 255, 255, 0.9);
-    border: 3px solid #FFE6A6;
-    border-radius: 30px;
-    padding: 10px 20px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    box-shadow: 0 8px 20px rgba(150, 120, 90, 0.14);
-    z-index: 55;
-}
-
-.switch-label {
-    position: relative;
-    display: inline-block;
-    width: 60px;
-    height: 30px;
-}
-
-.switch-label input {
-    opacity: 0;
-    width: 0;
-    height: 0;
-}
-
-.switch-slider {
-    position: absolute;
-    cursor: pointer;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-color: #DCD2C8;
-    transition: .35s;
-    border-radius: 30px;
-}
-
-.switch-slider:before {
-    position: absolute;
-    content: "";
-    height: 22px;
-    width: 22px;
-    left: 4px;
-    bottom: 4px;
-    background-color: white;
-    transition: .35s cubic-bezier(0.2, 1.3, 0.4, 1);
-    border-radius: 50%;
-    box-shadow: 0 2px 5px rgba(120, 90, 70, 0.2);
-}
-
-input:checked + .switch-slider {
-    background-color: var(--coral);
-}
-
-input:checked + .switch-slider:before {
-    transform: translateX(30px);
-}
-
-#trad-label {
-    font-weight: 800;
-    color: var(--ink-soft);
-}
-
 /* ====== 设置面板 ====== */
 .settings-panel {
     position: fixed;
@@ -900,6 +830,13 @@ input:checked + .switch-slider:before {
 }
 .mini-switch input:checked + .mini-slider { background-color: var(--mint); }
 .mini-switch input:checked + .mini-slider:before { transform: translateX(26px); }
+/* 简繁体等开关的当前值文案（简体 / 繁体） */
+.setting-state-label {
+    margin-left: 8px;
+    color: var(--coral-deep);
+    font-weight: 800;
+    white-space: nowrap;
+}
 
 /* 欢迎页：游戏设置入口 + 键盘提示 */
 .welcome-settings-btn {
@@ -1159,20 +1096,27 @@ input:checked + .switch-slider:before {
 }
 
 .game-header {
+    --hud-height: 54px;              /* 顶栏按钮统一高度，子元素共享 */
     position: absolute;
     top: 0;
     left: 0;
     width: 100%;
-    padding: 10px 15px;
+    padding: 10px 12px;
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    z-index: 10;
-    background: rgba(255, 255, 255, 0.56);
-    backdrop-filter: blur(10px);
-    border-bottom: 2px solid rgba(255, 255, 255, 0.75);
+    justify-content: flex-start;
+    align-items: center;             /* 所有子元素垂直居中 */
+    z-index: 30;
+    background: transparent;
+    border-bottom: none;
     box-sizing: border-box;
     gap: 8px;
+    pointer-events: none; /* 去掉整条顶栏，只保留悬浮控件 */
+}
+.game-header > * {
+    pointer-events: auto;
+}
+.game-header .game-info {
+    margin-left: auto;
 }
 
 .game-info {
@@ -1193,11 +1137,14 @@ input:checked + .switch-slider:before {
     /* 白底胶囊：固定用深色文字，不跟随皮肤 --ink（深色皮肤会把它变成近白色） */
     color: var(--ink-on-light);
     background: #fff;
-    padding: 6px 12px;
+    height: var(--hud-height);
+    padding: 0 14px;
     border-radius: 20px;
     border: 3px solid var(--hud-ring);
     white-space: nowrap;
     flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
     box-shadow: 0 4px 10px rgba(210, 170, 100, 0.18);
 }
 
@@ -1215,10 +1162,13 @@ input:checked + .switch-slider:before {
     background: #fff;
     border: 3px solid var(--hud-ring);
     border-radius: 50%;
-    width: 54px;
-    height: 54px;
+    width: var(--hud-height);
+    height: var(--hud-height);
     cursor: pointer;
     flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     box-shadow: 0 5px 12px rgba(210, 170, 100, 0.22);
     transition: transform 0.15s ease;
 }
@@ -1339,10 +1289,6 @@ input:checked + .switch-slider:before {
    后生成的泡泡默认盖在上面会把它挡住（在屏却点不到）。 */
 .flying-item[data-is-need="true"] {
     z-index: 8;
-}
-
-.flying-item:hover {
-    transform: scale(1.1);
 }
 
 .flying-item:active {
@@ -1711,6 +1657,7 @@ input:checked + .switch-slider:before {
     animation: pulse 1s ease-in-out infinite;
     display: inline-block;      /* 🆕 inline-block 内容多大就多大 */
     max-width: 95%;
+    cursor: pointer;
 }
 
 @keyframes pulse {
@@ -1738,6 +1685,8 @@ input:checked + .switch-slider:before {
     /* 题面框底色现在统一压深，投影也要跟着走深色，粉红投影在深底上会发灰 */
     text-shadow: 0 2px 7px rgba(20, 10, 30, 0.5), 0 1px 2px rgba(20, 10, 30, 0.32);
     margin-bottom: 8px;
+    line-height: 1.2;
+    padding-bottom: 0.1em;      /* 给 g/j/p/q/y 等下沿留空间，避免被 overflow 裁掉 */
     white-space: nowrap;       /* 🆕 强制不换行 */
     max-width: 90%;
     overflow: hidden;
@@ -2358,15 +2307,16 @@ input:checked + .switch-slider:before {
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-8px); }
 }
-.fighter-dot {
-    position: absolute;
-    bottom: 12%;
-    transform: translateX(-50%);
-    width: 20px; height: 20px;
-    border-radius: 50%;
-    background: #FF5A5F;
-    box-shadow: 0 0 20px 5px rgba(255,90,95,0.7);
-    opacity: 0.8;
+.fighter-hint-target {
+    animation: fighterHintPulse 0.7s ease-out;
+    box-shadow: 0 0 0 4px rgba(255, 214, 102, 0.95), 0 0 22px rgba(255, 214, 102, 0.75) !important;
+    z-index: 50;
+}
+@keyframes fighterHintPulse {
+    0%   { transform: scale(1); }
+    30%  { transform: scale(1.12); }
+    60%  { transform: scale(0.98); }
+    100% { transform: scale(1); }
 }
 .missile {
     position: absolute;
@@ -2419,7 +2369,7 @@ input:checked + .switch-slider:before {
 /* ====== 🆕 拆字模式槽位面板（左上角第一位，放大） ====== */
 #phrase-slot-panel {
     position: absolute;
-    top: 65px;             /* 左上角 */
+    top: 70px;             /* 左上角 */
     left: 15px;            /* 左上角 */
     right: auto;
     transform: none;
@@ -2448,17 +2398,10 @@ input:checked + .switch-slider:before {
     white-space: nowrap;
 }
 
-/* 拼一拼唯一原词提示：与答题槽位共用字号，不与 `.target-display` 重复。 */
+/* 拼一拼：答题槽位已逐字显示原词与拼音，左上角提示框不再重复显示一遍大字原词。
+   节点保留供题面淡化子系统定位，仅隐藏视觉呈现；小方框槽位照常显示。 */
 .phrase-source-hint {
-    flex: 1 0 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 1px;
-    min-width: 0;
-    color: var(--ink-on-light);
-    text-align: center;
+    display: none !important;
 }
 .phrase-source-text {
     display: block;
@@ -2765,7 +2708,7 @@ input:checked + .switch-slider:before {
 /* ---- 静态点选：题面收窄为紧凑卡片，给固定泡泡留出完整舞台 ----
    字号沿用全站共享变量，不再单独放大/缩小。 */
 #game-screen.static-find-mode .target-display {
-    top: 64px;
+    top: 70px;
     max-width: 56vw;
 }
 #game-screen.static-find-mode .target-box {
@@ -2792,6 +2735,11 @@ input:checked + .switch-slider:before {
 }
 #game-screen.phrase-mode.order-hint-visible .target-display {
     display: none;   /* `.phrase-source-hint` + `.build-replay-btn` 已在 `.phrase-slot-panel` */
+}
+
+/* 拼句：槽位已完整显示目标词序/拼音，顶部 source-hint 再显示一遍会重复 */
+#game-screen.phrase-mode .phrase-source-hint {
+    display: none;
 }
 /* 槽位面板已有完整句子；常显题面只保留文字和一个紧凑重听按钮，
    不再显示大号说明标签，避免与槽位面板重复占用垂直空间。 */
@@ -2822,6 +2770,64 @@ input:checked + .switch-slider:before {
     overflow-wrap: anywhere;
     text-overflow: clip;
     max-width: 100%;
+}
+
+/* ---- 英文日常口语的「句子字幕条」 ----
+   整句是拿来读的，不是像单字/字母那样拿来认的：沿用单字的大号题面会把
+   十来个词撑成两行大横幅，喇叭还被挤到第三行。这里把静态排序下的英文句子
+   改成一条紧凑字幕条：阅读级字号、左对齐、均衡换行、喇叭内联在句尾。
+   只命中 sentence-topic + static-order，其它玩法/皮肤保持原样。 */
+#game-screen.sentence-topic.static-order-mode.order-hint-visible .target-display {
+    width: max-content;
+    max-width: min(720px, calc(100% - 180px));
+}
+#game-screen.sentence-topic.static-order-mode.order-hint-visible .target-box {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 6px 12px;
+    border-width: 2px;
+    border-radius: 14px;
+    text-align: left;
+    box-shadow: 0 3px 0 rgba(255, 255, 255, 0.45), 0 6px 14px rgba(40, 20, 70, 0.26);
+}
+#game-screen.sentence-topic.static-order-mode.order-hint-visible .target-text {
+    /* 宽度由内容自然撑开，避免 flex 压缩导致短句被强制换行 */
+    flex: 0 0 auto;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    /* !important 抵消童话层对 #game-screen .target-text 的同名 !important */
+    font-size: calc(clamp(0.9rem, 2.2vw, 1.2rem) * var(--font-scale, 1) * var(--target-text-fit, 1)) !important;
+    line-height: 1.3;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    white-space: normal;
+    overflow-wrap: break-word;
+    max-height: none;
+    overflow: visible;
+    text-overflow: clip;
+}
+/* 喇叭从「句下方独占一行」改成句尾的圆形内联按钮 */
+#game-screen.sentence-topic.static-order-mode.order-hint-visible #replay-btn {
+    flex: 0 0 auto;
+    order: 2;
+    margin: 0;
+    min-height: 0;
+    padding: 0;
+    width: 1.8em !important;
+    height: 1.8em !important;
+    font-size: 0.95em !important;
+}
+/* 答对后的中文释义：跟在句子下方，作为小号副标题而不是主标题 */
+#game-screen.sentence-topic.static-order-mode.order-hint-visible .sentence-zh {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.72em;
+    line-height: 1.25;
+    opacity: 0.92;
 }
 /* `.target-label` 字号统一；仅按视口空间隐藏说明标签。 */
 @media (max-width: 600px) {
@@ -3003,6 +3009,10 @@ input:checked + .switch-slider:before {
     display: inline-flex;
     flex-direction: column;
     align-items: center;
+    /* 绝对定位 + translate(-50%) 居中时，width:auto 的收缩宽度仍按 left 到容器
+       右边的距离计算；右列 token 会被压成 min-content 导致文字/拼音换行。
+       固定 max-content，让 max-width 成为唯一的宽度上限。 */
+    width: max-content;
     justify-content: center;
     min-width: 62px;
     min-height: 62px;
@@ -3266,12 +3276,21 @@ input:checked + .switch-slider:before {
 
 /* 极小横屏（如 568×320）：进一步压缩顶栏与浮栏，优先保留一行候选字。 */
 @media (max-height: 430px) {
-    .game-header { padding: 5px 10px; gap: 6px; }
-    .back-btn.small-back { padding: 5px 10px; font-size: 0.78rem; }
+    .game-header { --hud-height: 40px; padding: 5px 10px; gap: 6px; }
+    /* 悬浮控件无整条背景后，题面与返回按钮同一行，不再另占一行高度 */
+    #game-screen #target-display {
+        top: 6px !important;
+        left: 96px;
+        max-width: min(calc(100vw - 300px), 46vw);
+    }
+    #game-screen #target-display .target-box { padding: 3px 10px; }
+    #game-screen #target-display .target-label { display: none; }
+    #game-screen #target-display .replay-btn { padding: 2px 8px; }
+    .back-btn.small-back { padding: 0 10px; font-size: 0.78rem; }
     .game-info { gap: 5px; }
-    .game-info .coin-display.small { padding: 4px 9px; font-size: 0.85rem; }
-    .score-display { padding: 3px 9px; font-size: 0.88rem; border-width: 2px; }
-    .settings-btn { width: 40px; height: 40px; font-size: 1.2rem; border-width: 2px; }
+    .game-info .coin-display.small { padding: 0 9px; font-size: 0.85rem; }
+    .score-display { padding: 0 9px; font-size: 0.88rem; border-width: 2px; }
+    .settings-btn { font-size: 1.2rem; border-width: 2px; }
     #skip-target-btn { top: 48px !important; padding: 4px 10px !important; font-size: 0.78rem !important; }
     .static-order-panel.short-screen { top: 96px; padding: 4px 7px; gap: 3px 6px; }
     .static-order-panel.short-screen .poem-head {
@@ -4069,16 +4088,17 @@ body { min-height: 100dvh; }
 
 /* 窄屏顶栏：长词/大字号下也不越界 */
 @media (max-width: 430px) {
-    .game-header { padding: 8px 10px; gap: 6px; }
-    .game-header .back-btn.small-back { padding: 7px 9px; font-size: .85rem; }
-    .game-header .settings-btn { width: 44px; height: 44px; font-size: 1.35rem; }
+    .game-header { --hud-height: 44px; padding: 8px 10px; gap: 6px; }
+    .game-header .back-btn.small-back { padding: 0 9px; font-size: .85rem; }
+    .game-header .settings-btn { font-size: 1.35rem; }
     .game-info { gap: 5px; }
-    .game-info .score-display { font-size: .92rem; padding: 4px 8px; border-width: 2px; }
-    .game-info .coin-display.small { padding: 4px 8px; font-size: .85rem; }
+    .game-info .score-display { font-size: .92rem; padding: 0 8px; border-width: 2px; }
+    .game-info .coin-display.small { padding: 0 8px; font-size: .85rem; }
 }
 @media (max-width: 350px) {
-    /* 极窄屏（如 320px）：金币在菜单里仍可见，游戏顶栏让位给分数 */
-    .game-header .coin-display.small { display: none; }
+    /* 极窄屏（如 320px）：保持可见但极简，避免丢失反馈 */
+    .game-header .coin-display.small { padding: 0 6px; font-size: .78rem; gap: 4px; }
+    .game-header .coin-display.small .coin-label { display: none; }
 }
 
 /* 级数弹层：每级覆盖提示淡化效果；inherit 表示跟随全局。 */
@@ -4121,373 +4141,665 @@ body { min-height: 100dvh; }
 }
 
 /* ================================================================
-   英语「对话」玩法（js/dialogue.js）
-   整屏固定面板：场景标题 + 已完成对话 + 当前 A 的题面 + B 的候选项。
-   不使用飞行泡泡，也不显示拼音。
+   英语「小剧场对话」玩法（js/dialogue.js）
+   画面定位：绘本项目。小熊🐻发问、小兔🐰（孩子扮演）回应；
+   顶部是场景横幅，中间是可滚动的连续对话舞台，底部是回应卡片。
+   面向小朋友：字大、圆角大、配色暖、反馈活泼但不刺眼。
    ================================================================ */
 
 #game-screen.dialogue-mode .target-display {
     display: none !important;
 }
 
-.dialogue-panel {
+.talk-panel {
     position: absolute;
     left: 50%;
     top: 62px;
     bottom: 66px;
     transform: translateX(-50%);
-    width: min(940px, calc(100% - 20px));
+    width: min(960px, calc(100% - 20px));
     display: flex;
     flex-direction: column;
     gap: 10px;
-    padding: 14px 16px 16px;
+    padding: 16px 18px 16px;
     box-sizing: border-box;
     pointer-events: auto;
     overflow: hidden;
-    color: var(--ink-on-light, #3b2a1a);
-    background: rgba(255, 255, 255, 0.94);
-    border: 3px solid #FFE6A6;
-    border-radius: 26px;
-    box-shadow: 0 10px 0 rgba(255, 255, 255, 0.45), 0 18px 34px rgba(120, 95, 70, 0.2);
-    backdrop-filter: blur(6px);
+    color: #4A3728;
+    background:
+        radial-gradient(circle at 10% 12%, rgba(255, 224, 176, 0.5), rgba(255, 224, 176, 0) 26%),
+        radial-gradient(circle at 92% 8%, rgba(190, 235, 218, 0.45), rgba(190, 235, 218, 0) 24%),
+        linear-gradient(180deg, #FFFBF2 0%, #FFF4E4 60%, #FBEED8 100%);
+    border: 4px solid #F0D9AC;
+    border-radius: 34px;
+    box-shadow:
+        0 0 0 3px rgba(255, 252, 244, 0.9) inset,
+        0 10px 0 rgba(255, 255, 255, 0.5),
+        0 22px 44px rgba(120, 86, 52, 0.18);
 }
 
-.dialogue-panel--empty {
+.talk-panel--empty {
     align-items: center;
     justify-content: center;
     font-weight: 800;
+    font-size: 1.1rem;
     color: var(--ink-on-light, #3b2a1a);
 }
 
-.dialogue-head {
+/* ---- 顶部横幅 ---- */
+.talk-head {
     display: flex;
     align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
     flex: 0 0 auto;
+    position: relative;
+    z-index: 1;
 }
 
-.dialogue-title {
+.talk-scene {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.talk-scene-icon {
+    width: 54px;
+    height: 54px;
+    flex: 0 0 auto;
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    min-width: 0;
+    justify-content: center;
+    font-size: 1.8rem;
+    border-radius: 18px;
+    background: linear-gradient(180deg, #FFF6D8 0%, #FFE7B0 100%);
+    border: 2px solid #F2CE8E;
+    box-shadow: 0 5px 0 rgba(236, 198, 126, 0.4);
+    transform: rotate(-4deg);
+}
+
+.talk-scene-text { min-width: 0; }
+
+.talk-scene-kicker {
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    color: #B07E46;
+    margin-bottom: 3px;
+}
+
+.talk-scene-title {
+    font-size: 1.2rem;
     font-weight: 900;
-    font-size: 1.02rem;
-}
-
-.dialogue-title-emoji {
-    font-size: 1.25rem;
-    line-height: 1;
-}
-
-.dialogue-title-text {
+    line-height: 1.2;
+    color: #4A3423;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.dialogue-progress {
-    padding: 3px 10px;
-    border-radius: 999px;
-    background: #FFF3D6;
-    border: 2px solid #FFE0A0;
-    font-size: 0.82rem;
-    font-weight: 800;
-    white-space: nowrap;
+.talk-tools {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex: 0 0 auto;
 }
 
-.dialogue-replay {
-    margin-left: auto;
-    min-height: 38px;
-    padding: 5px 13px;
-    border: 2px solid #BFE3FF;
+.talk-progress {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
     border-radius: 999px;
-    background: #EAF6FF;
-    color: #1B5E91;
-    font: inherit;
+    background: rgba(255, 251, 242, 0.9);
+    border: 2px solid #F0DFC0;
+}
+
+.talk-progress-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #E8DAC4;
+    transition: transform 0.18s ease, background 0.18s ease;
+}
+
+.talk-progress-dot.is-done { background: #6FC79A; }
+.talk-progress-dot.is-current {
+    background: #FF9A5B;
+    transform: scale(1.4);
+    box-shadow: 0 0 0 3px rgba(255, 154, 91, 0.18);
+}
+
+.talk-progress-num {
+    margin-left: 3px;
+    font-size: 0.8rem;
     font-weight: 800;
-    font-size: 0.86rem;
+    color: #8A735A;
+    font-variant-numeric: tabular-nums;
+}
+
+.talk-replay {
+    padding: 0 14px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    border: 2px solid #F0C99B;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #FFFDF6 0%, #FFF0D8 100%);
+    color: #A5662F;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 800;
     cursor: pointer;
-    box-shadow: 0 3px 0 rgba(150, 190, 220, 0.35);
+    box-shadow: 0 4px 0 rgba(232, 190, 136, 0.4);
     transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
+.talk-replay:hover { transform: translateY(-1px); }
+.talk-replay:active { transform: translateY(1px); box-shadow: none; }
 
-.dialogue-replay:hover { transform: translateY(-1px); }
-.dialogue-replay:active { transform: translateY(1px); box-shadow: none; }
-
-/* ---- 已完成对话记录 ---- */
-.dialogue-history {
+/* ---- 对话舞台：可滚动、逐轮累积 ---- */
+.talk-transcript {
     flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 7px;
-    padding: 8px 10px;
-    border-radius: 18px;
-    background: #F8FBFF;
-    border: 2px dashed #D8E8F5;
+    gap: 10px;
+    padding: 14px 16px 16px;
+    border-radius: 26px;
+    background:
+        linear-gradient(180deg, rgba(255, 253, 248, 0.95) 0%, rgba(252, 247, 236, 0.95) 100%);
+    border: 2px solid #EFE0C8;
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.6);
     overscroll-behavior: contain;
     scrollbar-width: thin;
+    position: relative;
+    z-index: 1;
 }
 
-.dialogue-history--empty {
-    align-items: center;
-    justify-content: center;
-    color: #7890A3;
-    font-size: 0.9rem;
-    font-weight: 700;
-    text-align: center;
+.talk-stage-badge {
+    align-self: center;
+    padding: 4px 14px;
+    border-radius: 999px;
+    background: rgba(255, 239, 210, 0.9);
+    color: #A97B45;
+    font-size: 0.76rem;
+    font-weight: 800;
+    margin-bottom: 2px;
 }
 
-.dialogue-turn {
+.talk-turn {
     display: flex;
-    align-items: flex-start;
-    gap: 7px;
+    align-items: flex-end;
+    gap: 10px;
     max-width: 100%;
+    animation: talk-pop 0.34s cubic-bezier(0.2, 1.3, 0.5, 1) both;
 }
 
-.dialogue-turn--b {
-    flex-direction: row-reverse;
-}
+.talk-turn--b { flex-direction: row-reverse; }
 
-.dialogue-avatar {
+.talk-avatar {
     flex: 0 0 auto;
-    width: 30px;
-    height: 30px;
+    width: 46px;
+    height: 46px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: 50%;
-    background: #FFF3D6;
-    border: 2px solid #FFE0A0;
-    font-size: 0.96rem;
-}
-
-.dialogue-turn--b .dialogue-avatar {
-    background: #EAF6FF;
-    border-color: #BFE3FF;
-}
-
-.dialogue-bubble {
-    min-width: 0;
-    max-width: min(78%, 640px);
-    padding: 6px 11px;
     border-radius: 16px;
-    background: #FFF8E8;
-    border: 2px solid #FFE6A6;
+    background: linear-gradient(180deg, #FFF0E0 0%, #FFDDC0 100%);
+    border: 2px solid #F3C7A2;
+    font-size: 1.5rem;
+    box-shadow: 0 4px 0 rgba(243, 199, 162, 0.4);
 }
 
-.dialogue-turn--b .dialogue-bubble {
-    background: #EDF8FF;
-    border-color: #CDE8FA;
+.talk-turn--b .talk-avatar {
+    background: linear-gradient(180deg, #EFFBF4 0%, #D8F2E4 100%);
+    border-color: #A9DEC4;
+    box-shadow: 0 4px 0 rgba(169, 222, 196, 0.45);
 }
 
-.dialogue-en {
-    font-size: 0.98rem;
+.talk-bubble {
+    min-width: 0;
+    max-width: min(78%, 660px);
+    padding: 10px 16px;
+    border-radius: 22px;
+    background: #FFF7EE;
+    border: 2px solid #F2DAC2;
+    box-shadow: 0 4px 0 rgba(242, 218, 194, 0.4);
+    position: relative;
+}
+.talk-turn--a .talk-bubble { border-bottom-left-radius: 9px; }
+.talk-turn--b .talk-bubble {
+    background: #EFFBF4;
+    border-color: #BEE6D3;
+    border-bottom-right-radius: 9px;
+    box-shadow: 0 4px 0 rgba(190, 230, 211, 0.45);
+}
+
+.talk-who {
+    font-size: 0.7rem;
     font-weight: 800;
-    line-height: 1.32;
-    overflow-wrap: anywhere;
-}
-
-.dialogue-zh {
-    margin-top: 2px;
-    color: #6D7F8D;
-    font-size: 0.82rem;
-    font-weight: 700;
-    line-height: 1.3;
-}
-
-/* ---- 当前 A 的题面 ---- */
-.dialogue-prompt {
-    flex: 0 0 auto;
-    padding: 10px 14px;
-    border-radius: 18px;
-    background: linear-gradient(135deg, #FFF6DE 0%, #FFEFC6 100%);
-    border: 3px solid #FFD98A;
-    box-shadow: 0 4px 0 rgba(240, 205, 130, 0.28);
-}
-
-.dialogue-prompt-head {
-    display: flex;
-    align-items: center;
-    gap: 6px;
+    letter-spacing: 0.04em;
+    color: #C0824F;
     margin-bottom: 3px;
 }
+.talk-turn--b .talk-who { color: #4E9C7C; text-align: right; }
 
-.dialogue-speaker,
-.dialogue-option-badge {
+.talk-en {
+    font-size: 1.08rem;
+    font-weight: 800;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    color: #3F2E20;
+}
+
+.talk-zh {
+    margin-top: 4px;
+    color: #8B7C6C;
+    font-size: 0.84rem;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+/* 高年级把中文脚手架调淡，鼓励先听英文 */
+.talk-panel[data-chinese="soft"] .talk-zh {
+    color: #A99C8C;
+    font-size: 0.78rem;
+    opacity: 0.86;
+}
+
+/* 当前小熊的话：舞台主角，放大 + 呼吸高亮 + 可点重听 */
+.talk-current-btn {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    max-width: 100%;
+    padding: 0;
+    margin: 2px 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    animation: talk-pop 0.34s cubic-bezier(0.2, 1.3, 0.5, 1) both;
+}
+.talk-current-btn .talk-avatar {
+    width: 54px;
+    height: 54px;
+    font-size: 1.75rem;
+}
+.talk-bubble--current {
+    max-width: min(84%, 700px);
+    padding: 14px 20px;
+    background: linear-gradient(180deg, #FFF3DF 0%, #FFE7C6 100%);
+    border: 3px solid #F3B978;
+    box-shadow: 0 6px 0 rgba(235, 168, 100, 0.4);
+    animation: talk-breathe 2.1s ease-in-out infinite;
+}
+.talk-bubble--current .talk-en {
+    font-size: clamp(1.3rem, 3vw, 1.95rem);
+    font-weight: 900;
+    color: #3E2616;
+}
+.talk-bubble--current .talk-zh {
+    font-size: 0.95rem;
+    color: #8A6244;
+    margin-top: 6px;
+}
+.talk-panel[data-chinese="soft"] .talk-bubble--current .talk-zh {
+    font-size: 0.84rem;
+    opacity: 0.9;
+}
+.talk-hint {
+    margin-top: 7px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #B98A5E;
+}
+
+.talk-waiting {
+    align-self: center;
+    margin-top: 2px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: rgba(255, 245, 224, 0.9);
+    color: #A67A48;
+    font-size: 0.82rem;
+    font-weight: 800;
+}
+
+.talk-bubble--win { animation: talk-win 0.5s cubic-bezier(0.2, 1.4, 0.5, 1) both; }
+
+.talk-finish {
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 6px 0 2px;
+    padding: 10px 20px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #FFF2D2 0%, #FFE3A8 100%);
+    border: 2px solid #F4CB82;
+    color: #96631F;
+    font-weight: 900;
+    font-size: 1.02rem;
+    animation: talk-pop 0.4s cubic-bezier(0.2, 1.3, 0.5, 1) both;
+}
+.talk-finish-star { font-size: 1.3rem; }
+
+/* ---- 底部回应卡片 ---- */
+.talk-replies {
     flex: 0 0 auto;
-    width: 24px;
-    height: 24px;
+    position: relative;
+    z-index: 1;
+}
+
+.talk-replies-label {
+    margin: 0 0 8px 2px;
+    font-size: 0.86rem;
+    font-weight: 800;
+    color: #8A7A5A;
+}
+
+.talk-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 10px;
+}
+
+.talk-option-row {
+    display: flex;
+    align-items: stretch;
+    gap: 7px;
+    min-width: 0;
+}
+
+.talk-option {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 72px;
+    padding: 12px 14px;
+    box-sizing: border-box;
+    text-align: left;
+    color: #3F352A;
+    background: #FFFDF9;
+    border: 2px solid #E7DCCB;
+    border-radius: 20px;
+    font: inherit;
+    cursor: pointer;
+    box-shadow: 0 5px 0 rgba(210, 193, 170, 0.32);
+    transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+.talk-option:hover:not(:disabled) {
+    transform: translateY(-2px);
+    border-color: #8FD3B7;
+    background: #F7FFFA;
+}
+.talk-option:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: 0 2px 0 rgba(210, 193, 170, 0.32);
+}
+.talk-option:disabled { cursor: default; }
+
+.talk-option-avatar {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: 50%;
-    background: #FF9E6D;
-    color: #fff;
-    font-size: 0.8rem;
-    font-weight: 900;
-    line-height: 1;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #EFFBF4 0%, #D8F2E4 100%);
+    border: 2px solid #A9DEC4;
+    font-size: 1.45rem;
 }
 
-.dialogue-prompt-label {
-    font-size: 0.8rem;
-    font-weight: 800;
-    color: #9C6A28;
-}
-
-.dialogue-prompt-en {
-    font-size: clamp(1.05rem, 2.4vw, 1.42rem);
-    font-weight: 900;
-    line-height: 1.3;
-    overflow-wrap: anywhere;
-}
-
-.dialogue-prompt-zh {
-    margin-top: 3px;
-    color: #8A6A3D;
-    font-size: 0.88rem;
-    font-weight: 700;
-    line-height: 1.3;
-}
-
-/* ---- 选项 ---- */
-.dialogue-options {
-    flex: 0 0 auto;
-}
-
-.dialogue-options-label {
-    margin-bottom: 5px;
-    font-size: 0.82rem;
-    font-weight: 800;
-    color: #607D8B;
-}
-
-.dialogue-option-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 7px;
-}
-
-.dialogue-option {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    width: 100%;
-    min-height: 48px;
-    padding: 8px 11px;
-    box-sizing: border-box;
-    text-align: left;
-    color: var(--ink-on-light, #3b2a1a);
-    background: #FFFFFF;
-    border: 3px solid #D9E7F2;
-    border-radius: 16px;
-    font: inherit;
-    cursor: pointer;
-    box-shadow: 0 4px 0 rgba(170, 195, 215, 0.3);
-    transition: transform 0.1s ease, border-color 0.1s ease, box-shadow 0.1s ease, background 0.1s ease;
-    -webkit-tap-highlight-color: transparent;
-}
-
-.dialogue-option:hover:not(:disabled) {
-    transform: translateY(-1px);
-    border-color: #9CCEF0;
-}
-
-.dialogue-option:active:not(:disabled) {
-    transform: translateY(1px);
-    box-shadow: 0 2px 0 rgba(170, 195, 215, 0.3);
-}
-
-.dialogue-option:disabled {
-    cursor: default;
-    opacity: 0.72;
-}
-
-.dialogue-option-badge {
-    margin-top: 1px;
-    background: #74B9E8;
-}
-
-.dialogue-option-body {
+.talk-option-body {
+    flex: 1 1 auto;
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 3px;
 }
 
-.dialogue-option-en {
-    font-size: 0.94rem;
+.talk-option-en {
+    font-size: 1.3rem;
     font-weight: 800;
-    line-height: 1.3;
+    line-height: 1.28;
     overflow-wrap: anywhere;
+    color: #37413E;
 }
 
-.dialogue-option-zh {
-    color: #6D7F8D;
-    font-size: 0.78rem;
+.talk-option-zh {
+    color: #86908A;
+    font-size: 0.82rem;
     font-weight: 700;
-    line-height: 1.3;
+    line-height: 1.35;
+}
+.talk-panel[data-chinese="soft"] .talk-option-zh {
+    color: #A4AEA8;
+    font-size: 0.76rem;
 }
 
-.dialogue-option.is-wrong {
-    background: #FFF0F0;
-    border-color: #FF9E9E;
-    color: #B23A3A;
+/* 家长关闭「对话显示中文」：气泡和回应卡只留英文 */
+.talk-panel[data-chinese="none"] .talk-zh,
+.talk-panel[data-chinese="none"] .talk-option-zh {
+    display: none;
 }
 
-.dialogue-option.is-wrong .dialogue-option-badge {
-    background: #E57373;
+.talk-option-listen {
+    flex: 0 0 48px;
+    width: 48px;
+    min-width: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #E9E0D0;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #FFFDF8 0%, #FFF5E6 100%);
+    color: #8A775E;
+    font: inherit;
+    font-size: 1.2rem;
+    cursor: pointer;
+    box-shadow: 0 4px 0 rgba(220, 205, 180, 0.3);
+    transition: transform 0.1s ease, background 0.12s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+.talk-option-listen:hover:not(:disabled) { transform: translateY(-1px); background: #FFF8EE; }
+.talk-option-listen:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
+.talk-option-listen:disabled { opacity: 0.55; cursor: default; }
+
+.talk-option-row.is-wrong .talk-option,
+.talk-option.is-wrong {
+    background: #FFF5F3;
+    border-color: #EFC0B8;
+    animation: talk-shake 0.36s ease both;
+}
+.talk-option-row.is-wrong .talk-option-en,
+.talk-option.is-wrong .talk-option-en { color: #A84842; }
+
+.talk-option-row.is-correct .talk-option,
+.talk-option.is-correct {
+    background: #F0FAF3;
+    border-color: #7FCFA2;
+    box-shadow: 0 5px 0 rgba(110, 199, 154, 0.35);
+    animation: talk-win 0.42s cubic-bezier(0.2, 1.4, 0.5, 1) both;
+}
+.talk-option-row.is-correct .talk-option-en,
+.talk-option.is-correct .talk-option-en { color: #256B48; }
+
+/* ---- 动画 ---- */
+@keyframes talk-pop {
+    from { opacity: 0; transform: translateY(10px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes talk-breathe {
+    0%, 100% { box-shadow: 0 6px 0 rgba(235, 168, 100, 0.4), 0 0 0 0 rgba(243, 185, 120, 0.0); }
+    50% { box-shadow: 0 6px 0 rgba(235, 168, 100, 0.4), 0 0 0 6px rgba(243, 185, 120, 0.16); }
+}
+@keyframes talk-win {
+    0% { transform: scale(1) translateY(0); }
+    45% { transform: scale(1.07) translateY(-4px); }
+    100% { transform: scale(1) translateY(0); }
+}
+@keyframes talk-shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    50% { transform: translateX(5px); }
+    75% { transform: translateX(-3px); }
 }
 
-.dialogue-option.is-correct {
-    background: #EDFFF2;
-    border-color: #72D08D;
-    color: #1F6C3B;
-    box-shadow: 0 4px 0 rgba(114, 208, 141, 0.35);
+@media (prefers-reduced-motion: reduce) {
+    .talk-turn, .talk-current-btn, .talk-finish,
+    .talk-bubble--current, .talk-bubble--win,
+    .talk-option.is-correct, .talk-option.is-wrong { animation: none !important; }
 }
 
-.dialogue-option.is-correct .dialogue-option-badge {
-    background: #46B96A;
-}
-
+/* ---- 响应式 ---- */
 @media (max-width: 640px) {
-    .dialogue-panel {
+    .talk-panel {
         top: 56px;
         bottom: 60px;
         width: calc(100% - 12px);
-        padding: 10px 11px 12px;
+        padding: 12px 12px 12px;
         gap: 8px;
-        border-radius: 20px;
+        border-radius: 26px;
     }
-
-    .dialogue-title { font-size: 0.94rem; }
-    .dialogue-progress { font-size: 0.74rem; padding: 2px 8px; }
-    .dialogue-replay { min-height: 34px; font-size: 0.78rem; padding: 4px 10px; }
-    .dialogue-history { padding: 6px 7px; gap: 6px; }
-    .dialogue-bubble { max-width: 84%; padding: 5px 9px; }
-    .dialogue-en { font-size: 0.9rem; }
-    .dialogue-zh,
-    .dialogue-option-zh { font-size: 0.76rem; }
-    .dialogue-prompt { padding: 8px 10px; }
-    .dialogue-option-list { grid-template-columns: 1fr; gap: 6px; }
-    .dialogue-option { min-height: 44px; padding: 7px 9px; }
-    .dialogue-option-en { font-size: 0.88rem; }
+    .talk-scene-icon { width: 44px; height: 44px; font-size: 1.45rem; border-radius: 15px; }
+    .talk-scene-kicker { font-size: 0.62rem; }
+    .talk-scene-title { font-size: 1rem; }
+    .talk-progress { padding: 5px 9px; gap: 5px; }
+    .talk-progress-dot { width: 8px; height: 8px; }
+    .talk-replay { height: 40px; padding: 0 10px; font-size: 0.82rem; }
+    .talk-transcript { padding: 10px 10px 12px; gap: 8px; border-radius: 20px; }
+    .talk-avatar { width: 38px; height: 38px; font-size: 1.2rem; border-radius: 13px; }
+    .talk-bubble { max-width: 86%; padding: 8px 12px; }
+    .talk-en { font-size: 0.98rem; }
+    .talk-zh, .talk-option-zh { font-size: 0.78rem; }
+    .talk-current-btn .talk-avatar { width: 46px; height: 46px; font-size: 1.5rem; }
+    .talk-bubble--current { max-width: 88%; padding: 11px 15px; }
+    .talk-bubble--current .talk-en { font-size: 1.2rem; }
+    .talk-waiting, .talk-stage-badge { font-size: 0.74rem; }
+    .talk-replies-label { font-size: 0.8rem; margin-bottom: 6px; }
+    .talk-options { grid-template-columns: 1fr; gap: 7px; }
+    .talk-option { min-height: 60px; padding: 9px 11px; border-radius: 17px; gap: 10px; }
+    .talk-option-avatar { width: 40px; height: 40px; font-size: 1.3rem; }
+    .talk-option-en { font-size: 1.16rem; }
+    .talk-option-listen { flex-basis: 46px; width: 46px; min-width: 46px; font-size: 1.1rem; }
 }
 
-@media (max-height: 640px) {
-    .dialogue-panel {
+/* 真矮屏（横放手机 / 窗口被压扁）才整体压缩：
+   断点从 640px 收到 560px，避免普通笔记本高度就误触发、把放大的选项字号又压回去。 */
+@media (max-height: 560px) {
+    .talk-panel {
         top: 52px;
         bottom: 52px;
         gap: 7px;
-        padding: 9px 12px 10px;
+        padding: 10px 12px 10px;
     }
-    .dialogue-history { min-height: 0; padding: 5px 8px; }
-    .dialogue-prompt { padding: 7px 11px; }
-    .dialogue-prompt-en { font-size: 1.02rem; }
-    .dialogue-options-label { margin-bottom: 3px; }
-    .dialogue-option { min-height: 42px; padding: 6px 10px; }
+    .talk-scene-icon { width: 42px; height: 42px; }
+    .talk-scene-title { font-size: 1.02rem; }
+    .talk-transcript { padding: 9px 10px; gap: 7px; }
+    .talk-bubble--current .talk-en { font-size: 1.15rem; }
+    .talk-bubble--current { padding: 10px 15px; }
+    .talk-bubble--current .talk-zh { margin-top: 3px; }
+    .talk-replies-label { margin-bottom: 4px; }
+    .talk-option { min-height: 56px; padding: 7px 10px; }
+    .talk-option-avatar { width: 36px; height: 36px; font-size: 1.15rem; }
+    .talk-option-en { font-size: 1.12rem; }
 }
 
+/* ================================================================
+   横屏专项：手机横放时纵向空间极窄、横向却很宽。
+   仅靠「压缩」会把对话舞台挤到只剩十几像素，所以这里改成
+   「横向换空间」——选项排两列、头部单行、边距收紧，把高度还给舞台。
+   ================================================================ */
+@media (orientation: landscape) and (max-height: 560px) {
+    .talk-panel {
+        /* 顶部/底部让出悬浮控件（返回、金币、分数、动态/级数），不留遮挡 */
+        top: 46px;
+        bottom: 44px;
+        width: calc(100% - 16px);
+        max-width: 1100px;
+        padding: 8px 14px 8px;
+        gap: 6px;
+        border-radius: 20px;
+        border-width: 3px;
+    }
+
+    /* 头部压成单行：图标 + 标题 + 进度 + 重听，不再占两行 */
+    .talk-head { gap: 8px; }
+    .talk-scene { gap: 8px; min-width: 0; }
+    .talk-scene-icon { width: 34px; height: 34px; font-size: 1.1rem; border-radius: 11px; }
+    .talk-scene-kicker { display: none; }        /* 级数小标签在横屏是纯占位，去掉 */
+    .talk-scene-title { font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .talk-progress { padding: 4px 8px; gap: 4px; }
+    .talk-progress-dot { width: 7px; height: 7px; }
+    .talk-replay { height: 32px; padding: 0 10px; font-size: 0.78rem; }
+
+    /* 对话舞台吃掉所有剩余高度，保证「能看清对话」 */
+    .talk-transcript {
+        flex: 1 1 auto;
+        min-height: 54px;
+        padding: 8px 10px 10px;
+        gap: 6px;
+        border-radius: 16px;
+    }
+    .talk-stage-badge { display: none; }         /* 横屏省略装饰性徽标 */
+    .talk-avatar { width: 30px; height: 30px; font-size: 1rem; border-radius: 10px; }
+    .talk-current-btn .talk-avatar { width: 36px; height: 36px; font-size: 1.15rem; }
+    .talk-bubble { padding: 6px 11px; max-width: 78%; }
+    .talk-bubble--current { padding: 8px 13px; max-width: 80%; }
+    .talk-bubble--current .talk-en { font-size: 1.05rem; }
+    .talk-en { font-size: 0.92rem; }
+    .talk-zh, .talk-option-zh { font-size: 0.72rem; }
+    .talk-waiting { display: none; }             /* 「轮到你啦」在横屏由选项区标题承担 */
+
+    /* 回应区：两列排布，把纵向占用砍半 */
+    .talk-replies { flex: 0 0 auto; }
+    .talk-replies-label { margin: 0 0 4px 2px; font-size: 0.74rem; }
+    .talk-options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+    }
+    /* 选项超过 4 个（高年级）时，第 5 个起仍排两列，避免撑高 */
+    .talk-option { min-height: 46px; padding: 6px 9px; border-radius: 14px; gap: 8px; }
+    .talk-option-avatar { width: 30px; height: 30px; font-size: 1rem; border-radius: 10px; }
+    .talk-option-en { font-size: 1.04rem; line-height: 1.22; }
+    .talk-option-zh { font-size: 0.7rem; line-height: 1.2; }
+    .talk-option-listen { flex-basis: 38px; width: 38px; min-width: 38px; font-size: 0.95rem; border-radius: 12px; }
+}
+
+/* 极小横屏（568×320、折叠机外屏等）：再收一档，确保卡片不跑出视口 */
+@media (orientation: landscape) and (max-height: 340px) {
+    .talk-panel {
+        top: 42px;
+        bottom: 40px;
+        padding: 6px 12px 6px;
+        gap: 5px;
+        border-radius: 16px;
+    }
+    .talk-scene-icon { width: 30px; height: 30px; font-size: 1rem; }
+    .talk-scene-title { font-size: 0.88rem; }
+    .talk-replay { height: 28px; padding: 0 8px; font-size: 0.72rem; }
+    .talk-transcript { min-height: 40px; padding: 6px 9px 8px; gap: 5px; }
+    .talk-bubble--current { padding: 6px 11px; }
+    .talk-bubble--current .talk-en { font-size: 0.98rem; }
+    .talk-en { font-size: 0.86rem; }
+    .talk-replies-label { display: none; }       /* 空间极限时省略提示语，选项本身已说明 */
+    .talk-options { gap: 5px; }
+    .talk-option { min-height: 40px; padding: 5px 8px; border-radius: 12px; gap: 6px; }
+    .talk-option-avatar { width: 26px; height: 26px; font-size: 0.92rem; border-radius: 9px; }
+    /* 极小屏也保住 16px 正文下限：两列 + 单行短句仍能放下 */
+    .talk-option-en { font-size: 1rem; line-height: 1.18; }
+    .talk-option-zh { display: none; }           /* 极小屏优先保英文可读 */
+    .talk-option-listen { flex-basis: 34px; width: 34px; min-width: 34px; font-size: 0.88rem; border-radius: 10px; }
+}
