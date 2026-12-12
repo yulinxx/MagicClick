@@ -432,9 +432,10 @@ test('英文口语三种呈现方式共用字号；中文泡泡汉字与拼音�
 
 test('题面弹窗不压缩飞行轨道：横竖屏泡泡按车道分散落点', () => {
     const spawnSource = fs.readFileSync(path.join(ROOT, 'js', 'spawn.js'), 'utf-8');
-    // 瞬态题面（2 秒后自动收起）只按紧凑高度预留，常驻题面才按真实高度避让
-    assert.match(spawnSource, /function isPersistentHint\(\)/);
-    assert.match(spawnSource, /const cap = isPersistentHint\(\)\s*\? Infinity[\s\S]*?Math\.min\(r\.bottom, cap\)/);
+    // 题面改为悬浮卡片/按钮：泡泡可在其后方空间飞行，topSafePx 不再按题面高度压缩轨道
+    assert.match(spawnSource, /function topSafePx\(\)/);
+    const topSafeBody = spawnSource.slice(spawnSource.indexOf('function topSafePx'), spawnSource.indexOf('exports.topSafePx = topSafePx'));
+    assert.ok(!/target-display/.test(topSafeBody), 'topSafePx 不再读取题面(target-display)高度压缩飞行轨道');
     // 落点由离散车道 + 最大最小间距决定，不能退回纯随机扎堆
     assert.ok(spawnSource.includes('function pickLaneY('));
     assert.match(spawnSource, /const bestY = pickLaneY\(MIN_Y, MAX_Y, visualH, vertical\)/);

@@ -1021,8 +1021,8 @@ async function main() {
             const count = id => document.querySelectorAll('#' + id + ' .setting-row').length;
             return { main: count('settings-mount'), pause: count('pause-settings-mount') };
         })()`);
-        check('设置页精简为 7 项，主面板与暂停面板数量一致',
-            settingsCount.main === 7 && settingsCount.pause === 7,
+        check('设置页精简为 8 项，主面板与暂停面板数量一致',
+            settingsCount.main === 8 && settingsCount.pause === 8,
             settingsCount);
 
         // ---- 10. 回归：飞行物大小迁移只执行一次 ----

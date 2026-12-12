@@ -324,6 +324,31 @@ test('REQ9 拼词语：完整词发音、静态/动态、每批无重复歧义',
     assert.ok(audio.includes("else if (prefix === 'en') { out.push('en-words'); out.push('en-word-pairs'); }"));
 });
 
+// 9b. 英语日常口语答对后：static-order 题面只显示中文释义，不再重复下方槽位已展示的英文整句。
+test('REQ9B 日常口语答对后：static-order 题面不重复英文整句，只留中文释义', () => {
+    const staticLayout = readText(path.join(ROOT, 'js', 'static-layout.js'));
+    const start = staticLayout.indexOf('function showChineseMeaning');
+    const end = staticLayout.indexOf('function ', start + 10);
+    assert.ok(start >= 0 && end > start, 'showChineseMeaning 存在');
+    const fn = staticLayout.slice(start, end);
+    assert.ok(
+        fn.includes("const showEnglish = state.get('currentMode') !== 'static-order';"),
+        'static-order 下关闭英文原文追加'
+    );
+    assert.ok(
+        fn.includes('if (showEnglish && english) targetEl.appendChild(document.createTextNode(english));'),
+        '英文原文节点受 showEnglish 守卫'
+    );
+    assert.ok(
+        fn.includes('if (showEnglish) {') && fn.includes("br.className = 'sentence-zh-break';"),
+        '换行占位也受 showEnglish 守卫'
+    );
+    assert.ok(
+        fn.includes("span.className = 'sentence-zh';") && fn.includes('targetEl.appendChild(span);'),
+        '中文释义始终显示'
+    );
+});
+
 // 10. English reading generated for actual content; reproducible script + translations.
 test('REQ10 English 语音生成：英语各主题音频 + 可重复脚本 + 中文释义来源', () => {
     // 发布版恢复 en-word-pairs L01 女声单音色，脚本与释义来源仍在。

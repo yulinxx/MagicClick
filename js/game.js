@@ -118,6 +118,15 @@
             return Math.max(min, Number(raw) || min);
         }
 
+        function syncFighterForSkin(skin) {
+            const fighterOn = !!(skin && skin.fighter)
+                && state.get('gameActive')
+                && !isStaticRunner();
+            state.set('fighterMode', fighterOn);
+            if (fighterOn) App.get('fighter')?.init?.();
+            else App.get('fighter')?.disable?.();
+        }
+
         function applySkin(skin) {
             if (!skin) return;
             const gs = utils.$('game-screen');
@@ -134,6 +143,9 @@
             (config.SKINS || []).forEach(s => {
                 s?.pageDecor?.sync?.({ skinId: skin.id, modeId: state.get('currentMode') });
             });
+
+            // 皮肤能力驱动（低耦合）：fighter 仅在动态玩法中启用
+            syncFighterForSkin(skin);
 
             events.emit(events.EVENTS.SKIN_CHANGE, skin);
         }
@@ -326,7 +338,8 @@
             try {
                 if (topic && modes && typeof modes.resolveModeId === 'function') modeId = modes.resolveModeId(topic);
             } catch (err) { console.warn('resolve mode for style switch failed', err); }
-            const isFind = modeId === 'find' || modeId === 'static-find';
+            const findLike = new Set(['find', 'static-find', 'peek', 'odd', 'rush']);
+            const isFind = findLike.has(modeId);
             return {
                 isOrder,
                 isFind,
@@ -575,9 +588,7 @@
             // 每局随机一款本地字体；字体加载完成后只重测布局，不重新出题。
             App.get('gameFonts')?.applyRandomGameFont?.();
 
-            // 每次开局从全部皮肤中随机一款（含天空/飞机皮肤）。
-            // 飞机只是飞行物的外观，不再绑定战斗机导弹玩法；玩法统一为直接点泡泡。
-            state.set('fighterMode', false);
+            // 每次开局从全部皮肤中随机一款（天空皮肤带 fighter 能力时启用打飞机玩法）。
             const skins = config.SKINS || [];
             const access = App.get('access');
             const allowedSkins = access ? access.filterAllowed(skins) : skins;
@@ -1350,6 +1361,9 @@
             targetEl.dataset.speakKind = (alphabetSpeech || pinyinSpeech)
                 ? 'alphabet'
                 : (sentenceSpeech ? 'sentence' : (wordSpeech ? 'word' : ''));
+            // 英文整句题面走「句子字幕条」排版（阅读级字号 / 内联喇叭），
+            // 与单字 / 字母的巨型题面区分开；build 模式由槽位面板出题，CSS 里另行排除。
+            utils.$('game-screen')?.classList.toggle('sentence-topic', !!sentenceSpeech);
 
             // 数学：题面常驻显示算式；分数用上下结构，Boss/拼图用不同题面
             if (mode === 'math') {

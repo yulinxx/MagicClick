@@ -1,4 +1,7 @@
 // ====== audio.js — 本地音频播放 + Web Audio 音效 ======
+// buildSpeakUrl 不做顶层静态 import：部分单测夹具用 eval / vm.runInNewContext 按 Script
+// 解析本文件，静态 import 声明会触发语法错误。改为首次远程朗读时动态加载并缓存——
+// 夹具从不配置 SPEECH_ENDPOINT，不会走到这条路径；浏览器/Vite 构建正常处理动态 import。
 (function () {
     'use strict';
 
@@ -46,6 +49,8 @@
         // 浏览器语音合成兜底：本地录音缺失 / 播放失败时用系统 TTS 念出，
         // 保证每个模式都能出声（录音仍然优先）。_ttsUtterance 供 forceStop 取消。
         let _ttsUtterance = null;
+        // 远程合成请求控制器：forceStop 时主动 abort（超时回退时不 abort，让后台暖缓存）。
+        let _remoteController = null;
 
         function clearSpeechTimers() {
             _speechTimers.forEach(id => clearTimeout(id));
@@ -80,6 +85,10 @@
             _wordAudioSeq++;
             clearSpeechTimers();
             cancelTTS();
+            if (_remoteController) {
+                try { _remoteController.abort(); } catch (e) {}
+                _remoteController = null;
+            }
             if (_wordAudio) {
                 try { _wordAudio.pause(); _wordAudio.currentTime = 0; } catch (e) {}
                 _wordAudio = null;
@@ -515,6 +524,9 @@
                     settled = true;
                     if (watchdog) clearTimeout(watchdog);
                     if (_wordAudio === audio) _wordAudio = null;
+                    if (typeof file === 'string' && file.startsWith('blob:')) {
+                        try { URL.revokeObjectURL(file); } catch (e) {}
+                    }
                     if (seq !== _wordAudioSeq || gen !== _speechGeneration) return;
                     copies--;
                     firstPass.value = false;
@@ -566,12 +578,22 @@
             forceStopSpeaking();
             const gen = _speechGeneration;
 
+            // 远程优先：配置了 SPEECH_ENDPOINT 时走远程合成，失败/超时回退。
+            // 空端点 = 不启用远程，直接走本地/浏览器合成，行为与现状一致。
+            const audioCfg = config.audio || {};
+            if (audioCfg.SPEECH_ENDPOINT) {
+                return speakRemote(speechText, text, lang, o, gen);
+            }
+            return playLocal(speechText, text, lang, o, gen);
+        }
+
+        /** 本地 manifest 录音优先，缺则浏览器合成（原有行为，抽离供远程回退复用）。 */
+        function playLocal(speechText, text, lang, o, gen) {
+            const gender = o.gender;
             // 推断候选目录数组（按优先级轮询）
             const dirKeys = inferDirKeys(text, lang, o.kind);
 
             // 缺本地录音时回退浏览器语音合成，保证每个模式都能出声（录音仍然优先）。
-            // 合成念完会正常触发 onDone；环境不支持合成时则静默、不触发 onDone，
-            // 由业务侧按字数估算的兜底计时保持正常停留节奏。
             const silentMissing = (reason) => {
                 if (gen !== _speechGeneration) return;
                 console.warn('[audio] 缺少本地音频，回退语音合成：', reason, { text, lang, dirKeys });
@@ -590,7 +612,6 @@
                 : firstDir === 'zh-pinyin' || firstDir === 'en-alphabet' ? 'alphabet'
                 : 'word';
 
-            // 用 findLocalAudio 查（会懒加载 manifest）
             const tryPlay = (file) => {
                 if (gen !== _speechGeneration) return false;
                 if (!file) { silentMissing('manifest 中无此条目（已查 ' + dirKeys.join(',') + '）'); return false; }
@@ -616,6 +637,78 @@
             findLocalAudio(speechText, lang, dirKeys, gender).then(file => tryPlay(file)).catch(() => {
                 silentMissing('manifest 加载失败');
             });
+            return true;
+        }
+
+        /**
+         * 远程合成优先：fetch /speak 拿 mp3 → 转 blob URL 走 speakRecordedFile
+         * （复用两遍/语速/看门狗/onDone）。首字节超时（默认 800ms）先回退浏览器合成出声，
+         * 但不 abort fetch——让服务端继续合成写缓存，二次请求命中秒播。
+         * 远程失败 / 非音频响应 / 体积过小 → 回退；USE_LOCAL_AUDIO 时先试本地录音。
+         */
+        let _buildSpeakUrlPromise = null;
+        function loadBuildSpeakUrl() {
+            // 懒加载并缓存纯函数（首次远程朗读时才加载；夹具不配置端点，不会走到这里）。
+            if (!_buildSpeakUrlPromise) {
+                _buildSpeakUrlPromise = import('./audio-url.mjs').then(m => m.buildSpeakUrl);
+            }
+            return _buildSpeakUrlPromise;
+        }
+
+        function speakRemote(speechText, text, lang, o, gen) {
+            const audioCfg = config.audio || {};
+
+            const dirKeys = inferDirKeys(text, lang, o.kind);
+            const firstDir = dirKeys[0] || '';
+            const primaryKind = firstDir.includes('sentences')
+                || firstDir === 'zh-phrases' || firstDir === 'zh-poems' ? 'sentence'
+                : firstDir === 'zh-pinyin' || firstDir === 'en-alphabet' ? 'alphabet'
+                : 'word';
+
+            let done = false;
+            const controller = new AbortController();
+            _remoteController = controller;
+
+            const fallback = () => {
+                if (done || gen !== _speechGeneration) return;
+                done = true;
+                if (audioCfg.USE_LOCAL_AUDIO) { playLocal(speechText, text, lang, o, gen); return; }
+                if (!speakWithTTS(text, lang, o, gen)) {
+                    if (typeof o.onDone === 'function') { try { o.onDone(); } catch (e) {} }
+                }
+            };
+
+            // 首字节超时：先出声；不 abort（后台暖缓存，二次命中秒播）
+            const timer = setTimeout(fallback, audioCfg.REMOTE_TIMEOUT_MS || 800);
+            _speechTimers.add(timer);
+
+            loadBuildSpeakUrl()
+                .then(buildSpeakUrl => buildSpeakUrl(audioCfg.SPEECH_ENDPOINT, speechText, lang, o.gender))
+                .then(url => {
+                    if (!url) { fallback(); return null; }
+                    return fetch(url, { signal: controller.signal }).then(res => ({ res, url }));
+                })
+                .then(async (got) => {
+                    if (!got) return;
+                    const { res, url } = got;
+                    if (done || gen !== _speechGeneration) return; // 已回退或代次失效，忽略（服务端仍会缓存）
+                    const ct = res.headers.get('content-type') || '';
+                    if (!res.ok || !/^audio\//i.test(ct)) { fallback(); return; }
+                    const buf = await res.arrayBuffer();
+                    if (done || gen !== _speechGeneration) return;
+                    if (buf.byteLength < 200) { fallback(); return; }
+                    // 拿到有效音频：取消超时回退，播放
+                    clearTimeout(timer); _speechTimers.delete(timer);
+                    done = true;
+                    const objectUrl = URL.createObjectURL(new Blob([buf], { type: ct }));
+                    logSpeech(speechText, lang, null, { kind: primaryKind, source: 'remote-tts', gender: o.gender, url });
+                    speakRecordedFile(text, lang, o, speechText, objectUrl, gen, primaryKind, o.gender);
+                })
+                .catch(() => {
+                    if (controller.signal.aborted) return; // forceStop 主动取消，不回退
+                    fallback();
+                });
+
             return true;
         }
 

@@ -176,6 +176,7 @@
             window.addEventListener('resize', onResize);
             // iPad 横竖屏切换时部分浏览器先触发 orientationchange，布局可能晚一拍
             window.addEventListener('orientationchange', onResize);
+            if (window.visualViewport) window.visualViewport.addEventListener('resize', onResize);
         }
 
         function onResize() {
@@ -271,6 +272,8 @@
             if (_resizeTimer) { clearTimeout(_resizeTimer); _resizeTimer = null; }
             if (_resizeBound) {
                 window.removeEventListener('resize', onResize);
+                window.removeEventListener('orientationchange', onResize);
+                if (window.visualViewport) window.visualViewport.removeEventListener('resize', onResize);
                 _resizeBound = false;
             }
         };
@@ -1972,19 +1975,23 @@
             if (!zh) return;
             const targetEl = utils.$('target-text');
             if (!targetEl) return;
-            // 英文原文 + 中文意思：保留英文，中文单独一行
+            // 英文原文 + 中文意思：拼句槽位已经展示完整英文，题面不再重复同一句；
+            // 只保留中文释义，避免“上方题面 + 下方槽位”两处显示同一串单词。
             const english = String((ctx && ctx.data && ctx.data.targetText) || (state.get('currentTarget') || {}).text || '').trim();
+            const showEnglish = state.get('currentMode') !== 'static-order';
             targetEl.textContent = '';
             targetEl.dataset.plainText = english;
-            if (english) targetEl.appendChild(document.createTextNode(english));
+            if (showEnglish && english) targetEl.appendChild(document.createTextNode(english));
             // 去重：避免重复追加
             targetEl.querySelectorAll('.sentence-zh').forEach(el => el.remove());
             const span = document.createElement('span');
             span.className = 'sentence-zh';
             span.textContent = zh;
-            const br = document.createElement('span');
-            br.className = 'sentence-zh-break';
-            targetEl.appendChild(br);
+            if (showEnglish) {
+                const br = document.createElement('span');
+                br.className = 'sentence-zh-break';
+                targetEl.appendChild(br);
+            }
             targetEl.appendChild(span);
             // 确保题面可见
             const gs = utils.$('game-screen');

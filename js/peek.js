@@ -123,8 +123,9 @@
             const occOpacityMin = Math.min(0.9, 0.68 + lv * 0.05);
             const occOpacityMax = Math.min(0.98, 0.86 + lv * 0.025);
 
-            // 先放一层背景散落图形（在字下面）
-            const bgCount = 6 + Math.floor(Math.random() * 4);
+            const isLineArt = state.get('currentSkin') === 'line-art';
+            // 先放一层背景散落图形（在字下面）——仅 line-art 皮肤
+            const bgCount = isLineArt ? (6 + Math.floor(Math.random() * 4)) : 0;
             for (let i = 0; i < bgCount; i++) {
                 placeShape(board, {
                     x: rand(8, 92), y: rand(12, 88), size: rand(50, 120),
@@ -182,8 +183,8 @@
                 wordBtns.push({ btn, pos, isTarget });
             });
 
-            // 遮挡图形：压在字上方（z>word），偏移放置，只挡住一部分
-            wordBtns.forEach(({ pos }) => {
+            // 遮挡图形：压在字上方（z>word），偏移放置，只挡住一部分（仅 line-art 皮肤）
+            if (isLineArt) wordBtns.forEach(({ pos }) => {
                 const ox = rand(-5, 5);
                 const oy = rand(-4, 4);
                 placeShape(board, {
@@ -203,7 +204,7 @@
             });
 
             // 整页额外遮挡层（高等级更密），也压在文字上方但位置随机
-            const pageOcc = Math.max(0, lv - 1) * 2 + Math.floor(Math.random() * 2);
+            const pageOcc = isLineArt ? (Math.max(0, lv - 1) * 2 + Math.floor(Math.random() * 2)) : 0;
             for (let i = 0; i < pageOcc; i++) {
                 placeShape(board, {
                     x: rand(10, 90), y: rand(15, 85), size: rand(56, 100),
@@ -213,7 +214,7 @@
             }
 
             // 前景散落装饰（少量，在字上方但不刻意对准字）
-            const fgCount = 2 + Math.floor(Math.random() * 3);
+            const fgCount = isLineArt ? (2 + Math.floor(Math.random() * 3)) : 0;
             for (let i = 0; i < fgCount; i++) {
                 placeShape(board, {
                     x: rand(8, 92), y: rand(10, 90), size: rand(38, 76),

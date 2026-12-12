@@ -26,7 +26,8 @@
     "typecheck:domain": "tsc -p tsconfig.domain.json --noEmit",
     "kid-scan": "node scripts/kid-scan.cjs",
     "check-deps": "node scripts/check-deps.cjs",
-    "verify": "npm run check && npm run check:domain && npm test && npm run typecheck && npm run typecheck:domain && npm run test:domain && npm run e2e"
+    "verify": "npm run check && npm run check:domain && npm test && npm run typecheck && npm run typecheck:domain && npm run test:domain && npm run e2e",
+    "e2e:dialogue": "node tests/dialogue-e2e.mjs"
   },
   "devDependencies": {
     "@types/node": "^20.19.43",

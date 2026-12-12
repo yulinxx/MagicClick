@@ -35,9 +35,11 @@
             orderedStyle: { type: 'string', default: 'tap', storage: 'funnytype_ordered_style', enum: ['tap', 'drag', 'dynamic'] },
             // 随机玩法：random=每局从找不同/限时里随机；也可锁定某个玩法；off=关闭拓展玩法
             playVariant: { type: 'string', default: 'random', storage: 'funnytype_play_variant', enum: ['random', 'off', 'find', 'odd', 'rush', 'peek'] },
-            // 辅助信息：学单词泡泡显示中文释义；中文词条显示拼音。均可关闭。
+            // 辅助信息：学单词泡泡显示中文释义；中文词条显示拼音；对话舞台显示中文。均可关闭。
             showWordZh: { type: 'boolean', default: true, storage: 'funnytype_show_word_zh' },
             showPinyin: { type: 'boolean', default: true, storage: 'funnytype_show_pinyin' },
+            // 英语对话：是否在气泡与回应卡上显示中文释义（关闭后纯英文，鼓励听读理解）
+            showDialogueZh: { type: 'boolean', default: true, storage: 'funnytype_show_dialogue_zh' },
             // 是否在数学题中语音报出答案（包含"等于几"等提示）
             // false 时仅报算式本身，不报"等于几"等冗长提示，减少干扰
             speakAnswer: { type: 'boolean', default: true, storage: 'funnytype_speak_answer' },
@@ -168,7 +170,7 @@
                 'coins', 'itemCount', 'speedLevel', 'fontScaleValue',
                 'emojiScaleValue', 'tradMode', 'showHintAlways', 'hintEffect', 'hintEffectByLevel', 'hintEffectDelayMs', 'playStyle',
                 'pairRelation',
-                'staticOrderStyle', 'orderedStyle', 'playVariant', 'showWordZh', 'showPinyin', 'speakAnswer',
+                'staticOrderStyle', 'orderedStyle', 'playVariant', 'showWordZh', 'showPinyin', 'showDialogueZh', 'speakAnswer',
                 'speakGender', 'skinChoice', 'language', 'currentTopic', 'currentSkin', 'fighterMode',
                 // v2.0/P1：关卡进度 / 易错词应跨局保留
                 'levelStars', 'levelBest', 'levelCleared', 'easyWords',

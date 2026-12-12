@@ -479,7 +479,8 @@ body {
 
 .coin-display.small {
     position: static;
-    padding: 8px 15px;
+    height: var(--hud-height);
+    padding: 0 15px;
     font-size: 1.2rem;
     animation: none;
 }
@@ -535,10 +536,12 @@ body {
 }
 
 .back-btn.small-back {
-    position: static;       /* 🆕 在 game-header flex 流内正常排列（绝对定位会被金币/分数胶囊盖住） */
-    padding: 8px 15px;
+    position: static;       /* 在 game-header flex 流内正常排列（绝对定位会被金币/分数胶囊盖住） */
+    height: var(--hud-height);
+    padding: 0 18px;
     font-size: 0.9rem;
     flex-shrink: 0;
+    justify-content: center;
 }
 
 /* ====== 语言菜单 ====== */
@@ -1093,6 +1096,7 @@ body {
 }
 
 .game-header {
+    --hud-height: 54px;              /* 顶栏按钮统一高度，子元素共享 */
     position: absolute;
     top: 0;
     left: 0;
@@ -1100,7 +1104,7 @@ body {
     padding: 10px 12px;
     display: flex;
     justify-content: flex-start;
-    align-items: flex-start;
+    align-items: center;             /* 所有子元素垂直居中 */
     z-index: 30;
     background: transparent;
     border-bottom: none;
@@ -1133,11 +1137,14 @@ body {
     /* 白底胶囊：固定用深色文字，不跟随皮肤 --ink（深色皮肤会把它变成近白色） */
     color: var(--ink-on-light);
     background: #fff;
-    padding: 6px 12px;
+    height: var(--hud-height);
+    padding: 0 14px;
     border-radius: 20px;
     border: 3px solid var(--hud-ring);
     white-space: nowrap;
     flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
     box-shadow: 0 4px 10px rgba(210, 170, 100, 0.18);
 }
 
@@ -1155,10 +1162,13 @@ body {
     background: #fff;
     border: 3px solid var(--hud-ring);
     border-radius: 50%;
-    width: 54px;
-    height: 54px;
+    width: var(--hud-height);
+    height: var(--hud-height);
     cursor: pointer;
     flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     box-shadow: 0 5px 12px rgba(210, 170, 100, 0.22);
     transition: transform 0.15s ease;
 }
@@ -2297,15 +2307,16 @@ body {
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-8px); }
 }
-.fighter-dot {
-    position: absolute;
-    bottom: 12%;
-    transform: translateX(-50%);
-    width: 20px; height: 20px;
-    border-radius: 50%;
-    background: #FF5A5F;
-    box-shadow: 0 0 20px 5px rgba(255,90,95,0.7);
-    opacity: 0.8;
+.fighter-hint-target {
+    animation: fighterHintPulse 0.7s ease-out;
+    box-shadow: 0 0 0 4px rgba(255, 214, 102, 0.95), 0 0 22px rgba(255, 214, 102, 0.75) !important;
+    z-index: 50;
+}
+@keyframes fighterHintPulse {
+    0%   { transform: scale(1); }
+    30%  { transform: scale(1.12); }
+    60%  { transform: scale(0.98); }
+    100% { transform: scale(1); }
 }
 .missile {
     position: absolute;
@@ -2760,6 +2771,64 @@ body {
     text-overflow: clip;
     max-width: 100%;
 }
+
+/* ---- 英文日常口语的「句子字幕条」 ----
+   整句是拿来读的，不是像单字/字母那样拿来认的：沿用单字的大号题面会把
+   十来个词撑成两行大横幅，喇叭还被挤到第三行。这里把静态排序下的英文句子
+   改成一条紧凑字幕条：阅读级字号、左对齐、均衡换行、喇叭内联在句尾。
+   只命中 sentence-topic + static-order，其它玩法/皮肤保持原样。 */
+#game-screen.sentence-topic.static-order-mode.order-hint-visible .target-display {
+    width: max-content;
+    max-width: min(720px, calc(100% - 180px));
+}
+#game-screen.sentence-topic.static-order-mode.order-hint-visible .target-box {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 6px 12px;
+    border-width: 2px;
+    border-radius: 14px;
+    text-align: left;
+    box-shadow: 0 3px 0 rgba(255, 255, 255, 0.45), 0 6px 14px rgba(40, 20, 70, 0.26);
+}
+#game-screen.sentence-topic.static-order-mode.order-hint-visible .target-text {
+    /* 宽度由内容自然撑开，避免 flex 压缩导致短句被强制换行 */
+    flex: 0 0 auto;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    /* !important 抵消童话层对 #game-screen .target-text 的同名 !important */
+    font-size: calc(clamp(0.9rem, 2.2vw, 1.2rem) * var(--font-scale, 1) * var(--target-text-fit, 1)) !important;
+    line-height: 1.3;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    white-space: normal;
+    overflow-wrap: break-word;
+    max-height: none;
+    overflow: visible;
+    text-overflow: clip;
+}
+/* 喇叭从「句下方独占一行」改成句尾的圆形内联按钮 */
+#game-screen.sentence-topic.static-order-mode.order-hint-visible #replay-btn {
+    flex: 0 0 auto;
+    order: 2;
+    margin: 0;
+    min-height: 0;
+    padding: 0;
+    width: 1.8em !important;
+    height: 1.8em !important;
+    font-size: 0.95em !important;
+}
+/* 答对后的中文释义：跟在句子下方，作为小号副标题而不是主标题 */
+#game-screen.sentence-topic.static-order-mode.order-hint-visible .sentence-zh {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.72em;
+    line-height: 1.25;
+    opacity: 0.92;
+}
 /* `.target-label` 字号统一；仅按视口空间隐藏说明标签。 */
 @media (max-width: 600px) {
     #game-screen.static-order-mode.order-hint-visible .target-display {
@@ -3207,7 +3276,7 @@ body {
 
 /* 极小横屏（如 568×320）：进一步压缩顶栏与浮栏，优先保留一行候选字。 */
 @media (max-height: 430px) {
-    .game-header { padding: 5px 10px; gap: 6px; }
+    .game-header { --hud-height: 40px; padding: 5px 10px; gap: 6px; }
     /* 悬浮控件无整条背景后，题面与返回按钮同一行，不再另占一行高度 */
     #game-screen #target-display {
         top: 6px !important;
@@ -3217,11 +3286,11 @@ body {
     #game-screen #target-display .target-box { padding: 3px 10px; }
     #game-screen #target-display .target-label { display: none; }
     #game-screen #target-display .replay-btn { padding: 2px 8px; }
-    .back-btn.small-back { padding: 5px 10px; font-size: 0.78rem; }
+    .back-btn.small-back { padding: 0 10px; font-size: 0.78rem; }
     .game-info { gap: 5px; }
-    .game-info .coin-display.small { padding: 4px 9px; font-size: 0.85rem; }
-    .score-display { padding: 3px 9px; font-size: 0.88rem; border-width: 2px; }
-    .settings-btn { width: 40px; height: 40px; font-size: 1.2rem; border-width: 2px; }
+    .game-info .coin-display.small { padding: 0 9px; font-size: 0.85rem; }
+    .score-display { padding: 0 9px; font-size: 0.88rem; border-width: 2px; }
+    .settings-btn { font-size: 1.2rem; border-width: 2px; }
     #skip-target-btn { top: 48px !important; padding: 4px 10px !important; font-size: 0.78rem !important; }
     .static-order-panel.short-screen { top: 96px; padding: 4px 7px; gap: 3px 6px; }
     .static-order-panel.short-screen .poem-head {
@@ -4019,16 +4088,16 @@ body { min-height: 100dvh; }
 
 /* 窄屏顶栏：长词/大字号下也不越界 */
 @media (max-width: 430px) {
-    .game-header { padding: 8px 10px; gap: 6px; }
-    .game-header .back-btn.small-back { padding: 7px 9px; font-size: .85rem; }
-    .game-header .settings-btn { width: 44px; height: 44px; font-size: 1.35rem; }
+    .game-header { --hud-height: 44px; padding: 8px 10px; gap: 6px; }
+    .game-header .back-btn.small-back { padding: 0 9px; font-size: .85rem; }
+    .game-header .settings-btn { font-size: 1.35rem; }
     .game-info { gap: 5px; }
-    .game-info .score-display { font-size: .92rem; padding: 4px 8px; border-width: 2px; }
-    .game-info .coin-display.small { padding: 4px 8px; font-size: .85rem; }
+    .game-info .score-display { font-size: .92rem; padding: 0 8px; border-width: 2px; }
+    .game-info .coin-display.small { padding: 0 8px; font-size: .85rem; }
 }
 @media (max-width: 350px) {
     /* 极窄屏（如 320px）：保持可见但极简，避免丢失反馈 */
-    .game-header .coin-display.small { padding: 3px 6px; font-size: .78rem; gap: 4px; }
+    .game-header .coin-display.small { padding: 0 6px; font-size: .78rem; gap: 4px; }
     .game-header .coin-display.small .coin-label { display: none; }
 }
 
@@ -4438,7 +4507,7 @@ body { min-height: 100dvh; }
 
 .talk-options {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
     gap: 10px;
 }
 
@@ -4453,10 +4522,10 @@ body { min-height: 100dvh; }
     flex: 1 1 auto;
     display: flex;
     align-items: center;
-    gap: 11px;
+    gap: 12px;
     width: 100%;
-    min-height: 60px;
-    padding: 10px 12px;
+    min-height: 72px;
+    padding: 12px 14px;
     box-sizing: border-box;
     text-align: left;
     color: #3F352A;
@@ -4482,18 +4551,19 @@ body { min-height: 100dvh; }
 
 .talk-option-avatar {
     flex: 0 0 auto;
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: 12px;
+    border-radius: 14px;
     background: linear-gradient(180deg, #EFFBF4 0%, #D8F2E4 100%);
     border: 2px solid #A9DEC4;
-    font-size: 1.2rem;
+    font-size: 1.45rem;
 }
 
 .talk-option-body {
+    flex: 1 1 auto;
     min-width: 0;
     display: flex;
     flex-direction: column;
@@ -4501,22 +4571,28 @@ body { min-height: 100dvh; }
 }
 
 .talk-option-en {
-    font-size: 1.08rem;
+    font-size: 1.3rem;
     font-weight: 800;
-    line-height: 1.3;
+    line-height: 1.28;
     overflow-wrap: anywhere;
     color: #37413E;
 }
 
 .talk-option-zh {
     color: #86908A;
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     font-weight: 700;
     line-height: 1.35;
 }
 .talk-panel[data-chinese="soft"] .talk-option-zh {
     color: #A4AEA8;
-    font-size: 0.74rem;
+    font-size: 0.76rem;
+}
+
+/* 家长关闭「对话显示中文」：气泡和回应卡只留英文 */
+.talk-panel[data-chinese="none"] .talk-zh,
+.talk-panel[data-chinese="none"] .talk-option-zh {
+    display: none;
 }
 
 .talk-option-listen {
@@ -4531,7 +4607,7 @@ body { min-height: 100dvh; }
     background: linear-gradient(180deg, #FFFDF8 0%, #FFF5E6 100%);
     color: #8A775E;
     font: inherit;
-    font-size: 1.05rem;
+    font-size: 1.2rem;
     cursor: pointer;
     box-shadow: 0 4px 0 rgba(220, 205, 180, 0.3);
     transition: transform 0.1s ease, background 0.12s ease;
@@ -4607,20 +4683,22 @@ body { min-height: 100dvh; }
     .talk-avatar { width: 38px; height: 38px; font-size: 1.2rem; border-radius: 13px; }
     .talk-bubble { max-width: 86%; padding: 8px 12px; }
     .talk-en { font-size: 0.98rem; }
-    .talk-zh, .talk-option-zh { font-size: 0.76rem; }
+    .talk-zh, .talk-option-zh { font-size: 0.78rem; }
     .talk-current-btn .talk-avatar { width: 46px; height: 46px; font-size: 1.5rem; }
     .talk-bubble--current { max-width: 88%; padding: 11px 15px; }
     .talk-bubble--current .talk-en { font-size: 1.2rem; }
     .talk-waiting, .talk-stage-badge { font-size: 0.74rem; }
     .talk-replies-label { font-size: 0.8rem; margin-bottom: 6px; }
     .talk-options { grid-template-columns: 1fr; gap: 7px; }
-    .talk-option { min-height: 52px; padding: 8px 10px; border-radius: 17px; }
-    .talk-option-avatar { width: 32px; height: 32px; font-size: 1.05rem; }
-    .talk-option-en { font-size: 1rem; }
-    .talk-option-listen { flex-basis: 44px; width: 44px; min-width: 44px; }
+    .talk-option { min-height: 60px; padding: 9px 11px; border-radius: 17px; gap: 10px; }
+    .talk-option-avatar { width: 40px; height: 40px; font-size: 1.3rem; }
+    .talk-option-en { font-size: 1.16rem; }
+    .talk-option-listen { flex-basis: 46px; width: 46px; min-width: 46px; font-size: 1.1rem; }
 }
 
-@media (max-height: 640px) {
+/* 真矮屏（横放手机 / 窗口被压扁）才整体压缩：
+   断点从 640px 收到 560px，避免普通笔记本高度就误触发、把放大的选项字号又压回去。 */
+@media (max-height: 560px) {
     .talk-panel {
         top: 52px;
         bottom: 52px;
@@ -4634,5 +4712,94 @@ body { min-height: 100dvh; }
     .talk-bubble--current { padding: 10px 15px; }
     .talk-bubble--current .talk-zh { margin-top: 3px; }
     .talk-replies-label { margin-bottom: 4px; }
-    .talk-option { min-height: 48px; padding: 7px 10px; }
+    .talk-option { min-height: 56px; padding: 7px 10px; }
+    .talk-option-avatar { width: 36px; height: 36px; font-size: 1.15rem; }
+    .talk-option-en { font-size: 1.12rem; }
+}
+
+/* ================================================================
+   横屏专项：手机横放时纵向空间极窄、横向却很宽。
+   仅靠「压缩」会把对话舞台挤到只剩十几像素，所以这里改成
+   「横向换空间」——选项排两列、头部单行、边距收紧，把高度还给舞台。
+   ================================================================ */
+@media (orientation: landscape) and (max-height: 560px) {
+    .talk-panel {
+        /* 顶部/底部让出悬浮控件（返回、金币、分数、动态/级数），不留遮挡 */
+        top: 46px;
+        bottom: 44px;
+        width: calc(100% - 16px);
+        max-width: 1100px;
+        padding: 8px 14px 8px;
+        gap: 6px;
+        border-radius: 20px;
+        border-width: 3px;
+    }
+
+    /* 头部压成单行：图标 + 标题 + 进度 + 重听，不再占两行 */
+    .talk-head { gap: 8px; }
+    .talk-scene { gap: 8px; min-width: 0; }
+    .talk-scene-icon { width: 34px; height: 34px; font-size: 1.1rem; border-radius: 11px; }
+    .talk-scene-kicker { display: none; }        /* 级数小标签在横屏是纯占位，去掉 */
+    .talk-scene-title { font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .talk-progress { padding: 4px 8px; gap: 4px; }
+    .talk-progress-dot { width: 7px; height: 7px; }
+    .talk-replay { height: 32px; padding: 0 10px; font-size: 0.78rem; }
+
+    /* 对话舞台吃掉所有剩余高度，保证「能看清对话」 */
+    .talk-transcript {
+        flex: 1 1 auto;
+        min-height: 54px;
+        padding: 8px 10px 10px;
+        gap: 6px;
+        border-radius: 16px;
+    }
+    .talk-stage-badge { display: none; }         /* 横屏省略装饰性徽标 */
+    .talk-avatar { width: 30px; height: 30px; font-size: 1rem; border-radius: 10px; }
+    .talk-current-btn .talk-avatar { width: 36px; height: 36px; font-size: 1.15rem; }
+    .talk-bubble { padding: 6px 11px; max-width: 78%; }
+    .talk-bubble--current { padding: 8px 13px; max-width: 80%; }
+    .talk-bubble--current .talk-en { font-size: 1.05rem; }
+    .talk-en { font-size: 0.92rem; }
+    .talk-zh, .talk-option-zh { font-size: 0.72rem; }
+    .talk-waiting { display: none; }             /* 「轮到你啦」在横屏由选项区标题承担 */
+
+    /* 回应区：两列排布，把纵向占用砍半 */
+    .talk-replies { flex: 0 0 auto; }
+    .talk-replies-label { margin: 0 0 4px 2px; font-size: 0.74rem; }
+    .talk-options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+    }
+    /* 选项超过 4 个（高年级）时，第 5 个起仍排两列，避免撑高 */
+    .talk-option { min-height: 46px; padding: 6px 9px; border-radius: 14px; gap: 8px; }
+    .talk-option-avatar { width: 30px; height: 30px; font-size: 1rem; border-radius: 10px; }
+    .talk-option-en { font-size: 1.04rem; line-height: 1.22; }
+    .talk-option-zh { font-size: 0.7rem; line-height: 1.2; }
+    .talk-option-listen { flex-basis: 38px; width: 38px; min-width: 38px; font-size: 0.95rem; border-radius: 12px; }
+}
+
+/* 极小横屏（568×320、折叠机外屏等）：再收一档，确保卡片不跑出视口 */
+@media (orientation: landscape) and (max-height: 340px) {
+    .talk-panel {
+        top: 42px;
+        bottom: 40px;
+        padding: 6px 12px 6px;
+        gap: 5px;
+        border-radius: 16px;
+    }
+    .talk-scene-icon { width: 30px; height: 30px; font-size: 1rem; }
+    .talk-scene-title { font-size: 0.88rem; }
+    .talk-replay { height: 28px; padding: 0 8px; font-size: 0.72rem; }
+    .talk-transcript { min-height: 40px; padding: 6px 9px 8px; gap: 5px; }
+    .talk-bubble--current { padding: 6px 11px; }
+    .talk-bubble--current .talk-en { font-size: 0.98rem; }
+    .talk-en { font-size: 0.86rem; }
+    .talk-replies-label { display: none; }       /* 空间极限时省略提示语，选项本身已说明 */
+    .talk-options { gap: 5px; }
+    .talk-option { min-height: 40px; padding: 5px 8px; border-radius: 12px; gap: 6px; }
+    .talk-option-avatar { width: 26px; height: 26px; font-size: 0.92rem; border-radius: 9px; }
+    /* 极小屏也保住 16px 正文下限：两列 + 单行短句仍能放下 */
+    .talk-option-en { font-size: 1rem; line-height: 1.18; }
+    .talk-option-zh { display: none; }           /* 极小屏优先保英文可读 */
+    .talk-option-listen { flex-basis: 34px; width: 34px; min-width: 34px; font-size: 0.88rem; border-radius: 10px; }
 }

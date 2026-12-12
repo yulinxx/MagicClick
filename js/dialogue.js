@@ -30,6 +30,11 @@
         // 持久化它，横竖屏切换 / resize 触发 renderInto 时能无损还原，不会闪空白。
         let _roundMeta = {};
 
+        // 节奏：答对/换幕后留足时间给孩子看刚完成的对话，再进入下一句。
+        const PAUSE_AFTER_CORRECT = 1200;  // 选对到推进下一轮的停顿（含朗读收尾）
+        const PAUSE_BEFORE_NEXT_TURN = 700; // 进入下一轮后到开口读的缓冲
+        const PAUSE_AFTER_SCENE = 1800;    // 整幕完成到换幕的停顿，让「完成啦」看清楚
+
         // ---------- 基础识别与数据读取 ----------
 
         /** 是否为对话主题（manifest / 种子 / 手动数据都可识别） */
@@ -65,11 +70,12 @@
             return 5;
         }
 
-        /** 是否显示中文脚手架：低年级全显，中年级缩弱显示，高年级默认收起 */
+        /** 是否显示中文脚手架：家长可在设置里整体关闭；开启时低年级全显、中高年级弱化 */
         function chineseLevel(scene) {
+            const st = App.get('state');
+            if (st && st.get('showDialogueZh') === false) return 'none';
             const lv = levelOf(scene);
             if (lv <= 2) return 'full';
-            if (lv <= 6) return 'soft';
             return 'soft';
         }
 
@@ -328,7 +334,7 @@
             App.get('audio')?.playSound?.('success');
             speakText(option.text);
 
-            schedule(() => advance(scene, option), 780);
+            schedule(() => advance(scene, option), PAUSE_AFTER_CORRECT);
         }
 
         /** 进入下一轮；整幕结束则交给 game 换幕 */
@@ -344,7 +350,7 @@
                 schedule(() => {
                     _busy = false;
                     App.get('game')?.pickNewTarget?.();
-                }, 1100);
+                }, PAUSE_AFTER_SCENE);
                 return;
             }
 
@@ -352,7 +358,7 @@
             _busy = false;
             schedule(() => {
                 exports.speakCurrent();
-            }, 260);
+            }, PAUSE_BEFORE_NEXT_TURN);
         }
 
         /** 用当前 _step 重建整块面板：transcript 累积、当前句高亮、选项刷新 */
@@ -487,6 +493,12 @@
             if (audio && typeof audio.speak === 'function') {
                 audio.speak(prompt.text, 'en-US', { kind: 'sentence' });
             }
+        };
+
+        /** 设置项切换后立即重绘当前面板（如「对话显示中文」开关），不必等下一幕 */
+        exports.repaintCurrent = function () {
+            if (!_layer || !_scene) return;
+            repaint(_roundMeta);
         };
 
         exports.currentPromptText = function () {

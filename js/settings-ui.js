@@ -148,6 +148,10 @@
                 if (game && typeof game.updateTargetDisplay === 'function') game.updateTargetDisplay();
                 if (value) game?.showHint?.();
                 else game?.hideHint?.();
+            } else if (field.after === 'refresh-dialogue') {
+                // 英语对话中文开关：立即重绘当前面板，不必等到下一幕
+                const dialogue = App.get('dialogue');
+                if (dialogue && typeof dialogue.repaintCurrent === 'function') dialogue.repaintCurrent();
             }
         }
 

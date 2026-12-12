@@ -9,7 +9,7 @@ const read = rel => fs.readFileSync(path.join(ROOT, rel), 'utf-8');
 
 function loadPeek() {
     const calls = { correct: 0, wrong: 0, noteWrong: 0, pick: 0, lock: 0, replay: 0, fail: 0, success: 0 };
-    const state = { gameActive: true, paused: false, streak: 2, correctOnce: 0, targetTotal: 20 };
+    const state = { gameActive: true, paused: false, streak: 2, correctOnce: 0, targetTotal: 20, currentSkin: 'line-art' };
     const App = { mods: {} };
     App.register = (name, factory) => { const exp = {}; factory(exp, App); App.mods[name] = exp; };
     App.get = (name) => {
@@ -115,6 +115,52 @@ test('peek 判定：点错记错不揭开，点对揭开并计分换题', () => 
     assert.equal(calls.correct, 1);
     assert.equal(calls.pick, 1);
     assert.ok(right.classList.contains('is-revealed'));
+    delete global.document;
+});
+
+test('peek 在非 line-art 皮肤下不渲染几何图形（仅本皮肤显示）', () => {
+    const { peek } = loadPeek();
+    // 覆盖 skin 为其它皮肤
+    const layer = global.document.createElement('div');
+    const topic = { id: 'zh-chars', items: [{ text: '口' }, { text: '日' }, { text: '目' }, { text: '田' }, { text: '中' }] };
+    // loadPeek 内部 state.currentSkin 默认 line-art；这里临时改掉
+    // 通过重新加载一个 state 为 candy 的实例
+    const App = { mods: {} };
+    const state = { gameActive: true, paused: false, streak: 0, correctOnce: 0, targetTotal: 20, currentSkin: 'candy' };
+    App.register = (name, factory) => { const exp = {}; factory(exp, App); App.mods[name] = exp; };
+    App.get = (name) => {
+        if (name === 'state') return { get: (k) => state[k], set: (k, v) => { state[k] = v; } };
+        if (name === 'utils') return { shuffle: (arr) => arr };
+        if (name === 'utilsGame') return { awardCorrect: () => {}, awardWrong: () => {} };
+        if (name === 'effects') return { showFail: () => {}, celebrateHit: () => {} };
+        if (name === 'audio') return { playSound: () => {} };
+        if (name === 'game') return { noteWrongClick: () => {}, pickNewTarget: () => {}, lockCurrentTarget: () => {}, replayTarget: () => {}, runWhenActive: (fn) => fn(), currentLevelNumber: () => 1 };
+        return App.mods[name];
+    };
+    function makeNode(tag) {
+        const node = { tagName: tag.toUpperCase(), children: [], className: '', dataset: {}, style: {}, attrs: {}, textContent: '',
+            classList: { _s: new Set(), add(...xs){xs.forEach(x=>this._s.add(x)); node.className=[...this._s].join(' ');}, remove(...xs){xs.forEach(x=>this._s.delete(x)); node.className=[...this._s].join(' ');}, contains(x){return this._s.has(x);} },
+            appendChild(c){ this.children.push(c); c.parentNode=node; return c; },
+            setAttribute(k,v){ this.attrs[k]=String(v); if(k==='class'){ node.className=String(v); node.classList._s=new Set(String(v).split(/\s+/).filter(Boolean)); } if(k.startsWith('data-')) node.dataset[k.slice(5).replace(/-([a-z])/g,(_,c)=>c.toUpperCase())]=String(v); },
+            getAttribute(k){ return this.attrs[k]; },
+            querySelector(sel){ return find(node,sel); }, querySelectorAll(sel){ return findAll(node,sel); },
+            addEventListener(type,fn){ (node._ev=node._ev||{})[type]=fn; }, click(){ node._ev?.click?.({stopPropagation(){}}); } };
+        return node;
+    }
+    function matchSel(n, sel) { if (sel.startsWith('.')) return (n.className || '').split(/\s+/).includes(sel.slice(1)); return n.tagName?.toLowerCase()===sel.toLowerCase(); }
+    function find(n, sel) { for (const c of n.children||[]) { if (matchSel(c,sel)) return c; const r=find(c,sel); if(r) return r; } return null; }
+    function findAll(n, sel, out=[]) { for (const c of n.children||[]) { if (matchSel(c,sel)) out.push(c); findAll(c,sel,out); } return out; }
+    global.document = { createElement: makeNode, createElementNS: (_ns, tag) => makeNode(tag) };
+    new Function('App', read('js/peek-shapes.js'))(App);
+    new Function('App', read('js/peek.js'))(App);
+    const peek2 = App.mods.peek;
+    const layer2 = global.document.createElement('div');
+    peek2.renderInto(layer2, topic.items[0], topic);
+    const board = layer2.children[0];
+    const words = board.children.filter(c => (c.className || '').includes('peek-word'));
+    const shapes = board.children.filter(c => (c.className || '').includes('peek-shape'));
+    assert.ok(words.length >= 4, '非 line-art 皮肤也应显示候选字');
+    assert.equal(shapes.length, 0, '非 line-art 皮肤不应渲染几何图形');
     delete global.document;
 });
 

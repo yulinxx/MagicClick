@@ -19,7 +19,7 @@
          * 即比原速慢 30%；鼠标静止后新飘进来的泡泡不会被捕获。
          * minRate：0.7 = 慢 30%（不是冻结，孩子仍能看清它在前行）。
          * measureIntervalMs：矩形命中检测按 20Hz 节流。
-         * easeTauMs：速率指数平滑时间常数，约 140ms 完成减速/恢复过渡。
+         * easeTauMs：速率指数平滑时间常数，约 220ms 完成减速/恢复过渡。
          */
         exports.PROXIMITY_ASSIST = {
             minRate: 0.7,
@@ -150,6 +150,21 @@
             { levelId: 'zh-poem-lv1', subjectId: 'language', categoryId: 'zh-poems', difficulty: 1, mode: 'static-order', vocabSize: 12, targetTotal: 15, passRate: 0.9, speedLevel: 3, skinId: 'default', soundPackId: 'classic' },
             { levelId: 'en-sentence-lv1', subjectId: 'language', categoryId: 'en-sentences', difficulty: 1, mode: 'static-order', vocabSize: 10, targetTotal: 15, passRate: 0.9, speedLevel: 3, skinId: 'default', soundPackId: 'classic' }
         ];
+
+        /**
+         * 音频远程合成配置（按需 TTS 服务）。
+         * 运行时可被 window.__MC_CONFIG__ 覆盖——部署时在 index.html 注入，不写死在仓库。
+         *   SPEECH_ENDPOINT：远程 /speak 端点。空串 = 不启用远程，直接走浏览器 speechSynthesis，
+         *     保证未配置的部署行为与现状一致、不破坏玩法。
+         *   USE_LOCAL_AUDIO：true 时远程失败后额外尝试本地 manifest 录音（过渡期回滚用），默认 false。
+         *   REMOTE_TIMEOUT_MS：远程首字节超时（ms），超时先回退浏览器合成，但不取消请求（后台暖缓存）。
+         */
+        const _mcRuntimeAudio = (typeof window !== 'undefined' && window.__MC_CONFIG__) || {};
+        exports.audio = {
+            SPEECH_ENDPOINT: _mcRuntimeAudio.speechEndpoint || '',
+            USE_LOCAL_AUDIO: !!_mcRuntimeAudio.useLocalAudio,
+            REMOTE_TIMEOUT_MS: Number(_mcRuntimeAudio.remoteTimeoutMs) || 800
+        };
 
     });
 })();

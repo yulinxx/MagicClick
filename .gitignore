@@ -17,3 +17,8 @@ index.classic.html.bak
 # Python 本地字节码缓存
 __pycache__/
 *.py[cod]
+assets/audio/
+
+# 按需 TTS 服务：密钥、生成缓存不入库（node_modules 已被全局规则忽略）
+services/tts-cache/.env
+services/tts-cache/cache/

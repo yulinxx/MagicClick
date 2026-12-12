@@ -44,3 +44,26 @@ test('dialogue: 未注册时不会静默回落 find（dialogue 主题在 resolve
     const domainSrc = readFileSync(new URL('../src/domain/gameplay/resolve.ts', import.meta.url), 'utf8');
     assert.match(domainSrc, /isDialogueTopic[\s\S]*?playType === 'dialogue'/, '领域解析器应把 playType=playMode=dialogue 的主题判为 dialogue');
 });
+
+// 「对话显示中文」开关：家长可整体隐藏中文脚手架，关闭后气泡与回应卡只留英文。
+test('dialogue: 中文脚手架受 showDialogueZh 开关控制，关闭时渲染 none 态并暴露 repaintCurrent', () => {
+    const dialogueSrc = readFileSync(new URL('../js/dialogue.js', import.meta.url), 'utf8');
+    const schemaSrc = readFileSync(new URL('../js/settings-schema.js', import.meta.url), 'utf8');
+    const stateSrc = readFileSync(new URL('../js/state.js', import.meta.url), 'utf8');
+    const settingsUiSrc = readFileSync(new URL('../js/settings-ui.js', import.meta.url), 'utf8');
+    const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+
+    // 状态字段 + 设置项 + 切换后立即重绘
+    assert.match(stateSrc, /showDialogueZh\s*:\s*\{\s*type:\s*'boolean'/, 'state.js 应注册 showDialogueZh');
+    assert.match(schemaSrc, /key:\s*'showDialogueZh'/, 'settings-schema.js 应提供对话中文开关');
+    assert.match(schemaSrc, /after:\s*'refresh-dialogue'/, '开关应触发 refresh-dialogue');
+    assert.match(settingsUiSrc, /refresh-dialogue[\s\S]*?repaintCurrent/, 'settings-ui 应在切换后重绘对话面板');
+
+    // 内核：关闭时 chineseLevel 返回 none，且导出 repaintCurrent
+    assert.match(dialogueSrc, /showDialogueZh[\s\S]{0,80}return 'none'/, '关闭开关时 chineseLevel 应返回 none');
+    assert.match(dialogueSrc, /exports\.repaintCurrent\s*=/, 'dialogue.js 应导出 repaintCurrent');
+
+    // 样式：none 态隐藏中文
+    assert.match(css, /data-chinese="none"[^}]*?\.talk-zh/, 'CSS 应在 none 态隐藏气泡中文');
+    assert.match(css, /data-chinese="none"[^}]*?\.talk-option-zh/, 'CSS 应在 none 态隐藏选项中文');
+});

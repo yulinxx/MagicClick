@@ -1404,6 +1404,9 @@
     75% { transform: translate(-50%, -50%) translateX(-4px); }
 }
 
+/* 几何图形仅线条几何皮肤显示，防止穿到其它皮肤 */
+#game-screen:not(.skin-line-art) .peek-shape,
+#game-screen:not(.skin-line-art) .lineart-label-shape { display: none !important; }
 /* 散落几何图形（平面/立体、实心/虚线） */
 .peek-shape {
     position: absolute;

@@ -30,7 +30,7 @@
             return SCALE_LABELS[idx];
         }
 
-        // 设置页刻意只保留 7 项：3 个滑块 + 4 个开关。
+        // 设置页保留 8 项：3 个滑块 + 5 个开关（含英语对话中文开关）。
         // 提示淡化 / 玩法 / 场景皮肤 / 泡泡大小不再露给用户，底层仍按默认值运行。
         const GROUPS = [
             {
@@ -66,6 +66,11 @@
                         control: 'toggle', key: 'showWordZh', id: 'word-zh-toggle',
                         label: '🈯 单词显示中文', pinyin: 'Dāncí Xiǎnshì Zhōngwén', after: 'refresh-labels',
                         title: '学单词时，在泡泡里显示对应的中文释义'
+                    },
+                    {
+                        control: 'toggle', key: 'showDialogueZh', id: 'dialogue-zh-toggle',
+                        label: '💬 对话显示中文', pinyin: 'Duìhuà Xiǎnshì Zhōngwén', after: 'refresh-dialogue',
+                        title: '英语小剧场里，在气泡和回应卡上显示中文释义；关闭后纯英文，鼓励先听懂'
                     },
                     {
                         control: 'toggle', key: 'showPinyin', id: 'pinyin-toggle',

@@ -26,9 +26,18 @@ function copyRuntimeAssetsPlugin(): Plugin {
             outDir = path.resolve(config.root, config.build.outDir);
         },
         closeBundle() {
-            cpSync(DATA_DIR, path.join(outDir, 'data'), { recursive: true, filter: withoutDsStore });
-            cpSync(TWEMOJI_DIR, path.join(outDir, 'assets', 'twemoji'), { recursive: true, filter: withoutDsStore });
-            cpSync(AUDIO_DIR, path.join(outDir, 'assets', 'audio'), { recursive: true, filter: withoutDsStore });
+            // 源目录可能不存在（如 assets/audio 已从仓库移除、仅本地保留）——缺失时跳过并 warn，
+            // 不能让 cpSync 抛 ENOENT 中断整个构建（CI 上没有本地 audio 也必须能 build）。
+            const copyIfExists = (src: string, dest: string, label: string) => {
+                if (!existsSync(src)) {
+                    console.warn(`[build] 跳过复制 ${label}：源目录不存在 (${src})`);
+                    return;
+                }
+                cpSync(src, dest, { recursive: true, filter: withoutDsStore });
+            };
+            copyIfExists(DATA_DIR, path.join(outDir, 'data'), 'data/');
+            copyIfExists(TWEMOJI_DIR, path.join(outDir, 'assets', 'twemoji'), 'assets/twemoji/');
+            copyIfExists(AUDIO_DIR, path.join(outDir, 'assets', 'audio'), 'assets/audio/');
             // 字体本体由 Vite 输出到 dist/assets/（平铺，无 fonts 子目录），
             // 因此许可证的目标目录需要显式创建，否则 cpSync 单文件拷贝会 ENOENT。
             const fontsOut = path.join(outDir, 'assets', 'fonts');
