@@ -271,9 +271,12 @@ const PAGE_HELPERS = `window.__ftest = {
   resolveIds() {
     App.get('state').savePref('playStyle', 'static');
     App.get('state').savePref('orderedStyle', 'tap');
+    App.get('state').savePref('playVariant', 'off');
     const m = App.get('modes');
     const g = (lang, id) => window.topicsByLanguage[lang].find(t => t.id === id);
-    const rid = (lang, id) => { App.get('state').set('language', lang); return m.resolveModeId(g(lang, id)); };
+    // 注意：不要在此切换 state.language（state.set('language') 会触发重置/重载，
+    // 导致刚设置的 static/off 偏好丢失，模式解析退回 dynamic）。
+    const rid = (lang, id) => m.resolveModeId(g(lang, id));
     return {
       alphabet: rid('en', 'en-alphabet'),
       enWords: rid('en', 'en-words'),
@@ -759,19 +762,22 @@ async function main() {
           return out;
         })()`);
         const mulCases = mulTiers.cases || [];
-        check('乘法初/中/高分级：因数范围递增，仅初级语音报答案',
-            JSON.stringify(mulTiers.labels) === JSON.stringify(['初级', '中级', '高级'])
-            && mulCases.length === 3
+        check('乘法/除法分级：初/中/高 × 乘法/除法，仅乘法初级语音报答案',
+            JSON.stringify(mulTiers.labels) === JSON.stringify(['乘法·初级', '乘法·中级', '乘法·高级', '除法·初级', '除法·中级', '除法·高级'])
+            && mulCases.length === 6
             && mulCases[0].speakAnswer === true && /[得十]/.test(mulCases[0].promptSpeak)
-            && mulCases[1].speakAnswer === false && mulCases[2].speakAnswer === false
-            && mulCases[1].maxFactor <= 7 && mulCases[2].maxFactor <= 9
+            && mulCases.slice(1).every(c => c.speakAnswer === false)
+            && mulCases[0].maxFactor <= 5 && mulCases[1].maxFactor <= 7 && mulCases[2].maxFactor <= 9
+            && mulCases[3].maxFactor <= 5 && mulCases[4].maxFactor <= 7 && mulCases[5].maxFactor <= 9
             && mulCases.every(c => !c.promptSpeak.includes(String(c.answer)) || c.speakAnswer),
             mulTiers);
 
         // 学数字：阿拉伯数字不标拼音（朗读仍给中文读法）
         const numbersNoPinyin = await cdp.eval(`(async () => {
-          App.get('state').savePref('playStyle', 'static');
-          App.get('state').savePref('orderedStyle', 'tap');
+          localStorage.setItem('funnytype_play_style','static');
+          localStorage.setItem('funnytype_ordered_style','tap');
+          localStorage.setItem('funnytype_play_variant','off');
+          App.get('state').loadPrefs();
           const entered = __ftest.enterByCard('math', '学数字');
           await new Promise(r => setTimeout(r, 520));
           const label = document.querySelector('#static-layer .static-bubble-text');
@@ -793,8 +799,9 @@ async function main() {
             && !numbersNoPinyin.targetHTML.includes('<rt>'),
             numbersNoPinyin);
 
-        // ---- 1. 模式解析 —— 若未设过偏好，此处先写入 static 以免 CI  fresh-run 取得 dynamic 模式
-        await cdp.eval(`App.get('state').savePref('playStyle','static'); App.get('state').savePref('orderedStyle','tap');`);
+        // ---- 1. 模式解析 ----
+        // 通过 storage + loadPrefs 生效静态偏好（savePref 写入可能被后续状态重置覆盖）
+        await cdp.eval(`localStorage.setItem('funnytype_play_style','static'); localStorage.setItem('funnytype_ordered_style','tap'); localStorage.setItem('funnytype_play_variant','off'); App.get('state').loadPrefs();`);
         const ids = await cdp.eval('__ftest.resolveIds()');
         check('静态开关下：字母/汉字/英文单词 → static-find', ids.alphabet === 'static-find' && ids.chars === 'static-find' && ids.enWords === 'static-find', ids);
         check('古诗/日常口语句 → static-order（无需开关）', ids.poems === 'static-order' && ids.sentences === 'static-order', ids);
@@ -859,11 +866,11 @@ async function main() {
             { correctOnce: nextBatch.correctOnce, target: nextBatch.target, old: beforeWrong.target, count: nextBatch.bubbleCount });
 
         // ---- 3. 静态拖拽排序（拼音/古诗）----
-        await cdp.eval(`App.get('state').savePref('playStyle','static'); App.get('state').savePref('orderedStyle','drag'); __ftest.enter('zh','zh-poems', 2);`);
+        await cdp.eval(`localStorage.setItem('funnytype_play_style','static'); localStorage.setItem('funnytype_ordered_style','drag'); localStorage.setItem('funnytype_play_variant','off'); App.get('state').loadPrefs(); __ftest.enter('zh','zh-poems', 2);`);
         await sleep(350);
         info = await cdp.eval('__ftest.info()');
-        check('静态排序：进入 static-order，槽位数 = 诗句字数', info.mode === 'static-order' && info.slots.length === info.order.expected.length && info.slots.length > 0,
-            { mode: info.mode, slots: info.slots.length, expected: info.order.expected });
+        check('静态排序：进入 static-order，槽位数 = 诗句字数', info.mode === 'static-order' && !!info.order && info.slots.length === info.order.expected.length && info.slots.length > 0,
+            { mode: info.mode, slots: info.slots.length, expected: info.order ? info.order.expected : null });
 
         const orderBefore = await cdp.eval('__ftest.info()');
         await cdp.eval('__ftest.placeReversed()');
@@ -902,10 +909,11 @@ async function main() {
         // ---- 4. 触屏拖拽（CDP Input.dispatchTouchEvent）----
         await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
         await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
-        await cdp.eval(`App.get('state').savePref('playStyle','static'); App.get('state').savePref('orderedStyle','drag'); __ftest.enter('zh','zh-poems', 2);`);
+        await cdp.eval(`localStorage.setItem('funnytype_play_style','static'); localStorage.setItem('funnytype_ordered_style','drag'); localStorage.setItem('funnytype_play_variant','off'); App.get('state').loadPrefs(); __ftest.enter('zh','zh-poems', 2);`);
         await sleep(400);
         const touchInfo = await cdp.eval('__ftest.info()');
-        const coords = await cdp.eval(`__ftest.dragCoords(${JSON.stringify(touchInfo.order.expected[0])}, 0)`);
+        const dragFirst = (touchInfo.order && touchInfo.order.expected && touchInfo.order.expected[0]) || null;
+        const coords = dragFirst ? await cdp.eval(`__ftest.dragCoords(${JSON.stringify(dragFirst)}, 0)`) : null;
         let touchOk = false;
         if (coords && typeof coords.tx === 'number') {
             await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: coords.tx, y: coords.ty, id: 1 }] });
@@ -919,9 +927,9 @@ async function main() {
             await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
             await sleep(250);
             const afterTouch = await cdp.eval('__ftest.info()');
-            touchOk = afterTouch.slots[0].filled && afterTouch.slots[0].text === touchInfo.order.expected[0];
+            touchOk = afterTouch.slots[0] && afterTouch.slots[0].filled && afterTouch.slots[0].text === dragFirst;
             check('触屏拖拽：CDP 触摸事件把 token 拖入槽位', touchOk,
-                { expected: touchInfo.order.expected[0], slot0: afterTouch.slots[0] });
+                { expected: dragFirst, slot0: afterTouch.slots[0] });
         } else {
             check('触屏拖拽：获取拖拽坐标', false, { coords });
         }
