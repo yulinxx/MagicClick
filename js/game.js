@@ -44,6 +44,7 @@
         let _selectedLevelId = null;   // 菜单选中的关卡档位（拼音/汉字等有多个档位时使用）
         let _wrongClicks = 0;          // 本局点错次数 — 只统计主动点错，漏点不计入星级
         let _recentTargetTexts = [];   // 最近出过的目标文本（题目级去重窗口，按文本而非对象）
+        let _topicRequestId = 0;       // 主题加载代次：只允许最后一次选择完成开局
 
         // ===== 会话令牌：换局/退出递增，所有延迟任务据此失效 =====
         let _session = 0;
@@ -123,6 +124,15 @@
             return Math.max(min, Number(raw) || min);
         }
 
+        function exitForEmptyQuestions() {
+            const topic = state.get('currentTopic');
+            const message = topic && topic.reviewMode
+                ? 'No review questions are available.'
+                : 'No questions are available for this level.';
+            exports.exitGame();
+            ui.showLevelToast?.(message);
+        }
+
         function syncFighterForSkin(skin) {
             const fighterOn = !!(skin && skin.fighter)
                 && state.get('gameActive')
@@ -177,6 +187,7 @@
          * @param {boolean} [_legacyFighter] 已废弃：飞机现为随机皮肤，不再强制战斗机玩法
          */
         exports.enterTopic = async function (topic, level, _legacyFighter) {
+            const requestId = ++_topicRequestId;
             const isMath = !!(topic && (topic.generator === 'math' || topic.type === 'math' || topic.playType === 'math'));
             const lang = topic.lang || utils.langFromId(topic.id) || state.get('language') || 'zh';
             const key = topic.key || utils.keyFromId(topic.id, lang);
@@ -255,6 +266,7 @@
                         }
                     } catch (e) { console.warn('[game] 词库加载失败，回退种子', e); }
                 }
+                if (requestId !== _topicRequestId) return false;
                 if (!items || !items.length) items = Array.isArray(topic.items) ? topic.items : [];
             }
 
@@ -277,6 +289,7 @@
                 pairMode = pairRelation;
             }
 
+            if (requestId !== _topicRequestId) return false;
             const nextTopic = Object.assign({}, topic, {
                 id, key, lang: isMath ? 'math' : lang, items,
                 level: levelNum, manifestLevel: levelNum, totalLevels, random,
@@ -291,6 +304,12 @@
             _selectedLevelId = random ? `${id}-lv0-random` : ((level && level.levelId) || `${id}-lv${levelNum}`);
             state.applyScales();
             exports.startGame();
+            return true;
+        };
+
+        /** 使尚未完成的主题加载失效；退出、回首页和切换菜单时调用。 */
+        exports.invalidateTopicRequests = function () {
+            _topicRequestId++;
         };
 
         // ================================================================
@@ -527,6 +546,7 @@
 
         /** 开始一局（皮肤在内部随机，战斗机玩法不再由外部强制） */
         exports.startGame = function () {
+            exports.invalidateTopicRequests();
             rushTimer.clear();
             // 上一局的飞行物（含暂停时被冻结的节点）、静态层、朗读、临时节点全部清掉
             teardown.stopGameSurface({ transientSelector: '.missile', hintHidden: true });
@@ -536,12 +556,10 @@
             newSession();
             ui.cancelSettingsPause?.();
 
-            // v2.0/P1：无当前 topic 时不能开局 — 回到语言菜单，避免 topic.items 崩溃
+            // v2.0/P1：无当前 topic 或题池为空时不能开局，避免空局被记成满分。
             const _topic0 = state.get('currentTopic');
-            if (!_topic0 || !_topic0.items) {
-                state.set('gameActive', false);
-                state.set('paused', false);
-                ui.showLanguageMenu(state.get('language') || 'en');
+            if (!_topic0 || !Array.isArray(_topic0.items) || _topic0.items.length === 0) {
+                exitForEmptyQuestions();
                 return;
             }
 
@@ -660,7 +678,7 @@
             const topic = state.get('currentTopic');
             const items = (topic && topic.items) || [];
             if (items.length === 0) {
-                exports.endGame();
+                exitForEmptyQuestions();
                 return;
             }
 
@@ -768,6 +786,7 @@
 
         /** 退出游戏 — 完整 teardown：会话失效、定时器清空、临时节点与朗读全部清理 */
         exports.exitGame = function () {
+            exports.invalidateTopicRequests();
             state.set('gameActive', false);
             state.set('paused', false);
             state.set('fighterMode', false);
@@ -819,6 +838,15 @@
 
         /** 结束游戏 */
         exports.endGame = function () {
+            const topic = state.get('currentTopic');
+            const emptyQuestionPool = !topic || !Array.isArray(topic.items) || topic.items.length === 0;
+            const completedWithoutAnswers = emptyQuestionPool
+                && (state.get('correctOnce') || 0) === 0
+                && _wrongClicks === 0;
+            if (completedWithoutAnswers) {
+                exitForEmptyQuestions();
+                return;
+            }
             state.set('gameActive', false);
             state.set('fighterMode', false);
             rushTimer.clear();

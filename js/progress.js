@@ -45,7 +45,12 @@
             state.set('levelCleared', loadMap(KEYS.cleared));
             state.set('easyWords', loadArr(KEYS.easy));
             state.set('mathSkills', loadMap(KEYS.mathSkills));
-            state.set('mathReview', loadArr(KEYS.mathReview));
+            // 旧版错题只有摘要、没有完整题目快照，无法生成复习局，恢复时直接清理。
+            const storedReview = loadArr(KEYS.mathReview);
+            const mathReview = storedReview
+                .filter(rec => rec && rec.question && typeof rec.question === 'object');
+            if (mathReview.length !== storedReview.length) saveArr(KEYS.mathReview, mathReview);
+            state.set('mathReview', mathReview);
             state.set('mathDaily', loadMap(KEYS.mathDaily));
         };
 
@@ -201,7 +206,9 @@
 
         exports.getMathSkills = function () { return state.get('mathSkills') || {}; };
         exports.getMathReview = function () { return state.get('mathReview') || []; };
-        exports.getMathReviewCount = function () { return (state.get('mathReview') || []).length; };
+        exports.getMathReviewCount = function () {
+            return exports.getMathReview().filter(rec => rec && rec.question).length;
+        };
 
         // ===== 每日挑战：同一天复用同一套题，只和自己比 =====
         exports.getMathDaily = function (date) {

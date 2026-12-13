@@ -22,6 +22,7 @@
 
         /** 回到欢迎页 */
         exports.goHome = function () {
+            App.get('game')?.invalidateTopicRequests?.();
             state.set('language', null);
             state.set('currentTopic', null);
             exports.updateCoinDisplay();
@@ -30,6 +31,7 @@
 
         /** 选择语言后显示主题菜单 */
         exports.showLanguageMenu = function (lang) {
+            App.get('game')?.invalidateTopicRequests?.();
             state.set('language', lang);
             const title = utils.$('language-title');
             const topicGrid = utils.$('topic-grid');
@@ -336,7 +338,9 @@
                     'opacity:0',
                     'transition:opacity .2s ease'
                 ].join(';');
-                (utils.$('game-screen') || document.body).appendChild(el);
+                const gameScreen = utils.$('game-screen');
+                const host = gameScreen && gameScreen.classList.contains('active') ? gameScreen : document.body;
+                host.appendChild(el);
             }
             el.textContent = text;
             el.style.opacity = '1';

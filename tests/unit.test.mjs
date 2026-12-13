@@ -669,8 +669,8 @@ test('繁体映射 js/trad-map.js 存在且正确', () => {
 });
 
 // ===== progress 逻辑（浏览器 IIFE，用 shim 加载） =====
-function loadProgress() {
-    const store = {};
+function loadProgress(initialStore = {}) {
+    const store = { ...initialStore };
     const listeners = {};
     const reg = {};
     global.window = global;
@@ -729,6 +729,21 @@ test('progress: 数学错题去重，复习答对后移出队列', () => {
     assert.equal(stateData.mathReview[0].wrongCount, 2);
     exportsObj.resolveMathReview('add:1+2', true);
     assert.equal(stateData.mathReview.length, 0, '复习答对后移除');
+});
+
+test('progress: 初始化时清理没有题目快照的旧错题', () => {
+    const valid = { id: 'valid', question: { text: '1+1=?' } };
+    const legacy = { id: 'legacy', prompt: '2+2=?', answer: '4' };
+    const corrupted = { id: 'corrupted', question: null };
+    const initialStore = {
+        funnytype_math_review: JSON.stringify([legacy, valid, corrupted])
+    };
+    const { exportsObj, stateData } = loadProgress(initialStore);
+
+    exportsObj.init();
+
+    assert.deepEqual(stateData.mathReview, [valid]);
+    assert.equal(exportsObj.getMathReviewCount(), 1);
 });
 
 test('progress: 每日挑战按日期保存题目与最好成绩', () => {

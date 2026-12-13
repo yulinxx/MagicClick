@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const audioSource = fs.readFileSync(path.join(ROOT, 'js/audio.js'), 'utf-8');
@@ -47,7 +48,7 @@ function installBrowser(App, opts = {}) {
     });
 
     // eslint-disable-next-line no-eval
-    eval(audioSource);
+    eval(audioSource.replace("import('./audio-url.mjs')", `import(${JSON.stringify(pathToFileURL(path.join(ROOT, 'js', 'audio-url.mjs')).href)})`));
     globalThis.App = App;
 }
 
@@ -142,4 +143,73 @@ test('本地音频可用时播放文件并在结束后触发 onDone', async () =
         globalThis.fetch = savedFetch;
         globalThis.Audio = savedAudio;
     }
+});
+
+test('远程语音两遍播放结束后才撤销同一个 Blob URL', async (t) => {
+    const App = makeApp();
+    const savedAudio = globalThis.Audio;
+    const originalCreate = URL.createObjectURL;
+    const originalRevoke = URL.revokeObjectURL;
+    const revoked = [];
+    const instances = [];
+    URL.createObjectURL = () => 'blob:two-pass-test';
+    URL.revokeObjectURL = url => revoked.push(url);
+    t.after(() => {
+        globalThis.Audio = savedAudio;
+        if (originalCreate) URL.createObjectURL = originalCreate;
+        else delete URL.createObjectURL;
+        if (originalRevoke) URL.revokeObjectURL = originalRevoke;
+        else delete URL.revokeObjectURL;
+    });
+
+    installBrowser(App, {
+        fetch: async () => ({
+            ok: true,
+            headers: { get: () => 'audio/mpeg' },
+            arrayBuffer: async () => new ArrayBuffer(2048)
+        }),
+        Audio: function (src) {
+            const el = {
+                src,
+                currentTime: 0,
+                preload: '',
+                playbackRate: 1,
+                onplaying: null,
+                onended: null,
+                onerror: null,
+                play() {
+                    if (el.onplaying) el.onplaying();
+                    return Promise.resolve();
+                },
+                pause() {}
+            };
+            instances.push(el);
+            return el;
+        }
+    });
+    const config = App.get('config');
+    config.audio = { SPEECH_ENDPOINT: 'https://speech.test/speak', REMOTE_TIMEOUT_MS: 5000 };
+    const audio = App.get('audio');
+    let done = 0;
+
+    audio.speakTwice('hello', 'en-US', { kind: 'word', onDone: () => { done++; } });
+    for (let i = 0; i < 30 && instances.length === 0; i++) await sleep(20);
+    assert.equal(instances.length, 1, '远程音频应创建第一个播放器');
+    assert.equal(instances[0].src, 'blob:two-pass-test');
+
+    instances[0].onended();
+    await sleep(40);
+    assert.deepEqual(revoked, [], '第一遍结束后不能撤销第二遍仍需使用的 URL');
+    assert.equal(instances.length, 1);
+
+    await sleep(340);
+    assert.equal(instances.length, 2, '间隔后应开始第二遍播放');
+    assert.equal(instances[1].src, instances[0].src, '两遍应复用同一个有效 URL');
+    instances[1].onended();
+    await sleep(20);
+
+    assert.deepEqual(revoked, ['blob:two-pass-test'], '全部遍数结束后只释放一次');
+    assert.equal(done, 1, '第二遍结束应触发一次 onDone');
+    audio.forceStop();
+    assert.deepEqual(revoked, ['blob:two-pass-test'], '正常结束后的强制停止不能重复释放');
 });

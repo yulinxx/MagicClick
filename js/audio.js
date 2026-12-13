@@ -51,6 +51,7 @@
         let _ttsUtterance = null;
         // 远程合成请求控制器：forceStop 时主动 abort（超时回退时不 abort，让后台暖缓存）。
         let _remoteController = null;
+        let _releaseRecordedFile = null;
 
         function clearSpeechTimers() {
             _speechTimers.forEach(id => clearTimeout(id));
@@ -83,6 +84,11 @@
         function forceStopSpeaking() {
             _speechGeneration++;
             _wordAudioSeq++;
+            if (_releaseRecordedFile) {
+                const release = _releaseRecordedFile;
+                _releaseRecordedFile = null;
+                release();
+            }
             clearSpeechTimers();
             cancelTTS();
             if (_remoteController) {
@@ -490,10 +496,21 @@
             const FIRST_SLOW = chineseCalm ? 1 : 0.8;
             const firstPass = { value: true };
             let fallbackStarted = false;
+            let fileReleased = false;
+            const releaseFile = () => {
+                if (fileReleased) return;
+                fileReleased = true;
+                if (typeof file === 'string' && file.startsWith('blob:')) {
+                    try { URL.revokeObjectURL(file); } catch (e) {}
+                }
+                if (_releaseRecordedFile === releaseFile) _releaseRecordedFile = null;
+            };
+            _releaseRecordedFile = releaseFile;
 
             const fallback = () => {
                 if (fallbackStarted || seq !== _wordAudioSeq || gen !== _speechGeneration) return;
                 fallbackStarted = true;
+                releaseFile();
                 clearSpeechTimers();
                 if (_wordAudio) {
                     try { _wordAudio.pause(); } catch (e) {}
@@ -524,17 +541,17 @@
                     settled = true;
                     if (watchdog) clearTimeout(watchdog);
                     if (_wordAudio === audio) _wordAudio = null;
-                    if (typeof file === 'string' && file.startsWith('blob:')) {
-                        try { URL.revokeObjectURL(file); } catch (e) {}
-                    }
                     if (seq !== _wordAudioSeq || gen !== _speechGeneration) return;
                     copies--;
                     firstPass.value = false;
                     if (copies > 0) {
                         const id = setTimeout(playOne, gap);
                         _speechTimers.add(id);
-                    } else if (typeof o.onDone === 'function') {
-                        try { o.onDone(); } catch (e) {}
+                    } else {
+                        releaseFile();
+                        if (typeof o.onDone === 'function') {
+                            try { o.onDone(); } catch (e) {}
+                        }
                     }
                 };
                 audio.onplaying = () => { started = true; };
