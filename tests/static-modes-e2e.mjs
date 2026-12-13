@@ -855,7 +855,16 @@ async function main() {
         }
 
         // ---- 2. 静态点选（汉字）----
-        await cdp.eval(`App.get('state').savePref('playStyle','static'); App.get('state').savePref('itemCount', 6); __ftest.enter('zh','zh-chars');`);
+        await cdp.eval(`(async () => {
+            App.get('state').savePref('playStyle','static');
+            App.get('state').savePref('itemCount', 6);
+            App.get('state').savePref('playVariant', 'off');
+            App.get('ui').showLanguageMenu('zh');
+            const meta = window.topicsByLanguage.zh.find(t => t.id === 'zh-chars');
+            const data = await DataLoader.loadLevel('zh', 'chars', 1);
+            const items = data.items.filter(it => Array.isArray(it.words) && it.words.length > 0).slice(0, 24);
+            await App.get('game').enterTopic(Object.assign({}, meta, data, { items }));
+        })()`);
         await sleep(400);
         let info = await cdp.eval('__ftest.info()');
         check('静态点选：进入 static-find 且一批 6 个泡泡', info.mode === 'static-find' && info.bubbleCount === 6, { mode: info.mode, count: info.bubbleCount });
@@ -880,7 +889,19 @@ async function main() {
             && afterWrong.wrongAttempts === beforeWrong.wrongAttempts + 1,
             { before: beforeWrong, after: afterWrong });
 
-        await cdp.eval('__ftest.clickBubble(true)');
+        await cdp.eval(`(() => {
+            const audio = App.get('audio');
+            window.__charWordSpoken = [];
+            if (!audio.__charWordHintSpy) {
+                const originalSpeak = audio.speak;
+                audio.speak = function (text, ...args) {
+                    window.__charWordSpoken.push(text);
+                    return originalSpeak.apply(this, [text, ...args]);
+                };
+                audio.__charWordHintSpy = true;
+            }
+            return __ftest.clickBubble(true);
+        })()`);
         await sleep(120);
         const rightAfter = await cdp.eval(`(() => {
             const info = __ftest.info();
@@ -893,14 +914,80 @@ async function main() {
             && rightAfter.exitLayers === 0,
             { before: beforeWrong.bubbleCount, after: rightAfter.bubbleCount, exits: rightAfter.exitLayers });
 
+        await cdp.waitFor(`!!document.getElementById('char-word-hint')`, 1800, 'char word hint after correct click');
+        const charWord = await cdp.eval(`(() => {
+            const st = App.get('state');
+            const item = st.get('currentTarget');
+            const hint = document.getElementById('char-word-hint');
+            const targetText = document.getElementById('target-text');
+            const highlighted = hint && hint.querySelector('.char-word-part.is-target');
+            const rect = hint && hint.getBoundingClientRect();
+            return {
+                target: item && item.text,
+                words: (item && item.words || []).map(w => w.text || w.word),
+                word: hint && hint.dataset.word,
+                pinyin: hint && hint.dataset.pinyin,
+                text: hint && hint.textContent,
+                highlight: highlighted && (highlighted.querySelector('rb') || highlighted).textContent,
+                highlightCount: hint ? hint.querySelectorAll('.char-word-part.is-target').length : 0,
+                spoken: (window.__charWordSpoken || []).slice(),
+                originalTarget: targetText && targetText.dataset.plainText,
+                visible: !!(rect && rect.width > 0 && rect.height > 0
+                    && getComputedStyle(hint).visibility !== 'hidden'
+                    && getComputedStyle(hint).display !== 'none'),
+                insideViewport: !!(rect && rect.left >= 0 && rect.right <= innerWidth
+                    && rect.top >= 0 && rect.bottom <= innerHeight)
+            };
+        })()`);
+        check('zh-chars: correct answer shows and speaks the same word, highlights only the target character, and stays in viewport',
+            charWord.words.includes(charWord.word)
+            && charWord.spoken.includes(charWord.word)
+            && charWord.pinyin.split(/\s+/).length === Array.from(charWord.word).length
+            && charWord.highlight === charWord.target
+            && charWord.highlightCount === 1
+            && charWord.originalTarget === charWord.target
+            && charWord.visible && charWord.insideViewport, charWord);
+
         await sleep(1400);
-        const nextBatch = await cdp.eval('__ftest.info()');
+        const nextBatch = await cdp.eval(`(() => {
+            const info = __ftest.info();
+            info.charWordHint = !!document.getElementById('char-word-hint');
+            return info;
+        })()`);
         check('静态点选：自动换下一批且新批仍含目标',
             nextBatch.correctOnce === beforeWrong.correctOnce + 1
             && nextBatch.target !== beforeWrong.target
             && nextBatch.bubbleCount >= 4
             && nextBatch.hasTarget === true,
             { correctOnce: nextBatch.correctOnce, target: nextBatch.target, old: beforeWrong.target, count: nextBatch.bubbleCount });
+        check('zh-chars: next target clears the previous word hint', nextBatch.charWordHint === false);
+
+        await cdp.eval(`(async () => {
+            App.get('state').savePref('playStyle', 'dynamic');
+            App.get('ui').showLanguageMenu('zh');
+            const meta = window.topicsByLanguage.zh.find(t => t.id === 'zh-chars');
+            const data = await DataLoader.loadLevel('zh', 'chars', 1);
+            const items = data.items.filter(it => Array.isArray(it.words) && it.words.length > 0).slice(0, 24);
+            await App.get('game').enterTopic(Object.assign({}, meta, data, { items }));
+        })()`);
+        await cdp.waitFor(`[...document.querySelectorAll('#flying-items .flying-item')].some(el => !el.classList.contains('target-expired') && !el.classList.contains('already-clicked'))`, 12000, 'dynamic char choices spawned');
+        await cdp.eval(`(() => {
+            const wanted = String(App.get('modes').displayTextFor(App.get('state').get('currentTarget'))).toLowerCase();
+            const bubble = [...document.querySelectorAll('#flying-items .flying-item')].find(el =>
+                !el.classList.contains('target-expired') && !el.classList.contains('already-clicked')
+                && String(el.dataset.itemText).toLowerCase() === wanted);
+            if (!bubble) throw new Error('dynamic target bubble not found');
+            bubble.click();
+        })()`);
+        await cdp.waitFor(`!!document.getElementById('char-word-hint')`, 1800, 'dynamic char word hint');
+        const dynamicWord = await cdp.eval(`(() => {
+            const hint = document.getElementById('char-word-hint');
+            const rect = hint.getBoundingClientRect();
+            return { word: hint.dataset.word, visible: rect.width > 0 && rect.height > 0 };
+        })()`);
+        check('zh-chars dynamic bubble: correct click also shows the spoken word hint', dynamicWord.visible && !!dynamicWord.word, dynamicWord);
+        await cdp.eval(`App.get('game').exitGame()`);
+        check('zh-chars: exiting the game removes the word hint', await cdp.eval(`!document.getElementById('char-word-hint')`));
 
         // 所有动态玩法换题都不清屏：旧节点原地停用并自然飞走，新题继续补入。
         await cdp.eval(`(async () => {

@@ -14,6 +14,57 @@ function extractFunction(name) {
     return source.slice(start, end > start ? end : start + 3000);
 }
 
+function classList(...names) {
+    const set = new Set(names);
+    return {
+        contains: name => set.has(name),
+        add: name => set.add(name)
+    };
+}
+
+function queuedBubble({ expired = false, connected = true, clicked = false } = {}) {
+    return {
+        isConnected: connected,
+        classList: classList(...(expired ? ['target-expired'] : []), ...(clicked ? ['already-clicked'] : [])),
+        style: { display: 'none', animationPlayState: 'paused' },
+        removed: 0,
+        remove() { this.removed++; this.isConnected = false; }
+    };
+}
+
+test('queued expired bubbles are removed instead of revealed translucent', () => {
+    const state = { all: () => ({ flyingElements: [] }) };
+    const source = extractFunction('isExpiredFlying') + extractFunction('revealQueuedFlying');
+    const reveal = new Function('state', `${source}; return revealQueuedFlying;`)(state);
+    const expired = queuedBubble({ expired: true });
+    state.all().flyingElements.push(expired);
+
+    reveal(expired);
+
+    assert.equal(expired.removed, 1);
+    assert.equal(expired.style.display, 'none');
+    assert.equal(state.all().flyingElements.length, 0);
+});
+
+test('queued current bubbles reveal normally and inactive bubbles stay hidden', () => {
+    const state = { all: () => ({ flyingElements: [] }) };
+    const source = extractFunction('isExpiredFlying') + extractFunction('revealQueuedFlying');
+    const reveal = new Function('state', `${source}; return revealQueuedFlying;`)(state);
+    const current = queuedBubble();
+    const clicked = queuedBubble({ clicked: true });
+    const disconnected = queuedBubble({ connected: false });
+
+    reveal(current);
+    reveal(clicked);
+    reveal(disconnected);
+
+    assert.equal(current.style.display, '');
+    assert.equal(current.style.animationPlayState, '');
+    assert.equal(current.removed, 0);
+    assert.equal(clicked.style.display, 'none');
+    assert.equal(disconnected.removed, 0);
+});
+
 test('pickLaneY：车道饱和时 round-robin + least-used，不永远回退到最左/第一条', () => {
     const positions = [22, 50, 78];
     const info = { positions, range: 84, lanes: 3, laneStepPct: 28 };

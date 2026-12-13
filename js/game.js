@@ -55,6 +55,7 @@
         function newSession() {
             _session++;
             _deferredTasks.length = 0;
+            clearCharWordHint();
             utils.qsa('.hit-popping').forEach(n => n.remove());
             _hitAnims.clear();
         }
@@ -1046,6 +1047,61 @@
             }
         };
 
+        /** 移除答对后的组词提示，避免带到下一题或其它玩法。 */
+        function clearCharWordHint() {
+            const hint = utils.$('char-word-hint');
+            if (hint) hint.remove();
+            utils.$('target-display')?.classList?.remove('has-char-word');
+        }
+
+        /** 学汉字答对后，在原题字下方显示本次朗读的组词，并标出当前题字。 */
+        function renderCharWordHint(item, word) {
+            clearCharWordHint();
+            const wordText = word && (word.text || word.word);
+            if (!item || !wordText) return;
+            const display = utils.$('target-display');
+            const box = display?.querySelector('.target-box');
+            const render = App.get('render');
+            if (!box || !render || typeof render.makeRuby !== 'function') return;
+
+            const rawWord = String(wordText);
+            const traditional = !!state.get('tradMode');
+            const shownWord = traditional && typeof modes.toTraditional === 'function'
+                ? modes.toTraditional(rawWord) : rawWord;
+            const chars = Array.from(shownWord);
+            const pinyins = String(word.pinyin || '').trim().split(/\s+/).filter(Boolean);
+            const rawChar = String(item.text || '');
+            const shownChar = typeof modes.displayTextFor === 'function' ? modes.displayTextFor(item) : rawChar;
+            let targetIndex = chars.findIndex(ch => ch === shownChar);
+            if (targetIndex < 0) targetIndex = chars.findIndex(ch => ch === rawChar);
+
+            let content;
+            if (chars.length > 0 && pinyins.length === chars.length) {
+                // 逐字包裹才能只高亮词中的题字；拼音关闭时 makeRuby 只返回汉字。
+                content = chars.map((ch, index) => {
+                    const ruby = render.makeRuby(ch, pinyins[index]);
+                    const hit = index === targetIndex ? ' is-target' : '';
+                    return `<span class="char-word-part${hit}">${ruby}</span>`;
+                }).join('');
+            } else {
+                // 多音字数据若未逐字对齐，仍完整展示词和整串拼音，只是不做单字高亮。
+                content = `<span class="char-word-word">${render.makeRuby(shownWord, word.pinyin || '')}</span>`;
+            }
+
+            const hint = document.createElement('span');
+            hint.id = 'char-word-hint';
+            hint.className = 'char-word-hint';
+            hint.dataset.word = rawWord;
+            hint.dataset.pinyin = word.pinyin || '';
+            hint.innerHTML = content;
+            hint.setAttribute('aria-live', 'polite');
+            const replay = utils.$('replay-btn');
+            if (replay && replay.parentNode === box) box.insertBefore(hint, replay);
+            else box.appendChild(hint);
+            display.classList.add('has-char-word');
+            hints.revealForFeedback?.();
+        }
+
         /**
          * 答对后随机报一个“相关词语”，帮助孩子理解该内容用在哪些词里。
          * - 学汉字（zh-chars）：单字答对后从该字的 `words` 组词里随机报一个；
@@ -1082,6 +1138,8 @@
 
             exports.runWhenActive(() => {
                 if (!state.get('gameActive') || state.get('paused')) return;
+                // 只给当前题显示组词，避免快速跳题后旧词覆盖新题；学拼音不显示组词。
+                if (isCharTopic && state.get('currentTarget') === item) renderCharWordHint(item, picked);
                 audio.speak(wordText, 'zh-CN', { gender: 'male' }); // 答对后报词：男声
             }, speakDelay);
 
@@ -1279,6 +1337,7 @@
                 return typeof value === 'function' ? value({ item, mode }) : (value == null ? fallback : value);
             };
             document.getElementById('pair-word-meaning')?.remove();   // 旧题中文意思不带到新题
+            clearCharWordHint();   // 上一题答对后的组词只保留到本次报词结束
             const targetDisplay = utils.$('target-display');
             targetDisplay?.classList?.toggle('pair-word-target', mode === 'pair-word');
             utils.$('game-screen')?.classList?.toggle('pair-word-mode', mode === 'pair-word');

@@ -175,6 +175,23 @@ test('提示淡化：级别配置可提供默认值；showHintAlways 常驻；�
     assert.equal(pair.td.classList.contains('hint-translucent'), false);
 });
 
+test('答对反馈展开题面：取消待执行的自动淡化，但不覆盖手动隐藏', () => {
+    const automatic = loadHints({ values: { currentMode: 'find', hintEffect: 'hide-text' } });
+    automatic.api.showHint();
+    assert.equal(automatic.timers.length, 1);
+    automatic.td.classList.add('hint-hidden');
+    automatic.api.revealForFeedback();
+    assert.equal(automatic.timers.length, 0, '报词期间不再安排自动淡化');
+    assert.equal(automatic.td.classList.contains('hint-hidden'), false);
+
+    const manual = loadHints({ values: { currentMode: 'find', hintEffect: 'hide-text' } });
+    manual.api.showHint();
+    manual.api.toggleHint();
+    assert.equal(manual.td.classList.contains('hint-hidden'), true);
+    manual.api.revealForFeedback();
+    assert.equal(manual.td.classList.contains('hint-hidden'), true, '孩子主动隐藏的题面不被组词反馈强行展开');
+});
+
 test('拼一拼重复提示清理：保留 `.phrase-slot-panel`，移除第二套 `.target-display`，所有提示保留重听', () => {
     const source = fs.readFileSync(path.join(ROOT, 'js', 'utils-game.js'), 'utf8');
     const css = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8');

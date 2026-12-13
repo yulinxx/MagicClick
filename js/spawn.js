@@ -66,12 +66,28 @@
                 && (el.classList.contains('target-expired') || el.classList.contains('math-choice-expired')));
         }
 
+        /** 排队卡片到点才显示；若已属于上一题，直接回收，不能以半透明状态作为新泡泡出现。 */
+        function revealQueuedFlying(el) {
+            if (!el || !el.isConnected || el.classList.contains('already-clicked')) return;
+            if (isExpiredFlying(el)) {
+                const list = state.all().flyingElements || [];
+                const idx = list.indexOf(el);
+                if (idx >= 0) list.splice(idx, 1);
+                el.remove();
+                return;
+            }
+            el.style.display = '';
+            el.style.animationPlayState = '';
+        }
+
         /**
          * 动态玩法换题不清屏：旧泡泡降低存在感并停止响应点击，
          * 但仍按各自的飞行寿命自然离场，不做延时集体删除。
          * 已点中的命中动画由 game 层负责，不能被这里提前移除。
          */
         exports.expireCurrentChoices = function () {
+            // 旧题尚未出生的批次不能在新题解锁后继续混入画面。
+            cancelPendingSpawns();
             (state.all().flyingElements || []).slice().forEach(el => {
                 if (!el || !el.isConnected || el.classList.contains('static-bubble')) return;
                 if (el.classList.contains('already-clicked') || isExpiredFlying(el)) return;
@@ -568,6 +584,16 @@
             _emitPending = 0;
         }
 
+        /** 取消延迟批次；已出生的节点由过期流程或清场流程各自处理。 */
+        function cancelPendingSpawns() {
+            if (_batchTimer) {
+                clearTimeout(_batchTimer);
+                _batchTimer = null;
+            }
+            _batchPending = false;
+            clearStaggerQueue();
+        }
+
         const PROX = config.PROXIMITY_ASSIST || {};
         // 悬停减速：播放速率 = PROX.minRate × 原速；只改 playbackRate，
         // 绝不改 animation-duration（带负 delay 的泡泡会跳到终点）。
@@ -913,9 +939,7 @@
         /** 停止持续生成 */
         exports.stopContinuousSpawn = function () {
             if (_spawnTimer) { clearTimeout(_spawnTimer); _spawnTimer = null; }
-            if (_batchTimer) { clearTimeout(_batchTimer); _batchTimer = null; }
-            _batchPending = false;
-            clearStaggerQueue();
+            cancelPendingSpawns();
             stopProximityLoop();
             resetProximityRates();
             tickSpawn = null;
@@ -1678,9 +1702,7 @@
                 const reveal = () => {
                     const idx = _revealTimers.indexOf(reveal);
                     if (idx >= 0) _revealTimers.splice(idx, 1);
-                    if (!flying.isConnected || flying.classList.contains('already-clicked')) return;
-                    flying.style.display = '';
-                    flying.style.animationPlayState = '';
+                    revealQueuedFlying(flying);
                 };
                 _revealTimers.push(reveal);
                 setTimeout(reveal, revealMs);

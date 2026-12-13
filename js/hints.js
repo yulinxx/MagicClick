@@ -229,6 +229,13 @@
             if (effect !== 'off') scheduleHintEffect(effect);
         }
 
+        /** 答对组词等短暂反馈：取消本次自动淡化，但不覆盖孩子手动选择的隐藏状态。 */
+        function revealForFeedback() {
+            if (_hintTimer) { clearTimeout(_hintTimer); _hintTimer = null; }
+            if (!_userDismissedForSession) resetHintRoot(targetDisplay());
+            relayout();
+        }
+
         function hideHint() {
             if (_hintTimer) { clearTimeout(_hintTimer); _hintTimer = null; }
             const persistent = !!presentation().persistentHint;
@@ -303,6 +310,7 @@
         exports.getHintEffectOverride = getHintEffectOverride;
         exports.setHintEffectOverride = setHintEffectOverride;
         exports.relayout = relayout;
+        exports.revealForFeedback = revealForFeedback;
         exports.showHint = showHint;
         exports.hideHint = hideHint;
         exports.toggleHint = toggleHint;

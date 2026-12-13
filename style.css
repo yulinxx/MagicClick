@@ -1615,6 +1615,16 @@ body {
     overflow: hidden;
     transition: opacity 0.35s ease, max-height 0.35s ease, margin 0.35s ease;
 }
+.target-display.hint-hidden .char-word-hint {
+    opacity: 0;
+    max-height: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-top: 0;
+    border-top-color: transparent;
+    overflow: hidden;
+    transition: opacity 0.35s ease, max-height 0.35s ease, margin 0.35s ease, padding 0.35s ease;
+}
 .target-display.hint-hidden .target-box {
     padding: 8px 12px;
     /* 不再写死珊瑚渐变：那条规则特异性比 .skin-* .target-box 高，
@@ -1717,6 +1727,81 @@ body {
     line-height: 1;
     color: rgba(255, 255, 255, 0.92);
     font-weight: normal;
+}
+
+/* 学汉字答对后的组词：跟随本次朗读出现，下一题由 game.js 移除。 */
+.char-word-hint {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 4px;
+    width: 100%;
+    max-width: 100%;
+    margin: 2px auto 8px;
+    padding-top: 5px;
+    border-top: 1px solid rgba(255, 255, 255, 0.28);
+    font-size: calc(clamp(1rem, 3.2vw, 1.5rem) * var(--font-scale));
+    font-weight: 800;
+    line-height: 1.12;
+    white-space: nowrap;
+    color: #FFFDF5;
+    text-shadow: 0 1px 3px rgba(20, 10, 25, 0.45);
+    animation: char-word-in 0.28s ease-out;
+}
+.char-word-part,
+.char-word-word {
+    display: inline-block;
+}
+.char-word-hint ruby {
+    display: inline-block;
+    margin: 0 2px;
+}
+.char-word-hint rt {
+    display: block;
+    font-size: 0.42em;
+    line-height: 1.1;
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 600;
+    white-space: nowrap;
+}
+.char-word-part.is-target {
+    color: #FFFFFF;
+    border-radius: 0.18em;
+    background: rgba(255, 255, 255, 0.16);
+    box-shadow: inset 0 -0.1em 0 rgba(255, 255, 255, 0.72);
+    text-decoration: underline;
+    text-decoration-thickness: 0.08em;
+    text-underline-offset: 0.08em;
+}
+/* 报词期间由 hints.revealForFeedback 暂停自动淡化；手动隐藏仍然有效。 */
+#game-screen:not(.phrase-mode):not(.static-order-mode) .target-display.has-char-word .target-box {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 2px 8px;
+}
+#game-screen .target-display.has-char-word .target-label,
+#game-screen .target-display.has-char-word .target-text {
+    order: 1;
+}
+#game-screen .target-display.has-char-word .replay-btn {
+    order: 2;
+}
+#game-screen .target-display.has-char-word .char-word-hint {
+    order: 3;
+    flex: 0 0 100%;
+}
+#game-screen .target-display.has-char-word .target-text {
+    margin-bottom: 0;
+}
+@keyframes char-word-in {
+    from { opacity: 0; transform: translateY(-4px) scale(0.94); }
+    to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .char-word-hint { animation: none; }
 }
 
 .replay-btn {
@@ -3557,12 +3642,13 @@ body { min-height: 100dvh; }
 }
 
 /* 上一题残留的过期选项：缓缓淡化、继续飞走，不与当前题的新选项争抢注意力。
-   点击判定在 math.js / game.js 中拦截为 stale，不计对错。 */
+   点击判定在 math.js / game.js 中拦截为 stale，不计对错。
+   过期后淡出到 0，避免旧泡泡长期停在半透明状态。 */
 .flying-item.math-choice-expired,
 .flying-item.target-expired {
-    opacity: 0.28 !important;
+    opacity: 0 !important;
     filter: grayscale(0.7);
-    transition: opacity 0.5s ease, filter 0.5s ease;
+    transition: opacity 0.55s ease, filter 0.35s ease;
     pointer-events: none;   /* 直接穿透，不再拦截对下层新选项的点击 */
 }
 

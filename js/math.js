@@ -55,8 +55,10 @@
                 if (el.classList.contains('already-clicked')) return;
                 el.classList.add('math-choice-expired');
                 el.dataset.expired = 'true';
-                // 暂停其动画进度：过期泡泡保持当前位置缓缓淡出，不再干扰新题阅读
-                try { el.style.opacity = '0.28'; } catch (e) {}
+                // 过期泡泡保持当前位置缓缓淡出，不再干扰新题阅读
+                // 透明度统一交给 .math-choice-expired，避免内联 0.28 与新题样式互相覆盖
+                // 飞行动画不暂停，仍按原轨迹自然离场
+                try { el.style.removeProperty('opacity'); } catch (e) {}
                 // 兜底清理：快速连续换题时，避免过期泡泡短时堆积过多占用画面
                 if (!el._expireTimer) {
                     el._expireTimer = setTimeout(() => {
