@@ -45,7 +45,7 @@
             return state.get('currentMode') === 'pair-word' && state.get('playStyle') === 'static';
         }
 
-        function game() { return App.get('game'); }
+        const actions = App.get('gameActions');
 
         /** 当前皮肤：静态泡泡的无图词条要用同一套默认图标 */
         function currentSkin() {
@@ -56,8 +56,7 @@
 
         function isBusy() {
             if (!state.get('gameActive') || state.get('paused')) return true;
-            const g = game();
-            return !!(g && typeof g.isLocked === 'function' && g.isLocked());
+            return actions.run('isLocked') === true;
         }
 
 
@@ -485,7 +484,7 @@
                 e.stopPropagation();
                 if (isBusy()) return;
                 // 命中后的换题由 game 统一调度；这里绝不立即清空其余泡泡。
-                game().handleFlyingClick(el, item, displayText);
+                actions.run('handleFlyingClick', el, item, displayText);
                 // 点错的失败反馈统一由玩法判定对象的 handler 调用 showWrong，
                 // 这样舞台层 72px 容错点击（spawn proximity）也能得到同样的反馈。
             });
@@ -498,7 +497,6 @@
             const utilsGame = App.get('utilsGame');
             const effects = App.get('effects');
             const audio = App.get('audio');
-            const g = game();
             utilsGame.awardWrong();
             state.set('targetSpawnMiss', 1);
             effects.showFail(el);
@@ -507,7 +505,7 @@
                 el.classList.add('wrong');
                 setTimeout(() => el.classList.remove('wrong'), 420);
             }
-            if (g && typeof g.runWhenActive === 'function') g.runWhenActive(g.replayTarget, 550);
+            actions.run('scheduleReplayWhenActive', 550);
         }
         exports.showWrong = showWrong;
 
@@ -872,8 +870,7 @@
             replay.title = '再听一次';
             replay.addEventListener('click', (e) => {
                 e.stopPropagation();
-                const g = game();
-                if (g && typeof g.replayTarget === 'function') g.replayTarget();
+                actions.run('replayTarget');
             });
             tools.appendChild(counter);
             tools.appendChild(replay);
@@ -1088,8 +1085,7 @@
             if (!ctx || ctx.completed || ctx.lineDone) return;
             // 候选区高度取决于常显题面高度；先按高度预算重测题面，再收紧槽位/选档，
             // 避免窄屏大字号时题面把两行 token 顶出屏幕。
-            const gameApi = App.get('game');
-            if (gameApi && typeof gameApi.fitTargetText === 'function') gameApi.fitTargetText();
+            actions.run('fitTargetText');
             // 先按槽数收紧面板，再判断文字档位；否则初始 66/80px 槽高会白白触发最低档。
             resizeTapSlots(ctx);
             settleTapTier(ctx);
@@ -1168,8 +1164,7 @@
             replay.title = '再听一次';
             replay.addEventListener('click', (e) => {
                 e.stopPropagation();
-                const g = game();
-                if (g && typeof g.replayTarget === 'function') g.replayTarget();
+                actions.run('replayTarget');
             });
             tools.appendChild(counter);
             tools.appendChild(replay);
@@ -1306,8 +1301,7 @@
             }
 
             // 点错：抖一下并重播目标，但 index / 已填槽位 / 已用 token 全部保留
-            const g = game();
-            if (g && typeof g.noteWrongClick === 'function') g.noteWrongClick();
+            actions.run('noteWrongClick');
             showWrong(token);
         }
 
@@ -1969,8 +1963,7 @@
             if (!ctx.wrongChecked) {
                 ctx.wrongChecked = true;
                 ctx.slots.forEach(s => s.classList.add('wrong'));
-                const g = game();
-                if (g && typeof g.noteWrongClick === 'function') g.noteWrongClick();
+                actions.run('noteWrongClick');
                 const utilsGame = App.get('utilsGame');
                 const effects = App.get('effects');
                 const audio = App.get('audio');
@@ -2009,21 +2002,20 @@
             }
 
             // orderedRound.advanceLine 已把下一句进度归零；这里只负责重建面板与朗读。
-            const g = game();
             // 「题面常显」下同步刷新为当前句，避免顶部一直停留在第一句
-            if (g && typeof g.updateTargetDisplay === 'function') g.updateTargetDisplay();
+            actions.run('updateTargetDisplay');
             // 学古诗：下一句，再念下一句（只念当前一句，不全念完）
             if (isPoem) {
                 const nextLine = ordered.currentLine();
                 const nextText = nextLine ? String(nextLine.text || '').trim() : '';
                 const lang = state.get('language') === 'en' ? 'en-US' : 'zh-CN';
                 if (nextText) {
-                    if (g && typeof g.runWhenActive === 'function') g.runWhenActive(() => audio.speakIdiom(nextText, lang), 200);
+                    if (actions.has('runWhenActive')) actions.run('runWhenActive', () => audio.speakIdiom(nextText, lang), 200);
                     else setTimeout(() => audio.speakIdiom(nextText, lang), 200);
                 }
             }
             const next = () => exports.renderBatch();
-            if (g && typeof g.runWhenActive === 'function') g.runWhenActive(next, 700);
+            if (actions.has('runWhenActive')) actions.run('runWhenActive', next, 700);
             else setTimeout(next, 700);
         }
 
@@ -2091,32 +2083,29 @@
             const utilsGame = App.get('utilsGame');
             const effects = App.get('effects');
             const audio = App.get('audio');
-            const ui = App.get('ui');
-            const g = game();
             const lang = state.get('language') === 'en' ? 'en-US' : 'zh-CN';
 
             utilsGame.awardCorrect(state.get('streak'));
-            if (ui && typeof ui.updateGameDisplay === 'function') ui.updateGameDisplay();
+            utilsGame.updateGameDisplay();
             effects.celebratePhraseCompletion();
             const isPoem = !!(ctx.data && ctx.data.isPoem);
             const text = String((ctx.data && ctx.data.targetText) || '');
             App.get('orderedRound').finishWhole();
-            if (g && typeof g.lockCurrentTarget === 'function') g.lockCurrentTarget();
+            actions.run('lockCurrentTarget');
 
             // 换下一题统一等到朗读结束（或兜底计时到），不再用固定延时把整首/整句掐断
-            const schedule = (fn, ms) => (g && typeof g.runWhenActive === 'function')
-                ? g.runWhenActive(fn, ms) : setTimeout(fn, ms);
+            const schedule = (fn, ms) => actions.has('runWhenActive')
+                ? actions.run('runWhenActive', fn, ms) : setTimeout(fn, ms);
             let advanced = false;
             const goNext = () => {
                 if (advanced) return;
                 advanced = true;
-                if (g && typeof g.pickNewTarget === 'function') g.pickNewTarget();
+                actions.run('pickNewTarget');
             };
 
             if (isPoem) {
                 // 整首诗点完后：先把整首诗显示出来，再将整首诗念一遍（温习）
-                const g2 = game();
-                if (g2 && typeof g2.updateTargetDisplay === 'function') g2.updateTargetDisplay();
+                actions.run('updateTargetDisplay');
                 audio.speakIdiom(text, lang, { gender: 'male', onDone: () => schedule(goNext, 900) }); // 最终整首再报：男声
                 const chars = text.replace(/[。，！？、；：\s]/g, '').length;
                 schedule(goNext, Math.min(30000, 2500 + chars * 360));

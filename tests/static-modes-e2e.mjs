@@ -167,7 +167,10 @@ class CDP {
         while (Date.now() - start < timeoutMs) {
             try {
                 if (await this.eval(expression)) return true;
-            } catch (e) { /* page may still be loading */ }
+            } catch (e) {
+                if (String(e && e.message || e).includes('entry cancelled:')) throw e;
+                /* page may still be loading */
+            }
             await sleep(120);
         }
         let snapshot = null;
@@ -183,6 +186,7 @@ class CDP {
                     playStyle: st.get('playStyle'),
                     fighter: st.get('fighterMode'),
                     topicId: st.get('currentTopic') && st.get('currentTopic').id,
+                    skin: st.get('currentSkin'),
                     topicItems: st.get('currentTopic') && st.get('currentTopic').items && st.get('currentTopic').items.length,
                     poolLeft: (st.get('targetPool') || []).length,
                     target: target && target.text,
@@ -190,6 +194,9 @@ class CDP {
                     pairNeed: st.get('pairWordNeedCount'),
                     pairAnswer: st.get('pairWordAnswer'),
                     pairDistractors: (st.get('pairWordDistractors') || []).length,
+                    spawn: App.get('spawn')?.getDiagnostics?.() || null,
+                    topicRequest: App.get('game')?.getTopicRequestDiagnostics?.() || null,
+                    visibility: document.visibilityState,
                     nodes: nodes.length,
                     hidden: nodes.filter(el => el.style.display === 'none').length,
                     expired: nodes.filter(el => el.classList.contains('target-expired')).length,
@@ -751,44 +758,6 @@ async function main() {
         check('首页「中文」按钮可进入中文菜单', (await cdp.eval(`document.querySelector('.screen.active')?.id`)) === 'language-menu' && (await cdp.eval(`App.get('state').get('language')`)) === 'zh', { active: await cdp.eval(`document.querySelector('.screen.active')?.id`), lang: await cdp.eval(`App.get('state').get('language')`) });
         await cdp.eval(`App.get('ui').goHome()`); await sleep(120);
 
-        if (process.env.FT_PROBE === 'hint') {
-            const info = await cdp.eval(`(async () => {
-                const g = App.get('game'), st = App.get('state');
-                st.savePref('playStyle','static'); st.savePref('orderedStyle','tap');
-                st.savePref('showHintAlways', false);
-                App.get('ui').showLanguageMenu('zh');
-                await g.enterTopic(window.topicsByLanguage.zh.find(t => t.id === 'zh-words'), { level: 1 });
-                await new Promise(r => setTimeout(r, 500));
-                g.exitGame(); await new Promise(r => setTimeout(r, 250));
-                st.savePref('showHintAlways', true);
-                await g.enterTopic(window.topicsByLanguage.zh.find(t => t.id === 'zh-words'), { level: 1 });
-                await new Promise(r => setTimeout(r, 500));
-                const td = document.getElementById('target-display');
-                const tt = document.getElementById('target-text');
-                const snap = tag => {
-                    const b = td.getBoundingClientRect();
-                    const p = document.querySelector('.tap-progress-panel')?.getBoundingClientRect();
-                    return { tag, display: getComputedStyle(td).display, fit: tt.style.getPropertyValue('--target-text-fit'),
-                        bottom: b.bottom, panelTop: p ? p.top : null, h: b.height,
-                        cls: document.getElementById('game-screen').className };
-                };
-                const out = [snap('shown')];
-                const toggle = document.getElementById('hint-toggle');
-                toggle.checked = false; toggle.dispatchEvent(new Event('change', { bubbles: true }));
-                await new Promise(r => setTimeout(r, 300)); out.push(snap('hidden'));
-                toggle.checked = true; toggle.dispatchEvent(new Event('change', { bubbles: true }));
-                out.push(snap('on-sync'));
-                await new Promise(r => requestAnimationFrame(r)); out.push(snap('on-raf1'));
-                await new Promise(r => requestAnimationFrame(r)); out.push(snap('on-raf2'));
-                await new Promise(r => setTimeout(r, 100)); out.push(snap('on-100'));
-                await new Promise(r => setTimeout(r, 200)); out.push(snap('on-300'));
-                g.exitGame(); st.savePref('showHintAlways', false);
-                return out;
-            })()`);
-            for (const x of info) console.log('HINT', JSON.stringify(x));
-            return;
-        }
-
         // ---- 0b. 数学：九九乘法表选项卡 ----
         await cdp.eval(`App.get('ui').showLanguageMenu('math')`); await sleep(150);
         const hasMulCard = await cdp.eval(`[...document.querySelectorAll('.topic-card .topic-name')].some(n => n.textContent.includes('九九乘法表'))`);
@@ -855,17 +824,35 @@ async function main() {
             mulTiers);
 
         // 学数字：阿拉伯数字不标拼音（朗读仍给中文读法）
-        const numbersNoPinyin = await cdp.eval(`(async () => {
+        const numbersEntry = await cdp.eval(`(() => {
           localStorage.setItem('funnytype_play_style','static');
           localStorage.setItem('funnytype_ordered_style','tap');
           localStorage.setItem('funnytype_play_variant','off');
           App.get('state').loadPrefs();
+          const before = {
+            language: App.get('state').get('language'),
+            activeScreen: document.querySelector('.screen.active')?.id,
+            hasEnterAction: App.get('gameActions').has('enterTopic'),
+            cardCount: [...document.querySelectorAll('.topic-card .topic-name')].filter(n => (n.textContent || '').startsWith('学数字')).length
+          };
           const entered = __ftest.enterByCard('math', '学数字');
-          await new Promise(r => setTimeout(r, 520));
+          return { entered, before, request: App.get('game').getTopicRequestDiagnostics() };
+        })()`);
+        const numbersRequestId = numbersEntry.request?.id;
+        await cdp.waitFor(`(() => {
+          const request = App.get('game').getTopicRequestDiagnostics();
+          if (!request || request.id !== ${Number(numbersRequestId) || 0}) return false;
+          if (request.phase === 'cancelled') throw new Error('zh-numbers entry cancelled: ' + request.reason);
+          return request.phase === 'started'
+            && App.get('state').get('currentTopic')?.id === 'zh-numbers'
+            && App.get('state').get('gameActive')
+            && document.querySelectorAll('#static-layer .static-bubble').length > 0;
+        })()`, 12000, 'zh-numbers topic request and static bubbles ready');
+        const numbersNoPinyin = await cdp.eval(`(() => {
           const label = document.querySelector('#static-layer .static-bubble-text');
           const target = document.getElementById('target-text');
           return {
-            entered,
+            after: { active: App.get('state').get('gameActive'), paused: App.get('state').get('paused'), activeScreen: document.querySelector('.screen.active')?.id },
             topicId: App.get('state').get('currentTopic')?.id,
             bubbleHTML: label ? label.innerHTML : '',
             bubbleText: label ? label.textContent.trim() : '',
@@ -873,13 +860,81 @@ async function main() {
           };
         })()`);
         check('学数字：阿拉伯数字卡片与题面都不标拼音',
-            numbersNoPinyin.entered === true
+            numbersEntry.entered === true
             && numbersNoPinyin.topicId === 'zh-numbers'
             && /^\d+$/.test(numbersNoPinyin.bubbleText)
             && !numbersNoPinyin.bubbleHTML.includes('hanzi-pinyin')
             && !numbersNoPinyin.bubbleHTML.includes('bubble-ruby-pinyin')
             && !numbersNoPinyin.targetHTML.includes('<rt>'),
-            numbersNoPinyin);
+            { ...numbersEntry, ...numbersNoPinyin });
+
+        const delayedEntry = await cdp.eval(`(async () => {
+            const game = App.get('game');
+            game.exitGame();
+            App.get('ui').showLanguageMenu('math');
+            const originalLoadLevel = DataLoader.loadLevel;
+            window.__ftestRestoreLoadLevel = originalLoadLevel;
+            DataLoader.loadLevel = async function (...args) {
+                const result = await originalLoadLevel.apply(this, args);
+                if (args[0] === 'zh' && args[1] === 'numbers') {
+                    await new Promise(r => setTimeout(r, 700));
+                }
+                return result;
+            };
+            return __ftest.enterByCard('math', '学数字');
+        })()`);
+        const delayedRequestId = await cdp.eval(`App.get('game').getTopicRequestDiagnostics().id`);
+        const delayedBeforeReady = await cdp.eval(`App.get('game').getTopicRequestDiagnostics().phase`);
+        await cdp.waitFor(`(() => {
+            const request = App.get('game').getTopicRequestDiagnostics();
+            return request && request.id === ${Number(delayedRequestId)} && request.phase === 'started'
+                && App.get('state').get('currentTopic')?.id === 'zh-numbers'
+                && document.querySelectorAll('#static-layer .static-bubble').length > 0;
+        })()`, 12000, 'delayed zh-numbers entry');
+        const delayedInfo = await cdp.eval(`(() => {
+            DataLoader.loadLevel = window.__ftestRestoreLoadLevel;
+            delete window.__ftestRestoreLoadLevel;
+            return {
+                request: App.get('game').getTopicRequestDiagnostics(),
+                topicId: App.get('state').get('currentTopic')?.id,
+                bubbles: document.querySelectorAll('#static-layer .static-bubble').length
+            };
+        })()`);
+        check('学数字：700ms 异步加载期间不误判旧主题，完成后正常进入',
+            delayedEntry === true && delayedBeforeReady === 'loading'
+            && delayedInfo.request.phase === 'started' && delayedInfo.topicId === 'zh-numbers'
+            && delayedInfo.bubbles > 0,
+            { delayedBeforeReady, ...delayedInfo });
+
+        const cancelledEntry = await cdp.eval(`(async () => {
+            const game = App.get('game');
+            game.exitGame();
+            App.get('ui').showLanguageMenu('math');
+            const originalLoadLevel = DataLoader.loadLevel;
+            window.__ftestRestoreLoadLevel = originalLoadLevel;
+            DataLoader.loadLevel = async function (...args) {
+                const result = await originalLoadLevel.apply(this, args);
+                if (args[0] === 'zh' && args[1] === 'numbers') {
+                    await new Promise(r => setTimeout(r, 1500));
+                }
+                return result;
+            };
+            const clicked = __ftest.enterByCard('math', '学数字');
+            const request = App.get('game').getTopicRequestDiagnostics();
+            App.get('ui').showLanguageMenu('math');
+            return { clicked, requestId: request.id, request: App.get('game').getTopicRequestDiagnostics() };
+        })()`);
+        const cancelledInfo = await cdp.eval(`(() => {
+            DataLoader.loadLevel = window.__ftestRestoreLoadLevel;
+            delete window.__ftestRestoreLoadLevel;
+            return App.get('game').getTopicRequestDiagnostics();
+        })()`);
+        check('学数字：加载中再次打开菜单会明确记录取消来源，不重开旧请求',
+            cancelledEntry.clicked === true
+            && cancelledInfo.id === cancelledEntry.requestId
+            && cancelledInfo.phase === 'cancelled'
+            && cancelledInfo.reason === 'menu:math',
+            { ...cancelledEntry, cancelledInfo });
 
         // ---- 1. 模式解析 ----
         // 通过 storage + loadPrefs 生效静态偏好（savePref 写入可能被后续状态重置覆盖）
@@ -1090,6 +1145,53 @@ async function main() {
         check('Dynamic pair-word: next target spawns while old bubbles are fading',
             pairNext.mode === 'pair-word' && pairNext.target !== pairSkip.target && pairNext.active > 0,
             pairNext);
+
+        // 系统“减少动态效果”会把装饰动画压到 0.01ms，但飞行轨道同时承担到点回收职责；
+        // 这里必须验证泡泡不会在出生瞬间被当成“飞完”而删除。
+        const reducedMotionOriginal = await cdp.eval(`matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduce' : 'no-preference'`);
+        await cdp.eval(`(async () => {
+            const st = App.get('state');
+            App.get('game').exitGame();
+            window.__ftestRestorePairStyle = st.get('playStyle');
+            window.__ftestRestorePairVariant = st.get('playVariant');
+            st.savePref('playStyle', 'dynamic');
+            st.savePref('playVariant', 'off');
+            App.get('ui').showLanguageMenu('en');
+            const meta = DataLoader.listTopics('en').find(t => t.id === 'en-word-pairs');
+            const data = await DataLoader.loadLevel('en', 'word-pairs', 1);
+            window.__ftestPairTopic = Object.assign({}, meta, data, { items: data.items.slice(0, 12) });
+        })()`);
+        await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+        await cdp.eval(`App.get('game').enterTopic(window.__ftestPairTopic)`);
+        await cdp.waitFor(`document.querySelectorAll('#flying-items .flying-item').length >= 4`, 12000, 'pair-word choices under reduced motion');
+        await sleep(350);
+        const reducedMotionInfo = await cdp.eval(`(() => {
+            const nodes = [...document.querySelectorAll('#flying-items .flying-item')];
+            return {
+                reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
+                count: nodes.length,
+                connected: nodes.every(el => el.isConnected && el.parentNode === document.getElementById('flying-items')),
+                durations: nodes.map(el => Number.parseFloat(getComputedStyle(el).animationDuration)),
+                inlineImportant: nodes.every(el => el.style.getPropertyPriority('animation-duration') === 'important')
+            };
+        })()`);
+        await cdp.send('Emulation.setEmulatedMedia', {
+            features: [{ name: 'prefers-reduced-motion', value: reducedMotionOriginal }]
+        });
+        await cdp.eval(`App.get('game').exitGame()`);
+        await cdp.eval(`(() => {
+            App.get('state').savePref('playStyle', window.__ftestRestorePairStyle);
+            App.get('state').savePref('playVariant', window.__ftestRestorePairVariant);
+            delete window.__ftestRestorePairStyle;
+            delete window.__ftestRestorePairVariant;
+            delete window.__ftestPairTopic;
+        })()`);
+        check('Reduced-motion preference keeps pair-word flight lifetimes and nodes alive',
+            reducedMotionInfo.reduced && reducedMotionInfo.count >= 4 && reducedMotionInfo.connected
+            && reducedMotionInfo.inlineImportant
+            && reducedMotionInfo.durations.length >= 4
+            && reducedMotionInfo.durations.every(seconds => Number.isFinite(seconds) && seconds >= 1),
+            reducedMotionInfo);
 
         // 三字词只完成第一部分时，不能重建整批；其它节点保持原位，命中位置补入下一个字。
         const pairPartial = await cdp.eval(`(async () => {

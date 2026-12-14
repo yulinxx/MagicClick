@@ -7,8 +7,8 @@
  * 2. 模块间环依赖（经 `App.get('name')` 边）
  * 3. `app.ts LOAD_ORDER` / `src/main.ts` import 完整性（粗略文本匹配）
  *
- * 用法：node scripts/check-deps.cjs
- * 当前仓库已有若干历史环依赖：默认“报告不失败”；加 --strict 时有环即非零退出。
+ * 用法：node scripts/check-deps.cjs [--strict]
+ * 无 --strict 时报告环但不因此失败；npm run check-deps 默认传入 --strict，零环为门禁。
  */
 const fs = require('fs');
 const path = require('path');

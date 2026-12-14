@@ -170,6 +170,21 @@ function createCharWordDocument() {
 }
 
 function loadCharWordGame(document, options = {}) {
+    const originalSetTimeout = globalThis.setTimeout;
+    const originalClearTimeout = globalThis.clearTimeout;
+    const timers = [];
+    let nextTimerId = 1;
+    if (options.fakeTimers) {
+        globalThis.setTimeout = (fn, delay = 0) => {
+            const id = nextTimerId++;
+            timers.push({ id, fn, delay });
+            return id;
+        };
+        globalThis.clearTimeout = id => {
+            const index = timers.findIndex(timer => timer.id === id);
+            if (index >= 0) timers.splice(index, 1);
+        };
+    }
     const modules = {};
     const factories = {};
     const values = {
@@ -209,12 +224,13 @@ function loadCharWordGame(document, options = {}) {
         state,
         utils: { $: id => document.getElementById(id), qsa: () => [] },
         config: {},
-        events: { EVENTS: {} },
-        spawn: {},
+        events: { EVENTS: {}, emit: noop },
+        spawn: { startContinuousSpawn: noop, stopContinuousSpawn: noop },
         effects: { celebrateHit: noop, showFail: noop },
         audio: { playSound: noop, speak: (text, lang, opts) => speech.push({ text, lang, opts }) },
         ui: {},
         modes: {
+            resolveRunner: () => 'dynamic',
             getCapability: () => ({}),
             handleClick: () => ({ outcome: 'correct' }),
             verdict: outcome => ({ outcome }),
@@ -229,7 +245,7 @@ function loadCharWordGame(document, options = {}) {
         levels: {},
         hints: { relayout: () => relayouts.push(Date.now()) },
         content: {},
-        rushTimer: {},
+        rushTimer: { start: noop, clear: noop },
         teardown: {},
         visuals: {}
     });
@@ -237,11 +253,23 @@ function loadCharWordGame(document, options = {}) {
     const game = {};
     factories.game(game, App);
     const tasks = [];
-    game.runWhenActive = (fn, delay) => {
-        tasks.push({ fn, delay });
-        return tasks.length;
+    if (!options.fakeTimers) {
+        game.runWhenActive = (fn, delay) => {
+            tasks.push({ fn, delay });
+            return tasks.length;
+        };
+    }
+    return {
+        game, state, values, speech, tasks, relayouts, App, timers,
+        flushTimers(delay) {
+            const due = timers.filter(timer => timer.delay === delay);
+            for (const timer of due) timer.fn();
+        },
+        restoreTimers() {
+            globalThis.setTimeout = originalSetTimeout;
+            globalThis.clearTimeout = originalClearTimeout;
+        }
     };
-    return { game, state, values, speech, tasks, relayouts, App };
 }
 
 function clickCorrect(game, item) {
@@ -329,6 +357,26 @@ test('stale correct-answer speech does not put a previous word over a new target
     env.tasks.find(task => task.delay === 650).fn();
     assert.equal(document.getElementById('char-word-hint'), null);
     assert.equal(env.speech[0].text, '教师', 'existing delayed speech behavior is left unchanged');
+});
+
+test('暂停期间连续安排重播只保留一个稳定回调，恢复后只重播一次', () => {
+    const document = createCharWordDocument();
+    const env = loadCharWordGame(document, { fakeTimers: true });
+    const originalReplay = env.game.replayTarget;
+    let replays = 0;
+    env.game.replayTarget = () => { replays += 1; };
+    try {
+        env.values.paused = true;
+        env.game.scheduleReplayWhenActive(550);
+        env.game.scheduleReplayWhenActive(550);
+        env.flushTimers(550);
+        assert.equal(replays, 0, '暂停时不能直接重播');
+        env.game.resumeFromSettings();
+        assert.equal(replays, 1, '相同的稳定重播任务必须去重');
+    } finally {
+        env.game.replayTarget = originalReplay;
+        env.restoreTimers();
+    }
 });
 
 test('character without related words creates neither hint nor word speech', () => {

@@ -9,6 +9,7 @@
     App.register('settingsUI', function (exports, App) {
         const state = App.get('state');
         const schema = App.get('settingsSchema');
+        const actions = App.get('gameActions');
 
         /** prefix -> { host } */
         const _instances = new Map();
@@ -137,21 +138,16 @@
         }
 
         function applyAfterChange(field, value) {
-            const game = App.get('game');
             if (!state.get('gameActive')) return;
             if (field.after === 'refresh-labels') {
-                if (game && typeof game.refreshAuxLabels === 'function') game.refreshAuxLabels();
-                if (field.key === 'showPinyin' && game && typeof game.updateTargetDisplay === 'function') {
-                    game.updateTargetDisplay();
-                }
+                actions.run('refreshAuxLabels');
+                if (field.key === 'showPinyin') actions.run('updateTargetDisplay');
             } else if (field.after === 'refresh-target') {
-                if (game && typeof game.updateTargetDisplay === 'function') game.updateTargetDisplay();
-                if (value) game?.showHint?.();
-                else game?.hideHint?.();
+                actions.run('updateTargetDisplay');
+                actions.run(value ? 'showHint' : 'hideHint');
             } else if (field.after === 'refresh-dialogue') {
                 // 英语对话中文开关：立即重绘当前面板，不必等到下一幕
-                const dialogue = App.get('dialogue');
-                if (dialogue && typeof dialogue.repaintCurrent === 'function') dialogue.repaintCurrent();
+                actions.run('repaintDialogue');
             }
         }
 

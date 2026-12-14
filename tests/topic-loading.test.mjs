@@ -94,6 +94,7 @@ function createGameHarness(options = {}) {
     game.startGame = () => {
         starts.push(values.currentTopic && values.currentTopic.id);
         if (options.realStart) return originalStart();
+        return true;
     };
     return { game, values, requests, starts, recordResults, toasts };
 }
@@ -121,12 +122,58 @@ test('enterTopic ignores an older request that resolves after the latest selecti
 test('exit invalidates an in-flight topic request and prevents re-entering the game', async () => {
     const env = createGameHarness();
     const entering = env.game.enterTopic(topic('exit'), { level: 1 });
+    assert.equal(env.game.getTopicRequestDiagnostics().phase, 'loading');
     env.game.exitGame();
+    assert.equal(env.game.getTopicRequestDiagnostics().phase, 'cancelled');
+    assert.equal(env.game.getTopicRequestDiagnostics().reason, 'exit-game');
 
     env.requests.get('exit-1').resolve({ items: [{ text: 'late' }] });
     assert.equal(await entering, false);
     assert.deepEqual(env.starts, []);
     assert.equal(env.values.currentTopic, null);
+});
+
+test('menu invalidation records why a delayed topic entry was cancelled', async () => {
+    const env = createGameHarness();
+    const entering = env.game.enterTopic(topic('numbers'), { level: 1 });
+    const requestId = env.game.getTopicRequestDiagnostics().id;
+
+    env.game.invalidateTopicRequests('menu:math');
+    const cancelled = env.game.getTopicRequestDiagnostics();
+    assert.equal(cancelled.id, requestId);
+    assert.equal(cancelled.phase, 'cancelled');
+    assert.equal(cancelled.reason, 'menu:math');
+    assert.ok(cancelled.finishedAt >= cancelled.startedAt);
+
+    env.requests.get('numbers-1').resolve({ items: [{ text: '1' }] });
+    assert.equal(await entering, false);
+    assert.deepEqual(env.starts, []);
+});
+
+test('a successful delayed entry is diagnosable as started', async () => {
+    const env = createGameHarness();
+    const entering = env.game.enterTopic(topic('numbers'), { level: 1 });
+    env.requests.get('numbers-1').resolve({ items: [{ text: '1' }] });
+
+    assert.equal(await entering, true);
+    const request = env.game.getTopicRequestDiagnostics();
+    assert.equal(request.topicId, 'zh-numbers');
+    assert.equal(request.phase, 'started');
+    assert.equal(request.reason, null);
+    assert.ok(request.finishedAt >= request.startedAt);
+});
+
+test('a rejected game start is not reported as a successful topic entry', async () => {
+    const env = createGameHarness();
+    env.game.startGame = () => false;
+    const entering = env.game.enterTopic(topic('empty-start'), { level: 1 });
+    env.requests.get('empty-start-1').resolve({ items: [{ text: '1' }] });
+
+    assert.equal(await entering, false);
+    const request = env.game.getTopicRequestDiagnostics();
+    assert.equal(request.phase, 'start-exited');
+    assert.equal(request.reason, 'start-rejected');
+    assert.ok(request.finishedAt >= request.startedAt);
 });
 
 test('empty review pool exits without recording a fake perfect result', () => {

@@ -7,6 +7,7 @@
         const state = App.get('state');
         const audio = App.get('audio');
         const config = App.get('config');
+        const actions = App.get('gameActions');
 
         let _fighterEl = null;
         let _fighterX = 50;
@@ -148,7 +149,7 @@
                     hitDone = true;
                     missile.remove();
                     const item = victim._itemData || { text: victim.dataset.itemText, emoji: '' };
-                    const verdict = App.get('game').handleFlyingClick(victim, item, victim.dataset.itemText);
+                    const verdict = actions.run('handleFlyingClick', victim, item, victim.dataset.itemText);
                     const verdictModes = App.get('modes');
                     // 答题锁定期、过期选项或其它忽略结果都不能由战斗层强制删除。
                     if (verdict && verdict.outcome === verdictModes.VERDICT.WRONG) {

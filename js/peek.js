@@ -15,10 +15,9 @@
         let _busy = false;
         let _seq = 0; // 防止异步回调作用到旧一题
 
-        function game() { return App.get('game'); }
+        function actions() { return App.get('gameActions'); }
         function schedule(fn, ms) {
-            const g = game();
-            if (g && typeof g.runWhenActive === 'function') g.runWhenActive(fn, ms);
+            if (actions().has('runWhenActive')) actions().run('runWhenActive', fn, ms);
             else setTimeout(fn, ms);
         }
         function el(tag, cls, attrs) {
@@ -117,7 +116,7 @@
             board.setAttribute('aria-label', '遮遮看');
 
             // 级数越高遮挡越多、越不透明
-            const levelNum = (App.get('game')?.currentLevelNumber?.() || 1);
+            const levelNum = (actions().run('currentLevelNumber') || 1);
             const lv = Math.max(1, Math.min(5, Number(levelNum) || 1));
             const extraOccluders = lv >= 4 ? 2 : (lv >= 2 ? 1 : 0);
             const occOpacityMin = Math.min(0.9, 0.68 + lv * 0.05);
@@ -158,11 +157,11 @@
 
                     if (!isTarget) {
                         shakeWrong(btn);
-                        App.get('game')?.noteWrongClick?.();
+                        actions().run('noteWrongClick');
                         App.get('utilsGame')?.awardWrong?.();
                         App.get('effects')?.showFail?.(btn);
                         App.get('audio')?.playSound?.('fail');
-                        schedule(() => App.get('game')?.replayTarget?.(), 550);
+                        schedule(() => actions().run('replayTarget'), 550);
                         return;
                     }
 
@@ -173,13 +172,12 @@
                     App.get('utilsGame')?.awardCorrect?.(state.get('streak'));
                     App.get('effects')?.celebrateHit?.(btn);
                     App.get('audio')?.playSound?.('success');
-                    const g = game();
                     const reached = state.get('correctOnce') >= (Number(state.get('targetTotal')) || 20);
                     schedule(() => {
                         if (seq !== _seq) return;
                         _busy = false;
-                        if (reached) g?.lockCurrentTarget?.();
-                        g?.pickNewTarget?.();
+                        if (reached) actions().run('lockCurrentTarget');
+                        actions().run('pickNewTarget');
                     }, 900);
                 });
 
@@ -228,6 +226,10 @@
 
             layer.appendChild(board);
         };
+
+        App.get('modes').registerMount('peek', ({ layer, target, topic }) => {
+            exports.renderInto(layer, target, topic);
+        });
 
         exports._reset = function () { _busy = false; _seq++; };
 

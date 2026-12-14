@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createGameActions, bindGameActions } from './helpers-gameplay-core.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = rel => fs.readFileSync(path.join(ROOT, rel), 'utf-8');
@@ -11,6 +12,15 @@ function loadPeek() {
     const calls = { correct: 0, wrong: 0, noteWrong: 0, pick: 0, lock: 0, replay: 0, fail: 0, success: 0 };
     const state = { gameActive: true, paused: false, streak: 2, correctOnce: 0, targetTotal: 20, currentSkin: 'line-art' };
     const App = { mods: {} };
+    const actions = createGameActions();
+    const game = {
+        noteWrongClick: () => { calls.noteWrong++; },
+        pickNewTarget: () => { calls.pick++; },
+        lockCurrentTarget: () => { calls.lock++; },
+        replayTarget: () => { calls.replay++; },
+        runWhenActive: (fn) => fn()
+    };
+    bindGameActions(actions, game);
     App.register = (name, factory) => { const exp = {}; factory(exp, App); App.mods[name] = exp; };
     App.get = (name) => {
         if (name === 'state') return { get: (k) => state[k], set: (k, v) => { state[k] = v; } };
@@ -18,13 +28,8 @@ function loadPeek() {
         if (name === 'utilsGame') return { awardCorrect: () => { calls.correct++; state.correctOnce++; }, awardWrong: () => { calls.wrong++; } };
         if (name === 'effects') return { showFail: () => { calls.fail++; }, celebrateHit: () => {} };
         if (name === 'audio') return { playSound: (n) => { if (n === 'success') calls.success++; } };
-        if (name === 'game') return {
-            noteWrongClick: () => { calls.noteWrong++; },
-            pickNewTarget: () => { calls.pick++; },
-            lockCurrentTarget: () => { calls.lock++; },
-            replayTarget: () => { calls.replay++; },
-            runWhenActive: (fn) => fn()
-        };
+        if (name === 'gameActions') return actions;
+        if (name === 'modes') return { registerMount() {} };
         return App.mods[name];
     };
     // minimal DOM stubs
@@ -127,6 +132,11 @@ test('peek 在非 line-art 皮肤下不渲染几何图形（仅本皮肤显示�
     // 通过重新加载一个 state 为 candy 的实例
     const App = { mods: {} };
     const state = { gameActive: true, paused: false, streak: 0, correctOnce: 0, targetTotal: 20, currentSkin: 'candy' };
+    const actions = createGameActions();
+    bindGameActions(actions, {
+        noteWrongClick: () => {}, pickNewTarget: () => {}, lockCurrentTarget: () => {},
+        replayTarget: () => {}, runWhenActive: fn => fn(), currentLevelNumber: () => 1
+    });
     App.register = (name, factory) => { const exp = {}; factory(exp, App); App.mods[name] = exp; };
     App.get = (name) => {
         if (name === 'state') return { get: (k) => state[k], set: (k, v) => { state[k] = v; } };
@@ -134,7 +144,8 @@ test('peek 在非 line-art 皮肤下不渲染几何图形（仅本皮肤显示�
         if (name === 'utilsGame') return { awardCorrect: () => {}, awardWrong: () => {} };
         if (name === 'effects') return { showFail: () => {}, celebrateHit: () => {} };
         if (name === 'audio') return { playSound: () => {} };
-        if (name === 'game') return { noteWrongClick: () => {}, pickNewTarget: () => {}, lockCurrentTarget: () => {}, replayTarget: () => {}, runWhenActive: (fn) => fn(), currentLevelNumber: () => 1 };
+        if (name === 'gameActions') return actions;
+        if (name === 'modes') return { registerMount() {} };
         return App.mods[name];
     };
     function makeNode(tag) {
@@ -186,6 +197,10 @@ test('peek 接线：variant/模式/运行器/静态分支/状态枚举已替换 
     assert.ok(!state.includes("'connect'"));
     assert.ok(main.includes("import '../js/peek-shapes.js';"));
     assert.ok(main.includes("import '../js/peek.js';"));
+    const app = read('js/app.ts');
+    const loadOrder = app.match(/const LOAD_ORDER = \[([\s\S]*?)\];/)?.[1] || '';
+    assert.ok(loadOrder.includes("'peek'"), 'peek 必须在首次 mode.mount 前随加载队列实例化并注册 mount');
+    assert.ok(loadOrder.indexOf("'staticModes'") < loadOrder.indexOf("'peek'"), 'peek 注册应晚于 modes 工厂所在批次');
     assert.ok(!main.includes("connect.js"));
     assert.ok(!main.includes("line-figures.js"));
     assert.ok(variants.includes("id: 'peek'"), 'peek 只在变体元信息中声明，不在解析器里写 ID 分支');

@@ -6,6 +6,33 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
+/** 在 VM 测试中执行真实的游戏动作注册表，避免各测试复制一套可能漂移的契约。 */
+export function createGameActions() {
+    let factory = null;
+    const app = {
+        register(name, value) {
+            if (name === 'gameActions') factory = value;
+        }
+    };
+    const source = fs.readFileSync(path.join(ROOT, 'js/game-actions.js'), 'utf8');
+    vm.runInNewContext(source, { App: app });
+    if (typeof factory !== 'function') throw new Error('Missing gameActions factory');
+    const actions = {};
+    factory(actions);
+    return actions;
+}
+
+/** 将测试中的 game 替身按真实动作名接入注册表，保留 this 绑定与调用计数。 */
+export function bindGameActions(actions, game, names) {
+    const actionNames = names || Object.keys(game);
+    for (const name of actionNames) {
+        if (typeof game[name] === 'function') {
+            actions.register(name, (...args) => game[name](...args));
+        }
+    }
+    return actions;
+}
+
 /** 在 Node 测试中直接执行真实的领域解析模块，避免复制主题分类规则。 */
 export function loadGameplayCore(readState) {
     const files = [

@@ -45,6 +45,14 @@
         let _wrongClicks = 0;          // 本局点错次数 — 只统计主动点错，漏点不计入星级
         let _recentTargetTexts = [];   // 最近出过的目标文本（题目级去重窗口，按文本而非对象）
         let _topicRequestId = 0;       // 主题加载代次：只允许最后一次选择完成开局
+        let _latestTopicRequest = null; // 最近一次入口请求的阶段与取消原因，供超时诊断使用
+
+        function cancelTopicRequest(requestTrace, reason) {
+            if (!requestTrace || requestTrace.phase !== 'loading') return;
+            requestTrace.phase = 'cancelled';
+            requestTrace.reason = reason || 'invalidated';
+            requestTrace.finishedAt = Date.now();
+        }
 
         // ===== 会话令牌：换局/退出递增，所有延迟任务据此失效 =====
         let _session = 0;
@@ -188,6 +196,16 @@
          */
         exports.enterTopic = async function (topic, level, _legacyFighter) {
             const requestId = ++_topicRequestId;
+            cancelTopicRequest(_latestTopicRequest, 'superseded-by-new-entry');
+            const requestTrace = {
+                id: requestId,
+                topicId: topic && (topic.id || topic.key) || null,
+                phase: 'loading',
+                reason: null,
+                startedAt: Date.now(),
+                finishedAt: null
+            };
+            _latestTopicRequest = requestTrace;
             const isMath = !!(topic && (topic.generator === 'math' || topic.type === 'math' || topic.playType === 'math'));
             const lang = topic.lang || utils.langFromId(topic.id) || state.get('language') || 'zh';
             const key = topic.key || utils.keyFromId(topic.id, lang);
@@ -266,7 +284,10 @@
                         }
                     } catch (e) { console.warn('[game] 词库加载失败，回退种子', e); }
                 }
-                if (requestId !== _topicRequestId) return false;
+                if (requestId !== _topicRequestId) {
+                    cancelTopicRequest(requestTrace, 'superseded-while-loading');
+                    return false;
+                }
                 if (!items || !items.length) items = Array.isArray(topic.items) ? topic.items : [];
             }
 
@@ -289,7 +310,10 @@
                 pairMode = pairRelation;
             }
 
-            if (requestId !== _topicRequestId) return false;
+            if (requestId !== _topicRequestId) {
+                cancelTopicRequest(requestTrace, 'superseded-before-start');
+                return false;
+            }
             const nextTopic = Object.assign({}, topic, {
                 id, key, lang: isMath ? 'math' : lang, items,
                 level: levelNum, manifestLevel: levelNum, totalLevels, random,
@@ -303,13 +327,24 @@
             state.set('language', nextTopic.lang);
             _selectedLevelId = random ? `${id}-lv0-random` : ((level && level.levelId) || `${id}-lv${levelNum}`);
             state.applyScales();
-            exports.startGame();
-            return true;
+            requestTrace.phase = 'starting';
+            const started = exports.startGame() !== false;
+            // 空题池等启动失败路径由 startGame 明确返回 false，不能仍报告 started。
+            requestTrace.phase = started ? 'started' : 'start-exited';
+            if (!started) requestTrace.reason = 'start-rejected';
+            requestTrace.finishedAt = Date.now();
+            return started;
         };
 
         /** 使尚未完成的主题加载失效；退出、回首页和切换菜单时调用。 */
-        exports.invalidateTopicRequests = function () {
+        exports.invalidateTopicRequests = function (reason) {
             _topicRequestId++;
+            cancelTopicRequest(_latestTopicRequest, reason || 'invalidated');
+        };
+
+        /** 只读的最近一次主题入口状态，供 E2E 超时快照定位加载/取消边界。 */
+        exports.getTopicRequestDiagnostics = function () {
+            return _latestTopicRequest ? { ..._latestTopicRequest } : null;
         };
 
         // ================================================================
@@ -546,7 +581,7 @@
 
         /** 开始一局（皮肤在内部随机，战斗机玩法不再由外部强制） */
         exports.startGame = function () {
-            exports.invalidateTopicRequests();
+            exports.invalidateTopicRequests('start-game');
             rushTimer.clear();
             // 上一局的飞行物（含暂停时被冻结的节点）、静态层、朗读、临时节点全部清掉
             teardown.stopGameSurface({ transientSelector: '.missile', hintHidden: true });
@@ -560,7 +595,7 @@
             const _topic0 = state.get('currentTopic');
             if (!_topic0 || !Array.isArray(_topic0.items) || _topic0.items.length === 0) {
                 exitForEmptyQuestions();
-                return;
+                return false;
             }
 
             // 重置运行时状态；有序回合不属于 state，单独作废旧 session。
@@ -663,6 +698,7 @@
                 });
             }
             events.emit(events.EVENTS.GAME_START);
+            return true;
         };
 
         /** 选新目标 — 核心入口 */
@@ -787,7 +823,7 @@
 
         /** 退出游戏 — 完整 teardown：会话失效、定时器清空、临时节点与朗读全部清理 */
         exports.exitGame = function () {
-            exports.invalidateTopicRequests();
+            exports.invalidateTopicRequests('exit-game');
             state.set('gameActive', false);
             state.set('paused', false);
             state.set('fighterMode', false);
@@ -1904,6 +1940,12 @@
         exports.resumeFromSettings = resumeGame;
         exports.isPaused = function () { return !!state.get('paused'); };
 
+        // 稳定回调供 runWhenActive 按函数身份去重，避免连续答错在恢复时重复重播。
+        const replayTargetWhenActive = () => exports.replayTarget();
+        exports.scheduleReplayWhenActive = function (delay) {
+            exports.runWhenActive(replayTargetWhenActive, delay == null ? 550 : delay);
+        };
+
         exports.replayTarget = function () {
             if (!state.get('gameActive') || state.get('paused')) return;
             hints.showHint();
@@ -2018,6 +2060,20 @@
         }
 
         exports.init = function () {
+            const actionNames = [
+                'invalidateTopicRequests', 'enterTopic', 'setCurrentMode', 'setPairRelation',
+                'startGame', 'togglePause', 'exitGame', 'replayTarget', 'pauseForSettings',
+                'resumeFromSettings', 'runWhenActive', 'currentLevelNumber', 'noteWrongClick',
+                'lockCurrentTarget', 'pickNewTarget', 'resolveMathTarget', 'handleFlyingClick', 'reflowFontMetrics',
+                'refreshAuxLabels', 'updateTargetDisplay', 'showHint', 'hideHint', 'fitTargetText', 'isLocked',
+                'scheduleReplayWhenActive',
+                'popOutFlying', 'fadeOutFlying', 'updatePhraseHints', 'showFullPoem'
+            ];
+            actionNames.forEach(name => {
+                if (typeof exports[name] === 'function') {
+                    App.get('gameActions').register(name, (...args) => exports[name](...args));
+                }
+            });
             // 输入处理由游戏状态机提供，生成层只负责飞行物生命周期。
             spawn.setInputHandlers({
                 click: exports.handleFlyingClick,

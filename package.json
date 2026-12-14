@@ -25,7 +25,7 @@
     "typecheck": "tsc --noEmit",
     "typecheck:domain": "tsc -p tsconfig.domain.json --noEmit",
     "kid-scan": "node scripts/kid-scan.cjs",
-    "check-deps": "node scripts/check-deps.cjs",
+    "check-deps": "node scripts/check-deps.cjs --strict",
     "verify": "npm run check && npm run check:domain && npm run check-deps && npm test && npm run typecheck && npm run typecheck:domain && npm run test:domain && npm run e2e",
     "e2e:dialogue": "node tests/dialogue-e2e.mjs"
   },

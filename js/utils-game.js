@@ -12,6 +12,7 @@
         const audio = App.get('audio');
         const config = App.get('config');
         const events = App.get('events');
+        const actions = App.get('gameActions');
 
         function lang() {
             return state.get('language') === 'en' ? 'en-US' : 'zh-CN';
@@ -57,7 +58,7 @@
                 audio.playSound('combo');
             }
             // 分数 / 进度条即时刷新（单个字答对也要走这里，不能等下一题）
-            try { App.get('ui')?.updateGameDisplay?.(); } catch (e) {}
+            try { exports.updateGameDisplay(); } catch (e) {}
             return { coins, correctOnce: state.get('correctOnce'), streak: newStreak };
         };
 
@@ -192,8 +193,7 @@
                 replay.title = '再听一次';
                 replay.addEventListener('click', (e) => {
                     e.stopPropagation();
-                    const game = App.get('game');
-                    if (game && typeof game.replayTarget === 'function') game.replayTarget();
+                    actions.run('replayTarget');
                 });
                 panel.appendChild(replay);
             }
@@ -208,12 +208,11 @@
             const before = ordered.current();
             if (!before || before.index >= before.expected.length) return;   // 已完成，忽略多余点击
             const chars = before.expected;
-            const game = App.get('game');
 
             effects.celebrateHit(element);
             // 命中放大后收走：只处理被点中的这一个，其余泡泡继续飞（不清屏）
-            if (game && typeof game.popOutFlying === 'function') game.popOutFlying(element);
-            else if (game && typeof game.fadeOutFlying === 'function') game.fadeOutFlying(element);
+            if (actions.has('popOutFlying')) actions.run('popOutFlying', element);
+            else actions.run('fadeOutFlying', element);
             audio.playSound('phrase');
 
             const result = ordered.completeToken();
@@ -229,11 +228,11 @@
             const next = after.index;
             // 下一个词可能已作为干扰词在屏上；立即更新它的“当前答案”身份和回收保护。
             App.get('spawn')?.promoteCurrentNeed?.();
-            if (game && typeof game.updatePhraseHints === 'function') game.updatePhraseHints();
-            if (advancedLine && game && typeof game.updateTargetDisplay === 'function') {
-                game.updateTargetDisplay();
+            actions.run('updatePhraseHints');
+            if (advancedLine) {
+                actions.run('updateTargetDisplay');
+                actions.run('showHint');
             }
-            if (advancedLine && game && typeof game.showHint === 'function') game.showHint();
 
             if (advancedLine) {
                 // 换句不清零整题进度：锁定上一句、展示并念出下一句；只报当前目标
@@ -248,7 +247,7 @@
                 exports.awardCorrect(state.get('streak'));
                 audio.playSound('success');
                 // 锁定，等待下一题，防止完成瞬间重复点击
-                if (game && typeof game.lockCurrentTarget === 'function') game.lockCurrentTarget();
+                actions.run('lockCurrentTarget');
                 // 不清屏：本句已点走的字由命中反馈收走，其余泡泡继续自然飞走
                 events.emit(events.EVENTS.CORRECT, { mode: 'build', phraseComplete: true });
 
@@ -256,21 +255,19 @@
                     // 古诗：最后一句完成后，直接整首显示 + 整首朗读；
                     // 何时换下一首由 showFullPoem 根据朗读是否结束决定。
                     const fullPoemText = lines.map(l => String(l.text || '').trim()).filter(Boolean).join('。') + '。';
-                    const runShow = () => {
-                        if (game && typeof game.showFullPoem === 'function') game.showFullPoem(fullPoemText);
-                    };
-                    if (game && typeof game.runWhenActive === 'function') game.runWhenActive(runShow, 500);
+                    const runShow = () => actions.run('showFullPoem', fullPoemText);
+                    if (actions.has('runWhenActive')) actions.run('runWhenActive', runShow, 500);
                     else setTimeout(runShow, 500);
                 } else {
                     // 普通词语 / 成语 / 词句 / 句子：整条播放一遍，念完再换题（不重复第二遍）。
                     const spoken = state.get('language') === 'en' ? chars.join(' ') : chars.join('');
-                    const schedule = (fn, ms) => (game && game.runWhenActive)
-                        ? game.runWhenActive(fn, ms) : setTimeout(fn, ms);
+                    const schedule = (fn, ms) => actions.has('runWhenActive')
+                        ? actions.run('runWhenActive', fn, ms) : setTimeout(fn, ms);
                     let advancedNext = false;
                     const finishAndNext = (delay) => {
                         if (advancedNext) return;
                         advancedNext = true;
-                        schedule(() => { if (game && game.pickNewTarget) game.pickNewTarget(); }, delay);
+                        schedule(() => actions.run('pickNewTarget'), delay);
                     };
                     audio.speakIdiom(spoken, lang(), { gender: 'male', onDone: () => finishAndNext(700) });
                     // 兜底：TTS 不可用 / 没有触发 onend 时，按字数估算单遍朗读时长
@@ -302,6 +299,8 @@
         // ====== 反向注册：把拼一拼答对/答错的 handler 挂到 modes，
         // 让 modes 不再主动 App.get('utilsGame')。utilsGame 首次在 game 工厂内被实例化，
         // 此时 modes（LOAD_ORDER 排在 game 之前）一定已就绪，直接注册即可。
+        actions.register('positionBuildHint', exports.positionBuildHint);
+
         const modes = App.get('modes');
         if (modes && typeof modes.registerBuildHandlers === 'function') {
             modes.registerBuildHandlers({

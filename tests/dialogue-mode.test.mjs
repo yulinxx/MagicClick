@@ -57,7 +57,8 @@ test('dialogue: 中文脚手架受 showDialogueZh 开关控制，关闭时渲染
     assert.match(stateSrc, /showDialogueZh\s*:\s*\{\s*type:\s*'boolean'/, 'state.js 应注册 showDialogueZh');
     assert.match(schemaSrc, /key:\s*'showDialogueZh'/, 'settings-schema.js 应提供对话中文开关');
     assert.match(schemaSrc, /after:\s*'refresh-dialogue'/, '开关应触发 refresh-dialogue');
-    assert.match(settingsUiSrc, /refresh-dialogue[\s\S]*?repaintCurrent/, 'settings-ui 应在切换后重绘对话面板');
+    assert.match(settingsUiSrc, /refresh-dialogue[\s\S]*?repaintDialogue/, 'settings-ui 应在切换后通过动作槽重绘对话面板');
+    assert.match(dialogueSrc, /register\('repaintDialogue'[\s\S]*?repaintCurrent|repaintCurrent[\s\S]*?register\('repaintDialogue'/, 'dialogue 应把 repaintCurrent 注册到动作槽');
 
     // 内核：关闭时 chineseLevel 返回 none，且导出 repaintCurrent
     assert.match(dialogueSrc, /showDialogueZh[\s\S]{0,80}return 'none'/, '关闭开关时 chineseLevel 应返回 none');

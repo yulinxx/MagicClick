@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-import { loadGameplayCore } from './helpers-gameplay-core.mjs';
+import { loadGameplayCore, createGameActions, bindGameActions } from './helpers-gameplay-core.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const readSource = file => fs.readFileSync(path.join(ROOT, file), 'utf8');
@@ -54,11 +54,14 @@ function createHarness(orderedStyle = 'dynamic') {
         lockCurrentTarget: noop,
         runWhenActive: noop
     };
+    const actions = createGameActions();
+    bindGameActions(actions, game);
     const modules = {
         state,
         effects,
         audio,
         events,
+        gameActions: actions,
         game,
         utils: {
             shuffle(items) { return items; },

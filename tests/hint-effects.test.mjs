@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { createGameActions } from './helpers-gameplay-core.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -44,6 +45,7 @@ function loadHints(options = {}) {
         ...(options.values || {})
     };
     const saved = [];
+    const actions = createGameActions();
     const state = {
         get(key) { return values[key]; },
         set(key, value) { values[key] = value; },
@@ -53,6 +55,7 @@ function loadHints(options = {}) {
     const App = {
         register(name, factory) { if (name === 'hints') registered = factory; },
         get(name) {
+            if (name === 'gameActions') return actions;
             if (name === 'utils') return { $(id) { return nodes[id] || null; } };
             if (name === 'config') return { LEVELS: options.levels || [] };
             if (name === 'state') return state;

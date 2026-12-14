@@ -13,7 +13,7 @@ Windows PowerShell 可把 `npm` 换成 `npm.cmd`。`npm run verify` 按顺序以
 
 1. `npm run check`：题库、拼音、繁体、重复、数量与空填充校验；
 2. `npm run check:domain`：领域层边界检查（`src/domain/**`、`src/ports/**` 不得引用 DOM / 存储 / 网络等平台 API）；
-3. `npm run check-deps`：检查未注册模块依赖，并阻止已治理的 `spawn → game`、`staticLayout → staticModes` 反向依赖回潮；其余历史环只报告，`--strict` 可将全部环设为失败；
+3. `npm run check-deps`：以 `--strict` 检查未注册模块依赖和全部模块环，并阻止已治理的 `spawn → game`、`staticLayout → staticModes` 反向依赖回潮；当前要求零环，出现任意环即失败；
 4. `npm test`：全部 Node 测试（`scripts/run-tests.mjs` 递归收集 `tests/**/*.test.mjs`，包括 `tests/requirements-regression.test.mjs` 需求回归套件）；
 5. `npm run typecheck`：TypeScript strict 类型检查；
 6. `npm run typecheck:domain`：领域层类型检查（`tsconfig.domain.json`）；
@@ -24,7 +24,7 @@ Windows PowerShell 可把 `npm` 换成 `npm.cmd`。`npm run verify` 按顺序以
 
 ## 当前状态
 
-- 2026-12-14 本轮改造实测：Node 测试 **239/239** 通过，领域测试 **26/26** 通过，浏览器 E2E **109/109** 通过；`verify` 退出码为 0。
+- 2026-12-14 最终实测：Node 测试 **244/244** 通过，领域测试 **8 个文件 / 26/26** 通过，主浏览器 E2E **112/112** 通过，对话专项 E2E **43/43** 通过且进程正常退出；`typecheck`、`typecheck:domain`、数据/领域边界检查与最终 `verify` 均通过。模块依赖图为 **0 组环**，`check-deps --strict` 通过。
 - 历史上 `tests/unit.test.mjs` 的飞行轨道源码匹配失败与 REQ6、REQ7、REQ9 发音断言失败均已过时，不再列为当前失败项。
 - 如再次出现失败，不要为了通过而删除或放宽断言；应记录失败用例、实际结果与最小复现，并单独评审修复。
 
@@ -78,7 +78,11 @@ $env:CHROME_PATH = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
 npm.cmd run e2e
 ```
 
-`E2E_SERVE_ROOT` 可指定 `tests/static-modes-e2e.mjs` 要托管的构建目录，默认 `dist/`；`tests/dialogue-e2e.mjs` 对应的变量是 `DIALOGUE_E2E_ROOT`。`static-modes-e2e.mjs` 每轮通过系统分配空闲端口启动静态服务与 CDP，避免误连遗留浏览器；结束时按进程树清理 Chrome 和静态服务。等待超时会输出当前玩法、题池和节点状态，便于定位，但不会自动放宽断言。
+`E2E_SERVE_ROOT` 可指定 `tests/static-modes-e2e.mjs` 要托管的构建目录，默认 `dist/`；`tests/dialogue-e2e.mjs` 对应的变量是 `DIALOGUE_E2E_ROOT`。`static-modes-e2e.mjs` 每轮通过系统分配空闲端口启动静态服务与 CDP，避免误连遗留浏览器；结束时按进程树清理 Chrome 和静态服务。等待超时会输出当前玩法、题池、节点状态，以及 `spawn.getDiagnostics()` 的启动/停止/tick/出生计数、定时器与补发队列状态、最后一次 tick 原因和 `document.visibilityState`，便于定位，但不会自动放宽断言。
+
+pair-word 首次生成后 `nodes=0` 的历史空场已取得直接移除轨迹：候选生成并成功挂载，随后外层泡泡在出生后数毫秒收到 `animationend`，被统一结束回调移除，期间没有 stop 或清场。`style-kids.css` 的 `prefers-reduced-motion: reduce` 规则会把动画时长强制为 `0.01ms !important`；通过 CDP 强制该偏好可确定性复现 `computedDuration=1e-05s`、`elapsedTime=0.00001` 和节点秒删。现在飞行轨道以内联 `animation-duration: ... !important` 保留实际寿命，装饰性子动画仍遵循减少动态效果设置；E2E 已增加 reduce 下的节点存活与秒级时长回归。
+
+上述证据确认了“短动画自然结束并触发回收”这一直接机制，但最初自然失败轮没有记录媒体查询状态，因此其**自然触发来源**仍为 **INCONCLUSIVE**；不能宣称已证明当时由系统 reduced-motion 触发。另有独立缺陷：`state.freshState()` 曾让多局共享默认数组/对象，已改为逐局复制并增加回归；这不能单独作为 DOM 空场的已证实根因。
 
 ## 需求回归矩阵
 
@@ -99,7 +103,7 @@ npm.cmd run e2e
 | REQ9B | 日常口语答对后：static-order 题面不重复英文整句，只留中文释义 | `showChineseMeaning` 在 static-order 下不追加英文原文 |
 | REQ10 | English 语音生成：英语各主题音频 + 可重复脚本 + 中文释义来源 | `gen-missing-speech.py` 覆盖 en 目录与 `EN_VOICES` / `ZH_VOICES` / `GENDERS`；`en_compound_zh.tsv` 含 `hotdog 热狗`、`waterfall 瀑布` |
 
-现有 `tests/static-modes-e2e.mjs` 覆盖静态点选 / 排序 / 触屏拖拽、动态玩法回归、九九乘法表、学数字与学字母、拼句、级数、简繁、设置、多视口（320×568、390×844、667×375、844×390 等）与控制台零错误。`tests/pair-word-audio.test.mjs`、`tests/pinyin-speech.test.mjs`、`tests/audio-calibration.test.mjs`、`tests/audio-gender.test.mjs` 分别保护音频细节；`tests/peek-game.test.mjs`（遮遮看）、`tests/dialogue-mode.test.mjs`（英语对话解析为 dialogue 玩法）、`tests/hover-no-pause.test.mjs`（悬停只减速、不暂停）分别保护对应玩法。
+现有 `tests/static-modes-e2e.mjs` 覆盖静态点选 / 排序 / 触屏拖拽、动态玩法回归、九九乘法表、学数字与学字母、拼句、级数、简繁、设置、多视口（320×568、390×844、667×375、844×390 等）与控制台零错误。主题入口等待绑定到该次请求的 `started` 与静态泡泡就绪；`getTopicRequestDiagnostics()` 可区分 `loading`、`cancelled`（含 `menu:*` / `exit-game` 等来源）和 `start-exited`，并通过 700ms 延迟加载与加载中重开菜单的故障注入回归。取消后不会自动重试或让旧请求重开，仍遵循最后一次用户选择获胜。`tests/pair-word-audio.test.mjs`、`tests/pinyin-speech.test.mjs`、`tests/audio-calibration.test.mjs`、`tests/audio-gender.test.mjs` 分别保护音频细节；`tests/peek-game.test.mjs`（遮遮看）、`tests/dialogue-mode.test.mjs`（英语对话解析为 dialogue 玩法）、`tests/hover-no-pause.test.mjs`（悬停只减速、不暂停）分别保护对应玩法。
 
 ## 语音资产重新生成
 
