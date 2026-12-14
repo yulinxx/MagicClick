@@ -728,7 +728,8 @@ async function main() {
 
     let cdp;
     try {
-        await waitHttp(`http://127.0.0.1:${CDP_PORT}/json/version`, 15000);
+        // CDP 端口等待：GHA 上 Chrome 启动可能因资源竞争慢于 15s，给 30s 保险
+        await waitHttp(`http://127.0.0.1:${CDP_PORT}/json/version`, 30000);
         const created = await fetch(`http://127.0.0.1:${CDP_PORT}/json/new?${encodeURIComponent(PAGE_URL)}`, { method: 'PUT' });
         const target = await created.json();
         const ws = new WebSocket(target.webSocketDebuggerUrl);
