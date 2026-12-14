@@ -47,13 +47,13 @@
 
 ## 3. 版本号与 CHANGELOG
 
-`package.json`、`package-lock.json` 和 Git 标签使用同一版本。当前基线为 `v2.7.0`。
+`package.json`、`package-lock.json` 和 Git 标签使用同一版本。当前基线为 `v1.0.0`。
 
 按语义化版本判断：
 
-- **PATCH**：兼容的缺陷修复、文档和构建流程修复，例如 `2.7.1`。
-- **MINOR**：向后兼容的新玩法、新主题或新能力，例如 `2.8.0`。
-- **MAJOR**：不兼容的存档结构、部署方式、数据契约或重大产品重构，例如 `3.0.0`。
+- **PATCH**：兼容的缺陷修复、文档和构建流程修复，例如 `1.0.1`。
+- **MINOR**：向后兼容的新玩法、新主题或新能力，例如 `1.1.0`。
+- **MAJOR**：不兼容的存档结构、部署方式、数据契约或重大产品重构，例如 `2.0.0`。
 
 修改版本时：
 
@@ -89,8 +89,8 @@ git switch main
 git pull --ff-only
 git log -1 --oneline
 node -p "require('./package.json').version"
-git tag -a v2.7.0 -m "MagicClick v2.7.0"
-git push origin v2.7.0
+git tag -a v1.0.0 -m "MagicClick v1.0.0"
+git push origin v1.0.0
 ```
 
 标签推送后，`Release` workflow 会校验标签与 `package.json` 一致，并使用 GitHub 自动生成说明创建 Release。之后可在 Release 页面补充：
@@ -101,7 +101,7 @@ git push origin v2.7.0
 - 对应 Pages 发布 run；
 - 回滚目标版本。
 
-首个 `v2.7.0` 是流程基线，不代表之前 196 个提交都有独立 Release。
+首个 `v1.0.0` 是流程基线，不代表之前提交都有独立 Release。
 
 ## 5.1 Pages 部署瞬时故障
 
