@@ -135,7 +135,11 @@
             const state = {};
             Object.keys(STATE_STRUCTURE).forEach(key => {
                 const def = STATE_STRUCTURE[key];
-                state[key] = def.default !== undefined ? def.default : null;
+                const defaultValue = def.default;
+                // 数组和对象必须逐局复制，否则 resetForGame 会重新引用被上一局修改过的同一容器。
+                if (Array.isArray(defaultValue)) state[key] = defaultValue.slice();
+                else if (defaultValue && typeof defaultValue === 'object') state[key] = { ...defaultValue };
+                else state[key] = defaultValue !== undefined ? defaultValue : null;
             });
             return state;
         }

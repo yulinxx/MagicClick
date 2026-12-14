@@ -7,6 +7,7 @@
         const state = App.get('state');
         const config = App.get('config');
         const events = App.get('events');
+        const actions = App.get('gameActions');
         const levelService = App.get('levels');
         const visuals = App.get('visuals');
         const content = App.get('content');
@@ -22,7 +23,7 @@
 
         /** 回到欢迎页 */
         exports.goHome = function () {
-            App.get('game')?.invalidateTopicRequests?.();
+            actions.run('invalidateTopicRequests', 'go-home');
             state.set('language', null);
             state.set('currentTopic', null);
             exports.updateCoinDisplay();
@@ -31,7 +32,7 @@
 
         /** 选择语言后显示主题菜单 */
         exports.showLanguageMenu = function (lang) {
-            App.get('game')?.invalidateTopicRequests?.();
+            actions.run('invalidateTopicRequests', `menu:${lang}`);
             state.set('language', lang);
             const title = utils.$('language-title');
             const topicGrid = utils.$('topic-grid');
@@ -78,10 +79,9 @@
                     // 卡片只显示图标 + 主题名；级数在进入关卡后的「🎚️级数」中选择。
                     card.innerHTML = `<span class="topic-icon">${visuals.renderCarrier(topic.icon)}</span><span class="topic-name">${topic.name}</span>`;
                     card.addEventListener('click', () => {
-                        const game = App.get('game');
-                        if (game && game.enterTopic) {
+                        if (actions.has('enterTopic')) {
                             // 皮肤由 startGame 每次随机（飞机=sky 只是外观之一，不再绑定战斗机玩法）
-                            game.enterTopic(topic, entryLevel);
+                            actions.run('enterTopic', topic, entryLevel);
                         } else {
                             console.error('游戏模块未就绪，无法开始游戏');
                         }
@@ -110,10 +110,8 @@
             active.querySelectorAll('.coin-value').forEach(el => { el.textContent = coinValue; });
         };
 
-        /** 更新游戏内显示（目标进度）— 统一委托 utilsGame，避免双实现 */
+        /** 更新游戏内显示（目标进度）；游戏共享计分模块也会直接刷新同一组节点。 */
         exports.updateGameDisplay = function () {
-            const ug = App.get('utilsGame');
-            if (ug && typeof ug.updateGameDisplay === 'function') return ug.updateGameDisplay();
             const total = state.get('targetTotal') || config.TARGET_TOTAL;
             const scoreEl = utils.$('game-score');
             const totalEl = utils.$('game-total');
@@ -123,7 +121,7 @@
 
         // ================================================================
         //  游戏内级数选择器（纯 UI 层：从 game.js 搬出）
-        //  只负责渲染与弹出；切换动作通过 App.get('game') 回调触发。
+        //  只负责渲染与弹出；切换动作通过 gameActions 回调触发。
         // ================================================================
         let _levelSwitchEl = null;
         let _levelToastTimer = null;
@@ -219,9 +217,8 @@
             const doSwitch = (opt) => {
                 const targetId = opt.random ? `${topic.id}-lv0-random` : (opt.level && opt.level.levelId);
                 if (!opt.random && state.get('currentLevelId') === targetId) { exports.closeLevelPicker(); return; }
-                const game = App.get('game');
-                if (game && typeof game.enterTopic === 'function') {
-                    game.enterTopic(topic, opt.level, !!state.get('fighterMode'));
+                if (actions.has('enterTopic')) {
+                    actions.run('enterTopic', topic, opt.level, !!state.get('fighterMode'));
                 }
                 exports.showLevelToast(`已切换到${opt.label}，重新开始本关`);
                 exports.closeLevelPicker();
@@ -250,8 +247,7 @@
             const isMathTopic = !!(topic && (topic.generator === 'math' || topic.type === 'math' || topic.playType === 'math'
                 || topic.lang === 'math' || String(topic.id || '').startsWith('math-')));
             if (options.length && !isMathTopic) {
-                const hints = App.get('hints') || {};
-                const effectModes = hints.HINT_EFFECT_MODES || ['off', 'hide-text', 'translucent'];
+                const effectModes = actions.run('getHintEffectModes') || ['off', 'hide-text', 'translucent'];
                 const choices = [
                     { value: 'inherit', label: '跟随全局' },
                     { value: 'off', label: '📌 不自动淡化' },
@@ -282,12 +278,12 @@
                         option.textContent = choice.label;
                         select.appendChild(option);
                     });
-                    select.value = (hints.getHintEffectOverride && hints.getHintEffectOverride(id)) || 'inherit';
+                    select.value = actions.run('getHintEffectOverride', id) || 'inherit';
                     select.addEventListener('click', e => e.stopPropagation());
                     select.addEventListener('change', e => {
                         e.stopPropagation();
-                        if (hints.setHintEffectOverride) hints.setHintEffectOverride(id, select.value === 'inherit' ? null : select.value);
-                        if (state.get('currentLevelId') === id) hints.showHint?.();
+                        actions.run('setHintEffectOverride', id, select.value === 'inherit' ? null : select.value);
+                        if (state.get('currentLevelId') === id) actions.run('showHint');
                     });
                     row.appendChild(name);
                     row.appendChild(select);
@@ -437,9 +433,8 @@
                 modeBtns.forEach(btn => {
                     btn.addEventListener('click', () => {
                         const mode = btn.getAttribute('data-mode');
-                        const game = App.get('game');
-                        if (game && typeof game.setCurrentMode === 'function') {
-                            game.setCurrentMode(mode);
+                        if (actions.has('setCurrentMode')) {
+                            actions.run('setCurrentMode', mode);
                         } else {
                             try { state.savePref('playStyle', mode === 'dynamic' ? 'dynamic' : 'static'); } catch (err) { console.error(err); }
                         }
@@ -452,8 +447,7 @@
             pairRelationBtns.forEach(btn => {
                 btn.addEventListener('click', () => {
                     const relation = btn.getAttribute('data-pair-relation');
-                    const game = App.get('game');
-                    if (game && typeof game.setPairRelation === 'function') game.setPairRelation(relation);
+                    actions.run('setPairRelation', relation);
                 });
             });
 
@@ -477,13 +471,13 @@
                 } else if (handler.includes('showSettingsFromMenu')) {
                     el.addEventListener('click', exports.openSettingsPanel);
                 } else if (handler.includes('startGame')) {
-                    el.addEventListener('click', () => App.get('game').startGame());
+                    el.addEventListener('click', () => actions.run('startGame'));
                 } else if (handler.includes('togglePause')) {
-                    el.addEventListener('click', () => App.get('game').togglePause());
+                    el.addEventListener('click', () => actions.run('togglePause'));
                 } else if (handler.includes('exitGame')) {
-                    el.addEventListener('click', () => App.get('game').exitGame());
+                    el.addEventListener('click', () => actions.run('exitGame'));
                 } else if (handler.includes('replayTarget')) {
-                    el.addEventListener('click', () => App.get('game').replayTarget());
+                    el.addEventListener('click', () => actions.run('replayTarget'));
                 }
             });
 
@@ -502,9 +496,8 @@
             const panel = utils.$('settings-panel');
             if (!panel) return;
 
-            const game = App.get('game');
             const shouldPause = !!(state.get('gameActive') && !state.get('paused'));
-            if (shouldPause && game && game.pauseForSettings) game.pauseForSettings();
+            if (shouldPause) actions.run('pauseForSettings');
             _settingsPausedGame = shouldPause;
 
             // 与暂停面板共用 settings-ui：事件在初始化时只绑定一次，这里仅同步 state 值
@@ -525,10 +518,7 @@
         /** 关闭设置面板 — 若是设置触发的暂停，关闭后恢复；否则只隐藏 */
         exports.closeSettingsPanel = function () {
             utils.$('settings-panel')?.classList.add('hidden');
-            if (_settingsPausedGame) {
-                const game = App.get('game');
-                if (game && game.resumeFromSettings) game.resumeFromSettings();
-            }
+            if (_settingsPausedGame) actions.run('resumeFromSettings');
             _settingsPausedGame = false;
         };
 

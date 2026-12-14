@@ -450,7 +450,7 @@ DNS 生效可能需要几小时到 48 小时。GitHub 会自动帮你配好 HTTP
 | CI 挂了不知道哪步错 | 第五节：日常推送流程 → 查看 CI 状态 |
 | 部署后网站打不开 | 第七节：验证部署成功 |
 | 资源 404 | 坑 6：资源 404 |
-| 想换 Node 版本 | 改 ci.yml 顶层 `env.NODE_VERSION`（当前为 `'20'`） |
+| 想换 Node 版本 | 同步修改 `.nvmrc`、`package.json` 的 `engines` 和 ci.yml 顶层 `env.NODE_VERSION`（当前为 `'22'`） |
 | 想手动部署不上 CI | 把 `dist/` 丢到 `gh-pages` 分支，但需要把 Settings → Pages → Source 改为 "Deploy from a branch"，且此时 Actions 部署不再生效；推荐用 Actions |
 | 以后不想用 GitHub Pages 了 | 同样配置到 Netlify/Vercel/Cloudflare Pages，静态项目迁哪都快。`public/_headers` 在 Netlify / Cloudflare Pages 上生效 |
 | 想控制缓存 / 安全响应头 | GitHub Pages 不支持，见 4.4 节与坑 8 |
@@ -464,20 +464,21 @@ DNS 生效可能需要几小时到 48 小时。GitHub 会自动帮你配好 HTTP
 # 1. 本地改代码
 # 2. 本地自检（可选但推荐；与 CI verify job 的步骤一致）
 npm run check            # 数据真实性校验
+npm run check:audio      # 录音清单完整性
 npm run check:domain     # 领域边界检查
+npm run check-deps       # 模块依赖与零环检查
 npm run typecheck        # 类型检查
 npm run typecheck:domain # 领域类型检查
 npm test                 # 跑测试（含需求回归）
 npm run test:domain      # 领域单元测试（vitest）
+npm run test:tts         # TTS 缓存服务测试
 npm run build            # 确认能构建
-# 也可以一次跑完：npm run verify（包含上面所有步骤以及 e2e，e2e 需要本机 Chrome）
+npm run smoke:release    # 构建产物冒烟
+# 也可以一次跑完：npm run verify（还包含主/对话 E2E，需要本机 Chrome）
 
-# 3. 提交推送
-git add -A
-git commit -m "feat: 改了什么"
-git push origin main
-
-# 4. 看 CI 状态
+# 3. 按 RELEASE.md 创建分支、提交、推送和 PR；不要把无关改动一起 git add -A
+# 4. 在 PR/Actions 查看 CI，合并 main 后等待 deploy 与线上冒烟
+# 版本标签、Release、分支保护和回滚见 docs/RELEASE.md
 # https://github.com/yulinxx/MagicClick/actions
 
 # 5. 部署完成后刷新网站
@@ -487,6 +488,6 @@ git push origin main
 ## 十一、TTS 语音与静态部署说明
 
 - **GitHub Pages 是纯静态托管**，不能运行 `services/tts-cache`（Node 服务）。
-- 现阶段线上：`SPEECH_ENDPOINT` 留空（默认）→ 前端走浏览器 `speechSynthesis` 兜底；`assets/audio/` 本地素材不入库、不随 Pages 发布。
+- 现阶段线上：`SPEECH_ENDPOINT` 留空（默认）→ 前端先查本地录音，缺失或播放失败时回退浏览器 `speechSynthesis`；`assets/audio/` 随 Git 管理并由 Vite 复制到 Pages 产物。
 - 后期自有服务器：部署 `services/tts-cache`，前端注入 `window.__MC_CONFIG__.speechEndpoint` 指向 `/speak`；服务端按需合成并缓存（命中不再调 TTS），上线前可用 `services/tts-cache` 的 `npm run pre-generate` 预热缺失音频。
 - 详细方案见 [`docs/TTS语音方案.md`](TTS语音方案.md)（含缓存键规则、预生成命令、存储可替换说明）。

@@ -10,7 +10,7 @@
 
 ## 快速开始
 
-需要 Node.js 18+。
+需要 Node.js 22+（与 CI、`.nvmrc` 保持一致）。
 
 ### Windows PowerShell 用户
 
@@ -48,15 +48,18 @@ Vite 会自动探测并切换端口（如 5174、5175），终端会显示实际
 | `npm run data` | 重新生成 `data/*.json`、`data/manifest.json`、`js/trad-map.js` |
 | `npm run grades` | 生成「幼儿园 → 初三」10 个年级：累计词池用 `sliceTo`；英语单词/句子/复合词、拼词语等用逐年级独立文件 |
 | `npm run check` | 校验数据（拼音、繁体、重复、数量、空填充） |
+| `npm run check:audio` | 校验全部录音清单引用存在且非空 |
+| `npm run test:tts` | 安装并测试 `services/tts-cache` 子服务 |
+| `npm run smoke:release` | 检查 `dist/` 的页面资源、全部关卡数据和录音完整性 |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm test` | Node 内置测试（领域 / 数据 / 需求回归） |
 | `npm run test:requirements` | 当前功能 / 音频需求专项回归 |
 | `npm run e2e` | 先 `vite build`，再用无头 Chrome + CDP 跑真实点击 E2E |
-| `npm run verify` | **一键完整验证**：数据 + 单测 + 类型 + 构建 + E2E |
+| `npm run verify` | **一键完整验证**：数据 + 音频 + 依赖边界 + 单测 + 类型 + 领域/TTS 测试 + 主 E2E + 对话 E2E + 构建冒烟 |
 | `npm run speech:missing` | 增量生成缺失语音（不覆盖已有录音） |
 | `npm run kid-scan` | 儿童可用性扫描（字号、热区、遮挡） |
 
-E2E 需要本机安装 Chrome；会自动查找 Chrome / Chromium / Edge，也可用 `CHROME_PATH` 指定路径，`E2E_SERVE_ROOT` 可指定要托管的构建目录。CI 配置见 `.github/workflows/ci.yml`；完整说明见 [`docs/TESTING.md`](docs/TESTING.md)。
+E2E 需要本机安装 Chrome；会自动查找 Chrome / Chromium / Edge，也可用 `CHROME_PATH` 指定路径，`E2E_SERVE_ROOT` 可指定要托管的构建目录。`verify` 会通过 `npm --prefix services/tts-cache ci` 安装 TTS 子服务依赖；只想跑主站测试时可使用 `npm test`、`npm run test:domain` 或 `npm run e2e`。CI 配置见 `.github/workflows/ci.yml`；完整说明见 [`docs/TESTING.md`](docs/TESTING.md)。
 
 ---
 
@@ -65,7 +68,7 @@ E2E 需要本机安装 Chrome；会自动查找 Chrome / Chromium / Edge，也�
 - **Vite 5**：开发服务器、生产构建、静态资源与 `data/` 拷贝。
 - **TypeScript（strict）**：`src/main.ts` 启动入口、`js/app.ts` 根命名空间；运行时仍保留 `window.App` / `App.register` 兼容层，便于逐步收敛为显式 `export`。
 - **原生 DOM / CSS**：无 React/Vue 等运行时框架。
-- **语音**：优先本地预生成录音（`assets/audio/`，manifest + mp3，本地/离线可用但不入库）；可选配置远程 `/speak` TTS 缓存服务（`services/tts-cache`，按需合成、命中不重复计费、支持上线前批量预生成）；未命中/未配置时回退浏览器 `speechSynthesis`（GitHub Pages 静态部署默认走此兜底）。详见 [`docs/TTS语音方案.md`](docs/TTS语音方案.md)。**Web Audio API**：答对/答错音效（振荡器现场合成，无音频文件）。
+- **语音**：本地预生成录音（`assets/audio/`，manifest + mp3，随 Git 管理并由构建复制）；未配置远程端点时优先查本地录音，缺失或播放失败回退浏览器 `speechSynthesis`。可选配置远程 `/speak` TTS 缓存服务（`services/tts-cache`，按需合成、命中不重复计费、支持上线前批量预生成），配置端点后远程优先。详见 [`docs/TTS语音方案.md`](docs/TTS语音方案.md) 与 [`docs/RESOURCES.md`](docs/RESOURCES.md)。**Web Audio API**：答对/答错音效（振荡器现场合成，无音频文件）。
 - **数据生成依赖**：`pinyin-pro`（拼音）、`opencc-js`（简繁）；只在 `npm run data` 时使用，不进入浏览器运行时。
 - **localStorage**：金币、设置、关卡进度、错词本等本地数据。
 - **GitHub Actions（CI/CD）**：push / PR 推送时运行数据校验、领域检查、类型检查、单测、构建与浏览器 E2E；`main` 分支全部通过后自动发布到 GitHub Pages。
@@ -112,20 +115,21 @@ MagicClick/
 │   ├── gen-word-pairs.cjs / gen-pinyin-words.cjs / generate-char-words.cjs
 │   ├── check-data.cjs      # 数据校验
 │   ├── kid-scan.cjs        # 儿童可用性扫描
-│   └── sources/            # 原始语料（大文件按 .gitignore 不上传）
+│   └── sources/            # 原始语料；缺失项与恢复限制见 docs/RESOURCES.md
 ├── tests/
 │   ├── unit.test.mjs       # node --test 单测
+│   ├── release-tools.test.mjs # 音频完整性检查的反例测试
 │   └── static-modes-e2e.mjs
 ├── public/                 # favicon 等公共静态资源；data/、assets/twemoji、assets/audio 由构建插件拷入 dist/
 ├── vite.config.ts / tsconfig.json / package.json
-└── docs/ARCHITECTURE.md    # 当前实现架构；架构.md 为产品/演进方案
+└── docs/                   # 当前架构、演进方案、测试、资源与发布文档
 ```
 
 ---
 
 ## 内容与数据链路
 
-1. `scripts/sources/` 保存原始语料（常用字表、词表、成语、字典等，大文件不上传）。
+1. `scripts/sources/` 保存已入库的原始语料；三个缺失的扩展输入及完整重建限制见 [资源说明](docs/RESOURCES.md)。
 2. `npm run data` 生成：
    - `data/manifest.json`：主题 canonical id、级数、文件、数量；
    - `data/zh/*.json`、`data/en/*.json`：按级拆分的内容；
@@ -157,11 +161,13 @@ MagicClick/
 | 英语 | 数字·时间·常用词 | 275 | 10 |
 | 英语 | 对话 | 99 | 11 |
 
-合计约 9.2k 条；数字会随数据生成脚本变化，请以 manifest 为准。
+合计 **9,177 条**（按上表各主题 `totalItems` 相加）；数字会随题库内容变化，准确值以 `data/manifest.json` 为准。
 
 > **「10 级」的含义**：主词汇 / 句子主题从幼儿园到初三（初一=G7 / 初二=G8 / 初三=G9）。累计词池（汉字、成语、反义词、同义词、词句、古诗、学词语、常用词等）的 10 个级指向同一份数据，靠 `sliceTo` 取累计前缀；独立分级（英语单词、日常口语、复合词、中英文拼词语等）每级一个文件。所有分级都有 `grade` / `anchor` 标签；幼儿园最简单，初三最难，不循环填充；英语句子每级独立且平均句长逐级提升。
 >
 > **学数字**：`hiddenInMenu`，入口已移到数学菜单；题库仍是 `zh/numbers` 的 7 级。
+>
+> **统计口径**：上表按 `manifest.json` 的 `totalItems` 和 `levels.length` 整理；同一词池的不同分级通过 `sliceTo` 取前缀，不能把各级 `count` 相加当作主题总量。
 >
 > **学成语**：按 `scripts/kid-idioms.cjs` 的「儿童启蒙白名单」起步（47 条），现另有 21 条常见、好懂的四字成语，合计 68 条，不是全量成语库。
 
@@ -169,7 +175,7 @@ MagicClick/
 
 ## 玩法
 
-> 完整的页面地图、一局时间线、设置项与一致性规范见 [docs/玩法总览与体验一致性规范.md](docs/玩法总览与体验一致性规范.md)。本节只保留开发需要的规则要点。
+> 完整的页面地图、一局时间线、设置项与一致性规范见 [docs/玩法总览与体验一致性规范.md](docs/玩法总览与体验一致性规范.md)。该文档含历史评审意见，当前行为以本 README、当前实现架构和代码为准。本节只保留开发需要的规则要点。
 
 ### 四个动态内核
 
@@ -273,7 +279,7 @@ modes.verdict(outcome, patch) // => { outcome, countWrong, handler }
 
 - 快捷键：`Space` 暂停/继续，`R` 重听当前目标，`1–9` 按屏幕从左到右点选泡泡，`Esc` 先关弹层/设置、再切换暂停；退出统一走暂停面板的「返回菜单」或顶部「← 返回」（有进度时二次确认）。
 - 暂停面板（游戏内 ⏸️）：数量、速度、字号 3 个滑块 + 题面常显、单词显示中文、对话显示中文、显示拼音、中文简繁 5 个开关，以及继续 / 重开本关 / 返回菜单。
-- 设置面板（欢迎页或菜单的 ⚙️）：与暂停面板共用同一份 8 项设置；提示淡化、玩法变体、场景皮肤、泡泡大小不再提供设置项，按默认行为运行。
+- 设置面板（欢迎页或菜单的 ⚙️）：与暂停面板共用同一份 8 项设置；提示淡化、玩法变体、场景皮肤、泡泡大小、发音音色不再提供设置项，按默认行为运行。
 - 发音用**本地预生成音频**（`assets/audio/`：英文单词 / 字母 / 句子 / 复合词 + 中文汉字 / 词语 / 成语 / 词句 / 古诗 / 拼音 / 拼词语），本地录音优先；没有对应录音的外部新增内容会回退浏览器语音合成。运行 `npm run speech:missing` 可用 edge-tts 增量补齐。
 - 设置范围与默认值：
 
@@ -293,7 +299,7 @@ modes.verdict(outcome, patch) // => { outcome, countWrong, handler }
 
 ## 测试与 CI
 
-- `npm run verify`：一键运行数据校验、全部单测、类型检查、构建和完整 E2E。
+- `npm run verify`：一键运行数据/音频/依赖校验、全部主站与领域测试、TTS 服务测试、类型检查、主 E2E、对话 E2E、构建与发布冒烟。
 - `npm test`：领域 / 数据 / 状态迁移 + **11 组当前需求专项回归**；每组会展开多个断言。
 - `npm run e2e`：真实 Chrome 点击、拖拽、音频请求和布局断言，覆盖：
   - 首页 / 语言菜单 / 主题卡 / 级数选择器（含「幼儿园 → 初三」10 档 + 随机）；
@@ -310,7 +316,8 @@ modes.verdict(outcome, patch) // => { outcome, countWrong, handler }
   - 控制台零错误。
 - `npm run check`：数据真实性校验（拼音、繁体、重复、数量、非填充）。
 - `npm run kid-scan`：儿童可用性扫描（字号、热区、遮挡）。
-- CI 在 push / PR 时执行数据校验、领域边界检查、类型检查（含领域配置）、单测（含领域单测与需求回归）、构建和 E2E；工作流定义在 `.github/workflows/ci.yml`，从 `main` 推送时还会把通过门禁的构建发布到 GitHub Pages。
+- CI 在 push / PR 时执行数据与音频校验、领域/依赖检查、类型检查（含领域配置）、主站/领域/TTS 测试、构建和主/对话 E2E；工作流定义在 `.github/workflows/ci.yml`，从 `main` 推送时还会把通过门禁的构建发布到 GitHub Pages，并对发布网址执行冒烟检查。
+- 版本发布、PR 与回滚步骤见 [`docs/RELEASE.md`](docs/RELEASE.md)；更新记录见 [`CHANGELOG.md`](CHANGELOG.md)。
 
 ---
 
@@ -322,9 +329,9 @@ modes.verdict(outcome, patch) // => { outcome, countWrong, handler }
 
 | job | 触发 | 内容 |
 |-----|------|------|
-| `verify` | push / PR / 手动触发 | 数据校验 → 领域边界 → 类型检查 → 单测 → 构建 |
-| `e2e` | push / PR / 手动触发 | 使用 Runner 自带 Chrome 跑真实点击、布局与控制台断言 |
-| `deploy` | `main` 分支 push / 手动触发，且前两个 job 全部通过 | 以 `GITHUB_PAGES=1` 构建，上传到 GitHub Pages |
+| `verify` | push / PR / 手动触发 | 数据/音频/依赖校验 → 类型检查 → 主站/领域/TTS 测试 → 构建与产物冒烟 |
+| `e2e` | push / PR / 手动触发 | 使用 Runner 自带 Chrome 跑主流程与对话 E2E，并检查构建产物 |
+| `deploy` | `main` 分支 push / 手动触发，且前两个 job 全部通过 | 以 `GITHUB_PAGES=1` 构建，上传到 GitHub Pages，发布后执行线上冒烟 |
 
 发布前需要在仓库 Settings → Pages 中将 Source 设为 **GitHub Actions**；发布地址为 `https://yulinxx.github.io/MagicClick/`。`vite.config.ts` 通过 `GITHUB_PAGES` 自动切换 `base` 为 `/MagicClick/`，本地构建仍使用 `/`。
 
@@ -380,11 +387,12 @@ npm.cmd run preview   # 等价于启动 vite preview，默认 http://127.0.0.1:4
 | 加拓展变体 | `js/modes.js` 的 `PLAY_VARIANTS` + 对应内核实现，注意认读类主题的禁用名单 |
 | 加主题数据 | 主题元信息 / 关卡 / 菜单查询走 `js/content.js` 的 `content.repository`；`window.DataLoader` 仅作为底层实现，业务模块不要直连 |
 
-更完整的模块边界、数据模型和后续后端规划见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) 与 [架构.md](架构.md)；
+更完整的模块边界、数据模型和后续后端规划见 [当前实现架构](docs/MagicClick%20当前实现架构.md) 与 [架构演进方案](docs/架构.md)；
 **玩法全貌、设置项、快捷键与页面一致性规范**见 [docs/玩法总览与体验一致性规范.md](docs/玩法总览与体验一致性规范.md)。
+**题库、原始语料、录音与许可证的恢复边界**见 [docs/RESOURCES.md](docs/RESOURCES.md)。
 
 ---
 
 ## 许可证
 
-MIT License。
+README 当前声明代码采用 MIT License，但根目录 `LICENSE` 文本尚待补齐；正式公开分发前应由版权人确认版权年份与署名后补充。第三方字体、Twemoji、语料和语音资源保留各自许可，详见 [资源说明](docs/RESOURCES.md)。

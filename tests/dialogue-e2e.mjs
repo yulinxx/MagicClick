@@ -63,6 +63,18 @@ function check(name, ok, detail) {
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+function killProcessTree(child) {
+    if (!child || child.exitCode !== null || child.signalCode !== null) return;
+    if (process.platform === 'win32') {
+        try {
+            // 只结束本次测试启动的进程树，避免固定端口服务或无头 Chrome 残留。
+            execFileSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
+            return;
+        } catch (e) { /* 进程可能已退出 */ }
+    }
+    try { child.kill('SIGKILL'); } catch (e) { /* 进程可能已退出 */ }
+}
+
 async function waitHttp(url, timeoutMs) {
     const start = Date.now();
     while (Date.now() - start < timeoutMs) {
@@ -433,9 +445,10 @@ async function main() {
         // ---- 11. 控制台零错误 ----
         check('页面运行期无 JS 异常与 console.error', cdp.errors.length === 0, { errors: cdp.errors.slice(0, 5) });
     } finally {
-        try { if (cdp) await cdp.send('Browser.close'); } catch (e) { /* ignore */ }
-        try { chrome.kill(); } catch (e) { /* ignore */ }
-        try { server.kill(); } catch (e) { /* ignore */ }
+        // Browser.close 在页面异常或 WebSocket 无响应时可能永不返回，清理阶段不能等待它。
+        try { cdp?.ws?.close(); } catch (e) { /* ignore */ }
+        killProcessTree(chrome);
+        killProcessTree(server);
         try { fs.rmSync(profileDir, { recursive: true, force: true }); } catch (e) { /* ignore */ }
     }
 

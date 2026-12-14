@@ -1,5 +1,6 @@
 // ====== main.ts — Vite + TS + ES Module 启动入口 ======
 import '../js/app';            // window.App + App.init
+import '../js/game-actions.js';
 import '../data.js';           // 种子 window.topicsByLanguage
 import '../js/data-loader.js'; // window.DataLoader
 import '../js/utils.js';

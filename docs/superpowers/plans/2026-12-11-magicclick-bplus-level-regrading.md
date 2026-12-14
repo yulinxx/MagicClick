@@ -2,6 +2,8 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+> 状态说明（2026-12-14）：这是历史实施计划，不根据复选框推断全部验收已完成；当前题库与分级以已跟踪 JSON、`data/manifest.json` 和校验脚本为准。
+
 **Goal:** Re-grade every non-exempt Chinese + English topic per level to satisfy B+ simplicity, progression, per-level volume, source, no-shrink, and highest-level “探索” requirements, while leaving exemptions untouched.
 
 **Architecture:** Build a targeted safe regrading pipeline on top of current generated JSON, not a blind `npm run data` / `npm run grades`. Snapshot current baselines; transform curated verified content per topic; validate no shrink, B+ minima where source permits, type-specific correctness, source/license, difficulty progression, L1, highest-level, duplicates, and exemptions; regenerate only allowed `zh` + `en` outputs; emit complete diff + `source_shortfall` + `unverified_keep`; run full checks.

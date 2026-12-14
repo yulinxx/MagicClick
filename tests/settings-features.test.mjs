@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { createGameActions } from './helpers-gameplay-core.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -41,6 +42,7 @@ function loadHints(values = {}, classes = new Set(['hint-hidden'])) {
     };
     const app = makeApp({
         state,
+        gameActions: createGameActions(),
         utils: { $(id) { return id === 'target-display' ? targetDisplay : null; } },
         staticLayout: { relayout() {} },
         utilsGame: { positionBuildHint() {} },
@@ -152,6 +154,37 @@ test('重开本关不重置发音音色设置值（兼容旧存档）', () => {
     state.set('speakGender', 'male');
     state.resetForGame();
     assert.equal(state.get('speakGender'), 'male');
+});
+
+test('resetForGame 为每局创建独立的数组和对象，不回灌上一局的飞行节点', () => {
+    const app = {
+        factories: {},
+        register(name, factory) { this.factories[name] = factory; },
+        get(name) {
+            if (name === 'events') return { emit() {}, on() {}, off() {}, EVENTS: {} };
+            return null;
+        },
+    };
+    const sandbox = { App: app, document: { documentElement: { style: { setProperty() {} } } }, console };
+    sandbox.window = sandbox;
+    sandbox.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+    vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'js/state.js'), 'utf8'), sandbox);
+    const state = {};
+    app.factories.state(state, app);
+
+    state.resetForGame();
+    const staleNode = { dataset: { flyId: 'stale' }, isConnected: false };
+    state.all().flyingElements.push(staleNode);
+    state.set('customRuntimeQueue', [{ text: 'old-answer' }]);
+    state.resetForGame();
+
+    assert.equal(state.all().flyingElements.includes(staleNode), false);
+    assert.equal(state.get('customRuntimeQueue'), undefined, '未声明的运行时临时键也不能跨局残留');
+    state.all().flyingElements.push({ dataset: { flyId: 'current' } });
+    const nextFlying = state.all().flyingElements;
+    state.resetForGame();
+    assert.equal(nextFlying.includes(staleNode), false);
+    assert.equal(state.all().flyingElements.includes(staleNode), false);
 });
 
 test('题面常显：开启后 find / match / pair-word / 拼句 / 静态与高等级题目都保持题面', () => {

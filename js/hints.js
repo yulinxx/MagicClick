@@ -8,6 +8,7 @@
     App.register('hints', function (exports, App) {
         const utils = App.get('utils');
         const state = App.get('state');
+        const actions = App.get('gameActions');
 
         function presentation() {
             return App.get('modes')?.getCapability?.('presentation') || {};
@@ -31,7 +32,7 @@
 
         /** 拼句常显题面显隐/字体加载会改变高度：先按高度预算重测题面，再重排候选区。 */
         function settleStaticOrder() {
-            App.get('game')?.fitTargetText?.();
+            actions.run('fitTargetText');
             App.get('staticLayout')?.relayout?.();
         }
 
@@ -157,7 +158,7 @@
             const hintRelayout = layoutCapability().hintRelayout;
             // 拼词语的换题按钮在题面之后显示；等按钮就位、提示恢复可见后再测一次完整宽度。
             if (state.get('currentMode') === 'pair-word') {
-                requestAnimationFrame(() => App.get('game')?.fitTargetText?.());
+                requestAnimationFrame(() => actions.run('fitTargetText'));
             }
             if (hintRelayout === 'order') {
                 // 常显题面显隐/字体加载会改变高度：先按高度预算重测题面，再重排候选区。
@@ -315,5 +316,10 @@
         exports.hideHint = hideHint;
         exports.toggleHint = toggleHint;
         exports.clearHint = clearHint;
+
+        // 级数选择器只需要配置查询/更新，不反向持有 hints 模块。
+        actions.register('getHintEffectModes', () => exports.HINT_EFFECT_MODES.slice());
+        actions.register('getHintEffectOverride', getHintEffectOverride);
+        actions.register('setHintEffectOverride', setHintEffectOverride);
     });
 })();

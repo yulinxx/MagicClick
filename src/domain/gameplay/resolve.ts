@@ -59,14 +59,18 @@ function selectedVariantId(settings: GameplaySettings, sessionVariantId?: string
   return pref;
 }
 
-export function isOrderedTopic(topic: Topic | null | undefined, lang?: string): boolean {
+function usesOrderedTokens(topic: Topic | null | undefined, lang?: string): boolean {
   if (!topic) return false;
-  if ((topic as any).playMode === 'static-order') return true;
   if ((lang || topic.lang) === 'en') return topic.type === 'sentence';
   if (topic.type === 'phrase') return true;
   if (topic.type === 'word' && Array.isArray(topic.items)
     && topic.items.some((it: any) => String(it?.text || '').length >= 2)) return true;
   return false;
+}
+
+export function isOrderedTopic(topic: Topic | null | undefined, lang?: string): boolean {
+  if (topic && (topic as any).playMode === 'static-order') return true;
+  return usesOrderedTokens(topic, lang);
 }
 
 export function isMathTopic(topic: Topic | null | undefined): boolean {
@@ -86,12 +90,7 @@ export function isMatchTopic(topic: Topic | null | undefined): boolean {
 }
 
 export function isBuildTopic(topic: Topic | null | undefined, lang?: string): boolean {
-  if (!topic) return false;
-  if ((lang || topic.lang) === 'en') return topic.type === 'sentence';
-  if (topic.type === 'phrase') return true;
-  if (topic.type === 'word' && Array.isArray(topic.items)
-    && topic.items.some((it: any) => String(it?.text || '').length >= 2)) return true;
-  return false;
+  return usesOrderedTokens(topic, lang);
 }
 
 export function normalizeVariantPref(raw: unknown): 'off' | PlayVariantId | 'random' {

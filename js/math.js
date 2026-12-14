@@ -10,6 +10,7 @@
         const utils = App.get('utils');
         const progress = App.get('progress');
         const modes = App.get('modes');
+        const actions = App.get('gameActions');
         const mathGen = App.get('mathGen');
 
         const REVIEW_INTERVAL_MS = 10 * 60 * 1000;
@@ -163,9 +164,7 @@
                 return modes.verdict(correct ? modes.VERDICT.CORRECT : modes.VERDICT.WRONG, {
                     countWrong: false,
                     handler: (element) => {
-                        const game = App.get('game');
-                        if (correct) game.resolveMathTarget(true, element);
-                        else game.resolveMathTarget(false, element, errorTag);
+                        actions.run('resolveMathTarget', correct, element, errorTag);
                     }
                 });
             },
@@ -449,14 +448,12 @@
                 panel.classList.remove('shake');
                 void panel.offsetWidth;
                 panel.classList.add('shake');
-                const game = App.get('game');
-                if (game && game.resolveMathTarget) game.resolveMathTarget(false, panel, tag);
+                if (actions.has('resolveMathTarget')) actions.run('resolveMathTarget', false, panel, tag);
             }
             function success() {
-                const game = App.get('game');
-                if (game && game.resolveMathTarget) {
+                if (actions.has('resolveMathTarget')) {
                     panel.classList.add('solved');
-                    game.resolveMathTarget(true, panel);
+                    actions.run('resolveMathTarget', true, panel);
                 }
             }
             panel.querySelector('#ml-clear').addEventListener('click', () => {
@@ -519,9 +516,8 @@
                     const choice = question.choices[idx];
                     const ok = mathGen.isCorrect(question, choice);
                     btn.classList.add(ok ? 'correct' : 'wrong');
-                    const game = App.get('game');
-                    if (game && game.resolveMathTarget) {
-                        game.resolveMathTarget(ok, panel, choice && choice.errorTag);
+                    if (actions.has('resolveMathTarget')) {
+                        actions.run('resolveMathTarget', ok, panel, choice && choice.errorTag);
                     }
                 });
             });

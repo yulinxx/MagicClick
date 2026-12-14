@@ -4,14 +4,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { createGameActions } from './helpers-gameplay-core.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 function loadGameFonts() {
     let registered;
+    const actions = createGameActions();
     const App = {
         register(name, factory) { if (name === 'gameFonts') registered = factory; },
-        get() { return null; }
+        get(name) { return name === 'gameActions' ? actions : null; }
     };
     vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'js', 'game-fonts.js'), 'utf8'), {
         App, Math, JSON, Number, String, Array, Object, Promise, console,
@@ -65,7 +67,7 @@ test('每局 hook：startGame 每局一次；换题不触发；字体加载只 r
 
     assert.ok(gameFonts.includes('Promise.allSettled([loaded, ready])'));
     assert.ok(gameFonts.includes('function relayout()'));
-    assert.ok(gameFonts.includes("App.get('game')?.reflowFontMetrics?.();"));
+    assert.ok(gameFonts.includes("actions.run('reflowFontMetrics');"));
     assert.ok(!gameFonts.includes("App.get('game')?.updateTargetDisplay?.();"));
     assert.ok(gameFonts.includes('const fonts = document.fonts;'));
     assert.ok(gameFonts.includes('fonts.load'));

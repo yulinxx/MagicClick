@@ -1,6 +1,6 @@
 # MagicClick 当前实现架构
 
-> 最后校正：2026-12-12。本文只描述**代码里已经落地**的结构；产品目标与后续演进见 [../架构.md](../架构.md)。
+> 最后校正：2026-12-14。本文只描述**代码里已经落地**的结构；产品目标与后续演进见 [架构演进方案](架构.md)。
 
 ## 1. 运行形态
 
@@ -35,7 +35,7 @@ index.html
 ## 3. 数据链路
 
 ```text
-scripts/sources/*          原始语料（大文件不入库）
+scripts/sources/*          原始语料；部分扩展语料缺失，完整重建限制见 RESOURCES.md
         │ npm run data
         ▼
 data/manifest.json         唯一索引：topic / levels / file / count
@@ -106,7 +106,6 @@ game.enterTopic() → state.currentTopic / config.LEVELS
 welcome-screen
    └─ 选择英语/中文 → language-menu
                         ├─ 动态/静态开关
-                        ├─ 战斗机模式开关
                         ├─ 主题卡 → enterTopic(topic, level, forceFighter)
                         └─ 设置 / 首页
                                │
@@ -143,7 +142,7 @@ game-screen
 | 内核             | 判定                               |
 | -------------- | -------------------------------- |
 | `find`         | 被点显示文本 === 目标文本（英文忽略大小写）         |
-| `build`        | 按 `phraseNextIdx` 顺序点字，全部点齐算一次命中 |
+| `build`        | 通过 `orderedRound.currentToken()` 取当前 token，按顺序完成全部内容算一次命中 |
 | `match`        | 被点文本 === `pairAnswerChar`        |
 | `static-find`  | 泡泡文本 === 目标文本；点对清批，点错不换批         |
 | `static-order` | 全部槽位填满且文本序列正确才算过关                |
@@ -176,19 +175,19 @@ modes.verdict(outcome, patch) // => { outcome, countWrong, handler }
 
 ### static-order
 
-- 数据来自 `staticModes.getOrderData()`：答案 token + 1\~3 个干扰 token，答案 token 总数不超过 10。
+- 数据来自 `orderedRound.current()`：答案 token + 1\~3 个干扰 token，答案 token 总数不超过 10；逐句推进与干扰项重置也由 `orderedRound` 统一维护。
 - 中文按字拆，英文/含空格按词拆；拼音通过 `alignPinyins` 对齐。
 - 拖拽：Pointer Events；`pointerdown` 记录偏移，移动超过 6px 才进入拖拽；按最近槽位 + 吸附半径落位。
 - 点击：先点 token 选中，再点槽位放入；点已填槽位取回。
 - 判定：全部槽位填满后比较序列；错序标红但不清空，可重排；正确才计分、朗读、换下一批。
 - 进度只随换题/「换一个」重置，点错、等待、暂停都不回退。
 
-### 战斗机模式
+### 战斗机皮肤能力
 
-- 语言菜单有可见开关；`enterTopic(..., forceFighter=true)` 进入。
-- `fighterMode=true` 时 `staticModes.resolve()` 直接返回 `null`，因此战斗机始终使用动态内核。
-- 战斗机模式下隐藏「呈现方式」切换，避免“选了静态但仍走动态”的误导。
-- 退出/结算会关闭战斗机并恢复普通模式；静态/有序呈现偏好仍保留。
+- 语言菜单没有独立的战斗机模式开关；是否启用由本局随机到的皮肤能力决定。
+- 皮肤声明 `fighter` 能力时，开局设置 `fighterMode=true` 并启用战斗机；`enterTopic(..., forceFighter=true)` 仍保留为内部入口。
+- `fighterMode=true` 时 `staticModes.resolve()` 返回 `null`，因此该能力只在动态玩法中生效。
+- 退出/结算会关闭战斗机；静态/有序呈现偏好仍保留。
 
 ## 8. 状态与持久化
 
@@ -214,12 +213,12 @@ modes.verdict(outcome, patch) // => { outcome, countWrong, handler }
 - 结算准确率：
 
 ```text
-attempts = 答对 + 主动点错 + 跳过
+attempts = 答对 + 主动点错
 accuracy = 答对 / attempts
 percent  = round(accuracy × 100)
 ```
 
-漏点不计入分母。过关线来自关卡 `passRate`（默认 0.9）；星级阈值：
+漏点和跳过均不计入分母；跳过次数只在结算明细中展示。过关线来自关卡 `passRate`（默认 0.9）；星级阈值：
 
 | 准确率   | 星级 |
 | ----- | -- |
@@ -230,14 +229,16 @@ percent  = round(accuracy × 100)
 
 ## 10. 测试与构建
 
-- `npm run verify`：一键完整验证（check → check:domain → test → typecheck → typecheck:domain → test:domain → e2e；E2E 内部会先 build）。
+- `npm run verify`：一键完整验证（数据/音频/依赖检查 → 主站测试与类型检查 → 领域/TTS 测试 → 主 E2E → 对话 E2E → 构建冒烟；E2E 内部会先 build）。
 - `npm test`：`node scripts/run-tests.mjs`（运行 `tests/**/*.test.mjs`）。
 - `npm run test:domain`：vitest，运行 `tests/unit/domain/*.test.ts` 与 `tests/parity/*.test.ts`。
-- `npm run check` / `check:domain`：数据校验 / 领域边界检查。
+- `npm run check` / `check:audio` / `check:domain` / `check-deps`：数据、录音、领域边界和模块依赖/零环检查。
 - `npm run typecheck` / `typecheck:domain`：TS 类型检查（主项目 / 领域 tsconfig）。
 - `npm run e2e`：`vite build` 后用无头 Chrome + CDP 对 `dist` 跑真实浏览器流程；可用 `CHROME_PATH` 指定浏览器。
 - `npm run speech:missing`：增量生成缺失英语 / 中文录音，不覆盖已有资产。
-- CI：`.github/workflows/ci.yml` 三个 job：`verify`（校验+单测+构建）、`e2e`（无头 Chrome）、`deploy`（main push / workflow_dispatch 且前两者通过后发布 GitHub Pages）。
+- `npm run smoke:release`：检查 `dist/` 的入口资源、全部关卡 JSON、音频清单和每类录音样本。
+- CI：`.github/workflows/ci.yml` 三个 job：`verify`（校验+主站/领域/TTS 测试+构建冒烟）、`e2e`（主流程与对话 Chrome E2E）、`deploy`（main push / workflow_dispatch 且前两者通过后发布 GitHub Pages，并执行线上冒烟）。
+- 资源恢复边界见 [RESOURCES.md](RESOURCES.md)，版本发布与回滚见 [RELEASE.md](RELEASE.md)。
 - 详细命令、覆盖矩阵与已知失败项：[TESTING.md](TESTING.md)。
 
 > 说明：`npm test` 的结果以当前代码为准。若存在已知失败用例，应在 TESTING.md 中记录，不要在文档里宣称“全绿”。
@@ -248,5 +249,5 @@ percent  = round(accuracy × 100)
 2. 将判题、出题、难度、奖励抽为无 DOM 的纯 TS 领域层（已开始：`src/domain/gameplay` + `src/ports` + facade；需继续迁移）。
 3. 内容读取收敛到 repository，再接后端 API（repository 已落地）。
 4. 账号、孩子档案、练习记录、错词和金币改为服务端权威数据。
-5. 音频体积与按需 TTS 方案见 `docs/superpowers/specs/2026-12-11-audio-on-demand-tts-design.md`（未落地）。
-6. 具体路线与数据模型见 [../架构.md](../架构.md)。
+5. 远程按需 TTS 缓存服务已落地，后续重点是完善部署、密钥管理、用量限制与成本监控；设计背景见 `docs/superpowers/specs/2026-12-11-audio-on-demand-tts-design.md`。
+6. 具体路线与数据模型见 [架构演进方案](架构.md)。

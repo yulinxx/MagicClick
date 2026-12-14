@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 env:
-  NODE_VERSION: '20'
+  NODE_VERSION: '22'
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -35,8 +35,14 @@ jobs:
       - name: 数据真实性校验
         run: npm run check
 
+      - name: 音频清单完整性校验
+        run: npm run check:audio
+
       - name: 领域边界检查
         run: npm run check:domain
+
+      - name: 模块依赖方向与零环检查
+        run: npm run check-deps
 
       - name: TypeScript 类型检查
         run: npm run typecheck
@@ -50,8 +56,14 @@ jobs:
       - name: 领域单元测试
         run: npm run test:domain
 
+      - name: TTS 缓存服务测试
+        run: npm run test:tts
+
       - name: 生产构建
         run: npm run build
+
+      - name: 构建产物冒烟
+        run: npm run smoke:release
 
   e2e:
     name: E2E（无头 Chrome）
@@ -85,6 +97,14 @@ jobs:
         run: npm run e2e
         env:
           CI: '1'
+
+      - name: 英语对话 E2E
+        run: npm run e2e:dialogue
+        env:
+          CI: '1'
+
+      - name: 构建产物冒烟
+        run: npm run smoke:release
 
   deploy:
     name: 发布到 GitHub Pages
@@ -123,3 +143,20 @@ jobs:
 
       - id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: 线上发布冒烟
+        shell: bash
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            echo "Online smoke attempt ${attempt}/6: ${PAGE_URL}"
+            if node scripts/release-smoke.mjs --url "${PAGE_URL}"; then
+              exit 0
+            fi
+            if [ "${attempt}" -eq 6 ]; then
+              echo "Online smoke failed after 6 attempts"
+              exit 1
+            fi
+            sleep 10
+          done

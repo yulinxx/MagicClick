@@ -5,6 +5,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import ts from 'typescript';
 import { fileURLToPath } from 'node:url';
+import { createGameActions } from './helpers-gameplay-core.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TEST_ID = 'sample-extension';
@@ -195,9 +196,11 @@ test('new dynamic variant resolves through metadata without any shared id branch
                 remove(name) { targetClassList.delete(name); }
             }
         };
+        const hintActions = createGameActions();
         const hintApp = {
             register(name, factory) { this.factory = factory; },
             get(name) {
+                if (name === 'gameActions') return hintActions;
                 if (name === 'modes') return modes;
                 if (name === 'state') return { get: key => (key === 'currentMode' ? TEST_ID : undefined) };
                 if (name === 'utils') return { $: id => (id === 'target-display' ? targetDisplay : null) };
@@ -356,9 +359,11 @@ test('new static variant uses the generic mount and relayout declarations', () =
             }
         };
         const factories = {};
+        const actions = createGameActions();
         const app = {
             register(name, factory) { factories[name] = factory; },
             get(name) {
+                if (name === 'gameActions') return actions;
                 if (name === 'modes') return modes;
                 if (name === 'state') return state;
                 if (name === 'utils') return utils;

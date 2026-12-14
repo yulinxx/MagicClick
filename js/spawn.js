@@ -8,18 +8,23 @@
         const state = App.get('state');
         const modes = App.get('modes');
         const bubbleMetrics = App.get('bubbleMetrics');
+        const actions = App.get('gameActions');
 
-        // 延迟 getter：spawn 工厂执行时 game 工厂尚未调用（LOAD_ORDER 里 game 在 spawn 之后），
-        // 若顶层写死 const game = App.get('game') 会导致首次访问时 game 还未实例化，
-        // 把这唯一一条顶层循环依赖彻底断开。
-        let _game = null;
-        function getGame() {
-            if (!_game) _game = App.get('game');
-            return _game;
-        }
+        // 游戏流程在初始化时注册输入处理，生成引擎不反向依赖 game。
+        const _inputHandlers = {
+            click: null,
+            missed: null
+        };
+        exports.setInputHandlers = function (handlers) {
+            _inputHandlers.click = handlers && handlers.click || null;
+            _inputHandlers.missed = handlers && handlers.missed || null;
+        };
 
         let _spawnTimer = null;
         let tickSpawn = null;
+        // 仅保留调度计数和最后一次 tick 摘要，供 E2E 空场超时快照判断停在哪一步。
+        let _lastTick = null;
+        let _diagnostics = { starts: 0, stops: 0, ticks: 0, spawned: 0, batches: 0 };
         let _lastSpawnY = [];
         // 车道轮转游标：不同轨道错开出生，避免反复落在同一位置
         let _laneCursor = 0;
@@ -638,7 +643,7 @@
             if (_scaleTimer) clearTimeout(_scaleTimer);
             const run = function () {
                 exports.applyDynamicBubbleScale();
-                App.get('utilsGame')?.positionBuildHint?.();
+                actions.run('positionBuildHint');
                 handleOrientationChange();
             };
             _scaleTimer = setTimeout(function () {
@@ -823,6 +828,7 @@
             const scheduleBatch = () => {
                 if (_batchPending) return;
                 _batchPending = true;
+                _diagnostics.batches += 1;
                 const fireBatch = () => {
                     const isMath = spawnPolicy().batchDelay === 'math';
                     const delay = isMath
@@ -846,33 +852,36 @@
              * @param {boolean} fromStagger true=来自开局铺底的错开队列（不受"队列忙"守卫约束）
              */
             const tick = (fromStagger) => {
-                if (!state.get('gameActive') || state.get('paused')) return;
+                _diagnostics.ticks += 1;
+                const tickAt = Date.now();
+                const skip = reason => { _lastTick = { at: tickAt, reason, fromStagger: !!fromStagger }; };
+                if (!state.get('gameActive') || state.get('paused')) return skip('inactive-or-paused');
                 // 错开发射进行中：持续生成的本拍跳过，避免与补发/铺底撞在同一时刻叠出两个泡泡。
                 // 来自错开队列自身的发射（fromStagger）不受此限，确保队列里的每一个都如期出生。
-                if (!fromStagger && _emitPending > 0) return;
+                if (!fromStagger && _emitPending > 0) return skip('emit-pending');
                 // 动态拼句：正确 token 缺场时只排"随机延迟的成批补发"，不单独补正确项
                 const batch = modes.pickBatch ? modes.pickBatch() : null;
-                if (batch && batch.length) { scheduleBatch(); return; }
+                if (batch && batch.length) { skip('batch-scheduled'); scheduleBatch(); return; }
                 // 拼句屏上数量封顶：成批补发会带干扰项，普通生成只在不拥挤时补
                 if (state.get('currentMode') === 'build') {
                     const live = (state.all().flyingElements || []).filter(el =>
                         el && el.isConnected && !el.classList.contains('already-clicked') && !isExpiredFlying(el)).length;
-                    if (live >= 8) return;
+                    if (live >= 8) return skip('build-live-cap');
                 }
                 const { duration } = computeTiming();
                 const skin = currentSkin();
                 { const __sp = resolveSkinPolicy(skin); _snowfallActive = !!__sp.downFlow; }
                 const item = modes.pickSpawnItem();
-                if (!item) return;
+                if (!item) return skip('no-spawn-item');
                 // 手机竖屏动态：同屏达上限时跳过这一拍（目标候选永远放行，保证答案可点）
-                if (!mobilePortraitHasRoom(item)) return;
+                if (!mobilePortraitHasRoom(item)) return skip('portrait-room-limit');
                 const displayText = modes.getDisplayText(item);
                 // 同屏同文本严格去重：按稳定显示形态比较（不用 emoji / 索引），
                 // 屏上同一词最多一份。只统计仍在视口里的元素：已经飞出屏幕、只是还没到
                 // animationend 被移除的旧泡泡不能再挡住正确答案补发（否则正确词消失后
                 // 要等它飞完整段动画才可能重新出现，孩子会长时间无词可点）。
                 // 可见性判定由 screenProbe 统一负责，与 modes 的去重口径一致。
-                if (App.get('screenProbe').hasVisibleText(displayText)) return;
+                if (App.get('screenProbe').hasVisibleText(displayText)) return skip('visible-duplicate');
 
                 // ===== 轨道位置（避免重叠 + 保证整个飞行物可见）=====
                 // 横屏：Y 是垂直轨道；竖屏纵向：同一变量改为水平列位置，逻辑对称复用。
@@ -907,9 +916,12 @@
                 if (_lastSpawnY.length > 8) _lastSpawnY.shift();
 
                 exports.spawnFlyingOne(item, duration, skin, bestY, visualH);
+                _diagnostics.spawned += 1;
+                skip('spawned');
             };
 
             tickSpawn = tick;
+            _diagnostics.starts += 1;
             /** 点对/换题后请求补发：只排"随机延迟的成批补发"，不会立刻单独出正确项 */
             exports.requestRefill = function () {
                 if (!tickSpawn) return;
@@ -930,14 +942,37 @@
             if (_spawnTimer) clearTimeout(_spawnTimer);
             _spawnTimer = setTimeout(() => {
                 _spawnTimer = null;
-                if (!state.get('gameActive') || state.get('paused') || !tickSpawn) return;
+                if (!state.get('gameActive') || state.get('paused') || !tickSpawn) {
+                    _lastTick = { at: Date.now(), reason: 'scheduler-stopped-inactive', fromStagger: false };
+                    return;
+                }
                 tickSpawn();
                 scheduleNext();
             }, computeTiming().intervalMs);
         }
 
+        /** 只读调度现场：不启动定时器、不修改队列，供超时诊断使用。 */
+        exports.getDiagnostics = function () {
+            return {
+                ..._diagnostics,
+                hasTickSpawn: !!tickSpawn,
+                spawnTimerPending: !!_spawnTimer,
+                batchTimerPending: !!_batchTimer,
+                batchPending: _batchPending,
+                emitPending: _emitPending,
+                staggerTimers: _staggerTimers.length,
+                revealTimers: _revealTimers.length,
+                lastTick: _lastTick ? {
+                    ..._lastTick,
+                    ageMs: Math.max(0, Date.now() - _lastTick.at)
+                } : null,
+                visibilityState: typeof document === 'undefined' ? null : document.visibilityState
+            };
+        };
+
         /** 停止持续生成 */
         exports.stopContinuousSpawn = function () {
+            _diagnostics.stops += 1;
             if (_spawnTimer) { clearTimeout(_spawnTimer); _spawnTimer = null; }
             cancelPendingSpawns();
             stopProximityLoop();
@@ -1138,7 +1173,7 @@
                     // 这次点击会被“容错命中”转成答题点击；不要再叠加空白烟花。
                     e._mcSkipBlankSparks = true;
                     const item = best._itemData || { text: best.dataset.itemText, emoji: '' };
-                    getGame()?.handleFlyingClick?.(best, item, best.dataset.itemText);
+                    _inputHandlers.click?.(best, item, best.dataset.itemText);
                 }
             });
         }
@@ -1545,7 +1580,9 @@
             // 单次生成可带寿命系数：成批补发的干扰项寿命更短，避免快速作答时泡泡堆积
             const durFactor = options && Number(options.durationFactor);
             let durSec = duration * (isFinite(durFactor) && durFactor > 0 ? durFactor : 1);
-            flying.style.animationDuration = durSec + 's';
+            // 飞行轨道的 animationend 负责节点回收，不能被 reduced-motion 的全局 0.01ms 规则覆盖；
+            // 否则泡泡刚出生就被判为“飞完”并移除。装饰性子动画仍遵循系统减少动态效果设置。
+            flying.style.setProperty('animation-duration', durSec + 's', 'important');
             // 负延迟 = 出生即已在途中：动态拼句补出"当前该点的 token"时用它，
             // 保证补出的泡泡立刻出现在屏内可点，而不是从屏幕外慢慢飘进来。
             const startProgress = options && Number(options.startProgress);
@@ -1647,7 +1684,7 @@
                     if (fighter && typeof fighter.onFire === 'function') fighter.onFire(e);
                     return;
                 }
-                getGame()?.handleFlyingClick?.(flying, item, displayText);
+                _inputHandlers.click?.(flying, item, displayText);
             };
 
             utils.$('flying-items').appendChild(flying);
@@ -1758,7 +1795,7 @@
                     && !isExpiredFlying(el)
                     && el.dataset.itemText === displayText
                 );
-                if (!skipMissed && others.length === 0) getGame()?.handleFlyingMissed?.(flying, item);
+                if (!skipMissed && others.length === 0) _inputHandlers.missed?.(flying, item);
                 const idx = state.all().flyingElements.indexOf(flying);
                 if (idx >= 0) state.all().flyingElements.splice(idx, 1);
                 if (flying.parentNode) flying.parentNode.removeChild(flying);

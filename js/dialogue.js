@@ -19,6 +19,7 @@
     App.register('dialogue', function (exports, App) {
         const state = App.get('state');
         const utils = App.get('utils');
+        const actions = App.get('gameActions');
 
         let _scene = null;
         let _topic = null;
@@ -99,12 +100,8 @@
         }
 
         function schedule(fn, ms) {
-            const game = App.get('game');
-            if (game && typeof game.runWhenActive === 'function') {
-                game.runWhenActive(fn, ms);
-            } else {
-                setTimeout(fn, ms);
-            }
+            if (actions.has('runWhenActive')) actions.run('runWhenActive', fn, ms);
+            else setTimeout(fn, ms);
         }
 
         // ---------- 干扰项生成 ----------
@@ -314,7 +311,7 @@
                 row.classList.add('is-wrong');
                 btn.disabled = true;
                 btn.setAttribute('aria-disabled', 'true');
-                App.get('game')?.noteWrongClick?.();
+                actions.run('noteWrongClick');
                 const utilsGame = App.get('utilsGame');
                 if (utilsGame) utilsGame.awardWrong();
                 App.get('effects')?.showFail?.(btn);
@@ -345,11 +342,11 @@
             const sceneDone = _step >= totalSteps(scene);
 
             if (reachedTarget || sceneDone) {
-                App.get('game')?.lockCurrentTarget?.();
+                actions.run('lockCurrentTarget');
                 repaint({ finished: true, picked });
                 schedule(() => {
                     _busy = false;
-                    App.get('game')?.pickNewTarget?.();
+                    actions.run('pickNewTarget');
                 }, PAUSE_AFTER_SCENE);
                 return;
             }
@@ -500,6 +497,7 @@
             if (!_layer || !_scene) return;
             repaint(_roundMeta);
         };
+        actions.register('repaintDialogue', exports.repaintCurrent);
 
         exports.currentPromptText = function () {
             const prompt = currentPromptTurn();

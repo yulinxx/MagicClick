@@ -3,6 +3,7 @@
     'use strict';
 
     App.register('gameFonts', function (exports, App) {
+        const actions = App.get('gameActions');
         const LATIN_FALLBACK = "'Chalkboard SE', 'Comic Sans MS', 'Marker Felt', cursive, sans-serif";
         const CJK_SANS = "'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Heiti SC', sans-serif";
         const CJK_KAI = "'Kaiti SC', 'STKaiti', 'KaiTi', 'PingFang SC', 'Microsoft YaHei', serif";
@@ -38,7 +39,7 @@
                 App.get('spawn')?.reflowVisible?.();
                 App.get('staticLayout')?.relayout?.();
                 App.get('utilsGame')?.positionBuildHint?.();
-                App.get('game')?.reflowFontMetrics?.();
+                actions.run('reflowFontMetrics');
             };
             if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run);
             else run();

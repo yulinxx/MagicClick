@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createGameActions, bindGameActions } from './helpers-gameplay-core.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'data');
@@ -411,6 +412,7 @@ function createFighterHarness({ verdict, targetText = 'B', withNearbyTarget = fa
     const source = fs.readFileSync(path.join(ROOT, 'js', 'fighter.js'), 'utf-8');
     let fighterApi = null;
     let fighterFactory = null;
+    const actions = createGameActions();
     const app = {
         register(name, factory) {
             if (name !== 'fighter') return;
@@ -427,6 +429,7 @@ function createFighterHarness({ verdict, targetText = 'B', withNearbyTarget = fa
                 displayTextFor: item => item.text,
                 judgeText: text => String(text == null ? '' : text)
             };
+            if (name === 'gameActions') return actions;
             if (name === 'game') return game;
             return null;
         }
@@ -452,6 +455,7 @@ function createFighterHarness({ verdict, targetText = 'B', withNearbyTarget = fa
             return typeof verdict === 'function' ? verdict(el) : verdict;
         }
     };
+    bindGameActions(actions, game, ['handleFlyingClick']);
     const gameScreen = { appendChild(node) { node.parentNode = gameScreen; } };
     const frames = [];
     const timeouts = [];

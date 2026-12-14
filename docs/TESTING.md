@@ -1,6 +1,6 @@
 # 测试与自动化
 
-> 最后同步：2026-12-12（以 `package.json` scripts、`.github/workflows/ci.yml`、`vitest.config.ts` 与 `tests/` 实际内容为准）
+> 最后同步：2026-12-14（以 `package.json` scripts、`.github/workflows/ci.yml`、`vitest.config.ts` 与 `tests/` 实际内容为准）
 
 ## 一键完整验证
 
@@ -12,25 +12,27 @@ npm run verify
 Windows PowerShell 可把 `npm` 换成 `npm.cmd`。`npm run verify` 按顺序以 `&&` 串联执行，任一步失败即中止：
 
 1. `npm run check`：题库、拼音、繁体、重复、数量与空填充校验；
-2. `npm run check:domain`：领域层边界检查（`src/domain/**`、`src/ports/**` 不得引用 DOM / 存储 / 网络等平台 API）；
-3. `npm test`：全部 Node 测试（`scripts/run-tests.mjs` 递归收集 `tests/**/*.test.mjs`，包括 `tests/requirements-regression.test.mjs` 需求回归套件）；
-4. `npm run typecheck`：TypeScript strict 类型检查；
-5. `npm run typecheck:domain`：领域层类型检查（`tsconfig.domain.json`）；
-6. `npm run test:domain`：领域层 vitest 单测与一致性测试；
-7. `npm run e2e`：先 `vite build`，再启动本地静态服务与无头 Chrome，运行 `tests/static-modes-e2e.mjs` 的真实点击 / 拖拽 / 音频请求 / 布局 E2E。
+2. `npm run check:audio`：校验 11 个音频目录的清单引用存在且非空；
+3. `npm run check:domain`：领域层边界检查（`src/domain/**`、`src/ports/**` 不得引用 DOM / 存储 / 网络等平台 API）；
+4. `npm run check-deps`：以 `--strict` 检查未注册模块依赖和全部模块环，并阻止已治理的反向依赖回潮；当前要求零环，出现任意环即失败；
+5. `npm test`：全部 Node 测试（`scripts/run-tests.mjs` 递归收集 `tests/**/*.test.mjs`，包括需求回归与发布工具反例）；
+6. `npm run typecheck`：TypeScript strict 类型检查；
+7. `npm run typecheck:domain`：领域层类型检查（`tsconfig.domain.json`）；
+8. `npm run test:domain`：领域层 vitest 单测与一致性测试；
+9. `npm run test:tts`：通过 `npm --prefix services/tts-cache ci` 安装并运行 TTS 缓存服务测试；
+10. `npm run e2e`：先 `vite build`，再运行 `tests/static-modes-e2e.mjs` 的真实点击 / 拖拽 / 音频请求 / 布局 E2E；
+11. `npm run e2e:dialogue`：复用已有 `dist/`，运行英语对话专项 E2E；
+12. `npm run smoke:release`：检查 `dist/` 入口资源、全部关卡 JSON、构建音频完整性和每类录音样本。
 
-`npm run e2e` 已包含构建，因此 `verify` 不单独执行 `npm run build`；需要只检查构建时可单独运行 `npm run build`。
+`npm run e2e` 已包含构建；`verify` 最后仍会执行 `smoke:release`，因此检查的是最近一次 E2E 构建产物。需要单独重新构建时运行 `npm run build`。
 
-## 已知失败项
+## 当前状态
 
-以下记录如实反映 2026-12-12 本地运行结果，修复前请保留，修复后再删除对应条目并更新日期。
-
-- **`npm test` 当前有 1 个失败用例**（200 个用例：199 通过，1 失败）：
-  - 失败用例：`tests/unit.test.mjs:433`「题面弹窗不压缩飞行轨道：横竖屏泡泡按车道分散落点」。
-  - 原因：该用例用正则匹配 `js/spawn.js` 的源码文本（`const cap = isPersistentHint() ? Infinity … Math.min(r.bottom, cap)`），未匹配即失败；`js/spawn.js` 相对 HEAD 有未提交改动。
-- **需求回归套件 REQ6、REQ7、REQ9（发音调用断言）本次运行全部通过**。此前有记录称这三项因发音调用断言失败；若再次出现，按同样方式补充到本节。
-- 因 `npm run verify` 串联执行，上述失败会使它在 `npm test` 步骤中止，后面的 `typecheck`、`typecheck:domain`、`test:domain`、`e2e` 不会执行。
-- 处理方式：不要为了通过而删除或放宽断言；如需修改失败用例，应单独评审。
+- 2026-12-14 流程整改后实测：**29 个 Node 测试文件 / 247/247 用例**通过，领域测试 **8 个文件 / 26/26** 通过，TTS 服务测试 **39/39** 通过，主浏览器 E2E **112/112** 通过，对话专项 E2E **43/43** 通过；`typecheck`、`typecheck:domain`、数据/音频/领域/依赖检查和 `verify` 均通过。模块依赖图为 **0 组环**。发布冒烟覆盖 **72 个关卡数据文件、11 类录音样本**，音频完整检查覆盖 **11 份清单 / 9,948 个目录内唯一录音路径**（同一拼音文件被多个汉字复用时只检查一次）。
+- 本机版本为 Node 26.4.0；CI 基线为 Node 22，Node 22 的实际结果以本次 PR 的 Actions 记录为准，不能把本机结果表述为 Node 22 已验证。
+- 本次还对当时的线上站点执行了只读冒烟：`https://yulinxx.github.io/MagicClick/` 返回的入口资源、72 个关卡数据文件和 11 类录音样本均通过；该结果只证明当时发布物可访问，不代表新版本已经部署。
+- 历史上 `tests/unit.test.mjs` 的飞行轨道源码匹配失败与 REQ6、REQ7、REQ9 发音断言失败均已过时，不再列为当前失败项。
+- 如再次出现失败，不要为了通过而删除或放宽断言；应记录失败用例、实际结果与最小复现，并单独评审修复。
 
 ## 常用拆分
 
@@ -42,6 +44,9 @@ npm run check:domain             # 领域边界检查
 npm run typecheck:domain         # 领域层类型检查
 npm run e2e                      # 完整浏览器 E2E（含 vite build）
 npm run build && npm run e2e:dialogue   # 英语「对话」玩法 E2E，需要先有 dist/
+npm run test:tts                 # 安装并运行 TTS 缓存服务测试
+npm run check:audio              # 全部录音清单完整性
+npm run build && npm run smoke:release # 构建产物静态冒烟
 npm run typecheck
 npm run check
 npm run build
@@ -51,11 +56,13 @@ npm run build
 
 | 层 | 命令 | 范围 |
 |---|---|---|
-| Node 单测 / 集成测试 | `npm test` | `tests/**/*.test.mjs`，共 25 个文件，由 `scripts/run-tests.mjs` 调用 `node --test` 执行 |
+| Node 单测 / 集成测试 | `npm test` | `tests/**/*.test.mjs`，由 `scripts/run-tests.mjs` 递归收集并调用 `node --test`；文件数与通过数以当次输出为准 |
 | 需求回归 | `npm run test:requirements` | `tests/requirements-regression.test.mjs` |
 | 领域层单测 | `npm run test:domain` | `vitest run`，配置见 `vitest.config.ts`：`tests/unit/**/*.test.ts`、`tests/parity/**/*.test.ts`，环境 node；共 8 个文件、26 个用例 |
 | 浏览器 E2E | `npm run e2e` | `tests/static-modes-e2e.mjs`，需要本机 Chrome |
-| 英语对话 E2E | `npm run e2e:dialogue` | `tests/dialogue-e2e.mjs`，需要 `dist/`；不在 `verify` 与 CI 中 |
+| 英语对话 E2E | `npm run e2e:dialogue` | `tests/dialogue-e2e.mjs`，需要 `dist/`；已纳入 `verify` 和 CI 的 `e2e` job |
+| TTS 服务测试 | `npm run test:tts` | `services/tts-cache/src/*.test.mjs`，每次通过 `npm ci` 安装子服务依赖 |
+| 发布物冒烟 | `npm run smoke:release` | `dist/` 页面资源、全部关卡 JSON、音频清单与每类录音样本；线上可用 `node scripts/release-smoke.mjs --url <地址>` |
 
 注意：`npm test` 只收集 `.test.mjs`，不会执行 `.test.ts`；领域层 vitest 文件只能由 `npm run test:domain` 运行。`tests/fixtures/*.json`（`levels.json`、`resolution-contexts.json`、`topics.json`）为领域层测试的固定样例数据，其中 `tests/unit/domain/placeholder.test.ts` 读取 `topics.json`。
 
@@ -82,7 +89,11 @@ $env:CHROME_PATH = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
 npm.cmd run e2e
 ```
 
-`E2E_SERVE_ROOT` 可指定 `tests/static-modes-e2e.mjs` 要托管的构建目录，默认 `dist/`；`tests/dialogue-e2e.mjs` 对应的变量是 `DIALOGUE_E2E_ROOT`。E2E 固定使用本机端口 8777（静态服务）与 9333（CDP），这两个端口被占用时需先释放。
+`E2E_SERVE_ROOT` 可指定 `tests/static-modes-e2e.mjs` 要托管的构建目录，默认 `dist/`；`tests/dialogue-e2e.mjs` 对应的变量是 `DIALOGUE_E2E_ROOT`。`static-modes-e2e.mjs` 每轮通过系统分配空闲端口启动静态服务与 CDP，避免误连遗留浏览器；结束时按进程树清理 Chrome 和静态服务。等待超时会输出当前玩法、题池、节点状态，以及 `spawn.getDiagnostics()` 的启动/停止/tick/出生计数、定时器与补发队列状态、最后一次 tick 原因和 `document.visibilityState`，便于定位，但不会自动放宽断言。
+
+pair-word 首次生成后 `nodes=0` 的历史空场已取得直接移除轨迹：候选生成并成功挂载，随后外层泡泡在出生后数毫秒收到 `animationend`，被统一结束回调移除，期间没有 stop 或清场。`style-kids.css` 的 `prefers-reduced-motion: reduce` 规则会把动画时长强制为 `0.01ms !important`；通过 CDP 强制该偏好可确定性复现 `computedDuration=1e-05s`、`elapsedTime=0.00001` 和节点秒删。现在飞行轨道以内联 `animation-duration: ... !important` 保留实际寿命，装饰性子动画仍遵循减少动态效果设置；E2E 已增加 reduce 下的节点存活与秒级时长回归。
+
+上述证据确认了“短动画自然结束并触发回收”这一直接机制，但最初自然失败轮没有记录媒体查询状态，因此其**自然触发来源**仍为 **INCONCLUSIVE**；不能宣称已证明当时由系统 reduced-motion 触发。另有独立缺陷：`state.freshState()` 曾让多局共享默认数组/对象，已改为逐局复制并增加回归；这不能单独作为 DOM 空场的已证实根因。
 
 ## 需求回归矩阵
 
@@ -103,7 +114,7 @@ npm.cmd run e2e
 | REQ9B | 日常口语答对后：static-order 题面不重复英文整句，只留中文释义 | `showChineseMeaning` 在 static-order 下不追加英文原文 |
 | REQ10 | English 语音生成：英语各主题音频 + 可重复脚本 + 中文释义来源 | `gen-missing-speech.py` 覆盖 en 目录与 `EN_VOICES` / `ZH_VOICES` / `GENDERS`；`en_compound_zh.tsv` 含 `hotdog 热狗`、`waterfall 瀑布` |
 
-现有 `tests/static-modes-e2e.mjs` 覆盖静态点选 / 排序 / 触屏拖拽、动态玩法回归、九九乘法表、学数字与学字母、拼句、级数、简繁、设置、多视口（320×568、390×844、667×375、844×390 等）与控制台零错误。`tests/pair-word-audio.test.mjs`、`tests/pinyin-speech.test.mjs`、`tests/audio-calibration.test.mjs`、`tests/audio-gender.test.mjs` 分别保护音频细节；`tests/peek-game.test.mjs`（遮遮看）、`tests/dialogue-mode.test.mjs`（英语对话解析为 dialogue 玩法）、`tests/hover-no-pause.test.mjs`（悬停只减速、不暂停）分别保护对应玩法。
+现有 `tests/static-modes-e2e.mjs` 覆盖静态点选 / 排序 / 触屏拖拽、动态玩法回归、九九乘法表、学数字与学字母、拼句、级数、简繁、设置、多视口（320×568、390×844、667×375、844×390 等）与控制台零错误。主题入口等待绑定到该次请求的 `started` 与静态泡泡就绪；`getTopicRequestDiagnostics()` 可区分 `loading`、`cancelled`（含 `menu:*` / `exit-game` 等来源）和 `start-exited`，并通过 700ms 延迟加载与加载中重开菜单的故障注入回归。取消后不会自动重试或让旧请求重开，仍遵循最后一次用户选择获胜。`tests/pair-word-audio.test.mjs`、`tests/pinyin-speech.test.mjs`、`tests/audio-calibration.test.mjs`、`tests/audio-gender.test.mjs` 分别保护音频细节；`tests/peek-game.test.mjs`（遮遮看）、`tests/dialogue-mode.test.mjs`（英语对话解析为 dialogue 玩法）、`tests/hover-no-pause.test.mjs`（悬停只减速、不暂停）分别保护对应玩法。
 
 ## 语音资产重新生成
 
@@ -131,14 +142,15 @@ python3 scripts/gen-missing-speech.py
 
 `npm run speech` 对应 `scripts/gen-speech.py`，是「学字母 / 学拼音」的全量重建，会重新合成 `en-alphabet` 与 `zh-pinyin` 的录音。仅在需要整体重做这两类资产时运行，不要作为日常补齐使用。
 
-生成需要 `edge-tts`（`pip install edge-tts`）与网络；运行时资产已随仓库提供。**只跑 `npm test` 不会重新生成语音。**
+生成需要 `edge-tts`（版本固定在 `scripts/requirements-speech.txt`）与网络；运行时资产随 Git 提供，克隆后无需 Python。**只跑 `npm test` 不会重新生成语音。** 原始语料与完整题库重建限制见 [RESOURCES.md](RESOURCES.md)。
 
 ## CI/CD
 
 `.github/workflows/ci.yml`（名称 `CI/CD`）在 push 到 `main` / `master`、pull request 与手动触发（`workflow_dispatch`）时运行，包含三个 job：
 
-- `verify` job（校验 + 单测 + 构建）：`check` → `check:domain` → `typecheck` → `typecheck:domain` → `test` → `test:domain` → `build`；
-- `e2e` job（无头 Chrome）：自动定位 `google-chrome` / `google-chrome-stable` / `chromium` / `chromium-browser` / `microsoft-edge`，写入 `CHROME_PATH` 后，以 `CI=1` 运行完整 `npm run e2e`；
-- `deploy` job（发布到 GitHub Pages）：仅在 push 或手动触发且分支为 `main` 时执行，依赖 `verify` 与 `e2e` 两个 job，均通过后以 `GITHUB_PAGES=1` 构建并发布 `dist/`。任一前置 job 失败则不会发布。
+- `verify` job（校验 + 单测 + 构建）：`check` → `check:audio` → `check:domain` → `check-deps` → `typecheck` → `typecheck:domain` → `test` → `test:domain` → `test:tts` → `build` → `smoke:release`；
+- `e2e` job（无头 Chrome）：自动定位 Chrome/Chromium/Edge，以 `CI=1` 运行 `npm run e2e` 和 `npm run e2e:dialogue`，随后执行 `smoke:release`；
+- `deploy` job（发布到 GitHub Pages）：仅在 push 或手动触发且分支为 `main` 时执行，依赖 `verify` 与 `e2e` 两个 job，均通过后以 `GITHUB_PAGES=1` 构建并发布 `dist/`。发布后对 `actions/deploy-pages` 输出的 URL 执行线上冒烟，最多尝试 6 次；任一前置 job 失败则不会发布。
+- 三个 job 统一使用 Node 22，与 `.nvmrc`、`package.json` 的 `engines` 一致；GitHub 上的实际运行结果以 PR/Actions 记录为准。
 
-本地 / PR 可直接用 `npm run verify` 一键复现主要门禁；CI 中的 `verify` job 不含 E2E，E2E 由 `e2e` job 单独执行。需要完全对齐 CI 时，请确认 `npm run check`、`check:domain`、`typecheck`、`typecheck:domain`、`test`、`test:domain`、`build` 与 `e2e` 均已运行。避免只改代码不跑 `check + test + typecheck + e2e`，从而把局部修复变成其它模式 / 级数 / 静态 / 动态的回归。
+本地 / PR 可直接用 `npm run verify` 一键复现主要门禁；CI 中的 `verify` job 不含浏览器 E2E，E2E 由 `e2e` job 单独执行。版本标签、Release 和回滚步骤见 [RELEASE.md](RELEASE.md)。

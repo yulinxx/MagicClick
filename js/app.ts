@@ -25,9 +25,9 @@ App.get = function (name: string) {
 };
 
 const LOAD_ORDER = [
-    'settingsSchema', 'config', 'utils', 'events', 'content', 'state', 'screenProbe', 'access', 'progress',
+    'gameActions', 'settingsSchema', 'config', 'utils', 'events', 'content', 'state', 'screenProbe', 'access', 'progress',
     'audio', 'effects', 'render', 'visuals', 'bubbleMetrics', 'orderedRound', 'spawn',
-    'levels', 'settingsUI', 'hints', 'rushTimer', 'teardown', 'ui', 'modes', 'dialogue', 'staticModes',
+    'levels', 'settingsUI', 'hints', 'rushTimer', 'teardown', 'ui', 'modes', 'dialogue', 'staticModes', 'peek',
     'mathGen', 'math', 'game', 'fighter'
 ];
 

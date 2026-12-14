@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { loadGameplayCore, createGameActions, bindGameActions } from './helpers-gameplay-core.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const readSource = file => fs.readFileSync(path.join(ROOT, file), 'utf8');
@@ -53,11 +54,14 @@ function createHarness(orderedStyle = 'dynamic') {
         lockCurrentTarget: noop,
         runWhenActive: noop
     };
+    const actions = createGameActions();
+    bindGameActions(actions, game);
     const modules = {
         state,
         effects,
         audio,
         events,
+        gameActions: actions,
         game,
         utils: {
             shuffle(items) { return items; },
@@ -65,6 +69,7 @@ function createHarness(orderedStyle = 'dynamic') {
             randomizeCase(text) { return text; }
         },
         config: { TARGET_TOTAL: 15 },
+        layout: { isPortrait: () => false },
         access: { canUse: () => true },
         screenProbe: { visibleTexts: () => new Set() },
         spawn: { promoteCurrentNeed: noop, requestRefill: noop },
@@ -83,6 +88,7 @@ function createHarness(orderedStyle = 'dynamic') {
     };
     const sandbox = {
         App: app,
+        window: { __gameplayCore: loadGameplayCore(key => values[key]) },
         console,
         Set,
         Map,
@@ -133,6 +139,13 @@ function clickCurrent(harness, text) {
     if (verdict.handler) verdict.handler(null);
     return verdict;
 }
+
+test('static resolver keeps topic language priority for cross-language batches', () => {
+    const harness = createHarness('tap');
+    harness.values.language = 'zh';
+    const topic = { id: 'en-sentences', lang: 'en', type: 'sentence', items: [] };
+    assert.equal(harness.modes.resolveMode(topic).id, 'static-order');
+});
 
 test('dynamic build keeps the token index after a wrong click and supplies only the current needed token', () => {
     const harness = createHarness('dynamic');

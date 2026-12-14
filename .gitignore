@@ -1,7 +1,6 @@
 .DS_Store
 node_modules/
-scripts/sources/*.json
-scripts/sources/*.txt
+# 原始语料默认随仓库管理；确有版权或体积问题时逐项忽略，并在 docs/RESOURCES.md 记录获取方式
 !scripts/sources/.gitkeep
 dist/
 public/data
@@ -17,7 +16,6 @@ index.classic.html.bak
 # Python 本地字节码缓存
 __pycache__/
 *.py[cod]
-assets/audio/
 
 # 按需 TTS 服务：密钥、生成缓存不入库（node_modules 已被全局规则忽略）
 services/tts-cache/.env

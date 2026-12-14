@@ -46,6 +46,11 @@
         exports.registerStaticResolver = function (fn) {
             if (typeof fn === 'function') _staticResolver = fn;
         };
+        const _mounts = Object.create(null);
+        /** 专属玩法自注册整屏挂载器，注册表不反向加载具体玩法。 */
+        exports.registerMount = function (id, fn) {
+            if (typeof id === 'string' && typeof fn === 'function') _mounts[id] = fn;
+        };
 
         /** 拼音对齐规则由 orderedRound 统一维护。 */
         exports.alignPinyins = function (text, pinyin) {
@@ -913,9 +918,9 @@
             applyItemMetadata() {},
             handleClick(el, item, displayText) { return MODES.find.handleClick(el, item, displayText); },
             handleMissed() {},
-            mount({ layer, target, topic }) {
-                const peek = App.get('peek');
-                if (peek && target) peek.renderInto(layer, target, topic);
+            mount(context) {
+                const render = _mounts.peek;
+                if (render && context.target) render(context);
             }
         };
 
