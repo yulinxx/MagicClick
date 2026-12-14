@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-function loadEffects(mathRandom = Math.random) {
+function loadEffects(mathRandom = Math.random, options = {}) {
     const created = [];
     const listeners = {};
     const document = {
@@ -27,11 +27,17 @@ function loadEffects(mathRandom = Math.random) {
     const window = {
         innerWidth: 800,
         innerHeight: 600,
-        matchMedia: () => ({ matches: false })
+        matchMedia: () => ({ matches: !!options.reducedMotion })
     };
     const rect = { left: 0, top: 0, right: 20, bottom: 20, width: 20, height: 20 };
     const mount = { appendChild(el) { created.push(el); return el; } };
-    const stage = { classList: { add() {}, remove() {} } };
+    const stageShakes = [];
+    const stage = {
+        classList: {
+            add(name) { if (name === 'shake') stageShakes.push('add'); },
+            remove(name) { if (name === 'shake') stageShakes.push('remove'); }
+        }
+    };
     const emptyTarget = { getBoundingClientRect() { return rect; } };
     const utils = {
         $(id) {
@@ -41,9 +47,14 @@ function loadEffects(mathRandom = Math.random) {
             return emptyTarget;
         }
     };
+    const state = { fighterMode: !!options.fighterMode };
     const App = {
         register(name, factory) { factory(effects, App); },
-        get(name) { return name === 'utils' ? utils : null; }
+        get(name) {
+            if (name === 'utils') return utils;
+            if (name === 'state') return { get: key => state[key] };
+            return null;
+        }
     };
     const effects = {};
 
@@ -56,7 +67,7 @@ function loadEffects(mathRandom = Math.random) {
         setTimeout: immediateSetTimeout
     });
 
-    return { created, listeners, effects };
+    return { created, listeners, effects, stageShakes };
 }
 
 test('空白点击：非交互区域放出少量、不拦截点击的随机小烟花', () => {
@@ -224,4 +235,90 @@ test('点对 / 点错：原有多种随机视觉效果仍然每次重新随机�
 
     sweep(element => effects.celebrateHit(element), 4);
     sweep(element => effects.showFail(element), 4);
+});
+
+function createWrongBubble(className = 'flying-item') {
+    const classes = new Set(className ? [className] : []);
+    return {
+        animations: [],
+        canceled: false,
+        classList: { contains: name => classes.has(name) },
+        getBoundingClientRect() { return { left: 0, top: 0, width: 40, height: 40 }; },
+        querySelector() { return null; },
+        animate(keyframes, options) {
+            const animation = {
+                keyframes,
+                options,
+                canceled: false,
+                onfinish: null,
+                oncancel: null,
+                cancel() {
+                    if (this.canceled) return;
+                    this.canceled = true;
+                    this.canceledCount = (this.canceledCount || 0) + 1;
+                    if (this.oncancel) this.oncancel();
+                }
+            };
+            this.animations.push(animation);
+            return animation;
+        }
+    };
+}
+
+test('wrong flying bubble shakes only itself without screen shake or flight transform changes', () => {
+    const { effects, stageShakes } = loadEffects(() => 0);
+    const bubble = createWrongBubble();
+
+    effects.showFail(bubble);
+
+    assert.equal(bubble.animations.length, 1);
+    const [animation] = bubble.animations;
+    assert.equal(animation.options.duration, 280);
+    assert.ok(animation.keyframes.length >= 4);
+    assert.ok(animation.keyframes.every(frame => !('transform' in frame)),
+        'shake must use the independent translate property instead of replacing flight transform');
+    assert.ok(animation.keyframes.every(frame => typeof frame.translate === 'string'));
+    assert.ok(animation.keyframes.some(frame => frame.translate.startsWith('-6px ')));
+    assert.ok(animation.keyframes.some(frame => frame.translate.startsWith('6px ')));
+    assert.deepEqual(stageShakes, [], 'ordinary flying bubbles replace screen shake with local feedback');
+});
+
+test('repeated wrong clicks restart the shake without canceling an already finished animation', () => {
+    const { effects } = loadEffects(() => 0);
+    const bubble = createWrongBubble();
+
+    effects.showFail(bubble);
+    const first = bubble.animations[0];
+    effects.showFail(bubble);
+    const second = bubble.animations[1];
+
+    assert.equal(bubble.animations.length, 2);
+    assert.equal(first.canceled, true);
+    assert.equal(first.canceledCount, 1);
+    assert.equal(second.canceled, false);
+
+    if (second.onfinish) second.onfinish();
+    effects.showFail(bubble);
+    assert.equal(second.canceled, false, 'finished animations must be cleared before the next wrong click');
+    assert.equal(bubble.animations.length, 3);
+});
+
+test('reduced motion skips local shake; fighter and non-flying elements keep screen shake', () => {
+    const reduced = loadEffects(() => 0, { reducedMotion: true });
+    const reducedBubble = createWrongBubble();
+    reduced.effects.showFail(reducedBubble);
+    assert.equal(reducedBubble.animations.length, 0);
+    assert.deepEqual(reduced.stageShakes, []);
+
+    const fighter = loadEffects(() => 0, { fighterMode: true });
+    const fighterBubble = createWrongBubble();
+    fighter.effects.showFail(fighterBubble);
+    assert.equal(fighterBubble.animations.length, 0, 'fighter mode owns its separate drop animation');
+    assert.deepEqual(fighter.stageShakes, ['add', 'remove']);
+
+    const normal = loadEffects(() => 0);
+    const staticBubble = createWrongBubble('static-bubble');
+    normal.effects.showFail(staticBubble);
+    assert.equal(staticBubble.animations.length, 0);
+    assert.deepEqual(normal.stageShakes, ['add', 'remove']);
 });

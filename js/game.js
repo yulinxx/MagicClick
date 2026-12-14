@@ -1275,7 +1275,7 @@
                 case modes.VERDICT.WRONG: {
                     utilsGame.awardWrong();
                     state.set('targetSpawnMiss', 1);   // 下一轮优先刷出正确答案
-                    effects.showFail(element);       // 只抖动（失败特效 + 屏幕抖动），不移除泡泡
+                    effects.showFail(element);       // 失败特效；局部或屏幕震动由 effects 按元素分派，不移除泡泡
                     audio.playSound('fail');
                     exports.runWhenActive(exports.replayTarget, 550);
                     break;

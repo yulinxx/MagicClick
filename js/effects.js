@@ -110,9 +110,63 @@
             { emojis: ['⚡', '❌'], count: 5, size: 2.4, spread: 80 },          // 闪电叉号
             { emojis: ['😢', '💧'], count: 5, size: 2.3, spread: 70 }          // 眼泪
         ];
+        // 同一个泡泡连续点错时，取消上一段动画并重新抖动
+        const wrongShakeAnims = new WeakMap();
+        const WRONG_SHAKE_DURATION = 280;
+        const WRONG_SHAKE_DISTANCE = 6;
+
+        function prefersReducedMotion() {
+            return !!(window.matchMedia
+                && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        }
+
+        /** 普通动态泡泡只抖动自身，避免整屏晃动；战斗机仍保留坠落反馈。 */
+        function shakeFlyingBubble(element) {
+            if (prefersReducedMotion()) return;
+            const previous = wrongShakeAnims.get(element);
+            if (previous) {
+                try { previous.cancel(); } catch (e) {}
+            }
+            if (typeof element.animate !== 'function') {
+                exports.shakeScreen();
+                return;
+            }
+
+            try {
+                const distance = WRONG_SHAKE_DISTANCE;
+                const animation = element.animate([
+                    { translate: '0px 0px', offset: 0 },
+                    { translate: `-${distance}px 0px`, offset: 0.2 },
+                    { translate: `${distance}px 0px`, offset: 0.4 },
+                    { translate: `-${Math.round(distance * 0.65)}px 0px`, offset: 0.6 },
+                    { translate: `${Math.round(distance * 0.65)}px 0px`, offset: 0.8 },
+                    { translate: '0px 0px', offset: 1 }
+                ], {
+                    duration: WRONG_SHAKE_DURATION,
+                    easing: 'ease-in-out'
+                });
+                wrongShakeAnims.set(element, animation);
+                const clear = () => {
+                    if (wrongShakeAnims.get(element) === animation) wrongShakeAnims.delete(element);
+                };
+                animation.onfinish = clear;
+                animation.oncancel = clear;
+            } catch (e) {
+                // 动画 API 异常不能中断计分、音效和重读题目的主流程
+                exports.shakeScreen();
+            }
+        }
+
         exports.showFail = function (element) {
             burstAt(element, pickRandom(FAIL_STYLES));
-            exports.shakeScreen();
+            const state = App.get('state');
+            const isFlyingBubble = !!(element && element.classList
+                && element.classList.contains('flying-item'));
+            if (isFlyingBubble && !state?.get('fighterMode')) {
+                shakeFlyingBubble(element);
+            } else {
+                exports.shakeScreen();
+            }
             // 🎉 童趣物理层：答错时在位置飘出温柔鼓励语（不说"错啦"，说"再试试"）
             exports.encourageFloat(element);
         };
