@@ -1,6 +1,78 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+    <!-- 全局错误兜底：放在最前面，保证任何后续脚本出错都能兜住
+         - 捕获 window.onerror（同步错误）和 unhandledrejection（Promise 异步错误）
+         - 只操作 DOM，不发网络请求，不依赖任何运行时
+         - 浮层默认隐藏，有错误时才注入，避免对正常用户产生噪音 -->
+    <script>
+    (function () {
+        // 已经挂过一次就不再挂，避免 HMR 重连时重复
+        if (window.__MC_ERROR_HOOKED__) return;
+        window.__MC_ERROR_HOOKED__ = true;
+
+        function ensureOverlay() {
+            let el = document.getElementById('__mc_error_overlay__');
+            if (el) return el;
+            el = document.createElement('div');
+            el.id = '__mc_error_overlay__';
+            el.style.cssText = [
+                'position:fixed', 'inset:0', 'z-index:2147483647',
+                'display:flex', 'align-items:center', 'justify-content:center',
+                'background:rgba(255,248,239,0.96)', 'color:#3b2f2f',
+                'font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif',
+                'padding:24px', 'backdrop-filter:blur(4px)'
+            ].join(';');
+            el.innerHTML = [
+                '<div style="max-width:420px;background:#fff;border:3px solid #ffe3c2;border-radius:24px;padding:28px 24px;text-align:center;box-shadow:0 10px 40px rgba(255,122,162,0.2)">',
+                '<div style="font-size:64px;line-height:1">🩹</div>',
+                '<h2 style="margin:12px 0 6px;font-size:22px;color:#ff7aa2">哎呀，小伤口～</h2>',
+                '<p style="margin:6px 0;font-size:15px;line-height:1.6">',
+                '刚才出了点小问题，咱们重新来过吧！',
+                '</p>',
+                '<button id="__mc_error_reload__" ',
+                'style="margin-top:16px;padding:12px 28px;border-radius:999px;border:none;background:linear-gradient(135deg,#ff7aa2,#ffb86b);color:#fff;font-size:16px;font-weight:600;cursor:pointer;box-shadow:0 6px 20px rgba(255,122,162,0.35)">',
+                '🔄 重新开始',
+                '</button>',
+                '<button id="__mc_error_close__" ',
+                'style="margin-left:8px;padding:10px 20px;border-radius:999px;border:2px solid #ffe3c2;background:#fff;color:#8a7c6e;font-size:14px;cursor:pointer">',
+                '继续试试',
+                '</button>',
+                '</div>'
+            ].join('');
+            document.documentElement.appendChild(el);
+            el.querySelector('#__mc_error_reload__').onclick = function () { location.reload(); };
+            el.querySelector('#__mc_error_close__').onclick = function () { el.remove(); };
+            return el;
+        }
+
+        function showError(source) {
+            // 同一页只显示一次浮层，避免循环错误下闪屏轰炸
+            if (document.getElementById('__mc_error_overlay__')) return;
+            // 必须在 DOM ready 后才 append
+            if (!document.body) {
+                document.addEventListener('DOMContentLoaded', function () { ensureOverlay(); }, { once: true });
+            } else {
+                ensureOverlay();
+            }
+            // 把错误信息写到 console，便于在控制台查看（不做网络上报，保护隐私）
+            try { console.warn('[error-overlay]', source); } catch (e) {}
+        }
+
+        // 同步错误（运行时异常、未定义变量等）
+        window.addEventListener('error', function (evt) {
+            // 脚本跨域 CORS 错误是 message="Script error." 且无 filename，忽略——
+            // 我们的依赖都是同域或 SRI 锁死的，真出问题也看不到源码，报了反而吵人
+            if (evt && evt.message === 'Script error.') return;
+            showError(evt ? (evt.error || evt.message) : 'unknown');
+        }, true);
+
+        // Promise 链里没 catch 的错误
+        window.addEventListener('unhandledrejection', function (evt) {
+            showError(evt ? evt.reason : 'promise rejected');
+        }, true);
+    })();
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="color-scheme" content="light">
