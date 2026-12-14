@@ -395,9 +395,7 @@ const PAGE_HELPERS = `window.__ftest = {
     await App.get('game').enterTopic(Object.assign({}, base, { items }));
     await new Promise(r => setTimeout(r, 350));
     const mode = st.get('currentMode');
-    const expected = mode === 'build'
-      ? (st.get('phraseChars') || [])
-      : (App.get('staticModes').getOrderData()?.expected || []);
+    const expected = App.get('orderedRound').current()?.expected || [];
     return expected.join(' ');
   },
   englishOrderLayout() {
@@ -425,9 +423,7 @@ const PAGE_HELPERS = `window.__ftest = {
     };
     const mode = st.get('currentMode');
     const isBuild = mode === 'build';
-    const expected = isBuild
-      ? (st.get('phraseChars') || [])
-      : (App.get('staticModes').getOrderData?.()?.expected || []);
+    const expected = App.get('orderedRound').current()?.expected || [];
     const sr = document.getElementById('stage').getBoundingClientRect();
     const tokens = [...document.querySelectorAll('.static-token:not(.in-slot), #flying-items .flying-item')]
       .map(box).filter(r => r.visible);
@@ -476,7 +472,7 @@ const PAGE_HELPERS = `window.__ftest = {
       active: !!st.get('gameActive'),
       paused: !!st.get('paused'),
       locked: !!App.get('game').isLocked?.(),
-      nextIdx: st.get('phraseNextIdx') || 0,
+      nextIdx: App.get('orderedRound').current()?.index || 0,
       expected,
       safeTop,
       safeBottom: spawn.bottomSafePx(),
@@ -504,7 +500,8 @@ const PAGE_HELPERS = `window.__ftest = {
     const st = App.get('state');
     const steps = [];
     for (let i = 0; i < 4; i++) {
-      const expected = (st.get('phraseChars') || [])[st.get('phraseNextIdx') || 0];
+      const round = App.get('orderedRound').current();
+      const expected = round?.expected?.[round.index || 0];
       const deadline = Date.now() + 9000;
       let el = null;
       while (Date.now() < deadline) {
@@ -528,7 +525,7 @@ const PAGE_HELPERS = `window.__ftest = {
     }
     return {
       steps,
-      next: st.get('phraseNextIdx'),
+      next: App.get('orderedRound').current()?.index,
       correctOnce: st.get('correctOnce'),
       target: st.get('currentTarget')?.text
     };
@@ -1622,7 +1619,7 @@ async function main() {
             // 完成第一句，验证“已完成诗句”增加面板高度后，第二句仍然安全。
             for (let i = 0; i < 7; i++) {
                 const d = sm.getOrderData();
-                const idx = Number(st.get('phraseNextIdx') || 0);
+                const idx = Number(App.get('orderedRound').current()?.index || 0);
                 const el = [...document.querySelectorAll('.tap-token:not(.used)')].find(x => x.dataset.text === d.expected[idx]);
                 if (!el) throw new Error('small-screen missing token: ' + d.expected[idx]);
                 el.click();
@@ -1690,7 +1687,7 @@ async function main() {
             const sourceText = panel.querySelector('.phrase-source-text');
             const pr = panel.getBoundingClientRect();
             const slots = [...panel.querySelectorAll('.phrase-slot .slot-char')];
-            const chars = (st.get('phraseChars') || []).join('');
+            const chars = (App.get('orderedRound').current()?.expected || []).join('');
             const shown = sourceText ? sourceText.textContent.trim() : '';
             const slotText = slots.map(s => s.textContent.trim()).join('');
             const sourceHidden = !!source && getComputedStyle(source).display === 'none';

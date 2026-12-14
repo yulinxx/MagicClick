@@ -128,9 +128,10 @@
                 panel.id = 'phrase-slot-panel';
                 utils.$('game-screen').appendChild(panel);
             }
-            const chars = state.get('phraseChars') || [];
-            const pinyins = state.get('phrasePinyins') || [];
-            const next = state.get('phraseNextIdx') || 0;
+            const round = App.get('orderedRound').current();
+            const chars = round ? round.expected : [];
+            const pinyins = round ? round.expectedPinyins : [];
+            const next = round ? round.index : 0;
             const render = App.get('render');
             const esc = render && render.esc ? render.esc : (value => String(value == null ? '' : value));
             const pinyinOn = render && render.pinyinEnabled ? render.pinyinEnabled() : state.get('showPinyin') !== false;
@@ -203,9 +204,10 @@
 
         /** 拼一拼：答对一个字 */
         exports.handleBuildCorrect = function (element) {
-            const chars = state.get('phraseChars') || [];
-            const nextIdx = state.get('phraseNextIdx') || 0;
-            if (nextIdx >= chars.length) return;   // 已完成，忽略多余点击
+            const ordered = App.get('orderedRound');
+            const before = ordered.current();
+            if (!before || before.index >= before.expected.length) return;   // 已完成，忽略多余点击
+            const chars = before.expected;
             const game = App.get('game');
 
             effects.celebrateHit(element);
@@ -214,22 +216,17 @@
             else if (game && typeof game.fadeOutFlying === 'function') game.fadeOutFlying(element);
             audio.playSound('phrase');
 
-            const next = nextIdx + 1;
-            // 古诗等长内容：一句拼完换下一句，不推进"答对一题"的进度
-            const lines = state.get('buildLines') || [];
-            const lineIdx = state.get('buildLineIdx') || 0;
-            // 真正的古诗 = 当前题本身带 lines（多句）；普通成语/词语只有一句，
-            // 不能因为 buildLines 非空就当成古诗，否则整词完成的朗读也会被 1.5s 掐断。
-            const currentTarget = state.get('currentTarget');
-            const poemTarget = !!(currentTarget && Array.isArray(currentTarget.lines) && currentTarget.lines.length > 1);
+            const result = ordered.completeToken();
+            const after = ordered.current();
+            const lines = after.lines || [];
+            // 只有多句古诗会在本句完成后进入下一句；普通内容仍按整题完成结算。
+            const poemTarget = after.isPoem && lines.length > 1;
             let advancedLine = null;
-            if (next >= chars.length && lines.length > 1 && lineIdx < lines.length - 1) {
-                advancedLine = lines[lineIdx + 1];
-                state.set('buildLineIdx', lineIdx + 1);
-                state.set('phraseChars', (advancedLine.tokens || []).slice());
-                state.set('phrasePinyins', (advancedLine.pinyins || []).slice());
+            if (result.lineComplete && poemTarget && after.lineIdx < lines.length - 1) {
+                ordered.advanceLine();
+                advancedLine = ordered.currentLine();
             }
-            state.set('phraseNextIdx', advancedLine ? 0 : next);
+            const next = after.index;
             // 下一个词可能已作为干扰词在屏上；立即更新它的“当前答案”身份和回收保护。
             App.get('spawn')?.promoteCurrentNeed?.();
             if (game && typeof game.updatePhraseHints === 'function') game.updatePhraseHints();
@@ -244,7 +241,9 @@
                 const nextLineText = String(advancedLine.text || (advancedLine.tokens || []).join('')).trim();
                 if (nextLineText) audio.speakIdiom(nextLineText, lang());
                 events.emit(events.EVENTS.CORRECT, { mode: 'build', lineComplete: true });
-            } else if (next >= chars.length) {
+            } else if (result.lineComplete) {
+                // 整句完成 → 计一次目标；最后一句同时结束整首诗。
+                if (poemTarget) ordered.finishWhole();
                 // 整句完成 → 计一次目标
                 exports.awardCorrect(state.get('streak'));
                 audio.playSound('success');

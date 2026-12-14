@@ -102,20 +102,19 @@ function loadNeedRecycle({ progress, hovered }) {
             if (key === 'gameActive') return true;
             if (key === 'paused') return false;
             if (key === 'currentMode') return 'build';
-            if (key === 'phraseChars') return ['A'];
-            if (key === 'phraseNextIdx') return 0;
             return undefined;
         }
     };
     const scheduleNeedRecycle = new Function(
         'el', 'displayText', 'bornProgress', 'duration', 'setTimeout',
-        'state', 'isExpiredFlying',
+        'state', 'isExpiredFlying', 'App',
         'NEED_RECYCLE_AT', 'NEED_RECYCLE_RESET_AT',
         `${spawnSrc.slice(start, end)}; return scheduleNeedRecycle;`
     )(
         el, 'A', 0, 10,
         fn => { callback = fn; return 1; },
         state, () => false,
+        { get: () => ({ currentToken: () => 'A' }) },
         0.65, 0.12
     );
     scheduleNeedRecycle(el, 'A', 0, 10);
@@ -173,8 +172,6 @@ test('animationend 对悬停过的当前字不回卷、不计漏点，并通过�
     const state = {
         all: () => ({ flyingElements: list }),
         get(key) {
-            if (key === 'phraseChars') return ['我'];
-            if (key === 'phraseNextIdx') return 0;
             if (key === 'currentMode') return 'build';
             if (key === 'gameActive') return true;
             if (key === 'paused') return false;
@@ -183,7 +180,7 @@ test('animationend 对悬停过的当前字不回卷、不计漏点，并通过�
     };
     const run = new Function(
         'flying', 'item', 'displayText', 'durSec', 'state', '_proxLockedEl',
-        'respawnSnowfallNeed', 'scheduleNeedRecycle', 'getGame', 'isExpiredFlying',
+        'respawnSnowfallNeed', 'scheduleNeedRecycle', 'getGame', 'isExpiredFlying', 'App',
         'NEED_RECYCLE_RESET_AT',
         `return ${block.slice(arrowStart, close + 1)};`
     );
@@ -193,6 +190,7 @@ test('animationend 对悬停过的当前字不回卷、不计漏点，并通过�
         () => { throw new Error('hovered bubble must not recycle'); },
         () => ({ handleFlyingMissed: () => { missed++; } }),
         () => false,
+        { get: () => ({ currentToken: () => '我' }) },
         0.12
     );
     assert.doesNotThrow(() => handler({ target: flying }), '结束回调不得引用不存在的函数或抛异常');

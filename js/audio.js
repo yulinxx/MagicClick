@@ -750,8 +750,9 @@
     function replayIdiom() {
         const st = App.get('state');
         const current = st.get('currentTarget');
+        const round = App.get('orderedRound').current();
         const text = (current && current.text)
-                   || (st.get('phraseChars') || []).join(st.get('language') === 'en' ? ' ' : '');
+                   || (round ? round.expected.join(st.get('language') === 'en' ? ' ' : '') : '');
         if (!text) return;
         speakIdiom(text, st.get('language') === 'en' ? 'en-US' : 'zh-CN');
     }

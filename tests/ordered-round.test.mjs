@@ -98,13 +98,14 @@ function createHarness(orderedStyle = 'dynamic') {
     };
     sandbox.globalThis = sandbox;
     vm.createContext(sandbox);
-    for (const file of ['js/modes.js', 'js/utils-game.js', 'js/modes-static.js']) {
+    for (const file of ['js/ordered-round.js', 'js/modes.js', 'js/utils-game.js', 'js/modes-static.js']) {
         vm.runInContext(readSource(file), sandbox, { filename: file });
     }
     const modes = app.get('modes');
     app.get('utilsGame');
     const staticModes = app.get('staticModes');
-    return { values, modes, staticModes };
+    const ordered = app.get('orderedRound');
+    return { values, modes, staticModes, ordered, round: () => ordered.current() };
 }
 
 function poemTopic() {
@@ -140,8 +141,8 @@ test('dynamic build keeps the token index after a wrong click and supplies only 
 
     const wrong = clickCurrent(harness, '霜');
     assert.equal(wrong.outcome, 'wrong');
-    assert.equal(harness.values.phraseNextIdx, 0);
-    assert.equal(harness.values.buildLineIdx, 0);
+    assert.equal(harness.round().index, 0);
+    assert.equal(harness.round().lineIdx, 0);
 
     const first = harness.modes.pickBatch();
     const needed = first.filter(item => item._isNeed);
@@ -150,7 +151,7 @@ test('dynamic build keeps the token index after a wrong click and supplies only 
 
     const correct = clickCurrent(harness, '床');
     assert.equal(correct.outcome, 'correct');
-    assert.equal(harness.values.phraseNextIdx, 1);
+    assert.equal(harness.round().index, 1);
     const nextBatch = harness.modes.pickBatch();
     assert.equal(nextBatch.filter(item => item._isNeed).length, 1);
     assert.equal(nextBatch.find(item => item._isNeed).text, '前');
@@ -164,28 +165,47 @@ test('dynamic poem advances one line without awarding the whole target, then rei
     for (const expected of ['床', '前', '明', '月', '光']) {
         const before = {
             expected,
-            current: harness.values.phraseChars[harness.values.phraseNextIdx],
-            line: harness.values.buildLineIdx,
-            index: harness.values.phraseNextIdx
+            current: harness.round().expected[harness.round().index],
+            line: harness.round().lineIdx,
+            index: harness.round().index
         };
         const verdict = clickCurrent(harness, expected);
         assert.equal(verdict.outcome, 'correct', JSON.stringify(before));
     }
 
-    assert.equal(harness.values.buildLineIdx, 1);
-    assert.deepEqual(plain(harness.values.phraseChars), ['疑', '是', '地', '上', '霜']);
-    assert.deepEqual(plain(harness.values.phrasePinyins), ['yi', 'shi', 'di', 'shang', 'shuang']);
-    assert.equal(harness.values.phraseNextIdx, 0);
+    assert.equal(harness.round().lineIdx, 1);
+    assert.deepEqual(plain(harness.round().expected), ['疑', '是', '地', '上', '霜']);
+    assert.deepEqual(plain(harness.round().expectedPinyins), ['yi', 'shi', 'di', 'shang', 'shuang']);
+    assert.equal(harness.round().index, 0);
     assert.equal(harness.values.correctOnce, 0);
 
     const nextTarget = { text: '日出' };
     const nextTopic = { id: 'zh-phrases', type: 'phrase', lang: 'zh', items: [nextTarget] };
     harness.values.currentTarget = nextTarget;
     harness.modes.initForTarget(nextTarget, nextTopic);
-    assert.equal(harness.values.buildLineIdx, 0);
-    assert.equal(harness.values.phraseNextIdx, 0);
-    assert.deepEqual(plain(harness.values.phraseChars), ['日', '出']);
-    assert.equal(harness.values.buildLines.length, 1);
+    assert.equal(harness.round().lineIdx, 0);
+    assert.equal(harness.round().index, 0);
+    assert.deepEqual(plain(harness.round().expected), ['日', '出']);
+    assert.equal(harness.round().lines.length, 1);
+});
+
+test('completing a single-line target closes the round and stops exposing a current token', () => {
+    const harness = createHarness('dynamic');
+    const target = { text: '日出' };
+    const topic = { id: 'zh-phrases', type: 'phrase', lang: 'zh', items: [target] };
+    harness.values.currentTopic = topic;
+    harness.values.currentTarget = target;
+    harness.modes.initForTarget(target, topic);
+
+    clickCurrent(harness, '日');
+    assert.equal(harness.round().done, false);
+    clickCurrent(harness, '出');
+
+    assert.equal(harness.round().done, true);
+    assert.equal(harness.round().index, 2);
+    assert.equal(harness.ordered.currentToken(), null);
+    assert.equal(harness.ordered.currentPinyin(), '');
+    assert.equal(harness.values.correctOnce, 1);
 });
 
 test('static poem advanceLine is the only line transition and resets when a new target initializes', () => {
@@ -215,7 +235,7 @@ test('static poem advanceLine is the only line transition and resets when a new 
     order = harness.staticModes.getOrderData();
     assert.equal(order.lineIdx, 0);
     assert.equal(order.done, false);
-    assert.equal(harness.values.phraseNextIdx, 0);
+    assert.equal(harness.round().index, 0);
 });
 
 test('dynamic and static poem line definitions share tokens, text and pinyin before presentation-specific truncation', () => {
@@ -225,7 +245,7 @@ test('dynamic and static poem line definitions share tokens, text and pinyin bef
     enterPoem(dynamic, topic);
     enterPoem(staticHarness, topic);
 
-    const dynamicLines = plain(dynamic.values.buildLines).map(line => ({
+    const dynamicLines = plain(dynamic.round().lines).map(line => ({
         text: line.text,
         tokens: line.tokens,
         pinyins: line.pinyins
@@ -258,8 +278,8 @@ test('expired nodes from a previous presentation cannot answer or advance a newl
     const verdict = harness.modes.handleClick(expiredElement, { _isNeed: true }, '日');
     assert.equal(verdict.outcome, 'ignore');
     assert.equal(verdict.handler, null);
-    assert.equal(harness.values.phraseNextIdx, 0);
-    assert.deepEqual(plain(harness.values.phraseChars), ['日', '出']);
+    assert.equal(harness.round().index, 0);
+    assert.deepEqual(plain(harness.round().expected), ['日', '出']);
     assert.equal(harness.values.correctOnce, 0);
 });
 
@@ -276,8 +296,26 @@ test('word-topic cards keep one token and the complete pinyin in both presentati
     staticHarness.values.currentTarget = target;
     staticHarness.modes.initForTarget(target, topic);
 
-    assert.deepEqual(plain(dynamic.values.phraseChars), ['妈妈']);
-    assert.deepEqual(plain(dynamic.values.phrasePinyins), ['mā ma']);
+    assert.deepEqual(plain(dynamic.round().expected), ['妈妈']);
+    assert.deepEqual(plain(dynamic.round().expectedPinyins), ['mā ma']);
     assert.deepEqual(plain(staticHarness.staticModes.getOrderData().expected), ['妈妈']);
     assert.deepEqual(plain(staticHarness.staticModes.getOrderData().expectedPinyins), ['mā ma']);
+});
+
+test('static non-poem targets keep whole-item tokenization for poem candidates in mixed topics', () => {
+    const harness = createHarness('tap');
+    const target = { text: '日出' };
+    const poem = {
+        text: '春眠不觉晓。处处闻啼鸟。',
+        lines: ['春眠不觉晓。', '处处闻啼鸟。'],
+        pinyins: ['chun mian bu jue xiao', 'chu chu wen ti niao']
+    };
+    const topic = { id: 'zh-mixed', type: 'phrase', lang: 'zh', items: [target, poem] };
+    harness.values.currentTopic = topic;
+    harness.values.currentTarget = target;
+
+    harness.modes.initForTarget(target, topic);
+
+    const candidates = plain(harness.staticModes.getOrderData().candidates);
+    assert.ok(candidates.some(candidate => candidate.text === '。'));
 });

@@ -47,21 +47,10 @@
             if (typeof fn === 'function') _staticResolver = fn;
         };
 
-        /** 拼音对齐：空格分隔拼音与汉字逐字对齐，返回 char→pinyin 数组 */
-        function charPinyins(text, pinyin) {
-            const t = (text || '').trim();
-            if (!t) return [];
-            const chars = Array.from(t);
-            const raw = (pinyin || '').trim();
-            if (!raw) return chars.map(() => '');
-            const parts = raw.split(/\s+/).filter(Boolean);
-            if (parts.length === chars.length) return parts;
-            const out = [];
-            for (let i = 0; i < chars.length; i++) out.push(parts[i] || '');
-            return out;
-        }
-        // 静态拖拽排序需要把整句拼音对齐到 token（与拼一拼共用同一套规则）
-        exports.alignPinyins = charPinyins;
+        /** 拼音对齐规则由 orderedRound 统一维护。 */
+        exports.alignPinyins = function (text, pinyin) {
+            return App.get('orderedRound').charPinyins(text, pinyin);
+        };
 
         /** 学词语整词出卡；其余中文主题（汉字/成语/古诗）仍按字拆 */
         function isWordTopic() {
@@ -69,72 +58,28 @@
             return !!(t && t.id === 'zh-words');
         }
 
-        /**
-         * 英文复合词的词块切分点：值为相对原词的字符下标数组。
-         * 像 Goodbye 这种「写成一个词、念起来是两个词」的日常口语，必须按有意义的
-         * 词块拆（Good | bye），绝不能逐字母出现。新增词条只需登记切分点，未登记
-         * 的无空格英文词整词一块（如 Hello），同样不逐字母。
-         */
-        const EN_COMPOUND_CUTS = {
-            'goodbye': [4]   // Good | bye
+        /** 英文词块规则与 orderedRound 保持单一来源。 */
+        exports.splitEnglishChunks = function (word) {
+            return App.get('orderedRound').splitEnglishChunks(word);
         };
 
-        /** 英文无空格词 → 词块；未登记复合词时整词一块，绝不逐字母 */
-        function splitEnglishChunks(word) {
-            const raw = String(word == null ? '' : word);
-            const cuts = EN_COMPOUND_CUTS[raw.toLowerCase()];
-            if (!cuts || !cuts.length) return [raw];
-            const parts = [];
-            let prev = 0;
-            for (const cut of cuts) {
-                if (cut > prev && cut < raw.length) { parts.push(raw.slice(prev, cut)); prev = cut; }
-            }
-            if (prev < raw.length) parts.push(raw.slice(prev));
-            return parts.length ? parts : [raw];
+        function orderedOptions() {
+            return {
+                language: state.get('language'),
+                wholeWord: isWordTopic(),
+                chunkEnglishWords: false,
+                alignAllPinyins: false,
+                lowercaseCandidates: false,
+                poemCandidates: false,
+                displayText: displayTextFor
+            };
         }
-        exports.splitEnglishChunks = splitEnglishChunks;
 
-        /** 动态拼句切分：英文按词/词块（绝不逐字母），中文按字 */
+        /** 动态拼句切分与拼音规则统一由 orderedRound 提供。 */
         function splitBuildTokens(text) {
-            const s = String(text == null ? '' : text).trim();
-            if (!s) return [];
-            if (/\s/.test(s)) return s.split(/\s+/).filter(Boolean);
-            if (state.get('language') === 'en') return splitEnglishChunks(s);
-            return Array.from(s);
+            return App.get('orderedRound').splitTokens(text, orderedOptions());
         }
         exports.splitBuildTokens = splitBuildTokens;
-
-        /** token 与拼音对齐：按字切分时沿用逐字拼音；按词切分（英文）时拼音留空 */
-        function tokenPinyins(text, pinyin, tokens) {
-            const chars = Array.from(String(text == null ? '' : text));
-            if (tokens.length === chars.length) return charPinyins(text, pinyin);
-            return tokens.map(() => '');
-        }
-
-        /**
-         * 动态拼句的分句定义：
-         * - 古诗（items 带 lines）：按句推进，每句单独拼，避免整首诗一次拼完；
-         * - 其余内容：整体视为一句（中文按字、英文按词）。
-         */
-        function buildLineDefs(target, display) {
-            if (!(target && Array.isArray(target.lines) && target.lines.length)) {
-                const tokens = isWordTopic() ? [String(display || '')] : splitBuildTokens(display);
-                return [{
-                    text: String(display || ''),
-                    tokens,
-                    pinyins: isWordTopic()
-                        ? [String((target && target.pinyin) || '').trim()]
-                        : tokenPinyins(display, target && target.pinyin, tokens)
-                }];
-            }
-            const parts = String(display || '').split(/[。！？\n]+/).map(s => s.trim()).filter(Boolean);
-            return target.lines.map((rawLine, i) => {
-                const text = parts[i] || String(rawLine || '').trim();
-                const tokens = Array.from(text);
-                const py = Array.isArray(target.pinyins) ? (target.pinyins[i] || '') : '';
-                return { text, tokens, pinyins: charPinyins(text, py) };
-            });
-        }
 
         // ===== 显示形态的唯一入口 =====
         // 每道题一个序号：同一题内题面、泡泡、dataset 复用同一份随机结果，换题才重新随机。
@@ -427,46 +372,19 @@
                 return false;
             },
             init(target, topic) {
-                // 本题显示形态（简/繁）先定一次，槽位、需求字、干扰字全部用同一形态
-                const display = displayTextFor(target);
-                const lines = buildLineDefs(target, display);
-                const first = lines[0] || { tokens: [], pinyins: [], text: '' };
-                state.set('buildLines', lines);
-                state.set('buildLineIdx', 0);
-                state.set('phraseChars', first.tokens.slice());
-                state.set('phraseNextIdx', 0);
-                state.set('phrasePinyins', first.pinyins.slice());
-                // 干扰字：从同主题其它词里收集，并带上拼音；排除本条（含整首诗）出现的字，避免"看起来也是本句字"的干扰
-                const map = new Map();
-                const inPhrase = new Set();
-                lines.forEach(l => l.tokens.forEach(t => inPhrase.add(t)));
-                ((topic && topic.items) || state.get('currentTopic').items || []).forEach(it => {
-                    if (it.text === target.text) return;
-                    const dtext = displayTextFor(it);
-                    const ts = isWordTopic() ? [dtext] : splitBuildTokens(dtext);
-                    const pys = isWordTopic()
-                        ? [String(it.pinyin || '').trim()]
-                        : tokenPinyins(dtext, it.pinyin, ts);
-                    ts.forEach((c, i) => {
-                        if (inPhrase.has(c)) return;     // 本句已有的字不作干扰
-                        if (!map.has(c)) map.set(c, pys[i] || '');
-                    });
-                });
-                state.set('phraseDistractors', Array.from(map, ([text, pinyin]) => ({ text, pinyin })));
+                const currentTopic = (topic && Array.isArray(topic.items)) ? topic : state.get('currentTopic');
+                App.get('orderedRound').create(target, currentTopic, orderedOptions());
                 state.set('targetSpawnMiss', 0);
             },
             pickSpawn() {
-                const chars = state.get('phraseChars');
-                if (!chars || chars.length === 0) return null;
-                const nextIdx = state.get('phraseNextIdx');
-                // 整句已完成：等待下一题，不再生成字符
-                if (nextIdx >= chars.length) return null;
+                const round = App.get('orderedRound').current();
+                const needed = App.get('orderedRound').currentToken();
+                if (!round || !needed) return null;
                 const screen = onScreenNormalized();
                 // 正确项缺场时交给 pickBatch 成批补发，绝不单独补出正确项
-                if (!screen.has(judgeText(chars[nextIdx]))) return null;
+                if (!screen.has(judgeText(needed))) return null;
                 // 正确项已在场：只出"屏上没有的干扰字"，避免"见新就点"必中
-                const fresh = (state.get('phraseDistractors') || [])
-                    .filter(dc => !screen.has(judgeText(dc.text)));
+                const fresh = round.candidates.filter(dc => !screen.has(judgeText(dc.text)));
                 if (fresh.length === 0) return null;
                 const dc = utils.randPick(fresh);
                 return { text: dc.text, pinyin: dc.pinyin || '', _isBuildChar: false };
@@ -476,24 +394,24 @@
              * 顺序洗牌、落点与出生进度随机——正确项不会固定在第一个/最边/最新位置。
              */
             pickBatch() {
-                const chars = state.get('phraseChars');
-                if (!chars || chars.length === 0) return null;
-                const nextIdx = state.get('phraseNextIdx');
-                if (nextIdx >= chars.length) return null;
+                const ordered = App.get('orderedRound');
+                const round = ordered.current();
+                const needed = ordered.currentToken();
+                if (!round || !needed) return null;
+                const nextIdx = round.index;
                 const screen = onScreenNormalized();
-                if (screen.has(judgeText(chars[nextIdx]))) return null;   // 已有正确项，不补批
-                const pinyins = state.get('phrasePinyins') || [];
+                if (screen.has(judgeText(needed))) return null;   // 已有正确项，不补批
                 const need = {
-                    text: chars[nextIdx],
-                    pinyin: pinyins[nextIdx] || '',
+                    text: needed,
+                    pinyin: ordered.currentPinyin(),
                     _isBuildChar: true,
                     _isNeed: true
                 };
-                const needKey = judgeText(chars[nextIdx]);
+                const needKey = judgeText(needed);
                 const decoys = [];
                 const seen = new Set([needKey]);
                 // 干扰优先用其它题的字符
-                (state.get('phraseDistractors') || []).forEach(dc => {
+                round.candidates.forEach(dc => {
                     const key = judgeText(dc.text);
                     if (seen.has(key) || screen.has(key)) return;
                     seen.add(key);
@@ -501,12 +419,12 @@
                 });
                 // 干扰不足时，用本句其它 token 兜底（它们此刻点错、后续仍会用上）
                 if (decoys.length < 1) {
-                    chars.forEach((c, i) => {
+                    round.expected.forEach((c, i) => {
                         if (i === nextIdx) return;
                         const key = judgeText(c);
                         if (seen.has(key) || screen.has(key)) return;
                         seen.add(key);
-                        decoys.push({ text: c, pinyin: pinyins[i] || '', _isBuildChar: false });
+                        decoys.push({ text: c, pinyin: round.expectedPinyins[i] || '', _isBuildChar: false });
                     });
                 }
                 utils.shuffle(decoys);
@@ -524,20 +442,18 @@
                 }
             },
             handleClick(el, item, displayText) {
-                const chars = state.get('phraseChars');
-                const nextIdx = state.get('phraseNextIdx');
-                if (!chars || nextIdx >= chars.length) return buildWrongVerdict();
+                const needed = App.get('orderedRound').currentToken();
+                if (!needed) return buildWrongVerdict();
                 // 跨繁简归一后比较：旧形态泡泡点中当前 token 也算对
-                return judgeText(displayText) === judgeText(chars[nextIdx])
+                return judgeText(displayText) === judgeText(needed)
                     ? buildCorrectVerdict()
                     : buildWrongVerdict();
             },
             handleMissed(el, item) {
-                const chars = state.get('phraseChars');
-                const nextIdx = state.get('phraseNextIdx');
-                if (!chars || nextIdx >= chars.length) return;
+                const needed = App.get('orderedRound').currentToken();
+                if (!needed) return;
                 // 当前需要的字飞走了：不归零进度，只记失误 + 让下一轮强制补刷
-                if (item && judgeText(displayTextFor(item)) === judgeText(chars[nextIdx])) {
+                if (item && judgeText(displayTextFor(item)) === judgeText(needed)) {
                     state.set('wrongAttempts', state.get('wrongAttempts') + 1);
                     state.set('streak', 0);
                     state.set('targetSpawnMiss', 1);
@@ -1298,6 +1214,8 @@
         };
 
         exports.initForTarget = function (target, topic) {
+            // 任何新回合都先作废旧有序进度，避免切换玩法后读到上一首诗或上一句。
+            App.get('orderedRound').clear();
             // 换题才换随机形态：同一题内所有渲染点稳定复用
             _displaySeq += 1;
             _displayCache.clear();

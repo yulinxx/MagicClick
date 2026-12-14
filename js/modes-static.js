@@ -13,7 +13,6 @@
 
         const MODES = {};
         let _registered = false;
-        let _order = null;
 
         /** 把静态内核注册进 modes 的统一注册表（幂等） */
         function register() {
@@ -74,25 +73,22 @@
             const t = state.get('currentTopic');
             return !!(t && t.id === 'zh-words');
         }
-        function wordPinyin(item) {
-            return [String((item && item.pinyin) || '').trim()];
+
+        function orderedOptions() {
+            return {
+                language: state.get('language'),
+                wholeWord: isWordTopic(),
+                chunkEnglishWords: true,
+                alignAllPinyins: true,
+                lowercaseCandidates: true,
+                poemCandidates: true,
+                displayText: targetText
+            };
         }
 
         /** 按语言 / 空格把整条内容拆成 token；英文无空格词再按词块拆，绝不逐字母 */
         function splitTokens(text) {
-            const raw = String(text || '').trim();
-            if (!raw) return [];
-            if (isWordTopic()) return [raw];
-            if (state.get('language') === 'en') {
-                const modes = App.get('modes');
-                const chunk = (modes && typeof modes.splitEnglishChunks === 'function')
-                    ? modes.splitEnglishChunks : (w => [w]);
-                const out = [];
-                raw.split(/\s+/).filter(Boolean).forEach(w => out.push(...chunk(w)));
-                return out;
-            }
-            if (/\s/.test(raw)) return raw.split(/\s+/).filter(Boolean);
-            return Array.from(raw);
+            return App.get('orderedRound').splitTokens(text, orderedOptions());
         }
 
         /** 目标显示文本 — 统一委托 modes.displayTextFor（字母随机/单词小写/中文繁体同一套规则） */
@@ -112,136 +108,25 @@
                 && App.get('layout').isPortrait(window);
         }
 
-        /** 构建一条排序题：答案 token（按序）+ 少量干扰 token */
-        function buildOrderData(target, topic) {
-            // 古诗：整首按句推进（每句单独一板），不是把整首诗一次性打乱
-            if (isPoemItem(target)) return buildPoemOrderData(target, topic);
-
-            // 本题形态（简/繁）由 displayTextFor 一次决定，tokens 与干扰项全部用同一形态
-            const text = String(targetText(target));
-            const tokens = splitTokens(text);
-            const modes = App.get('modes');
-            const pinyins = isWordTopic()
-                ? wordPinyin(target)
-                : ((modes && typeof modes.alignPinyins === 'function')
-                    ? modes.alignPinyins(text, target && target.pinyin)
-                    : tokens.map(() => ''));
-
-            // 干扰 token 池：来自同主题其它内容，排除本条已含的 token
-            const inTarget = new Set(tokens.map(t => String(t).toLowerCase()));
-            const pool = [];
-            const seen = new Set();
-            ((topic && topic.items) || []).forEach(it => {
-                if (!it || it.text === (target && target.text)) return;
-                const dtext = targetText(it);
-                const ts = splitTokens(dtext);
-                const pys = isWordTopic()
-                    ? wordPinyin(it)
-                    : ((modes && typeof modes.alignPinyins === 'function')
-                        ? modes.alignPinyins(dtext, it.pinyin) : ts.map(() => ''));
-                ts.forEach((c, i) => {
-                    const key = String(c).toLowerCase();
-                    if (inTarget.has(key) || seen.has(key)) return;
-                    seen.add(key);
-                    pool.push({ text: String(c), pinyin: pys[i] || '' });
-                });
-            });
-            utils.shuffle(pool);
-
-            // 总 token 上限 10，保证小屏也能摆得下；竖屏学词语静态题在可补足时优先凑成 6 个。
-            const room = Math.max(0, 10 - tokens.length);
+        /** 按当前句长度选择干扰项；候选生成与诗句排除规则由 orderedRound 负责。 */
+        function prepareLine(session) {
+            utils.shuffle(session.candidates);
+            const tokenCount = session.expected.length;
+            const room = Math.max(0, 10 - tokenCount);
             const preferSix = preferSixWordTokens();
             const count = preferSix
-                ? Math.min(Math.max(0, 6 - tokens.length), room, pool.length)
-                : Math.min(3, Math.max(1, Math.ceil(tokens.length / 2)), room, pool.length);
-            const distractors = pool.slice(0, count);
-
-            return {
-                targetText: text,
-                expected: tokens,
-                expectedPinyins: pinyins,
-                distractors
-            };
+                ? Math.min(Math.max(0, 6 - tokenCount), room, session.candidates.length)
+                : Math.min(3, Math.max(1, Math.ceil(tokenCount / 2)), room, session.candidates.length);
+            session.distractors = session.candidates.slice(0, count);
         }
 
-        // =============== 古诗：整首按句推进 ===============
-        /** 是否为「完整诗作」条目（data.js 中带 lines 数组） */
-        function isPoemItem(item) {
-            return !!(item && Array.isArray(item.lines) && item.lines.length > 0);
-        }
-
-        /**
-         * 逐句拆出显示文本 / token / 拼音。
-         * 显示形态从 displayTextFor(整首) 按「。」切分，保证与题面、朗读的简繁形态一致。
-         */
-        function poemLineDefs(item) {
-            const modes = App.get('modes');
-            const full = String(targetText(item));
-            const parts = full.split(/[。！？\n]+/).map(s => s.trim()).filter(Boolean);
-            return item.lines.map((rawLine, i) => {
-                const text = parts[i] || String(rawLine || '').trim();
-                const tokens = Array.from(text);
-                const py = Array.isArray(item.pinyins) ? (item.pinyins[i] || '') : '';
-                const pinyins = (modes && typeof modes.alignPinyins === 'function')
-                    ? modes.alignPinyins(text, py)
-                    : tokens.map(() => '');
-                return { text, tokens, pinyins };
-            });
-        }
-
-        /** 古诗干扰字：来自其它诗作，排除本首全部用字，避免后续句的字提前出现 */
-        function buildPoemDistractors(topic, target, lineDef, avoidChars) {
-            const modes = App.get('modes');
-            const pool = [];
-            const seen = new Set();
-            const pushTokens = (tokens, pinyins) => {
-                tokens.forEach((c, i) => {
-                    const key = String(c).toLowerCase();
-                    if (avoidChars.has(key) || seen.has(key)) return;
-                    seen.add(key);
-                    pool.push({ text: String(c), pinyin: pinyins[i] || '' });
-                });
-            };
-            ((topic && topic.items) || []).forEach(it => {
-                if (!it || it === target || (target && it.text === target.text)) return;
-                if (isPoemItem(it)) {
-                    poemLineDefs(it).forEach(def => pushTokens(def.tokens, def.pinyins));
-                    return;
-                }
-                const dtext = targetText(it);
-                const ts = splitTokens(dtext);
-                const pys = isWordTopic()
-                    ? wordPinyin(it)
-                    : ((modes && typeof modes.alignPinyins === 'function')
-                        ? modes.alignPinyins(dtext, it.pinyin) : ts.map(() => ''));
-                pushTokens(ts, pys);
-            });
-            utils.shuffle(pool);
-            const room = Math.max(0, 10 - lineDef.tokens.length);
-            const count = Math.min(3, Math.max(1, Math.ceil(lineDef.tokens.length / 2)), room, pool.length);
-            return pool.slice(0, count);
-        }
-
-        function buildPoemOrderData(target, topic) {
-            const lines = poemLineDefs(target);
-            const poemChars = new Set();
-            lines.forEach(l => l.tokens.forEach(c => poemChars.add(String(c).toLowerCase())));
-            const first = lines[0];
-            return {
-                isPoem: true,
-                title: target.title || '',
-                author: target.author || '',
-                targetText: String(targetText(target)),
-                lines,
-                lineIdx: 0,
-                done: false,
-                topic,
-                targetItem: target,
-                poemChars: Array.from(poemChars),
-                expected: first.tokens.slice(),
-                expectedPinyins: first.pinyins.slice(),
-                distractors: buildPoemDistractors(topic, target, first, poemChars)
-            };
+        /** 构建一条排序题：答案 token（按序）+ 少量干扰 token */
+        function buildOrderData(target, topic) {
+            const session = App.get('orderedRound').create(target, topic, orderedOptions());
+            // 布局层旧字段仍指向当前题目；进度与行数据只有 orderedRound 一份。
+            session.targetItem = target;
+            prepareLine(session);
+            return session;
         }
 
         // =============== static-find：静态点选 ===============
@@ -293,9 +178,8 @@
             layout: { fit: 'order', reflow: 'staticOrder', hintRelayout: 'order' },
             detect() { return false; },
             init(target, topic) {
-                _order = buildOrderData(target, topic);
+                buildOrderData(target, topic);
                 state.set('targetSpawnMiss', 0);
-                state.set('phraseNextIdx', 0);
             },
             pickSpawn() { return null; },
             getDisplayText(item) { return targetText(item); },
@@ -312,29 +196,15 @@
         exports.resolve = resolve;
         exports.splitTokens = splitTokens;
         exports.isOrderedTopic = isOrderedTopic;
-        exports.getOrderData = function () { return _order; };
-        exports.clearOrderData = function () { _order = null; };
-        /**
-         * 推进到下一句：返回 true 表示整首（或非诗条目）已完成，调用方应走完成结算；
-         * 返回 false 表示只是锁定当前句，调用方应重建面板展示下一句。
-         */
+        exports.getOrderData = function () { return App.get('orderedRound').current(); };
+        exports.clearOrderData = function () { App.get('orderedRound').clear(); };
+        /** 推进到下一句：true 表示整首完成，false 表示只重建当前句面板。 */
         exports.advanceLine = function () {
-            const order = _order;
-            if (!order || !order.isPoem) return true;
-            if (order.done) return true;
-            if (order.lineIdx + 1 >= order.lines.length) {
-                order.lineIdx = order.lines.length;
-                order.done = true;
-                return true;
-            }
-            order.lineIdx += 1;
-            const line = order.lines[order.lineIdx];
-            order.expected = line.tokens.slice();
-            order.expectedPinyins = line.pinyins.slice();
-            order.distractors = buildPoemDistractors(
-                order.topic, order.targetItem, line, new Set(order.poemChars || [])
-            );
-            return false;
+            const ordered = App.get('orderedRound');
+            const order = ordered.current();
+            const completed = ordered.advanceLine();
+            if (!completed && order) prepareLine(order);
+            return completed;
         };
         /** 静态拼句操作方式：drag=拖进方框（原有）；tap=依次点击泡泡拼句 */
         exports.isTapStyle = function () { return state.get('staticOrderStyle') === 'tap'; };

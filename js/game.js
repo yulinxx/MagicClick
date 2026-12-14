@@ -563,8 +563,9 @@
                 return;
             }
 
-            // 重置运行时状态
+            // 重置运行时状态；有序回合不属于 state，单独作废旧 session。
             state.resetForGame();
+            App.get('orderedRound').clear();
             // 上一局的战斗机状态不能参与本局模式解析，否则会挡住静态玩法
             state.set('fighterMode', false);
             App.get('fighter')?.disable?.();
@@ -771,7 +772,7 @@
             state.set('skipCount', (state.get('skipCount') || 0) + 1);
             ui.showLevelToast('🔄 已换一题（不影响准确率）');
             state.set('targetSpawnMiss', 0);
-            state.set('phraseNextIdx', 0);
+            App.get('orderedRound').setProgress(0);
             _locked = true;
             // 被跳过的目标放回题库末尾，不消耗"要答对 N 题"的进度
             const pool = state.get('targetPool') || [];
@@ -794,6 +795,7 @@
             if (_orderSwitchEl) _orderSwitchEl.style.display = 'none';
             teardown.clearLevelToast();
             newSession();
+            App.get('orderedRound').clear();
             teardown.stopGameSurface({ hintHidden: true });
             App.get('math')?.teardown?.();
             rushTimer.clear();
@@ -1327,26 +1329,14 @@
         /** 学古诗：当前应朗读的“当前一句”（非诗 / 完成后返回 null） */
         function currentPoemLineText() {
             try {
-                const staticModes = App.get('staticModes');
-                const order = staticModes && typeof staticModes.getOrderData === 'function' ? staticModes.getOrderData() : null;
-                if (order && order.isPoem && !order.done && Array.isArray(order.lines) && order.lines.length) {
-                    const idx = Math.max(0, Math.min(order.lineIdx || 0, order.lines.length - 1));
-                    const line = order.lines[idx];
+                const order = App.get('orderedRound').current();
+                if (!order) return null;
+                if (order.isPoem && !order.done) {
+                    const line = App.get('orderedRound').currentLine();
                     return line ? String(line.text || '').trim() : null;
                 }
-            } catch (e) { /* ignore */ }
-            // 动态拼句（orderedStyle=dynamic）学古诗：当前句取 buildLines[buildLineIdx]
-            try {
-                if (state.get('currentMode') === 'build') {
-                    const lines = state.get('buildLines') || [];
-                    const idx = Math.max(0, Math.min(state.get('buildLineIdx') || 0, lines.length - 1));
-                    if (lines.length && Array.isArray(lines[idx].tokens)) {
-                        const lang = state.get('language') === 'en' ? ' ' : '';
-                        const t = lines[idx].tokens.join(lang);
-                        if (t) return t;
-                    }
-                    const ch = state.get('phraseChars') || [];
-                    if (ch.length) return ch.join(state.get('language') === 'en' ? ' ' : '');
+                if (state.get('currentMode') === 'build' && Array.isArray(order.expected)) {
+                    return order.expected.join(state.get('language') === 'en' ? ' ' : '');
                 }
             } catch (e) { /* ignore */ }
             return null;
@@ -1528,13 +1518,12 @@
             if (mode === 'build' || mode === 'static-order') {
                 const fullText = modes.displayTextFor(item);
                 // 整首诗点完后强制显示整首（温习），不依赖“题面常显”开关
-                const orderData = (mode === 'static-order') ? (App.get('staticModes')?.getOrderData?.() || null) : null;
-                const poemDone = !!(orderData && orderData.isPoem && orderData.done);
+                const round = App.get('orderedRound').current();
+                const order = mode === 'static-order' ? round : null;
+                const poemDone = !!(order && order.isPoem && order.done);
                 utils.$('game-screen')?.classList.toggle('order-hint-visible', hints.shouldShowHintAlways() || poemDone);
                 if (hints.shouldShowHintAlways() || poemDone) {
                     // 古诗按当前句提示（整首直接摆出会让逐句排序失去意义）
-                    const order = App.get('staticModes')?.getOrderData?.();
-                    const buildChars = state.get('phraseChars') || [];
                     let shown = fullText;
                     const joinTokens = tokens => state.get('language') === 'en'
                         ? tokens.join(' ')
@@ -1544,8 +1533,8 @@
                         shown = order.targetText || fullText;
                     } else if (mode === 'static-order' && order && order.isPoem && Array.isArray(order.expected)) {
                         shown = joinTokens(order.expected);
-                    } else if (mode === 'build' && buildChars.length) {
-                        shown = joinTokens(buildChars);
+                    } else if (mode === 'build' && round && round.expected.length) {
+                        shown = joinTokens(round.expected);
                     }
                     targetEl.textContent = shown;
                     targetEl.dataset.plainText = shown;
@@ -1774,7 +1763,9 @@
             // 动态拼句：槽位拼音与泡泡拼音共用同一个全局开关。
             utils.qsa('#phrase-slot-panel .phrase-slot').forEach((slot, i) => {
                 let py = slot.querySelector('.slot-pinyin');
-                const shownPinyin = pinyinOn ? String((state.get('phrasePinyins') || [])[i] || '').trim() : '';
+                const round = App.get('orderedRound').current();
+                const pinyins = round ? round.expectedPinyins : [];
+                const shownPinyin = pinyinOn ? String(pinyins[i] || '').trim() : '';
                 if (shownPinyin) {
                     if (!py) {
                         py = document.createElement('span');

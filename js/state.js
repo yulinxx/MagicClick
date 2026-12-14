@@ -76,13 +76,6 @@
             dialogueStep: { type: 'number', default: 0 },
             dialogueStepTotal: { type: 'number', default: 0 },
             fighterMode: { type: 'boolean', default: false },
-            phraseChars: { type: 'array', default: [] },
-            phrasePinyins: { type: 'array', default: [] },
-            phraseNextIdx: { type: 'number', default: 0 },
-            phraseDistractors: { type: 'array', default: [] },
-            // 动态拼句按句推进（古诗）：每句的 token/拼音与当前句下标
-            buildLines: { type: 'array', default: [] },
-            buildLineIdx: { type: 'number', default: 0 },
             pairPromptChar: { type: 'string', default: '' },
             pairPromptPinyin: { type: 'string', default: '' },
             pairAnswerChar: { type: 'string', default: '' },

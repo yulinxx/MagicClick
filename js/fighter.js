@@ -65,10 +65,7 @@
         /** 当前应该打中的文字（按模式取：拼一拼=下一个字，配一配=答案字，其它=目标文字） */
         function getTargetText() {
             const mode = state.get('currentMode');
-            if (mode === 'build') {
-                const chars = state.get('phraseChars') || [];
-                return chars[state.get('phraseNextIdx')] || null;
-            }
+            if (mode === 'build') return App.get('orderedRound').currentToken();
             if (mode === 'match') return state.get('pairAnswerChar') || null;
             const t = state.get('currentTarget');
             if (!t) return null;

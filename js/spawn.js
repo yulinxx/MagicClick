@@ -1192,8 +1192,7 @@
             if (!flying || !flying.isConnected || flying.classList.contains('already-clicked')) return;
             if (!state.get('gameActive') || state.get('paused')) return;
             if (state.get('currentMode') !== 'build') return;
-            const chars = state.get('phraseChars') || [];
-            if (chars[state.get('phraseNextIdx') || 0] !== displayText) return;
+            if (App.get('orderedRound').currentToken() !== displayText) return;
 
             const original = flying._itemData || item || {};
             const needItem = Object.assign({}, original, { _isBuildChar: true, _isNeed: true });
@@ -1237,8 +1236,7 @@
                 if (!el.isConnected || el.classList.contains('already-clicked') || isExpiredFlying(el)) return;
                 if (!state.get('gameActive') || state.get('paused')) return;
                 if (state.get('currentMode') !== 'build') return;
-                const chars = state.get('phraseChars') || [];
-                if (chars[state.get('phraseNextIdx') || 0] !== displayText) return;
+                if (App.get('orderedRound').currentToken() !== displayText) return;
                 // 悬停减速后墙钟会先于动画进度到达；这个元素不再执行会造成下跳的强制回卷。
                 if (el._hoverAssistUsed) return;
                 const anims = el.getAnimations ? el.getAnimations() : [];
@@ -1721,12 +1719,10 @@
                 // 子元素的 bloom/emoji/pulse 动画也会冒泡到这里；只有容器自身
                 // 飞完轨道才能回收，否则卡片会在出生后不到 1 秒被误删。
                 if (event && event.target !== flying) return;
-                const chars = state.get('phraseChars') || [];
-                const nextIdx = state.get('phraseNextIdx') || 0;
                 const stillNeeded = item && item._isNeed
                     && state.get('currentMode') === 'build'
                     && !flying.classList.contains('already-clicked')
-                    && chars[nextIdx] === displayText;
+                    && App.get('orderedRound').currentToken() === displayText;
                 let skipMissed = false;
                 if (stillNeeded && state.get('gameActive') && !state.get('paused')) {
                     // 落雪：自然下落到底后移除旧词，从顶部投放新词；绝不把 currentTime 回卷到更早位置。
@@ -1784,9 +1780,7 @@
          */
         exports.promoteCurrentNeed = function () {
             if (state.get('currentMode') !== 'build') return;
-            const chars = state.get('phraseChars') || [];
-            const nextIdx = state.get('phraseNextIdx') || 0;
-            const needed = chars[nextIdx];
+            const needed = App.get('orderedRound').currentToken();
             if (!needed) return;
             const normalize = text => String(text == null ? '' : text).trim().toLowerCase();
             const wanted = normalize(needed);

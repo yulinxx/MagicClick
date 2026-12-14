@@ -69,6 +69,7 @@ function createGameHarness(options = {}) {
         audio: {},
         ui,
         modes: {},
+        orderedRound: { clear: noop },
         utilsGame: {},
         fighter: {},
         levels: {},

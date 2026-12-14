@@ -48,7 +48,9 @@ function loadModes(lang, { withStatic = true } = {}) {
     };
     sandbox.globalThis = sandbox;
     const ctx = vm.createContext(sandbox);
-    const files = withStatic ? ['js/modes.js', 'js/modes-static.js'] : ['js/modes.js'];
+    const files = withStatic
+        ? ['js/ordered-round.js', 'js/modes.js', 'js/modes-static.js']
+        : ['js/ordered-round.js', 'js/modes.js'];
     for (const file of files) {
         vm.runInContext(fs.readFileSync(path.join(ROOT, file), 'utf-8'), ctx, { filename: file });
     }
@@ -63,8 +65,8 @@ function loadModes(lang, { withStatic = true } = {}) {
     const hostModes = {
         splitEnglishChunks: w => hostArr(modes.splitEnglishChunks(w)),
         splitBuildTokens: t => hostArr(modes.splitBuildTokens(t)),
-        lastPhraseChars: () => hostArr(stateStore.phraseChars),
-        lastBuildTokens: () => hostArr(stateStore.buildLines[0].tokens)
+        lastPhraseChars: () => hostArr(App.get('orderedRound').current().expected),
+        lastBuildTokens: () => hostArr(App.get('orderedRound').current().lines[0].tokens)
     };
     const hostStatic = { splitTokens: t => hostArr(staticModes.splitTokens(t)) };
     return { modes: hostModes, staticModes: hostStatic };

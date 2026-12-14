@@ -1302,7 +1302,7 @@
                 if (order) order.style.display = 'none';
 
                 ctx.index += 1;
-                state.set('phraseNextIdx', ctx.index);
+                App.get('orderedRound').setProgress(ctx.index);
                 updateCounter(ctx);
                 if (ctx.index >= ctx.expectedTexts.length) completeLine(ctx);
                 return;
@@ -2013,8 +2013,7 @@
                 return;
             }
 
-            // 进入下一句：进度归零只发生在这里（句已完成），不是回退
-            state.set('phraseNextIdx', 0);
+            // orderedRound.advanceLine 已把下一句进度归零；这里只负责重建面板与朗读。
             const g = game();
             // 「题面常显」下同步刷新为当前句，避免顶部一直停留在第一句
             if (g && typeof g.updateTargetDisplay === 'function') g.updateTargetDisplay();
@@ -2107,7 +2106,7 @@
             effects.celebratePhraseCompletion();
             const isPoem = !!(ctx.data && ctx.data.isPoem);
             const text = String((ctx.data && ctx.data.targetText) || '');
-            state.set('phraseNextIdx', ctx.expectedTexts.length);
+            App.get('orderedRound').finishWhole();
             if (g && typeof g.lockCurrentTarget === 'function') g.lockCurrentTarget();
 
             // 换下一题统一等到朗读结束（或兜底计时到），不再用固定延时把整首/整句掐断

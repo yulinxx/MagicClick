@@ -112,13 +112,20 @@ function loadModes(items, target) {
     };
     const app = {
         register(name, factory) { factories[name] = factory; },
-        get(name) { return modules[name]; }
+        get(name) {
+            if (!modules[name] && factories[name]) {
+                modules[name] = {};
+                factories[name](modules[name], app);
+            }
+            return modules[name];
+        }
     };
     globalThis.App = app;
     // eslint-disable-next-line no-eval
+    eval(readText(path.join(ROOT, 'js', 'ordered-round.js')));
+    // eslint-disable-next-line no-eval
     eval(readText(path.join(ROOT, 'js', 'modes.js')));
-    const modes = {};
-    factories.modes(modes, app);
+    const modes = app.get('modes');
     modes.initForTarget(target, topic);
     return { modes, stateData };
 }
