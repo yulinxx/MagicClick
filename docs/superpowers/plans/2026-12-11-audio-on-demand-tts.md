@@ -2,7 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 用讯飞在线 TTS 按需合成 + 内容哈希缓存替代 `assets/audio/` 预生成库存,使音频随题库文本自动派生、零维护、跨平台音色一致。
+> 状态说明（2026-12-14）：TTS 缓存服务已落地，但本计划中“停止跟踪并删除本地音频”的方案未被当前发布策略采用。本地录音继续随 Git 管理；当前行为以 `docs/RESOURCES.md` 和 `js/audio.js` 为准。
+
+**Goal:** 用在线 TTS 按需合成 + 内容哈希缓存补充 `assets/audio/` 预生成库存,使音频随题库文本自动派生、跨平台音色一致。
 
 **Architecture:** 新建 `services/tts-cache/` Node 服务暴露 `GET /speak`,归一化文本后按内容哈希查本地磁盘缓存,未命中则调讯飞 WebSocket 合成并缓存;客户端 `js/audio.js` 远程优先、首字节超时回退浏览器 `speechSynthesis`。git 停止跟踪音频二进制。
 

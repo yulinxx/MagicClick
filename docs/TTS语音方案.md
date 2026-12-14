@@ -128,7 +128,7 @@ npm start              # 默认 http://localhost:8787
 
 - 生产环境设置 `ALLOWED_ORIGINS`（CORS 白名单）。
 - 不要提交 `.env`。
-- `assets/audio/` 本地大体积素材可保留，但不入库；按需以缓存/对象存储/CDN 分发。
+- `assets/audio/` 当前随 Git 管理并由构建复制；新增录音必须同时提交清单与文件，完整性用 `npm run check:audio` 校验。后续若迁移对象存储或 CDN，应先修改资源恢复与发布流程，再调整 `.gitignore`。
 
 ## 6. 两套“音频”不要混淆
 

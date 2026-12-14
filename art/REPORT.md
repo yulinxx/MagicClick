@@ -1,6 +1,6 @@
 # FunnyType 图形载体调研报告
 
-> **历史调研快照（2026-11-30）**：下述词条数量与 `data.js` 口径基于当时数据。项目现在已迁移到 `data/manifest.json` + 分片 JSON，内容规模和渲染方式均已变化；本文保留当时的选型、覆盖率和许可证结论，不再随代码同步。当前实现见 [README](../README.md) 与 [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md)。
+> **历史调研快照（2026-11-30）**：下述词条数量与 `data.js` 口径基于当时数据。项目现在已迁移到 `data/manifest.json` + 分片 JSON，内容规模和渲染方式均已变化；本文保留当时的选型、覆盖率和许可证结论，不再随代码同步。当前实现见 [README](../README.md) 与 [当前实现架构](../docs/MagicClick%20当前实现架构.md)。
 
 - 日期：2026-11-30
 - 数据快照：`data.js`，mtime `2026-11-30 15:22:23`，SHA-256 `85bb16f4575ff914e2cf77b5d9c7d061bd28ad5a69834d8b814b92fbf87dbfea`
