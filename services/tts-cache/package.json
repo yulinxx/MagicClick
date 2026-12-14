@@ -7,7 +7,7 @@
   "main": "src/server.mjs",
   "scripts": {
     "start": "node src/server.mjs",
-    "test": "node --test \"src/**/*.test.mjs\"",
+    "test": "node --test src/*.test.mjs",
     "pre-generate": "node scripts/pre-generate.mjs",
     "pre-generate:dry": "node scripts/pre-generate.mjs --dry-run"
   },

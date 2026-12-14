@@ -5,7 +5,7 @@
   "private": true,
   "type": "commonjs",
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=20.0.0"
   },
   "scripts": {
     "data": "node scripts/generate-data.cjs",
@@ -28,12 +28,17 @@
     "kid-scan": "node scripts/kid-scan.cjs",
     "check-deps": "node scripts/check-deps.cjs --strict",
     "test:tts": "npm --prefix services/tts-cache ci --no-audit --no-fund && npm --prefix services/tts-cache test",
+    "lint": "eslint js/ scripts/",
+    "audit:high": "npm audit --audit-level=high --omit=dev",
     "smoke:release": "node scripts/release-smoke.mjs --root dist",
     "verify": "npm run check && npm run check:audio && npm run check:domain && npm run check-deps && npm test && npm run typecheck && npm run typecheck:domain && npm run test:domain && npm run test:tts && npm run e2e && npm run e2e:dialogue && npm run smoke:release",
     "e2e:dialogue": "node tests/dialogue-e2e.mjs"
   },
   "devDependencies": {
+    "@eslint/js": "^9.38.0",
     "@types/node": "^20.19.43",
+    "eslint": "^9.38.0",
+    "globals": "^16.5.0",
     "opencc-js": "^1.4.2",
     "pinyin-pro": "^3.29.5",
     "typescript": "^5.9.3",
