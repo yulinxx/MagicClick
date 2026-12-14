@@ -6,7 +6,7 @@
 
 暂无。
 
-## [2.7.0] - 2026-12-14
+## [2.7.0] - 2026-12-14（当前 main 基线，尚未打标签）
 
 ### 新增
 
@@ -32,5 +32,5 @@
 - Node 测试、领域测试、TTS 服务测试、浏览器主 E2E、对话 E2E 与发布冒烟的最终数量以 `docs/TESTING.md` 的最近一次记录为准。
 - 本次验证未放宽断言，也未跳过已知失败用例。
 
-[Unreleased]: https://github.com/yulinxx/MagicClick/compare/v2.7.0...HEAD
-[2.7.0]: https://github.com/yulinxx/MagicClick/releases/tag/v2.7.0
+[Unreleased]: https://github.com/yulinxx/MagicClick/compare/e3f4c671e31d0cead3f246964dbd6513679b1116...HEAD
+[2.7.0]: https://github.com/yulinxx/MagicClick/commit/e3f4c671e31d0cead3f246964dbd6513679b1116
