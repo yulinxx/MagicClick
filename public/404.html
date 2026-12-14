@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <!--
+        GitHub Pages 自定义 404：任何不存在的路径都会返回这个文件。
+        必须完全自包含，不能引用主站 JS/CSS（那些资源在 404 页里也不存在）。
+        样式内联，字体用系统栈，不依赖任何外部资源。
+    -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#FFF8EF">
+    <title>哎呀，没找到呀 · 趣味学习乐园</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎈</text></svg>">
+    <style>
+        :root {
+            --bg: #FFF8EF;
+            --fg: #3b2f2f;
+            --accent: #ff7aa2;
+            --accent-2: #ffb86b;
+            --card-bg: #ffffff;
+            --card-border: #ffe3c2;
+        }
+        * { box-sizing: border-box; }
+        html, body {
+            margin: 0; padding: 0; min-height: 100%;
+            font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+        }
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background:
+                radial-gradient(circle at 20% 20%, rgba(255,122,162,0.12), transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(255,184,107,0.15), transparent 45%),
+                var(--bg);
+        }
+        .card {
+            background: var(--card-bg);
+            border: 3px solid var(--card-border);
+            border-radius: 24px;
+            padding: 32px 28px;
+            max-width: 420px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(255,122,162,0.15);
+        }
+        .emoji {
+            font-size: 72px;
+            line-height: 1;
+            display: inline-block;
+            animation: wiggle 2.5s ease-in-out infinite;
+        }
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(-4deg) scale(1); }
+            50% { transform: rotate(4deg) scale(1.05); }
+        }
+        h1 {
+            margin: 16px 0 8px;
+            font-size: 26px;
+            color: var(--accent);
+        }
+        p {
+            margin: 8px 0;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+        .hint {
+            color: #8a7c6e;
+            font-size: 14px;
+        }
+        .buttons {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 14px 24px;
+            border-radius: 999px;
+            font-size: 17px;
+            font-weight: 600;
+            text-decoration: none;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
+        .btn:active { transform: scale(0.96); }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            box-shadow: 0 6px 20px rgba(255,122,162,0.35);
+        }
+        .btn-secondary {
+            background: #fff;
+            color: var(--accent);
+            border: 2px solid var(--card-border);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .mini {
+            margin-top: 16px;
+            font-size: 12px;
+            color: #b8a894;
+        }
+    </style>
+</head>
+<body>
+    <main class="card">
+        <div class="emoji">🪁</div>
+        <h1>哎呀，没找到呀～</h1>
+        <p>小朋友，这里好像没有你要找的东西哦。</p>
+        <p class="hint">可能是小鸟把风筝线弄乱啦 🐦</p>
+        <div class="buttons">
+            <!-- 主站部署在 /MagicClick/ 下，但 404 页本身就在这个路径上，用相对路径即可 -->
+            <a class="btn btn-primary" href="./">🎈 回到首页</a>
+            <button class="btn btn-secondary" type="button" onclick="history.length>1?history.back():location.href='./'">← 返回上一页</button>
+        </div>
+        <p class="mini">趣味学习乐园 MagicClick · v1.0.0</p>
+    </main>
+</body>
+</html>
