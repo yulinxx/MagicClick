@@ -91,7 +91,7 @@ npm.cmd run check:audio
 
 ## 4. 第三方资源许可证
 
-- README 当前声明代码采用 MIT License，但根目录 `LICENSE` 文本尚缺；补齐前不能把该声明视为完整的授权文本。
+- 代码许可证：MIT，根目录 `LICENSE`。
 - Twemoji：`assets/twemoji/LICENSE`，图形版权为 Twemoji 贡献者，CC BY 4.0。
 - Andika：SIL Open Font License，许可证见 `assets/fonts/OFL.txt`。
 - 原始语料、语音和新增第三方素材不因放入本仓库而自动采用 MIT；必须保留各自许可与署名。

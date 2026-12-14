@@ -395,4 +395,4 @@ npm.cmd run preview   # 等价于启动 vite preview，默认 http://127.0.0.1:4
 
 ## 许可证
 
-README 当前声明代码采用 MIT License，但根目录 `LICENSE` 文本尚待补齐；正式公开分发前应由版权人确认版权年份与署名后补充。第三方字体、Twemoji、语料和语音资源保留各自许可，详见 [资源说明](docs/RESOURCES.md)。
+代码采用 MIT License，详见 [LICENSE](LICENSE)。第三方字体、Twemoji、语料和语音资源保留各自许可，详见 [资源说明](docs/RESOURCES.md) 与 [隐私说明](PRIVACY.md)。
