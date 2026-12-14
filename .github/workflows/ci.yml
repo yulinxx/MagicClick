@@ -2,15 +2,12 @@ name: CI/CD
 
 on:
   push:
-    branches: [main, master]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
-
-env:
-  NODE_VERSION: '22'
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -18,19 +15,29 @@ concurrency:
 
 jobs:
   verify:
-    name: 校验 + 单测 + 构建
+    name: 校验 + 单测 + 构建（Node ${{ matrix.node }}）
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['20', '22']
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version: ${{ matrix.node }}
           cache: npm
 
       - name: 安装依赖
         run: npm ci
+
+      - name: 依赖漏洞检查（high 以上）
+        run: npm run audit:high
+
+      - name: ESLint 基础检查
+        run: npm run lint
 
       - name: 数据真实性校验
         run: npm run check
@@ -74,7 +81,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version: '22'
           cache: npm
 
       - name: 安装依赖
@@ -124,7 +131,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version: '22'
           cache: npm
 
       - name: 安装依赖
