@@ -38,6 +38,9 @@ jobs:
       - name: 领域边界检查
         run: npm run check:domain
 
+      - name: 模块依赖方向检查
+        run: npm run check-deps
+
       - name: TypeScript 类型检查
         run: npm run typecheck
 

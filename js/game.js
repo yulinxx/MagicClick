@@ -1395,8 +1395,7 @@
                 ? `🧩 拼词语 · 只提示一个字，再选 ${pwLeft || pwNeed} 个字拼成词语`
                 : '🧩 拼词语 · 选出能和题面组成词语的另一半';
             // 静态拼句的题面上方不再写说明句：槽位序号与底部计数已经提示了
-            const staticModes = App.get('staticModes');
-            const tapStyle = !!(staticModes && typeof staticModes.isTapStyle === 'function' && staticModes.isTapStyle());
+            const tapStyle = state.get('staticOrderStyle') === 'tap';
             if (labelEl) {
                 labelEl.style.display = hideFindPrompt ? 'none' : '';
                 labelEl.textContent = mode === 'match'
@@ -2019,6 +2018,11 @@
         }
 
         exports.init = function () {
+            // 输入处理由游戏状态机提供，生成层只负责飞行物生命周期。
+            spawn.setInputHandlers({
+                click: exports.handleFlyingClick,
+                missed: exports.handleFlyingMissed
+            });
             // 统一背景装饰：仅装饰、低层级、不拦截交互；动态 / 静态 / 级数共用。
             App.get('render')?.mountAmbientDecor?.(utils.$('stage'));
             rushTimer.configure({

@@ -27,14 +27,12 @@
 
         /** 内容是否属于“有序内容”（需要按顺序排列） */
         function isOrderedTopic(topic) {
-            if (!topic) return false;
-            if (topic.playMode === 'static-order') return true;
-            // 与领域解析保持一致：优先使用主题自身语言，避免跨语言批量解析时误判。
-            if ((topic.lang || state.get('language')) === 'en') return topic.type === 'sentence';
-            if (topic.type === 'phrase') return true;
-            // 词库按难度重排后，首个词可能是单字；只要批内有多字词就仍按拼句处理。
-            if (topic.type === 'word' && topic.items && Array.isArray(topic.items)
-                && topic.items.some(it => String(it.text || '').length >= 2)) return true;
+            const core = typeof window !== 'undefined' ? window.__gameplayCore : null;
+            if (core && typeof core.isOrderedTopic === 'function') {
+                const lang = topic.lang || state.get('language');
+                return core.isOrderedTopic(topic, lang);
+            }
+            // 领域门面不可用时直接拒绝接管，避免维护第二份主题分类规则。
             return false;
         }
 
@@ -82,7 +80,8 @@
                 alignAllPinyins: true,
                 lowercaseCandidates: true,
                 poemCandidates: true,
-                displayText: targetText
+                displayText: targetText,
+                prepareLine
             };
         }
 
@@ -125,7 +124,6 @@
             const session = App.get('orderedRound').create(target, topic, orderedOptions());
             // 布局层旧字段仍指向当前题目；进度与行数据只有 orderedRound 一份。
             session.targetItem = target;
-            prepareLine(session);
             return session;
         }
 
@@ -169,9 +167,9 @@
             presentation: {
                 label: '',
                 hint() {
-                    const staticModes = App.get('staticModes');
-                    const tap = !!(staticModes && typeof staticModes.isTapStyle === 'function' && staticModes.isTapStyle());
-                    return tap ? '👆 依次点泡泡 · 按顺序拼句' : '🧩 拖拽排序 · 按顺序拖进方框';
+                    return state.get('staticOrderStyle') === 'tap'
+                        ? '👆 依次点泡泡 · 按顺序拼句'
+                        : '🧩 拖拽排序 · 按顺序拖进方框';
                 }
             },
             speech: { strategy: 'idiom', beforeNext: 'idiom' },
@@ -200,11 +198,7 @@
         exports.clearOrderData = function () { App.get('orderedRound').clear(); };
         /** 推进到下一句：true 表示整首完成，false 表示只重建当前句面板。 */
         exports.advanceLine = function () {
-            const ordered = App.get('orderedRound');
-            const order = ordered.current();
-            const completed = ordered.advanceLine();
-            if (!completed && order) prepareLine(order);
-            return completed;
+            return App.get('orderedRound').advanceLine();
         };
         /** 静态拼句操作方式：drag=拖进方框（原有）；tap=依次点击泡泡拼句 */
         exports.isTapStyle = function () { return state.get('staticOrderStyle') === 'tap'; };

@@ -176,7 +176,7 @@ modes.verdict(outcome, patch) // => { outcome, countWrong, handler }
 
 ### static-order
 
-- 数据来自 `staticModes.getOrderData()`：答案 token + 1\~3 个干扰 token，答案 token 总数不超过 10。
+- 数据来自 `orderedRound.current()`：答案 token + 1\~3 个干扰 token，答案 token 总数不超过 10；逐句推进与干扰项重置也由 `orderedRound` 统一维护。
 - 中文按字拆，英文/含空格按词拆；拼音通过 `alignPinyins` 对齐。
 - 拖拽：Pointer Events；`pointerdown` 记录偏移，移动超过 6px 才进入拖拽；按最近槽位 + 吸附半径落位。
 - 点击：先点 token 选中，再点槽位放入；点已填槽位取回。

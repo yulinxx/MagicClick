@@ -9,14 +9,15 @@
         const modes = App.get('modes');
         const bubbleMetrics = App.get('bubbleMetrics');
 
-        // 延迟 getter：spawn 工厂执行时 game 工厂尚未调用（LOAD_ORDER 里 game 在 spawn 之后），
-        // 若顶层写死 const game = App.get('game') 会导致首次访问时 game 还未实例化，
-        // 把这唯一一条顶层循环依赖彻底断开。
-        let _game = null;
-        function getGame() {
-            if (!_game) _game = App.get('game');
-            return _game;
-        }
+        // 游戏流程在初始化时注册输入处理，生成引擎不反向依赖 game。
+        const _inputHandlers = {
+            click: null,
+            missed: null
+        };
+        exports.setInputHandlers = function (handlers) {
+            _inputHandlers.click = handlers && handlers.click || null;
+            _inputHandlers.missed = handlers && handlers.missed || null;
+        };
 
         let _spawnTimer = null;
         let tickSpawn = null;
@@ -1138,7 +1139,7 @@
                     // 这次点击会被“容错命中”转成答题点击；不要再叠加空白烟花。
                     e._mcSkipBlankSparks = true;
                     const item = best._itemData || { text: best.dataset.itemText, emoji: '' };
-                    getGame()?.handleFlyingClick?.(best, item, best.dataset.itemText);
+                    _inputHandlers.click?.(best, item, best.dataset.itemText);
                 }
             });
         }
@@ -1647,7 +1648,7 @@
                     if (fighter && typeof fighter.onFire === 'function') fighter.onFire(e);
                     return;
                 }
-                getGame()?.handleFlyingClick?.(flying, item, displayText);
+                _inputHandlers.click?.(flying, item, displayText);
             };
 
             utils.$('flying-items').appendChild(flying);
@@ -1758,7 +1759,7 @@
                     && !isExpiredFlying(el)
                     && el.dataset.itemText === displayText
                 );
-                if (!skipMissed && others.length === 0) getGame()?.handleFlyingMissed?.(flying, item);
+                if (!skipMissed && others.length === 0) _inputHandlers.missed?.(flying, item);
                 const idx = state.all().flyingElements.indexOf(flying);
                 if (idx >= 0) state.all().flyingElements.splice(idx, 1);
                 if (flying.parentNode) flying.parentNode.removeChild(flying);

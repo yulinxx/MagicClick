@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { loadGameplayCore } from './helpers-gameplay-core.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -40,7 +41,7 @@ function loadModes(lang, { withStatic = true } = {}) {
     const utils = { shuffle: a => a, randPick: a => a[0] };
     const sandbox = {
         App, state, utils,
-        window: undefined,
+        window: { __gameplayCore: loadGameplayCore(key => stateStore[key]) },
         document: undefined,
         console,
         Math, Date, Set, Map, Array, String, Object, Number, JSON, RegExp, Boolean,

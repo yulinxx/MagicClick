@@ -363,8 +363,7 @@
             } else if (mode === 'static-order') {
                 gs?.classList.remove('static-find-mode', 'dialogue-mode');
                 gs?.classList.add('static-order-mode');
-                const staticModes = App.get('staticModes');
-                if (staticModes && staticModes.isTapStyle && staticModes.isTapStyle()) renderTapBatch();
+                if (state.get('staticOrderStyle') === 'tap') renderTapBatch();
                 else renderOrderBatch();
             } else {
                 gs?.classList.remove('static-order-mode', 'dialogue-mode');
@@ -816,7 +815,7 @@
 
         /**
          * 古诗面板头部：标题/作者 + 已锁定诗句（只读展示，不参与交互）。
-         * 已完成的句子来自 staticModes 的 lineIdx，重排/暂停/换句都不会丢。
+         * 已完成的句子来自 orderedRound 的 lineIdx，重排/暂停/换句都不会丢。
          */
         function appendPoemHeader(panel, data) {
             if (!panel || !data || !data.isPoem) return;
@@ -844,8 +843,7 @@
 
         function renderOrderBatch() {
             const target = state.get('currentTarget');
-            const staticModes = App.get('staticModes');
-            const data = staticModes && staticModes.getOrderData ? staticModes.getOrderData() : null;
+            const data = App.get('orderedRound').current();
             if (!target || !data || !data.expected || data.expected.length === 0) return;
 
             const expectedTexts = data.expected.map(t => String(t));
@@ -968,7 +966,7 @@
 
         // ================================================================
         //  静态点击拼句：固定泡泡，按句子顺序依次点击
-        //  判定与数据构建复用 staticModes.getOrderData（与拖拽同源）；
+        //  判定与数据构建复用 orderedRound（与拖拽同源）；
         //  计分 / 庆祝 / 朗读 / 换题复用 finishSequence。
         // ================================================================
 
@@ -1139,8 +1137,7 @@
 
         function renderTapBatch() {
             const target = state.get('currentTarget');
-            const staticModes = App.get('staticModes');
-            const data = staticModes && staticModes.getOrderData ? staticModes.getOrderData() : null;
+            const data = App.get('orderedRound').current();
             if (!target || !data || !data.expected || !data.expected.length) return;
 
             const expectedTexts = data.expected.map(t => String(t));
@@ -1987,7 +1984,7 @@
          * 完成当前一句：
          * - 古诗：锁定本句（不可再改）→ 推进到下一句并重建面板；整首最后一句命中才结算；
          * - 非诗：与原来一样，一次完成整条。
-         * 已锁定的句子保存在 staticModes 的 lineIdx 中，点错/等待/暂停都不会回退。
+         * 已锁定的句子保存在 orderedRound 的 lineIdx 中，点错/等待/暂停都不会回退。
          */
         function completeLine(ctx) {
             if (!ctx || ctx.lineDone || ctx.completed) return;
@@ -2000,14 +1997,12 @@
             });
             updateCounter(ctx);
 
-            const staticModes = App.get('staticModes');
+            const ordered = App.get('orderedRound');
             const audio = App.get('audio');
             const isPoem = !!(ctx.data && ctx.data.isPoem);
             if (isPoem) audio.playSound('phrase');   // 只给一句完成的小提示，不朗读（整首结束时才读）
 
-            const whole = (staticModes && typeof staticModes.advanceLine === 'function')
-                ? staticModes.advanceLine()
-                : true;
+            const whole = ordered.advanceLine();
             if (whole) {
                 finishSequence(ctx);
                 return;
@@ -2018,9 +2013,8 @@
             // 「题面常显」下同步刷新为当前句，避免顶部一直停留在第一句
             if (g && typeof g.updateTargetDisplay === 'function') g.updateTargetDisplay();
             // 学古诗：下一句，再念下一句（只念当前一句，不全念完）
-            if (isPoem && staticModes && typeof staticModes.getOrderData === 'function') {
-                const order = staticModes.getOrderData();
-                const nextLine = order && Array.isArray(order.lines) ? order.lines[order.lineIdx] : null;
+            if (isPoem) {
+                const nextLine = ordered.currentLine();
                 const nextText = nextLine ? String(nextLine.text || '').trim() : '';
                 const lang = state.get('language') === 'en' ? 'en-US' : 'zh-CN';
                 if (nextText) {

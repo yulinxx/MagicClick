@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadGameplayCore } from './helpers-gameplay-core.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'data');
@@ -130,6 +131,7 @@ function loadModes() {
         get: (n) => { if (!modules[n] && factories[n]) { modules[n] = {}; factories[n](modules[n], App); } return modules[n]; }
     };
     globalThis.window = globalThis.window || globalThis;
+    globalThis.window.__gameplayCore = loadGameplayCore(key => modules.state?.get?.(key));
     globalThis.window.innerWidth = 1024; globalThis.window.innerHeight = 768;
     globalThis.localStorage = globalThis.localStorage || { getItem: () => null, setItem: () => {}, removeItem: () => {} };
     globalThis.document = globalThis.document || { documentElement: { style: { setProperty: () => {} } }, getElementById: () => null, querySelector: () => null, querySelectorAll: () => [] };

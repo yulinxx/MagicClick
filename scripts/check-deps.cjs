@@ -18,6 +18,10 @@ const JS_DIR = path.join(ROOT, 'js');
 const SRC_MAIN = path.join(ROOT, 'src', 'main.ts');
 const APP_TS = path.join(JS_DIR, 'app.ts');
 const STRICT = process.argv.includes('--strict');
+const FORBIDDEN_EDGES = [
+    { from: 'spawn', to: 'game', reason: 'spawn reports input through callbacks instead of depending on the game flow' },
+    { from: 'staticLayout', to: 'staticModes', reason: 'layout reads orderedRound directly; static modes only build rounds and judge answers' }
+];
 
 function listJs(dir) {
     const out = [];
@@ -123,7 +127,13 @@ for (const c of cycles) {
     uniqCycles.push(c);
 }
 
-// ---- 3. LOAD_ORDER / main.ts coverage ----
+// ---- 3. 已治理的依赖方向禁止回潮 ----
+const forbiddenViolations = FORBIDDEN_EDGES.filter(edge => (deps.get(edge.from) || new Set()).has(edge.to));
+console.log('\n== Forbidden dependency regressions ==');
+if (!forbiddenViolations.length) console.log('  (none)');
+forbiddenViolations.forEach(edge => console.log(`  ${edge.from} -> ${edge.to}: ${edge.reason}`));
+
+// ---- 4. LOAD_ORDER / main.ts coverage ----
 const appSrc = fs.existsSync(APP_TS) ? fs.readFileSync(APP_TS, 'utf8') : '';
 const loadOrderMatch = appSrc.match(/LOAD_ORDER\s*=\s*\[([\s\S]*?)\]/);
 const loadOrder = loadOrderMatch
@@ -160,4 +170,4 @@ const notImported = [...allNames].filter(n => {
 if (notImported.length) notImported.forEach(n => console.log(`  NOT IMPORTED: ${n} (${registered.get(n)})`));
 else console.log('  (all registered modules appear imported)');
 
-if (STRICT && (uniqCycles.length || unknownReal.length)) process.exitCode = 1;
+if (forbiddenViolations.length || unknownReal.length || (STRICT && uniqCycles.length)) process.exitCode = 1;

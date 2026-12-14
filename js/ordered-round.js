@@ -6,6 +6,7 @@
 
     App.register('orderedRound', function (exports, App) {
         let _session = null;
+        let _options = null;
 
         const EN_COMPOUND_CUTS = {
             goodbye: [4]
@@ -121,7 +122,13 @@
             return pool;
         }
 
+        function prepareDistractors(session) {
+            if (!_options || typeof _options.prepareLine !== 'function') return;
+            _options.prepareLine(session);
+        }
+
         function create(target, topic, options) {
+            _options = options || {};
             const display = options.displayText(target);
             const lines = linesFor(target, display, options);
             const first = lines[0] || { text: '', tokens: [], pinyins: [] };
@@ -140,6 +147,7 @@
                 title: target.title || '',
                 author: target.author || ''
             };
+            prepareDistractors(_session);
             return _session;
         }
 
@@ -149,6 +157,7 @@
 
         function clear() {
             _session = null;
+            _options = null;
         }
 
         function currentToken() {
@@ -200,6 +209,7 @@
             session.expected = line.tokens.slice();
             session.expectedPinyins = line.pinyins.slice();
             session.index = 0;
+            prepareDistractors(session);
             return false;
         }
 

@@ -1,6 +1,6 @@
 # 测试与自动化
 
-> 最后同步：2026-12-12（以 `package.json` scripts、`.github/workflows/ci.yml`、`vitest.config.ts` 与 `tests/` 实际内容为准）
+> 最后同步：2026-12-14（以 `package.json` scripts、`.github/workflows/ci.yml`、`vitest.config.ts` 与 `tests/` 实际内容为准）
 
 ## 一键完整验证
 
@@ -13,24 +13,20 @@ Windows PowerShell 可把 `npm` 换成 `npm.cmd`。`npm run verify` 按顺序以
 
 1. `npm run check`：题库、拼音、繁体、重复、数量与空填充校验；
 2. `npm run check:domain`：领域层边界检查（`src/domain/**`、`src/ports/**` 不得引用 DOM / 存储 / 网络等平台 API）；
-3. `npm test`：全部 Node 测试（`scripts/run-tests.mjs` 递归收集 `tests/**/*.test.mjs`，包括 `tests/requirements-regression.test.mjs` 需求回归套件）；
-4. `npm run typecheck`：TypeScript strict 类型检查；
-5. `npm run typecheck:domain`：领域层类型检查（`tsconfig.domain.json`）；
-6. `npm run test:domain`：领域层 vitest 单测与一致性测试；
-7. `npm run e2e`：先 `vite build`，再启动本地静态服务与无头 Chrome，运行 `tests/static-modes-e2e.mjs` 的真实点击 / 拖拽 / 音频请求 / 布局 E2E。
+3. `npm run check-deps`：检查未注册模块依赖，并阻止已治理的 `spawn → game`、`staticLayout → staticModes` 反向依赖回潮；其余历史环只报告，`--strict` 可将全部环设为失败；
+4. `npm test`：全部 Node 测试（`scripts/run-tests.mjs` 递归收集 `tests/**/*.test.mjs`，包括 `tests/requirements-regression.test.mjs` 需求回归套件）；
+5. `npm run typecheck`：TypeScript strict 类型检查；
+6. `npm run typecheck:domain`：领域层类型检查（`tsconfig.domain.json`）；
+7. `npm run test:domain`：领域层 vitest 单测与一致性测试；
+8. `npm run e2e`：先 `vite build`，再启动本地静态服务与无头 Chrome，运行 `tests/static-modes-e2e.mjs` 的真实点击 / 拖拽 / 音频请求 / 布局 E2E。
 
 `npm run e2e` 已包含构建，因此 `verify` 不单独执行 `npm run build`；需要只检查构建时可单独运行 `npm run build`。
 
-## 已知失败项
+## 当前状态
 
-以下记录如实反映 2026-12-12 本地运行结果，修复前请保留，修复后再删除对应条目并更新日期。
-
-- **`npm test` 当前有 1 个失败用例**（200 个用例：199 通过，1 失败）：
-  - 失败用例：`tests/unit.test.mjs:433`「题面弹窗不压缩飞行轨道：横竖屏泡泡按车道分散落点」。
-  - 原因：该用例用正则匹配 `js/spawn.js` 的源码文本（`const cap = isPersistentHint() ? Infinity … Math.min(r.bottom, cap)`），未匹配即失败；`js/spawn.js` 相对 HEAD 有未提交改动。
-- **需求回归套件 REQ6、REQ7、REQ9（发音调用断言）本次运行全部通过**。此前有记录称这三项因发音调用断言失败；若再次出现，按同样方式补充到本节。
-- 因 `npm run verify` 串联执行，上述失败会使它在 `npm test` 步骤中止，后面的 `typecheck`、`typecheck:domain`、`test:domain`、`e2e` 不会执行。
-- 处理方式：不要为了通过而删除或放宽断言；如需修改失败用例，应单独评审。
+- 2026-12-14 本轮改造实测：Node 测试 **239/239** 通过，领域测试 **26/26** 通过，浏览器 E2E **109/109** 通过；`verify` 退出码为 0。
+- 历史上 `tests/unit.test.mjs` 的飞行轨道源码匹配失败与 REQ6、REQ7、REQ9 发音断言失败均已过时，不再列为当前失败项。
+- 如再次出现失败，不要为了通过而删除或放宽断言；应记录失败用例、实际结果与最小复现，并单独评审修复。
 
 ## 常用拆分
 
@@ -51,7 +47,7 @@ npm run build
 
 | 层 | 命令 | 范围 |
 |---|---|---|
-| Node 单测 / 集成测试 | `npm test` | `tests/**/*.test.mjs`，共 25 个文件，由 `scripts/run-tests.mjs` 调用 `node --test` 执行 |
+| Node 单测 / 集成测试 | `npm test` | `tests/**/*.test.mjs`，共 28 个文件，由 `scripts/run-tests.mjs` 调用 `node --test` 执行 |
 | 需求回归 | `npm run test:requirements` | `tests/requirements-regression.test.mjs` |
 | 领域层单测 | `npm run test:domain` | `vitest run`，配置见 `vitest.config.ts`：`tests/unit/**/*.test.ts`、`tests/parity/**/*.test.ts`，环境 node；共 8 个文件、26 个用例 |
 | 浏览器 E2E | `npm run e2e` | `tests/static-modes-e2e.mjs`，需要本机 Chrome |
@@ -82,7 +78,7 @@ $env:CHROME_PATH = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
 npm.cmd run e2e
 ```
 
-`E2E_SERVE_ROOT` 可指定 `tests/static-modes-e2e.mjs` 要托管的构建目录，默认 `dist/`；`tests/dialogue-e2e.mjs` 对应的变量是 `DIALOGUE_E2E_ROOT`。E2E 固定使用本机端口 8777（静态服务）与 9333（CDP），这两个端口被占用时需先释放。
+`E2E_SERVE_ROOT` 可指定 `tests/static-modes-e2e.mjs` 要托管的构建目录，默认 `dist/`；`tests/dialogue-e2e.mjs` 对应的变量是 `DIALOGUE_E2E_ROOT`。`static-modes-e2e.mjs` 每轮通过系统分配空闲端口启动静态服务与 CDP，避免误连遗留浏览器；结束时按进程树清理 Chrome 和静态服务。等待超时会输出当前玩法、题池和节点状态，便于定位，但不会自动放宽断言。
 
 ## 需求回归矩阵
 
@@ -137,7 +133,7 @@ python3 scripts/gen-missing-speech.py
 
 `.github/workflows/ci.yml`（名称 `CI/CD`）在 push 到 `main` / `master`、pull request 与手动触发（`workflow_dispatch`）时运行，包含三个 job：
 
-- `verify` job（校验 + 单测 + 构建）：`check` → `check:domain` → `typecheck` → `typecheck:domain` → `test` → `test:domain` → `build`；
+- `verify` job（校验 + 单测 + 构建）：`check` → `check:domain` → `check-deps` → `typecheck` → `typecheck:domain` → `test` → `test:domain` → `build`；
 - `e2e` job（无头 Chrome）：自动定位 `google-chrome` / `google-chrome-stable` / `chromium` / `chromium-browser` / `microsoft-edge`，写入 `CHROME_PATH` 后，以 `CI=1` 运行完整 `npm run e2e`；
 - `deploy` job（发布到 GitHub Pages）：仅在 push 或手动触发且分支为 `main` 时执行，依赖 `verify` 与 `e2e` 两个 job，均通过后以 `GITHUB_PAGES=1` 构建并发布 `dist/`。任一前置 job 失败则不会发布。
 

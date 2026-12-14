@@ -6,6 +6,7 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
 import fs from 'node:fs';
+import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -68,9 +69,32 @@ function findChromeExecutable() {
 }
 
 const CHROME = process.env.CHROME_PATH || findChromeExecutable();
-const HTTP_PORT = 8777;
-const CDP_PORT = 9333;
-const PAGE_URL = `http://127.0.0.1:${HTTP_PORT}/index.html`;
+
+async function freePort(excluded = new Set()) {
+    for (;;) {
+        const port = await new Promise((resolve, reject) => {
+            const server = net.createServer();
+            server.once('error', reject);
+            server.listen(0, '127.0.0.1', () => {
+                const address = server.address();
+                const selected = typeof address === 'object' && address ? address.port : null;
+                server.close(err => err ? reject(err) : resolve(selected));
+            });
+        });
+        if (!excluded.has(port)) return port;
+    }
+}
+
+function killProcessTree(child) {
+    if (!child || child.exitCode !== null || child.signalCode !== null) return;
+    if (process.platform === 'win32') {
+        try {
+            execFileSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
+            return;
+        } catch {}
+    }
+    try { child.kill('SIGKILL'); } catch {}
+}
 
 const results = [];
 function check(name, ok, detail) {
@@ -146,7 +170,39 @@ class CDP {
             } catch (e) { /* page may still be loading */ }
             await sleep(120);
         }
-        throw new Error('timeout waiting for ' + label);
+        let snapshot = null;
+        try {
+            snapshot = await this.eval(`(() => {
+                const st = App.get('state');
+                const target = st.get('currentTarget');
+                const nodes = [...document.querySelectorAll('#flying-items .flying-item')];
+                return {
+                    active: st.get('gameActive'),
+                    paused: st.get('paused'),
+                    mode: st.get('currentMode'),
+                    playStyle: st.get('playStyle'),
+                    fighter: st.get('fighterMode'),
+                    topicId: st.get('currentTopic') && st.get('currentTopic').id,
+                    topicItems: st.get('currentTopic') && st.get('currentTopic').items && st.get('currentTopic').items.length,
+                    poolLeft: (st.get('targetPool') || []).length,
+                    target: target && target.text,
+                    pairPicked: st.get('pairWordPicked'),
+                    pairNeed: st.get('pairWordNeedCount'),
+                    pairAnswer: st.get('pairWordAnswer'),
+                    pairDistractors: (st.get('pairWordDistractors') || []).length,
+                    nodes: nodes.length,
+                    hidden: nodes.filter(el => el.style.display === 'none').length,
+                    expired: nodes.filter(el => el.classList.contains('target-expired')).length,
+                    clicked: nodes.filter(el => el.classList.contains('already-clicked')).length,
+                    stage: { width: document.getElementById('stage')?.clientWidth, height: document.getElementById('stage')?.clientHeight },
+                    screenClass: document.getElementById('game-screen')?.className
+                };
+            })()`);
+        } catch (e) {
+            snapshot = { evalError: String(e && e.message || e) };
+        }
+        throw new Error('timeout waiting for ' + label + ' | snapshot=' + JSON.stringify(snapshot)
+            + ' | consoleErrors=' + JSON.stringify(this.errors));
     }
 }
 
@@ -647,7 +703,10 @@ const PAGE_HELPERS = `window.__ftest = {
 async function main() {
     if (!fs.existsSync(CHROME)) throw new Error('未找到 Google Chrome: ' + CHROME);
 
-    // 用 Node 静态服务器替代 python http.server（避免并发 ERR_CONNECTION_RESET）
+    const HTTP_PORT = await freePort();
+    const CDP_PORT = await freePort(new Set([HTTP_PORT]));
+    const PAGE_URL = `http://127.0.0.1:${HTTP_PORT}/index.html`;
+    // 用独立端口避免误连上次遗留的浏览器；Node 静态服务器避免并发 ERR_CONNECTION_RESET。
     const server = spawn(process.execPath, ['-e', `
         const http=require('http');const fs=require('fs');const path=require('path');const R=${JSON.stringify(SERVE_ROOT)};
         http.createServer((req,res)=>{let p=decodeURIComponent(req.url.split('?')[0]);if(p==='/')p='/index.html';const f=path.join(R,p);
@@ -2573,8 +2632,8 @@ async function main() {
         // ---- 15. 控制台零错误 ----
         check('控制台零错误', cdp.errors.length === 0, cdp.errors);
     } finally {
-        try { chrome.kill('SIGKILL'); } catch (e) {}
-        try { server.kill('SIGKILL'); } catch (e) {}
+        killProcessTree(chrome);
+        killProcessTree(server);
         try { fs.rmSync(profileDir, { recursive: true, force: true }); } catch (e) {}
     }
 

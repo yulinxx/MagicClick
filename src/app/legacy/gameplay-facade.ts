@@ -11,7 +11,8 @@ import {
   isPlayVariant,
   variantAllowed,
   normalizeVariantPref,
-  resolveGameplayId
+  resolveGameplayId,
+  isOrderedTopic
 } from '../../domain/gameplay/resolve';
 import {
   listPlayVariants,
@@ -71,6 +72,10 @@ export const gameplayFacade = {
 
   isPlayVariant(id: unknown) {
     return isPlayVariant(id);
+  },
+
+  isOrderedTopic(topic: AnyTopic | null | undefined, lang?: string) {
+    return isOrderedTopic(topic as any, lang);
   },
 
   variantAllowed(topic: AnyTopic | null | undefined, id?: string) {

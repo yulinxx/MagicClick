@@ -31,6 +31,9 @@ describe('resolve helpers', () => {
     expect(isOrderedTopic({ type: 'phrase', lang: 'zh', items: [] } as any, 'zh')).toBe(true);
     expect(isOrderedTopic({ type: 'word', lang: 'zh', items: [{ text: '你好' }] } as any, 'zh')).toBe(true);
     expect(isOrderedTopic({ type: 'word', lang: 'zh', items: [{ text: '你' }] } as any, 'zh')).toBe(false);
+    expect(isOrderedTopic({ type: 'sentence', lang: 'en', items: [] } as any, 'zh')).toBe(false);
+    expect(isOrderedTopic({ type: 'sentence', lang: 'zh', items: [] } as any, 'en')).toBe(true);
+    expect(isOrderedTopic({ type: 'sentence', lang: 'zh', playMode: 'static-order' } as any, 'zh')).toBe(true);
   });
 
   it('normalizes variant prefs', () => {
