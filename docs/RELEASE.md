@@ -103,6 +103,12 @@ git push origin v2.7.0
 
 首个 `v2.7.0` 是流程基线，不代表之前 196 个提交都有独立 Release。
 
+## 5.1 Pages 部署瞬时故障
+
+2026-12-14 的发布中，`upload-pages-artifact` 已成功上传，但 `deploy-pages` 紧接着查询 artifact 得到 `Found 0 artifact(s)`，随后报 `No artifacts named "github-pages" were found`。同一次运行的 verify 和 E2E 均成功，重跑失败 job 后部署与线上冒烟通过。
+
+遇到相同日志时，先核对 artifact 是否确实上传成功、测试是否全绿以及 GitHub Status；不要先改构建配置或放宽检查。确认是 artifact 查询/API 瞬时问题后，可只选择 **Re-run failed jobs**。若反复出现，再联系 GitHub 支持或检查 Pages 权限、环境与配额。
+
 ## 6. 回滚
 
 ### 6.1 仅页面/前端版本回滚
