@@ -22,7 +22,7 @@
 > 对比基线：commit `1e85ddab`（2026-12-11 07:38「文档同步」），同样方法构建测得。
 
 ### 1.1 产品是什么
-- 名称：`MagicClick / 趣味学习乐园 FunnyType`（`package.json`：`magicclick` v2.7.0）
+- 名称：`MagicClick / 趣味学习乐园 FunnyType`（`package.json`：`magicclick` v1.0.0）
 - 定位：面向 3–8 岁儿童的识字/识词/口算/英语网页小游戏（听发音、点选、拼词、英语小剧场对话；得金币、通关）。
 - 形态：**纯前端网页**，打开即玩，无需后端；部署在 GitHub Pages。
 
