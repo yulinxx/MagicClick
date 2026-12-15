@@ -347,12 +347,32 @@ test('REQ9 拼词语：完整词发音、静态/动态、每批无重复歧义',
 
     const game = readText(path.join(ROOT, 'js', 'game.js'));
     assert.ok(!game.includes('clearOnTargetChange'), 'No mode may clear the whole screen on target change');
-    assert.ok(game.includes('if (!isStaticRunner()) spawn.expireCurrentChoices?.();'),
-        'Dynamic target changes retire old choices without clearing them');
+    assert.ok(game.includes("!currentCapabilities('spawn').keepPreviousChoices) spawn.expireCurrentChoices?.();"),
+        'Dynamic target changes only retire old choices for modes that do not keep them');
     const pairModeSource = readText(path.join(ROOT, 'js', 'modes.js'));
+    const findMode = pairModeSource.slice(pairModeSource.indexOf('MODES.find ='), pairModeSource.indexOf('// ====== 判定结果构造'));
+    assert.ok(findMode.includes('keepPreviousChoices: true'),
+        'Find keeps its previous bubbles fully active across target changes');
     const pairMode = pairModeSource.slice(pairModeSource.indexOf("MODES['pair-word']"), pairModeSource.indexOf('MODES.odd'));
     assert.ok(!pairMode.includes('clearOnTargetChange'), 'Pair-word must not clear all bubbles on target change');
     assert.ok(game.includes("element.classList.contains('target-expired')"), 'Expired choices cannot be judged by the next target');
+    // 过期只是退出判定，不是隐身：旧泡泡必须仍然可见地飞走，否则答对一次就像整屏被清空。
+    const css = readText(path.join(ROOT, 'style.css'));
+    const expiredOpacities = (selector) => {
+        const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const re = new RegExp(escaped + '\\s*\\{([^}]*)\\}', 'g');
+        const values = [];
+        let match;
+        while ((match = re.exec(css))) {
+            const opacity = match[1].match(/opacity:\s*([^;!]+)/);
+            if (opacity) values.push(opacity[1].trim());
+        }
+        return values;
+    };
+    assert.deepEqual(expiredOpacities('.flying-item.target-expired'), ['0.28'],
+        'Expired find bubbles stay dimmed but visible while flying away');
+    assert.deepEqual(expiredOpacities('.flying-item.math-choice-expired'), ['0'],
+        'Expired math choices fade out fully');
     assert.ok(game.includes('audio.speak(speakText, lang, { kind: \'word\', gender: \'male\' })'));
     const replayStart = game.indexOf('// 拼词语：重听当前完整词');
     const replay = game.slice(replayStart, game.indexOf('// 拼一拼 / 静态排序', replayStart));

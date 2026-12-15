@@ -590,17 +590,23 @@ test('英文口语三种呈现方式共用字号；中文泡泡汉字与拼音�
     assert.ok(spawnSource.includes("clamp(1.5rem,5vh,2rem) * var(--font-scale,1)"));
 });
 
-test('题面弹窗不压缩飞行轨道：横竖屏泡泡按车道分散落点', () => {
+test('横屏飞行轨道避开顶部 HUD；竖屏仍只避让拼句槽，泡泡按车道分散落点', () => {
     const spawnSource = fs.readFileSync(path.join(ROOT, 'js', 'spawn.js'), 'utf-8');
-    // 透明顶栏、题面和换一个按钮都是悬浮层：只有实体拼句槽位面板能压缩顶部边界
+    // 横屏字卡会与顶部按钮争抢同一垂直空间，必须按实际 HUD 下沿计算边界；
+    // 竖屏泡泡自下而上移动，不能把左上角题面整条高度叠加到出生轨道。
     assert.match(spawnSource, /function topSafePx\(\)/);
     const topSafeBody = spawnSource.slice(spawnSource.indexOf('function topSafePx'), spawnSource.indexOf('exports.topSafePx = topSafePx'));
-    assert.ok(!/target-display|game-header|skip-target-btn/.test(topSafeBody),
-        'topSafePx 不再读取题面、透明顶栏或换一个按钮的高度');
-    assert.match(topSafeBody, /utils\.\$\('phrase-slot-panel'\)/);
+    assert.match(topSafeBody, /const topEls = \[utils\.\$\('phrase-slot-panel'\)\]/);
+    assert.match(topSafeBody, /if \(!isVerticalFlow\(\)\)/,
+        '仅横屏把顶部 HUD 纳入安全区');
+    assert.match(topSafeBody, /document\.querySelector\('\.game-header'\)/);
+    assert.match(topSafeBody, /utils\.\$\('target-display'\)/);
+    assert.match(topSafeBody, /utils\.\$\('skip-target-btn'\)/);
+    assert.match(topSafeBody, /Math\.max\(bottom, r\.bottom\)/,
+        '同一区域取最低下沿，而不是累加多个悬浮控件高度');
     const clampBody = spawnSource.slice(spawnSource.indexOf('function clampFlyingWithinViewport'), spawnSource.indexOf('exports.clampFlyingWithinViewport'));
     assert.match(clampBody, /const topLimit = b\.sr\.top \+ topSafePx\(\) \+ TOP_MOTION_PAD;/,
-        '横屏运行时夹取只保留动画防裁切余量，不再叠加 header/题面高度');
+        '横屏运行时夹取与初始轨道共用顶部 HUD 安全区');
     assert.match(spawnSource, /const edgeToEdge = !vertical;/,
         '所有横屏首尾车道都应使用真实顶部边界，而不是只对矮屏放开');
     // 落点由离散车道 + 最大最小间距决定，不能退回纯随机扎堆

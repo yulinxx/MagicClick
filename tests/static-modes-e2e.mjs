@@ -1146,6 +1146,14 @@ async function main() {
         check('Dynamic pair-word: next target spawns while old bubbles are fading',
             pairNext.mode === 'pair-word' && pairNext.target !== pairSkip.target && pairNext.active > 0,
             pairNext);
+        await sleep(700);   // 让 0.55s 的过期淡化过渡走完
+        const expiredLook = await cdp.eval(`(() => {
+            const expired = [...document.querySelectorAll('#flying-items .flying-item.target-expired')];
+            return expired.map(el => Number(getComputedStyle(el).opacity));
+        })()`);
+        check('Dynamic pair-word: expired bubbles stay visible instead of vanishing',
+            expiredLook.length > 0 && expiredLook.every(o => o > 0.05),
+            { opacities: expiredLook });
 
         // 系统“减少动态效果”会把装饰动画压到 0.01ms，但飞行轨道同时承担到点回收职责；
         // 这里必须验证泡泡不会在出生瞬间被当成“飞完”而删除。
@@ -1774,7 +1782,11 @@ async function main() {
                     hintSeparated: hint.bottom <= panel.top + 2,
                     covered: tokens.filter(r => hit(r, modeBar) || hit(r, lv)).map(r => r.text),
                     out: tokens.filter(r => r.left < -1 || r.right > 321 || r.top < 0 || r.bottom > 569).map(r => r.text),
-                    tooSmall: tokens.filter(r => r.width < 44 || r.height < 44).map(r => r.text)
+                    tooSmall: tokens.filter(r => r.width < 44 || r.height < 44).map(r => r.text),
+                    replayTooSmall: [...document.querySelectorAll('.static-replay-btn')].filter(btn => {
+                        const r = btn.getBoundingClientRect();
+                        return r.width > 0 && r.height > 0 && (r.width < 43.5 || r.height < 43.5);
+                    }).length
                 };
             }
             const first = measure();
@@ -1798,13 +1810,13 @@ async function main() {
             && smallScreenInfo.first.hintText === smallScreenInfo.first.expected
             && smallScreenInfo.first.hintVisible && smallScreenInfo.first.hintSeparated
             && smallScreenInfo.first.covered.length === 0 && smallScreenInfo.first.out.length === 0
-            && smallScreenInfo.first.tooSmall.length === 0
+            && smallScreenInfo.first.tooSmall.length === 0 && smallScreenInfo.first.replayTooSmall === 0
             && smallScreenInfo.second.lineIdx === 1
             && smallScreenInfo.second.hintText === smallScreenInfo.second.expected
             && smallScreenInfo.second.hintText !== smallScreenInfo.first.hintText
             && smallScreenInfo.second.hintVisible && smallScreenInfo.second.hintSeparated
             && smallScreenInfo.second.covered.length === 0 && smallScreenInfo.second.out.length === 0
-            && smallScreenInfo.second.tooSmall.length === 0,
+            && smallScreenInfo.second.tooSmall.length === 0 && smallScreenInfo.second.replayTooSmall === 0,
             smallScreenInfo);
         // ---- 10.9 手机横屏：静态点选不能压到提示条/级数按钮 ----
         await cdp.send('Emulation.setDeviceMetricsOverride', { width: 667, height: 375, deviceScaleFactor: 2, mobile: true });
@@ -1830,6 +1842,130 @@ async function main() {
         check('667×375 横屏点选：泡泡不越界、不压提示条/级数按钮',
             landscapeFind.count >= 4 && landscapeFind.bad.length === 0,
             { count: landscapeFind.count, bad: landscapeFind.bad });
+
+        // ---- 10.9b 横屏飞行卡避开顶部 HUD，高频按钮保持 44px 触控尺寸 ----
+        for (const [width, height] of [[844, 390], [667, 375], [568, 320], [390, 844]]) {
+            await cdp.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 2, mobile: true });
+            const hud = await cdp.eval(`(async () => {
+                const g = App.get('game'), st = App.get('state');
+                st.savePref('playStyle', 'dynamic');
+                st.savePref('showHintAlways', true);
+                await __ftest.enter('zh', 'zh-chars');
+                await new Promise(r => setTimeout(r, 1500));
+
+                const visible = el => {
+                    if (!el) return false;
+                    const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+                    return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden';
+                };
+                const box = el => {
+                    const r = el.getBoundingClientRect();
+                    return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height };
+                };
+                const hudEls = [
+                    '.game-header', '#target-display', '#skip-target-btn', '#phrase-slot-panel'
+                ].map(sel => {
+                    const el = document.querySelector(sel);
+                    return visible(el) ? { name: sel, ...box(el) } : null;
+                }).filter(Boolean);
+                const sr = document.getElementById('stage').getBoundingClientRect();
+                const safeBottom = sr.top + App.get('spawn').topSafePx();
+                const items = [...document.querySelectorAll('#flying-items .flying-item')]
+                    .filter(visible).map(el => {
+                        const r = el.getBoundingClientRect();
+                        const label = el.querySelector('.flying-label');
+                        const lr = label ? label.getBoundingClientRect() : null;
+                        return {
+                            text: el.dataset.itemText || el.textContent.trim().slice(0, 16),
+                            left: lr && lr.width ? Math.min(r.left, lr.left) : r.left,
+                            right: lr && lr.width ? Math.max(r.right, lr.right) : r.right,
+                            top: lr && lr.height ? Math.min(r.top, lr.top) : r.top,
+                            bottom: lr && lr.height ? Math.max(r.bottom, lr.bottom) : r.bottom
+                        };
+                    }).filter(r => r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight);
+                const overlaps = (a, b) => a.left < b.right - 2 && a.right > b.left + 2
+                    && a.top < b.bottom - 2 && a.bottom > b.top + 2;
+                const covered = items.flatMap(item => hudEls.filter(h => overlaps(item, h))
+                    .map(h => ({ text: item.text, hud: h.name, top: Math.round(item.top), bottom: Math.round(item.bottom) })));
+                const buttons = [
+                    ['back', document.getElementById('btn-exit-game')],
+                    ['pause', document.getElementById('btn-toggle-pause')],
+                    ['replay', document.getElementById('replay-btn')],
+                    ['skip', document.getElementById('skip-target-btn')],
+                    ['mode-dynamic', document.querySelector('[data-mode="dynamic"]')],
+                    ['mode-static', document.querySelector('[data-mode="static"]')],
+                    ['level', document.querySelector('.level-trigger')],
+                    ['build-replay', document.querySelector('.build-replay-btn')],
+                    ['static-replay', document.querySelector('.static-replay-btn')]
+                ].filter(([, el]) => visible(el)).map(([name, el]) => ({ name, ...box(el) }));
+                const tooSmall = buttons.filter(r => r.width < 43.5 || r.height < 43.5)
+                    .map(r => ({ name: r.name, width: +r.width.toFixed(1), height: +r.height.toFixed(1) }));
+                const safeTopCoversHud = innerHeight > innerWidth || hudEls.every(h => safeBottom >= h.bottom - 1);
+                g.exitGame();
+                return {
+                    mode: st.get('currentMode'), vertical: innerHeight > innerWidth,
+                    itemCount: items.length, covered, tooSmall, safeTopCoversHud,
+                    safeBottom: Math.round(safeBottom), hudBottom: Math.round(Math.max(0, ...hudEls.map(h => h.bottom)))
+                };
+            })()`);
+            check(`${width}×${height} ${hud.vertical ? '竖屏' : '横屏'}：飞行卡避开顶部 HUD，高频按钮触控尺寸≥44px`,
+                hud.mode === 'find' && hud.itemCount > 0 && hud.covered.length === 0
+                && hud.tooSmall.length === 0 && hud.safeTopCoversHud,
+                hud);
+            await sleep(250);
+        }
+
+        // 幽暗森林使用独立的随机散落轨迹，单独验证横屏出生与后续动画时刻。
+        await cdp.send('Emulation.setDeviceMetricsOverride', { width: 568, height: 320, deviceScaleFactor: 2, mobile: true });
+        const gloom = await cdp.eval(`(async () => {
+            const g = App.get('game'), st = App.get('state');
+            st.savePref('playStyle', 'dynamic');
+            st.savePref('showHintAlways', true);
+            await __ftest.enter('zh', 'zh-chars');
+            g.applySkinById('gloom-forest');
+            await new Promise(r => setTimeout(r, 500));
+            const overlaps = [];
+            const measure = () => {
+                const visible = el => {
+                    const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+                    return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden';
+                };
+                const hud = ['.game-header', '#target-display', '#skip-target-btn'].map(sel => {
+                    const el = document.querySelector(sel);
+                    if (!visible(el)) return null;
+                    const r = el.getBoundingClientRect();
+                    return { name: sel, left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+                }).filter(Boolean);
+                for (const el of document.querySelectorAll('#flying-items .flying-item.scatter-free')) {
+                    if (!visible(el)) continue;
+                    const r = el.getBoundingClientRect(), label = el.querySelector('.flying-label');
+                    const lr = label?.getBoundingClientRect();
+                    const c = {
+                        text: el.dataset.itemText || '',
+                        left: lr?.width ? Math.min(r.left, lr.left) : r.left,
+                        right: lr?.width ? Math.max(r.right, lr.right) : r.right,
+                        top: lr?.height ? Math.min(r.top, lr.top) : r.top,
+                        bottom: lr?.height ? Math.max(r.bottom, lr.bottom) : r.bottom
+                    };
+                    if (c.right <= 0 || c.left >= innerWidth) continue;
+                    for (const h of hud) {
+                        if (c.left < h.right - 2 && c.right > h.left + 2 && c.top < h.bottom - 2 && c.bottom > h.top + 2) {
+                            overlaps.push({ text: c.text, hud: h.name, top: Math.round(c.top), bottom: Math.round(c.bottom) });
+                        }
+                    }
+                }
+            };
+            for (let i = 0; i < 6; i++) {
+                measure();
+                await new Promise(r => setTimeout(r, 250));
+            }
+            const result = { overlaps, skin: st.get('currentSkin') };
+            g.exitGame();
+            g.applySkinById('candy');
+            return result;
+        })()`);
+        check('568×320 幽暗森林：随机散落卡在多个动画时刻均不侵入顶部 HUD',
+            gloom.skin === 'gloom-forest' && gloom.overlaps.length === 0, gloom);
         await cdp.send('Emulation.clearDeviceMetricsOverride');
 
         // ---- 10.10 动态拼一拼：槽位完整展示词句，重复原句保持隐藏 ----
@@ -1845,6 +1981,10 @@ async function main() {
             toggle.dispatchEvent(new Event('change', { bubbles: true }));
             await new Promise(r => setTimeout(r, 350));
             const panel = document.getElementById('phrase-slot-panel');
+            const replayTooSmall = [...panel.querySelectorAll('.build-replay-btn')].filter(btn => {
+                const r = btn.getBoundingClientRect();
+                return r.width > 0 && r.height > 0 && (r.width < 43.5 || r.height < 43.5);
+            }).length;
             const source = panel.querySelector('.phrase-source-hint');
             const sourceText = panel.querySelector('.phrase-source-text');
             const pr = panel.getBoundingClientRect();
@@ -1870,7 +2010,7 @@ async function main() {
             st.savePref('showHintAlways', false);
             st.savePref('playStyle','static');
             return { mode: st.get('currentMode'), hiddenDisplay, shown, chars, slotText, sourceHidden,
-                slotsVisible, slotsInPanel, slotsAfterOff,
+                slotsVisible, slotsInPanel, slotsAfterOff, replayTooSmall,
                 panelTop: Math.round(pr.top), panelBottom: Math.round(pr.bottom) };
         })()`);
         check('动态拼一拼：槽位完整展示当前词句，重复原句隐藏且开关不改变槽位',
@@ -1878,6 +2018,7 @@ async function main() {
             && buildHintInfo.shown === buildHintInfo.chars
             && buildHintInfo.slotText === buildHintInfo.chars
             && buildHintInfo.sourceHidden && buildHintInfo.slotsVisible && buildHintInfo.slotsInPanel
+            && buildHintInfo.replayTooSmall === 0
             && buildHintInfo.slotsAfterOff === buildHintInfo.slotText,
             buildHintInfo);
 

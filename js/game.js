@@ -761,8 +761,8 @@
 
             // 根据 topic 自动 resolve 模式 + 初始化
             modes.initForTarget(target, topic);
-            // 所有动态玩法换题都保留旧泡泡，只停用旧题判定；退出/重开才彻底清场。
-            if (!isStaticRunner()) spawn.expireCurrentChoices?.();
+            // 找一找保留旧泡泡为有效选项；其它动态玩法换题只停用旧题判定，退出/重开才彻底清场。
+            if (!isStaticRunner() && !currentCapabilities('spawn').keepPreviousChoices) spawn.expireCurrentChoices?.();
             // 换题时可能沿用上一句留下的同名飞行词，同样需要当前答案的回收保护。
             spawn.promoteCurrentNeed?.();
             // 限时冲刺：为本题重启倒计时（其它玩法内部会直接跳过）
@@ -815,8 +815,8 @@
             if (_currentTarget) { pool.push(_currentTarget); state.set('targetPool', pool); }
             _currentTarget = null;
             state.set('currentTarget', null);
-            // 跳过也属于换题：立即停用旧题选项，但保留画面直到新批次交接。
-            if (!isStaticRunner()) spawn.expireCurrentChoices?.();
+            // 跳过也属于换题：找一找继续保留旧选项，其它玩法立即停用旧题选项。
+            if (!isStaticRunner() && !currentCapabilities('spawn').keepPreviousChoices) spawn.expireCurrentChoices?.();
             audio.forceStop();
             exports.runWhenActive(exports.pickNewTarget, 350);
         };

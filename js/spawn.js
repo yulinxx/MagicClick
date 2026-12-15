@@ -307,17 +307,22 @@
         exports.bottomSafePx = bottomSafePx;
 
         /**
-         * 顶部只避让会占用游戏区的拼句槽位面板。
-         * 透明 header、题面卡片和换一个按钮都是悬浮控件，层级高于泡泡；
-         * 若把它们的高度计入边界，横屏轨道会被整体下压，竖屏泡泡也无法升到顶部。
-         * 左上角的「听一听，找到」只是瞬态提示，同样不能压缩整条飞行轨道。
+         * 顶部安全区取同一视口中可见控件的最低下沿，不累加多个悬浮层高度。
+         * 竖屏只避让实体拼句槽位，避免题面压缩自下而上的整条轨道；
+         * 横屏字卡与 HUD 共用垂直空间，还必须避让顶栏、题面和「换一个」。
          */
         function topSafePx() {
             const sr = stageRect();
             let bottom = sr.top;
-            [
-                utils.$('phrase-slot-panel')
-            ].forEach(el => {
+            const topEls = [utils.$('phrase-slot-panel')];
+            if (!isVerticalFlow()) {
+                topEls.push(
+                    document.querySelector('.game-header'),
+                    utils.$('target-display'),
+                    utils.$('skip-target-btn')
+                );
+            }
+            topEls.forEach(el => {
                 if (!isRendered(el)) return;
                 const r = el.getBoundingClientRect();
                 if (r.height > 0) bottom = Math.max(bottom, r.bottom);
@@ -335,7 +340,7 @@
         function trackRange(vertical, visualH) {
             const sr = stageRect();
             const span = vertical ? sr.width : sr.height;
-            // 横向 top 是卡片顶部；顶部只加动画防裁切余量，不再叠加 header/题面高度。
+            // 横向 top 是卡片顶部；topSafePx 已包含横屏 HUD，这里另留动画防裁切余量。
             const minY = vertical ? 8
                 : Math.max(0, (topSafePx() + TOP_MOTION_PAD) / Math.max(1, sr.height) * 100);
             const bottomSafe = vertical ? 10 : bottomSafePx() + TRACK_MOTION_PAD;
@@ -689,7 +694,9 @@
             } else {
                 // 同方向尺寸变化（窗口拖动/浏览器栏收起）：保留泡泡，但重新夹回安全区。
                 (state.all().flyingElements || []).forEach(el => {
-                    if (el && el.isConnected) clampFlyingWithinViewport(el, vertical);
+                    if (!el || !el.isConnected) return;
+                    if (el.classList.contains('scatter-free') && !vertical) clampScatterWithinHud(el);
+                    else clampFlyingWithinViewport(el, vertical);
                 });
             }
         }
@@ -1360,6 +1367,22 @@
         }
         exports.clampFlyingWithinViewport = clampFlyingWithinViewport;
 
+        /** 横屏散落皮肤只修正出生位置，不进入普通车道；飞散向量由皮肤单独约束。 */
+        function clampScatterWithinHud(el) {
+            if (!el || !el.isConnected || isColumnFlow()) return;
+            const b = flyingBounds(el);
+            if (!isFinite(b.top) || !isFinite(b.bottom) || b.bottom <= b.top) return;
+            const topLimit = b.sr.top + topSafePx() + TOP_MOTION_PAD;
+            const bottomLimit = b.sr.top + b.sr.height - bottomSafePx() - 8;
+            const minTop = topLimit;
+            const maxTop = Math.max(minTop, bottomLimit - (b.bottom - b.top));
+            const nextTop = utils.clamp(b.top, minTop, maxTop);
+            if (Math.abs(nextTop - b.top) > 0.5) {
+                el.style.top = (el.offsetTop + nextTop - b.top) + 'px';
+            }
+        }
+        exports.clampScatterWithinHud = clampScatterWithinHud;
+
         /** 矮屏 / 大字号下按可用垂直空间收缩无载体文字卡，避免卡片比游戏区还高。 */
         function fitFlyingLabelHeight(flying) {
             if (!flying || flying.classList.contains('find-card')) return;
@@ -1567,10 +1590,12 @@
                 const span = Math.max(window.innerWidth, window.innerHeight, 320);
                 const distance = span * (0.35 + Math.random() * 0.95);
                 flying.style.setProperty('--scatter-dx', (Math.cos(angle) * distance).toFixed(1) + 'px');
-                flying.style.setProperty('--scatter-dy', (Math.sin(angle) * distance).toFixed(1) + 'px');
+                // 横屏顶部 HUD 会遮挡随机字卡；保留水平飞散与旋转，不做纵向穿顶位移。
+                flying.style.setProperty('--scatter-dy', (vertical ? Math.sin(angle) * distance : 0).toFixed(1) + 'px');
                 flying.style.setProperty('--scatter-in-rot', ((Math.random() * 2 - 1) * 24).toFixed(1) + 'deg');
                 flying.style.setProperty('--scatter-mid-rot', ((Math.random() * 2 - 1) * 12).toFixed(1) + 'deg');
-                flying.style.setProperty('--scatter-out-rot', ((Math.random() * 2 - 1) * 720).toFixed(1) + 'deg');
+                const outRotation = vertical ? (Math.random() * 2 - 1) * 720 : (Math.random() * 2 - 1) * 12;
+                flying.style.setProperty('--scatter-out-rot', outRotation.toFixed(1) + 'deg');
                 flying.style.setProperty('--scatter-in-scale', (0.35 + Math.random() * 0.45).toFixed(3));
                 flying.style.setProperty('--scatter-out-scale', (0.15 + Math.random() * 1.1).toFixed(3));
             } else {
@@ -1721,7 +1746,8 @@
             fitFlyingEnglishLabel(flying);
             fitFlyingLabelHeight(flying);
             if (scatterFree) {
-                // 位置已随机落在屏幕上，不走车道避让 / 纵向吸附 / 夹取。
+                // 保留随机落点；横屏只把卡片真实内容夹到 HUD 与底部控件之间。
+                if (!vertical) clampScatterWithinHud(flying);
             } else {
                 centerVerticalFlying(flying, laneY);
                 if (snowfall) placeSnowfallStart(flying);
@@ -1747,7 +1773,9 @@
                 if (!flying.isConnected || flying.classList.contains('already-clicked') || flying.style.display === 'none') return;
                 fitFlyingEnglishLabel(flying);
                 fitFlyingLabelHeight(flying);
-                if (vertical) clampFlyingWithinViewport(flying, true);
+                if (scatterFree) {
+                    if (!vertical) clampScatterWithinHud(flying);
+                } else if (vertical) clampFlyingWithinViewport(flying, true);
                 else clampFlyingWithinViewport(flying, false);
                 rememberHeight();
             });

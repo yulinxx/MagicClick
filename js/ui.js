@@ -145,7 +145,7 @@
                 'display:none',
                 'align-items:center',
                 'gap:4px',
-                'padding:4px',
+                'padding:0',
                 'border-radius:999px',
                 'background:rgba(255,255,255,.94)',
                 'border:2px solid rgba(255,255,255,.9)',

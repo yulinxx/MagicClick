@@ -266,6 +266,9 @@
             id: 'find',
             label: '找一找',
             presentation: { hideLabel: true },
+            // 找一找的旧泡泡仍是有效选项：换题时不清场、不降透明、不摘点击，
+            // 否则孩子会看到一屏“点不动的幽灵泡泡”。
+            spawn: { keepPreviousChoices: true },
             detect() { return true; },
             init(target, topic) {
                 state.set('targetSpawnMiss', 0);

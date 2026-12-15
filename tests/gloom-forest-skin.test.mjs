@@ -25,7 +25,7 @@ test('幽暗森林皮肤：黑白灰乱形散落皮肤自注册，并从主入�
     assert.ok(read('js/skin-packages.js').includes("import './skins/gloom-forest.js';"));
 });
 
-test('乱形散落：随机形状 / 随机落点 / 四面八方离场，不走车道夹取', () => {
+test('乱形散落：随机形状 / 随机落点 / 竖屏四向离场，横屏不穿 HUD', () => {
     const spawn = read('js/spawn.js');
 
     const countMatch = spawn.match(/SCATTER_SHAPE_COUNT\s*=\s*(\d+)/);
@@ -43,7 +43,12 @@ test('乱形散落：随机形状 / 随机落点 / 四面八方离场，不走�
     assert.ok(spawn.includes("flying.style.top = (8 + Math.random() * 76).toFixed(2) + '%';"));
     assert.ok(spawn.includes('const angle = Math.random() * Math.PI * 2;'));
     assert.ok(spawn.includes("flying.style.setProperty('--scatter-dx'"));
-    assert.ok(spawn.includes("flying.style.setProperty('--scatter-dy'"));
+    assert.ok(spawn.includes("flying.style.setProperty('--scatter-dy', (vertical ? Math.sin(angle) * distance : 0).toFixed(1) + 'px');"),
+        '横屏禁止纵向飞散进入顶部 HUD，竖屏保留四向离场');
+    assert.ok(spawn.includes('function clampScatterWithinHud(el)'));
+    const scatterClamp = spawn.slice(spawn.indexOf('function clampScatterWithinHud'), spawn.indexOf('exports.clampScatterWithinHud'));
+    assert.ok(scatterClamp.includes('b.sr.top + topSafePx() + TOP_MOTION_PAD'));
+    assert.ok(scatterClamp.includes('b.sr.height - bottomSafePx() - 8'));
     assert.ok(spawn.includes("flying.style.setProperty('--scatter-out-rot'"));
     assert.ok(spawn.includes("flying.style.setProperty('--scatter-in-scale'"));
     assert.ok(spawn.includes("flying.style.setProperty('--scatter-out-scale'"));

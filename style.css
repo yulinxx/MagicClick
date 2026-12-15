@@ -1158,6 +1158,8 @@ body {
 }
 
 .settings-btn {
+    min-width: 44px;
+    min-height: 44px;
     font-size: 1.7rem;
     background: #fff;
     border: 3px solid var(--hud-ring);
@@ -2573,6 +2575,8 @@ body {
 
 .build-replay-btn {
     font-family: inherit;
+    min-width: 44px;
+    min-height: 44px;
     font-size: clamp(1rem, 3vw, 1.35rem);
     line-height: 1;
     margin-left: 6px;
@@ -3078,6 +3082,8 @@ body {
 }
 .static-replay-btn {
     font: inherit;
+    min-width: 44px;
+    min-height: 44px;
     font-size: clamp(0.95rem, 2.8vw, 1.25rem);
     line-height: 1;
     padding: 5px 10px;
@@ -3254,6 +3260,14 @@ body {
 @media (orientation: landscape) and (max-height: 900px) {
     /* 视口级响应式仍保留；只移除按玩法模式单独覆盖的字号。 */
     :root { --target-text-size: clamp(1.15rem, 3.4vh, 1.8rem); --replay-btn-size: 0.78rem; }
+    /* 重听仍使用紧凑图标外观，但点击盒子不小于 44px。 */
+    #game-screen #target-display #replay-btn {
+        width: 44px !important;
+        height: 44px !important;
+        min-width: 44px !important;
+        min-height: 44px !important;
+        flex: 0 0 44px;
+    }
     #game-screen:not(.phrase-mode):not(.static-order-mode) .target-display {
         top: 56px;
         left: 10px;
@@ -3308,7 +3322,8 @@ body {
     #skip-target-btn {
         top: 64px !important;
         right: 10px !important;
-        padding: 6px 12px !important;
+        min-height: 44px;
+        padding: 6px 14px !important;
         font-size: 0.9rem !important;
         border-width: 2px !important;
     }
@@ -3387,7 +3402,7 @@ body {
     .game-info .coin-display.small { padding: 0 9px; font-size: 0.85rem; }
     .score-display { padding: 0 9px; font-size: 0.88rem; border-width: 2px; }
     .settings-btn { font-size: 1.2rem; border-width: 2px; }
-    #skip-target-btn { top: 48px !important; padding: 4px 10px !important; font-size: 0.78rem !important; }
+    #skip-target-btn { top: 48px !important; min-height: 44px; padding: 4px 10px !important; font-size: 0.78rem !important; }
     .static-order-panel.short-screen { top: 96px; padding: 4px 7px; gap: 3px 6px; }
     .static-order-panel.short-screen .poem-head {
         flex: 1 1 auto;
@@ -3410,14 +3425,14 @@ body {
     /* `.mode-hint` 不渲染。 */
     #level-switch {
         width: auto;
-        height: 38px;
         min-width: 0;
-        padding: 3px !important;
+        padding: 2px !important;
         font-size: 0.78rem !important;
         bottom: 6px !important;
     }
-    .mode-speed-bar .btn { height: 38px !important; }   /* 矮屏匹配 `#level-switch` */
+    .mode-speed-bar .btn { min-height: 44px !important; height: 44px !important; }
     #level-switch button {
+        min-height: 44px;
         padding: 5px 8px !important;
         font-size: 0.8rem !important;
         max-width: none;
@@ -3642,14 +3657,21 @@ body { min-height: 100dvh; }
 }
 
 /* 上一题残留的过期选项：缓缓淡化、继续飞走，不与当前题的新选项争抢注意力。
-   点击判定在 math.js / game.js 中拦截为 stale，不计对错。
-   过期后淡出到 0，避免旧泡泡长期停在半透明状态。 */
+   点击判定在 math.js / game.js 中拦截为 stale，不计对错。 */
 .flying-item.math-choice-expired,
 .flying-item.target-expired {
-    opacity: 0 !important;
     filter: grayscale(0.7);
     transition: opacity 0.55s ease, filter 0.35s ease;
     pointer-events: none;   /* 直接穿透，不再拦截对下层新选项的点击 */
+}
+/* 找一找 / 学字母 / 学单词：旧泡泡只降低存在感，仍按自己的飞行寿命自然离场。
+   若在这里淡到 0，答对一次后其余泡泡会集体“消失”，孩子看不到它们飞走。 */
+.flying-item.target-expired {
+    opacity: 0.28 !important;
+}
+/* 数学旧选项不同：新题选项会连续补入，彻底淡出旧数字，避免半透明数字干扰读数。 */
+.flying-item.math-choice-expired {
+    opacity: 0 !important;
 }
 
 /* 结算页学习报告 */
@@ -4107,7 +4129,8 @@ body { min-height: 100dvh; }
     flex: 0 0 auto;
     min-width: 0;
     padding: 7px 16px;
-    height: 42px;   /* 与 `#level-switch` 同高，同一行两个 pill 顶部/底部都对齐 */
+    min-height: 44px;
+    height: 44px;   /* 与级数 trigger 同高，同一行两个 pill 顶部/底部都对齐 */
     background: #fff;
     /* `.hud-pill` 提供边框、圆角、阴影、排版与 cursor；这里只做状态/尺寸差异。 */
     font-size: calc(0.95rem * var(--font-scale, 1));
@@ -4128,6 +4151,7 @@ body { min-height: 100dvh; }
 
 /* 级数 trigger 复用 `.hud-pill`，仅叠加珊瑚橙强调色。 */
 .level-trigger {
+    min-height: 44px;
     padding: 7px 14px;
     border: 0;
     background: linear-gradient(135deg, #FF9AA6, #FFB07E);

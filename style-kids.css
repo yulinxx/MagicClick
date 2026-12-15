@@ -539,11 +539,10 @@
    不改变布局结构。
    ================================================================ */
 
-/* 所有按钮类控件：最小 48px 触控高度。
-   注意：底部固定的 `.hud-pill` / `.mode-speed-bar .btn` 不能加 min-height——
-   它们是 position:fixed 底栏，布局 JS（static-layout / spawn）按自身高度反推
-   候选词可用区；抬高 6px 会把 token 顶进控件、并让「级数」与「动态/静态」
-   两栏 top 错位，破坏同排断言。这两个保留基础层 42px 的既有尺寸。 */
+/* 主要按钮类控件：最小 48px 触控高度。
+   底部 `.hud-pill` / `.mode-speed-bar .btn` 需要为飞行轨道留出空间，
+   不套用这一组 48px 规则；它们在 style.css 统一保留 44px 触控下限。
+   static-layout / spawn 按按钮实际高度反推候选内容可用区。 */
 .big-btn,
 .back-btn,
 .settings-btn,
