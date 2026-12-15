@@ -332,3 +332,16 @@ test('static non-poem targets keep whole-item tokenization for poem candidates i
     const candidates = plain(harness.staticModes.getOrderData().candidates);
     assert.ok(candidates.some(candidate => candidate.text === '。'));
 });
+
+test('static-order candidates adapt to short and long lines without losing interference', () => {
+    const harness = createHarness('tap');
+    const count = (tokens, available = 20) => harness.staticModes.distractorCount(tokens, available);
+
+    assert.equal(count(2), 4, '两词句补到 6 个');
+    assert.equal(count(4), 2, '四词句补到 6 个');
+    assert.equal(count(6), 2, '六词句仍保留 2 个干扰项');
+    assert.equal(count(10), 2, '十词句保留 2 个干扰项');
+    assert.equal(count(11), 1, '总数封顶 12');
+    assert.equal(count(12), 0, '答案已满 12 个时不补');
+    assert.equal(count(2, 1), 1, '候选不足时按实际数量补');
+});

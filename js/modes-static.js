@@ -97,25 +97,25 @@
             return (item && item.text) || '';
         }
 
-        /** 竖屏「学词语」静态单词题：六个 token 更易对称排版；只用干扰项补足，不减答案。 */
-        function preferSixWordTokens() {
-            const currentTopic = state.get('currentTopic') || {};
-            return currentTopic.id === 'zh-words'
-                && state.get('currentMode') === 'static-order'
-                && state.get('orderedStyle') !== 'dynamic'
-                && typeof window !== 'undefined'
-                && App.get('layout').isPortrait(window);
+        const MIN_DISTRACTORS = 2;
+        const SHORT_FILL_TOTAL = 6;
+        const MAX_ORDER_TOKENS = 12;
+
+        /**
+         * 静态拼句候选数：短句补到 6 个，长句也至少保留 2 个干扰项，总数最多 12。
+         * 屏幕放不下时由布局层裁掉干扰项，绝不裁答案。
+         */
+        function distractorCount(tokenCount, available, room = Math.max(0, MAX_ORDER_TOKENS - tokenCount)) {
+            const wanted = Math.max(MIN_DISTRACTORS, SHORT_FILL_TOTAL - tokenCount);
+            return Math.min(wanted, room, available);
         }
+        exports.distractorCount = distractorCount;
 
         /** 按当前句长度选择干扰项；候选生成与诗句排除规则由 orderedRound 负责。 */
         function prepareLine(session) {
             utils.shuffle(session.candidates);
             const tokenCount = session.expected.length;
-            const room = Math.max(0, 10 - tokenCount);
-            const preferSix = preferSixWordTokens();
-            const count = preferSix
-                ? Math.min(Math.max(0, 6 - tokenCount), room, session.candidates.length)
-                : Math.min(3, Math.max(1, Math.ceil(tokenCount / 2)), room, session.candidates.length);
+            const count = distractorCount(tokenCount, session.candidates.length);
             session.distractors = session.candidates.slice(0, count);
         }
 
