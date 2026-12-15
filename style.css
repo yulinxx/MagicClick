@@ -2994,6 +2994,26 @@ body {
     pointer-events: auto;
     z-index: 12;
 }
+/* 答对后的中文释义：整行占满面板，长句自然换行，不挤在左上角小胶囊里。 */
+.order-meaning {
+    flex: 0 0 100%;
+    width: 100%;
+    margin-top: 2px;
+    text-align: center;
+    font-size: clamp(1rem, 3.2vw, 1.4rem);
+    font-weight: 800;
+    line-height: 1.3;
+    color: var(--ink-on-light);
+    overflow-wrap: anywhere;
+    animation: order-meaning-in 0.25s ease-out;
+}
+.static-order-panel.short-screen .order-meaning {
+    font-size: clamp(0.9rem, 3.6vw, 1.15rem);
+}
+@keyframes order-meaning-in {
+    from { opacity: 0; transform: translateY(-3px); }
+    to { opacity: 1; transform: none; }
+}
 .static-order-slots {
     display: flex;
     flex-wrap: wrap;

@@ -383,28 +383,26 @@ test('REQ9 拼词语：完整词发音、静态/动态、每批无重复歧义',
 });
 
 // 9b. 英语日常口语答对后：static-order 题面只显示中文释义，不再重复下方槽位已展示的英文整句。
-test('REQ9B 日常口语答对后：static-order 题面不重复英文整句，只留中文释义', () => {
+test('REQ9B 日常口语答对后：中文释义整行显示在槽位下方，左上角保持英文胶囊', () => {
     const staticLayout = readText(path.join(ROOT, 'js', 'static-layout.js'));
     const start = staticLayout.indexOf('function showChineseMeaning');
     const end = staticLayout.indexOf('function ', start + 10);
     assert.ok(start >= 0 && end > start, 'showChineseMeaning 存在');
     const fn = staticLayout.slice(start, end);
-    assert.ok(
-        fn.includes("const showEnglish = state.get('currentMode') !== 'static-order';"),
-        'static-order 下关闭英文原文追加'
-    );
-    assert.ok(
-        fn.includes('if (showEnglish && english) targetEl.appendChild(document.createTextNode(english));'),
-        '英文原文节点受 showEnglish 守卫'
-    );
-    assert.ok(
-        fn.includes('if (showEnglish) {') && fn.includes("br.className = 'sentence-zh-break';"),
-        '换行占位也受 showEnglish 守卫'
-    );
-    assert.ok(
-        fn.includes("span.className = 'sentence-zh';") && fn.includes('targetEl.appendChild(span);'),
-        '中文释义始终显示'
-    );
+    assert.ok(fn.includes("meaning.className = 'order-meaning';"), '释义使用独立整行节点');
+    assert.ok(fn.includes('panel.appendChild(meaning);'), '释义追加到槽位面板');
+    assert.ok(!fn.includes('targetEl.textContent'), '不再改写左上角题面');
+    assert.ok(!fn.includes("span.className = 'sentence-zh';"), '不再把中文塞进左上角胶囊');
+    assert.ok(fn.includes('if (ctx.tap) layoutTapBoard(ctx);') && fn.includes('else layoutOrderTokens(ctx);'),
+        '释义行插入后重新排布 token 区');
+
+    const css = readText(path.join(ROOT, 'style.css'));
+    const ruleStart = css.indexOf('.order-meaning {');
+    assert.ok(ruleStart >= 0, '.order-meaning 样式存在');
+    const rule = css.slice(ruleStart, css.indexOf('}', ruleStart) + 1);
+    assert.match(rule, /flex:\s*0 0 100%/);
+    assert.match(rule, /font-size:\s*clamp\(1rem, 3\.2vw, 1\.4rem\)/);
+    assert.match(rule, /overflow-wrap:\s*anywhere/);
 });
 
 // 10. English reading generated for actual content; reproducible script + translations.

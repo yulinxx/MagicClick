@@ -618,6 +618,37 @@ const PAGE_HELPERS = `window.__ftest = {
       overflow: !!label && label.scrollWidth > label.clientWidth + 2
     };
   },
+  async completeEnglishSentence() {
+    const st = App.get('state');
+    const data = App.get('staticModes').getOrderData();
+    const expected = data.expected.map(t => String(t));
+    const tapStyle = st.get('orderedStyle') === 'tap';
+    for (let i = 0; i < expected.length; i++) {
+      const token = [...document.querySelectorAll('#static-layer .static-token')]
+        .find(t => t.dataset.text === expected[i] && !t.classList.contains('in-slot'));
+      const slot = document.querySelectorAll('#static-layer .static-slot')[i];
+      if (!token || !slot) return null;
+      if (tapStyle) token.click();
+      else { this.tap(token); slot.click(); }
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    }
+    await new Promise(r => setTimeout(r, 140));
+    const panel = document.querySelector('#static-layer .static-order-panel');
+    const meaning = panel && panel.querySelector('.order-meaning');
+    const td = document.getElementById('target-display');
+    const tr = td && td.getBoundingClientRect();
+    return {
+      text: meaning && meaning.textContent,
+      fontSize: meaning && parseFloat(getComputedStyle(meaning).fontSize),
+      count: panel ? panel.querySelectorAll('.order-meaning').length : 0,
+      inPanel: !!meaning && meaning.parentElement === panel,
+      slotsCorrect: [...document.querySelectorAll('#static-layer .static-slot')]
+        .every(s => s.classList.contains('correct')),
+      targetWidth: tr && tr.width,
+      targetHeight: tr && tr.height,
+      targetHasChinese: !!(td && td.querySelector('.sentence-zh'))
+    };
+  },
   async enterLongWords(style, fontValue = 10, emojiValue = 20) {
     const st = App.get('state');
     st.savePref('playVariant', 'off');   // 布局测试需要经典 find 的稳定出题
@@ -2606,6 +2637,27 @@ async function main() {
                 common.bad.length === 0 && !common.targetOverflow
                 && common.targetRect.left >= -1 && common.targetRect.right <= width + 1,
                 { target: common.target, bad: common.bad, targetOverflow: common.targetOverflow });
+            await cdp.eval(`App.get('game').exitGame()`);
+            await sleep(200);
+        }
+        // ---- 12.6b 英文口语：答对后的中文释义整行显示在槽位下方，左上角胶囊不膨胀 ----
+        for (const style of ['tap', 'drag']) {
+            await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+            await cdp.eval(`__ftest.enterEnglishSentences(${JSON.stringify(style)})`);
+            await sleep(500);
+            const before = await cdp.eval(`(() => {
+                const r = document.getElementById('target-display').getBoundingClientRect();
+                return { width: r.width, height: r.height };
+            })()`);
+            const meaning = await cdp.eval(`__ftest.completeEnglishSentence()`);
+            check(`英文口语 ${style}：答对后中文释义整行显示在槽位下方`,
+                !!meaning && meaning.inPanel && !!meaning.text
+                && meaning.count === 1 && meaning.slotsCorrect
+                && meaning.fontSize >= 15
+                && !meaning.targetHasChinese
+                && meaning.targetWidth <= before.width + 2
+                && meaning.targetHeight <= before.height + 2,
+                { style, before, meaning });
             await cdp.eval(`App.get('game').exitGame()`);
             await sleep(200);
         }

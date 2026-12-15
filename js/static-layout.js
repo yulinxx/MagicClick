@@ -2022,7 +2022,8 @@
         /** 整首（或整条）完成：拖拽与点击拼句共用同一套计分 / 庆祝 / 朗读 / 换题 */
         /**
          * 英语日常口语（en-sentences）完全答对后：**提示中文意思**。
-         * 取 currentTarget.zh / ctx 携带的中文，附在题面下方 `.sentence-zh`；不朗读、不改变判定。
+         * 取 currentTarget.zh / ctx 携带的中文，追加到槽位面板下方 `.order-meaning`；
+         * 左上角保持英文题面 + 喇叭，不朗读、不改变判定。
          */
         function showChineseMeaning(ctx) {
             const topic = state.get('currentTopic') || {};
@@ -2045,31 +2046,17 @@
                 if (found) zh = String(found.zh || found.meaning || '').trim();
             }
             if (!zh) return;
-            const targetEl = utils.$('target-text');
-            if (!targetEl) return;
-            // 英文原文 + 中文意思：拼句槽位已经展示完整英文，题面不再重复同一句；
-            // 只保留中文释义，避免“上方题面 + 下方槽位”两处显示同一串单词。
-            const english = String((ctx && ctx.data && ctx.data.targetText) || (state.get('currentTarget') || {}).text || '').trim();
-            const showEnglish = state.get('currentMode') !== 'static-order';
-            targetEl.textContent = '';
-            targetEl.dataset.plainText = english;
-            if (showEnglish && english) targetEl.appendChild(document.createTextNode(english));
-            // 去重：避免重复追加
-            targetEl.querySelectorAll('.sentence-zh').forEach(el => el.remove());
-            const span = document.createElement('span');
-            span.className = 'sentence-zh';
-            span.textContent = zh;
-            if (showEnglish) {
-                const br = document.createElement('span');
-                br.className = 'sentence-zh-break';
-                targetEl.appendChild(br);
-            }
-            targetEl.appendChild(span);
-            // 确保题面可见
-            const gs = utils.$('game-screen');
-            if (gs) gs.classList.add('order-hint-visible');
-            const td = utils.$('target-display');
-            if (td) td.classList.remove('hint-hidden');
+            const panel = ctx && ctx.panel;
+            if (!panel) return;
+            // 去重：同一批只保留一行释义
+            panel.querySelectorAll('.order-meaning').forEach(el => el.remove());
+            const meaning = document.createElement('div');
+            meaning.className = 'order-meaning';
+            meaning.textContent = zh;
+            panel.appendChild(meaning);
+            // 面板增高后把 token 区重新下移，避免释义与候选重叠。
+            if (ctx.tap) layoutTapBoard(ctx);
+            else layoutOrderTokens(ctx);
         }
 
         function finishSequence(ctx) {
