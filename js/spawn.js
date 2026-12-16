@@ -6,9 +6,11 @@
         const utils = App.get('utils');
         const config = App.get('config');
         const state = App.get('state');
+        const flyingRegistry = App.get('flyingRegistry');
         const modes = App.get('modes');
         const bubbleMetrics = App.get('bubbleMetrics');
         const actions = App.get('gameActions');
+        const proximity = App.get('proximityAssist');
 
         // 游戏流程在初始化时注册输入处理，生成引擎不反向依赖 game。
         const _inputHandlers = {
@@ -19,6 +21,12 @@
             _inputHandlers.click = handlers && handlers.click || null;
             _inputHandlers.missed = handlers && handlers.missed || null;
         };
+
+        // 临近减速已拆到独立模块：spawn 只注入到期判定与点击回调，不持有它的状态。
+        proximity.configure({
+            isExpired: el => isExpiredFlying(el),
+            getClickHandler: () => _inputHandlers.click
+        });
 
         let _spawnTimer = null;
         let tickSpawn = null;
@@ -75,7 +83,7 @@
         function revealQueuedFlying(el) {
             if (!el || !el.isConnected || el.classList.contains('already-clicked')) return;
             if (isExpiredFlying(el)) {
-                const list = state.all().flyingElements || [];
+                const list = flyingRegistry.list() || [];
                 const idx = list.indexOf(el);
                 if (idx >= 0) list.splice(idx, 1);
                 el.remove();
@@ -93,7 +101,7 @@
         exports.expireCurrentChoices = function () {
             // 旧题尚未出生的批次不能在新题解锁后继续混入画面。
             cancelPendingSpawns();
-            (state.all().flyingElements || []).slice().forEach(el => {
+            flyingRegistry.snapshot().forEach(el => {
                 if (!el || !el.isConnected || el.classList.contains('static-bubble')) return;
                 if (el.classList.contains('already-clicked') || isExpiredFlying(el)) return;
                 el.classList.add('target-expired');
@@ -395,7 +403,7 @@
          */
         /** 当前屏上（以及最近出生）的轨道参考点，竖屏看 X、横屏看 Y */
         function laneRefs(vertical) {
-            const activeRefs = (state.all().flyingElements || [])
+            const activeRefs = (flyingRegistry.list() || [])
                 .filter(el => el && el.isConnected && !el.classList.contains('already-clicked')
                     && el.dataset && el.dataset.laneY != null
                     && el.dataset.verticalFlow === String(!!vertical))
@@ -526,7 +534,7 @@
             // 否则每隔 300ms 只看到「上一个」，新泡泡总排在同一个外移量上仍会重叠。
             const nearEdge = vertical ? sr.top + edge * 0.62 : sr.left + edge * 0.55;
             let queued = 0;
-            const list = state.all().flyingElements || [];
+            const list = flyingRegistry.list() || [];
             for (const el of list) {
                 if (!el || !el.isConnected || el.classList.contains('already-clicked') || isExpiredFlying(el)) continue;
                 if (el.dataset && el.dataset.laneY != null
@@ -604,21 +612,9 @@
             clearStaggerQueue();
         }
 
-        const PROX = config.PROXIMITY_ASSIST || {};
-        // 悬停减速：播放速率 = PROX.minRate × 原速；只改 playbackRate，
-        // 绝不改 animation-duration（带负 delay 的泡泡会跳到终点）。
-        const PROX_HOVER_RATE = PROX.minRate || 0.3;
-        const PROX_MEASURE_MS = PROX.measureIntervalMs || 50;
-
         // 每个泡泡的独立基准速度系数（区间内均匀分布，max/min 严格 ≤ 1.3）
+        // 悬停减速相关常量与状态已迁至 proximityAssist，本模块只保留生成轨道口径。
         const SPEED = config.BUBBLE_SPEED || { min: 0.8771, max: 1.1402 };
-
-        let _proxRaf = null;
-        let _proxLastMeasure = 0;
-        const _pointer = { x: 0, y: 0, active: false, touch: false };
-        // 鼠标移动那一刻主动捕获到的唯一泡泡。鼠标静止时绝不重新捕获，
-        // 因此后飘进光标范围的泡泡保持原速，屏上最多只有一个泡泡被减速。
-        let _proxLockedEl = null;
 
         // 泡泡文字统一倍率：档位表与触控下限来自 bubble-metrics，
         // 静态布局复用同一份定义，不再反向依赖 spawn。
@@ -665,13 +661,13 @@
 
         /** 旋转屏幕时移除旧坐标轴上的泡泡，再按新方向重新生成，避免横竖运动混在一起。 */
         function clearFlyingForOrientation() {
-            const els = state.all().flyingElements || [];
+            const els = flyingRegistry.list() || [];
             els.forEach(el => {
                 if (!el || el.classList.contains('static-bubble')) return;
                 if (el._needRecycleTimer) clearTimeout(el._needRecycleTimer);
                 if (el.parentNode) el.parentNode.removeChild(el);
             });
-            state.all().flyingElements = els.filter(el => el && el.classList.contains('static-bubble'));
+            flyingRegistry.keep(el => el && el.classList.contains('static-bubble'));
         }
 
         function handleOrientationChange() {
@@ -693,7 +689,7 @@
                 if (tickSpawn) exports.startContinuousSpawn({ resupply: true });
             } else {
                 // 同方向尺寸变化（窗口拖动/浏览器栏收起）：保留泡泡，但重新夹回安全区。
-                (state.all().flyingElements || []).forEach(el => {
+                (flyingRegistry.list() || []).forEach(el => {
                     if (!el || !el.isConnected) return;
                     if (el.classList.contains('scatter-free') && !vertical) clampScatterWithinHud(el);
                     else clampFlyingWithinViewport(el, vertical);
@@ -706,7 +702,7 @@
             // 静态网格由 static-layout 负责；不能用飞行卡夹取逻辑移动它。
             if (App.get('modes')?.resolveRunner?.(null, null)?.id === 'static') return;
             const vertical = isColumnFlow();
-            (state.all().flyingElements || []).forEach(el => {
+            (flyingRegistry.list() || []).forEach(el => {
                 if (!el || !el.isConnected) return;
                 fitFlyingLabelHeight(el);
                 if (vertical) clampFlyingWithinViewport(el, true);
@@ -772,9 +768,9 @@
         exports.startContinuousSpawn = function (options) {
             exports.stopContinuousSpawn();
             exports.applyDynamicBubbleScale();
-            bindProximityClick();   // 点击容错（幂等，只绑一次）
+            proximity.bindClick();   // 点击容错（幂等，只绑一次）
             bindSafeAreaObserver(); // 题面/槽位换行后重新避让
-            startProximityLoop();
+            proximity.start();
             const resupply = !options || options.resupply !== false;
             // 暂停恢复(resupply=false)时保留车道历史，避免新泡泡叠在已有泡泡上
             if (resupply) { _lastSpawnY = []; _laneCursor = 0; _measuredVisualH = 0; _measuredVisualW = 0; }
@@ -871,7 +867,7 @@
                 if (batch && batch.length) { skip('batch-scheduled'); scheduleBatch(); return; }
                 // 拼句屏上数量封顶：成批补发会带干扰项，普通生成只在不拥挤时补
                 if (state.get('currentMode') === 'build') {
-                    const live = (state.all().flyingElements || []).filter(el =>
+                    const live = (flyingRegistry.list() || []).filter(el =>
                         el && el.isConnected && !el.classList.contains('already-clicked') && !isExpiredFlying(el)).length;
                     if (live >= 8) return skip('build-live-cap');
                 }
@@ -982,46 +978,22 @@
             _diagnostics.stops += 1;
             if (_spawnTimer) { clearTimeout(_spawnTimer); _spawnTimer = null; }
             cancelPendingSpawns();
-            stopProximityLoop();
-            resetProximityRates();
+            proximity.stop();
+            proximity.reset();
             tickSpawn = null;
         };
 
         // ================================================================
-        //  悬停减速 — 只改动画播放速率，不参与命中判定
+        //  悬停减速由 proximityAssist 提供：spawn 只保留对外契约别名。
         // ================================================================
+        ['updatePointer', 'clearPointer', 'applySpeedToFlying'].forEach(name => {
+            exports[name] = function () { return proximity[name].apply(proximity, arguments); };
+        });
 
-        /** 光标/触点位置更新（game.js 接线，桌面 mousemove，移动端 touchstart/touchmove）
-         *  捕获只发生在"这次真的移动了"的时刻：鼠标停住后飘进来的泡泡不会被捕获。 */
-        exports.updatePointer = function (x, y, touch) {
-            _pointer.x = x;
-            _pointer.y = y;
-            _pointer.active = true;
-            _pointer.touch = !!touch;
-            _proxLockedEl = pickBubbleAt(x, y);
-            if (_proxLockedEl) _proxLockedEl._hoverAssistUsed = true;
-        };
+        /** 旧元素结束动画时释放悬停锁，避免下一批继续用悬停速率起步。 */
+        function clearProximityLockFor(el) { proximity.releaseFor(el); }
 
-        /** 光标离开或手指抬起 — 释放捕获，恢复原速 */
-        exports.clearPointer = function () {
-            _pointer.active = false;
-            _proxLockedEl = null;
-        };
-
-        /** 速度档变化：把在飞对象换算成新的基准速率，位置不跳变 */
-        exports.applySpeedToFlying = function () {
-            const newDur = config.SPEED_MAP[state.get('speedLevel')] || 10;
-            (state.all().flyingElements || []).forEach(el => {
-                if (!el || !el.isConnected) return;
-                const spawnDur = Number(el.dataset.spawnDuration);
-                if (!spawnDur) return;
-                // 速度档只调整整体基准，个体系数必须保留（否则改速度档 = 重新随机）
-                el._baseRate = (spawnDur / newDur) * (el._speedFactor || 1);
-                applyComposedRate(el);
-            });
-        };
-
-        /** 飞行物可见矩形（拆字/反义词容器 0 尺寸时改用下方标签） */
+        /** 飞行物可见矩形：0 尺寸容器用下方标签实测，供车道测宽使用。 */
         function visibleRect(el) {
             let r = el.getBoundingClientRect();
             if (!r.width || !r.height) {
@@ -1029,160 +1001,6 @@
                 if (lb) r = lb.getBoundingClientRect();
             }
             return r;
-        }
-
-        /** 点是否落在泡泡可见矩形内（0 尺寸容器用下方标签的矩形） */
-        function pointInsideBubble(el, x, y) {
-            const r = visibleRect(el);
-            return !!r && (r.width > 0 || r.height > 0)
-                && x >= r.left && x <= r.right
-                && y >= r.top && y <= r.bottom;
-        }
-
-        /** 鼠标移动时挑出光标下的唯一泡泡：优先当前正确 token（视觉层级最高），
-         *  其余按 DOM 顺序取最上层。只在 updatePointer 里调用，静止时绝不重选。 */
-        function pickBubbleAt(x, y) {
-            const els = state.all().flyingElements || [];
-            let fallback = null;
-            for (let i = els.length - 1; i >= 0; i--) {
-                const el = els[i];
-                if (!el || !el.isConnected || el.classList.contains('already-clicked') || isExpiredFlying(el)) continue;
-                if (!pointInsideBubble(el, x, y)) continue;
-                if (el.dataset.isNeed === 'true') return el;
-                if (!fallback) fallback = el;
-            }
-            return fallback;
-        }
-
-        /** 当前泡泡是否正被光标捕获；回收逻辑据此避免在悬停时强制回卷。 */
-        function isPointerLocked(el) {
-            return !!_pointer.active && el === _proxLockedEl;
-        }
-
-        /** 目标速率：只有被捕获的泡泡会减速；它飞出光标矩形（或鼠标移开）立即还原。
-         *  鼠标静止时不重新捕获，所以后飘进来的泡泡不会继承减速。 */
-        function targetProximityRate(el) {
-            if (!isPointerLocked(el)) return 1;
-            if (!el.isConnected || el.classList.contains('already-clicked')) {
-                _proxLockedEl = null;
-                return 1;
-            }
-            if (!pointInsideBubble(el, _pointer.x, _pointer.y)) {
-                _proxLockedEl = null;   // 出范围即释放，避免它绕回来时"自动"再被捕获
-                return 1;
-            }
-            return PROX_HOVER_RATE;
-        }
-
-        /** 组合基准速率（速度档）与临近减速因子，写入 Web Animations 的 playbackRate */
-        function applyComposedRate(el) {
-            const base = el._baseRate || 1;
-            const prox = el._proxRate == null ? 1 : el._proxRate;
-            setAnimationRate(el, base * prox);
-        }
-
-        function setAnimationRate(el, rate) {
-            if (typeof el.getAnimations !== 'function') return;   // 旧浏览器降级：不做临近减速
-            let anim = el._flyAnimation;
-            if (!anim || anim.playState === 'idle') {
-                const list = el.getAnimations();
-                anim = list && list[0];
-                el._flyAnimation = anim;
-            }
-            if (!anim) return;
-            if (anim.playbackRate !== rate) anim.playbackRate = rate;
-        }
-
-        function startProximityLoop() {
-            if (_proxRaf != null) return;
-            _proxLastMeasure = 0;
-            _proxRaf = requestAnimationFrame(stepProximity);
-        }
-
-        function stopProximityLoop() {
-            if (_proxRaf != null) {
-                cancelAnimationFrame(_proxRaf);
-                _proxRaf = null;
-            }
-            _pointer.active = false;
-            _proxLockedEl = null;
-        }
-
-        /** 恢复所有在飞对象为原速（暂停/结束/重开时调用） */
-        function resetProximityRates() {
-            _proxLockedEl = null;
-            (state.all().flyingElements || []).forEach(el => {
-                if (!el || !el.isConnected) return;
-                el._proxRate = 1;
-                applyComposedRate(el);
-            });
-        }
-
-        /**
-         * 按固定倍率写入 playbackRate；矩形测量按 measureIntervalMs 节流，
-         * 20 个飞行物时测量成本约 20 次/50ms，不在鼠标事件里做全量重排。
-         */
-        function stepProximity(now) {
-            _proxRaf = requestAnimationFrame(stepProximity);
-            if (!state.get('gameActive') || state.get('paused')) return;
-            const measure = now - _proxLastMeasure >= PROX_MEASURE_MS;
-            if (measure) _proxLastMeasure = now;
-
-            const els = state.all().flyingElements || [];
-            for (let i = 0; i < els.length; i++) {
-                const el = els[i];
-                if (!el.isConnected || el.classList.contains('already-clicked') || isExpiredFlying(el)) continue;
-                if (measure) el._proxTarget = targetProximityRate(el);
-                const target = el._proxTarget == null ? 1 : el._proxTarget;
-                // 不做缓动：捕获/释放时立即切换倍率，绝不触碰动画进度或布局位置。
-                el._proxRate = target;
-                applyComposedRate(el);
-            }
-        }
-
-        /**
-         * 点击容错：小朋友手指/鼠标精度有限，点在飞行物中心附近
-         * （容错半径内）也算命中。直接点中飞行物本身走 flying.onclick
-         * （stopPropagation），不会重复触发。
-         */
-        function bindProximityClick() {
-            const stage = utils.$('stage');
-            if (!stage || stage._proximityBound) return;
-            stage._proximityBound = true;
-
-            stage.addEventListener('click', (e) => {
-                if (state.get('fighterMode')) return;   // 战斗机模式由导弹碰撞检测处理（已有 ±12% 容差）
-                if (!state.get('gameActive') || state.get('paused')) return;
-                // 点在 UI 控件上不参与容错命中
-                if (e.target.closest('#target-display, #target-box, button, .replay-btn, #skin-badge, .phrase-slot-panel, #phrase-slot-panel')) return;
-
-                const TOLERANCE = 72;   // 容错半径（px）— 移动目标 + 儿童点击精度，宁大勿小
-                let best = null, bestD = Infinity;
-                state.all().flyingElements.forEach(el => {
-                    if (el.classList.contains('already-clicked') || isExpiredFlying(el)) return;
-                    let r = el.getBoundingClientRect();
-                    // 拆字/反义词模式的容器本身 0 尺寸，用下方标签的实际位置做命中判定
-                    if (!r.width || !r.height) {
-                        const lb = el.querySelector('.flying-label');
-                        if (!lb) return;
-                        r = lb.getBoundingClientRect();
-                        if (!r.width || !r.height) return;
-                    }
-                    // 用"点到矩形边框的最短距离"做容错（而非到中心的距离）：
-                    // 飞行物字号可放大一倍，按中心距会让大元素旁边 15px 处判定为未命中
-                    const dx = Math.max(r.left - e.clientX, 0, e.clientX - r.right);
-                    const dy = Math.max(r.top - e.clientY, 0, e.clientY - r.bottom);
-                    const d = Math.hypot(dx, dy);
-                    if (d < bestD) { bestD = d; best = el; }
-                });
-
-                if (best && bestD <= TOLERANCE) {
-                    // 这次点击会被“容错命中”转成答题点击；不要再叠加空白烟花。
-                    e._mcSkipBlankSparks = true;
-                    const item = best._itemData || { text: best.dataset.itemText, emoji: '' };
-                    _inputHandlers.click?.(best, item, best.dataset.itemText);
-                }
-            });
         }
 
         /**
@@ -1198,7 +1016,7 @@
          */
         function laneSpeedCap(laneY, visualH) {
             let cap = SPEED.max;
-            const els = state.all().flyingElements || [];
+            const els = flyingRegistry.list() || [];
             // 纵向模式下 laneY 代表列位置(%)，同轨判断要换成水平方向，
             // 否则所有列都会被当成"同一轨道"而被互相限速。
             const vertical = isColumnFlow();
@@ -1254,7 +1072,7 @@
                 clearTimeout(flying._needRecycleTimer);
                 flying._needRecycleTimer = null;
             }
-            const els = state.all().flyingElements || [];
+            const els = flyingRegistry.list() || [];
             const idx = els.indexOf(flying);
             if (idx >= 0) els.splice(idx, 1);
             if (flying.parentNode) flying.parentNode.removeChild(flying);
@@ -1713,15 +1531,14 @@
             };
 
             utils.$('flying-items').appendChild(flying);
-            state.all().flyingElements.push(flying);
+            flyingRegistry.add(flying);
 
             // 旋屏竞态：卡片创建时按旧方向算好位置与 flow-up/flow-down 类，
             // 但挂载发生在 clearFlyingForOrientation 之后，会以旧方向混进新一批。
             // 方向已变则丢弃，由补铺循环按新方向重建。
             if (!scatterFree && flying.dataset.verticalFlow !== String(!!isColumnFlow())) {
                 if (flying.parentNode) flying.parentNode.removeChild(flying);
-                const idx = state.all().flyingElements.indexOf(flying);
-                if (idx >= 0) state.all().flyingElements.splice(idx, 1);
+                flyingRegistry.remove(flying);
                 return;
             }
 
@@ -1797,7 +1614,7 @@
                     }
                     if (flying._hoverAssistUsed) {
                         // 不把旧元素拉回 12%；走下方统一移除，并由 pickBatch 按既有缺场规则补批。
-                        if (_proxLockedEl === flying) _proxLockedEl = null;
+                        clearProximityLockFor(flying);
                         skipMissed = true;
                     } else {
                         // 正确 token 原地回收重飞：同一个元素、同一 DOM 位置，从右侧重新进入。
@@ -1817,15 +1634,14 @@
                     }
                 }
                 // 已有同字副本在场 → 这是"交接"不是漏点，不记失误
-                const others = (state.all().flyingElements || []).filter(el =>
+                const others = (flyingRegistry.list() || []).filter(el =>
                     el && el !== flying && el.isConnected
                     && !el.classList.contains('already-clicked')
                     && !isExpiredFlying(el)
                     && el.dataset.itemText === displayText
                 );
                 if (!skipMissed && others.length === 0) _inputHandlers.missed?.(flying, item);
-                const idx = state.all().flyingElements.indexOf(flying);
-                if (idx >= 0) state.all().flyingElements.splice(idx, 1);
+                flyingRegistry.remove(flying);
                 if (flying.parentNode) flying.parentNode.removeChild(flying);
             });
 
@@ -1849,7 +1665,7 @@
             if (!needed) return;
             const normalize = text => String(text == null ? '' : text).trim().toLowerCase();
             const wanted = normalize(needed);
-            (state.all().flyingElements || []).forEach(el => {
+            (flyingRegistry.list() || []).forEach(el => {
                 if (!el || !el.isConnected || el.classList.contains('already-clicked') || isExpiredFlying(el)) return;
                 if (normalize(el.dataset.itemText) !== wanted) return;
                 const item = el._itemData || {};
@@ -1876,7 +1692,7 @@
             clearStaggerQueue();
             utils.$('flying-items').innerHTML = '';
             utils.$('effects-layer').innerHTML = '';
-            state.all().flyingElements = [];
+            flyingRegistry.clear();
         };
 
         // 兼容旧全局

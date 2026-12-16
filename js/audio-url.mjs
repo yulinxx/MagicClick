@@ -1,7 +1,9 @@
+// @ts-check
 // audio-url.mjs — 构造远程 TTS 请求 URL 的纯函数（不依赖 DOM，可在 Node 单测）。
 // 被 js/audio.js 导入使用；端点为空时返回 ''，保证未配置部署不发起任何远程请求。
 // 用 .mjs 扩展名：根 package.json 非 type:module，Node 需以此识别为 ESM；Vite 同样支持。
 
+/** @param {string} lang */
 function langPrefix(lang) {
   const l = String(lang || '').toLowerCase();
   return l.startsWith('zh') ? 'zh' : 'en';

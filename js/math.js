@@ -12,6 +12,7 @@
         const modes = App.get('modes');
         const actions = App.get('gameActions');
         const mathGen = App.get('mathGen');
+        const flyingRegistry = App.get('flyingRegistry');
 
         const REVIEW_INTERVAL_MS = 10 * 60 * 1000;
         const SKILL_NAMES = {
@@ -35,7 +36,7 @@
 
         function onScreenTexts() {
             const set = new Set();
-            (state.all().flyingElements || []).forEach(el => {
+            (flyingRegistry.list() || []).forEach(el => {
                 if (!el || !el.isConnected || el.classList.contains('already-clicked')) return;
                 // 上一题残留的「过期选项」不算数：否则新题答案若与旧选项同文本会被误判为已存在而漏发
                 if (el.classList.contains('math-choice-expired')) return;
@@ -50,7 +51,7 @@
          * 这样答对后画面上始终有泡泡连续流动，不会「答对就清屏」。
          */
         function expireOldChoices() {
-            (state.all().flyingElements || []).forEach(el => {
+            (flyingRegistry.list() || []).forEach(el => {
                 if (!el || !el.isConnected) return;
                 if (!el.classList.contains('math-choice')) return;
                 if (el.classList.contains('already-clicked')) return;
@@ -65,7 +66,7 @@
                     el._expireTimer = setTimeout(() => {
                         el._expireTimer = null;
                         if (!el.isConnected) return;
-                        const list = state.all().flyingElements;
+                        const list = flyingRegistry.list();
                         const idx = list.indexOf(el);
                         if (idx >= 0) list.splice(idx, 1);
                         el.remove();

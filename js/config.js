@@ -5,8 +5,11 @@
     App.register('config', function (exports) {
 
         /**
-         * 皮肤/场景配置 — 每个皮肤在 js/skins/<id>.js 中独立定义并自注册到 App.skins
-         * 新增皮肤：新建 js/skins/<id>.js 文件（push 一个对象）+ 在 index.html 引入即可
+         * 皮肤/场景配置 — 每个皮肤在 js/skins/<id>.js 中独立定义并自注册到 App.skins。
+         * 新增皮肤：
+         *   1) 新建 js/skins/<id>.js（push 一个皮肤对象）
+         *   2) 在 js/skin-packages.js 追加一行 import（唯一入口，不再改 index.html）
+         *   3) 如需专属外观，优先在 style-skins.css 用 [data-skin="<id>"] 局部声明
          */
         exports.SKINS = App.skins || [];
 
@@ -15,13 +18,19 @@
 
         /**
          * 悬停减速（纯视觉辅助，不参与命中判定）：
-         * 只在鼠标实际移动时捕获光标下的那一个泡泡，并把它的播放速率降到 minRate，
-         * 即原速的 30%；鼠标静止后新飘进来的泡泡不会被捕获。
+         * 光标/手指压在哪个泡泡上，就把那一个泡泡的播放速率降到 minRate（原速的 30%），
+         * 离开它的悬停范围后立即恢复原速；同一时刻最多只减速一个泡泡。
+         * 每帧按光标位置重新判定，鼠标静止时飘到光标下的泡泡同样会减速，不依赖 mousemove。
          * minRate：0.3 = 原速的 30%（不是冻结，孩子仍能看清它在前行）。
+         * hoverPad：进入悬停判定的外扩缓冲（px），让光标落在泡泡边缘也算"放上去"。
+         * leavePad：捕获后需要离开多远才释放（px），大于 hoverPad 形成滞回，
+         *           避免慢速泡泡刚挪出一点就脱锁、速度反复跳变造成"来回晃动"。
          * measureIntervalMs：矩形命中检测按 20Hz 节流。
          */
         exports.PROXIMITY_ASSIST = {
             minRate: 0.3,
+            hoverPad: 10,
+            leavePad: 32,
             measureIntervalMs: 50
         };
 

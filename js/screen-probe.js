@@ -2,13 +2,13 @@
 // 唯一负责回答「哪些飞行物此刻真的落在视口里」。
 // modes（去重）与 spawn（生成去重）共用同一套判定，避免两处各写一遍
 // 视口相交逻辑而出现行为漂移。
-// 只依赖 state，不反向依赖 modes/spawn。
+// 只依赖 flyingRegistry，不反向依赖 modes/spawn。
 
 (function () {
     'use strict';
 
     App.register('screenProbe', function (exports, App) {
-        const state = App.get('state');
+        const flying = App.get('flyingRegistry');
 
         /** 元素是否真的落在视口内（而不是仅仅存在于 DOM 里） */
         function isVisible(el) {
@@ -27,7 +27,7 @@
          * 已飘出屏幕、只是还没到 animationend 被移除的旧泡泡不计入。
          */
         exports.visibleItems = function () {
-            return (state.all().flyingElements || []).filter((el) => {
+            return (flying.list() || []).filter((el) => {
                 if (!el || !el.isConnected) return false;
                 if (el.classList.contains('already-clicked') || el.classList.contains('target-expired')
                 || el.classList.contains('math-choice-expired')) return false;

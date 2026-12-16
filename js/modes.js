@@ -19,6 +19,16 @@
             return (typeof window !== 'undefined') ? window.__gameplayCore : null;
         }
 
+        /**
+         * 领域核心是玩法规则的唯一来源：缺失即视为装配错误，直接抛出，
+         * 不再在运行时里保留第二份 fallback 算法（避免双源漂移）。
+         */
+        function requireCore() {
+            const core = coreGameplay();
+            if (!core) throw new Error('[modes] 领域核心未加载：gameplay-facade 必须在 modes 之前完成装配');
+            return core;
+        }
+
         function capability(namespace, id) {
             const mode = exports.getMode(id);
             return (mode && mode[namespace]) || {};
@@ -276,41 +286,19 @@
             pickSpawn() {
                 const target = state.get('currentTarget');
                 const topic = state.get('currentTopic');
-                const core = (typeof window !== 'undefined') ? window.__gameplayCore : null;
-                if (core && typeof core.pickFindSpawn === 'function') {
-                    const rawScreen = (App.get('screenProbe') && typeof App.get('screenProbe').visibleTexts === 'function')
-                        ? App.get('screenProbe').visibleTexts((v) => v)
-                        : [];
-                    const screen = Array.isArray(rawScreen) ? rawScreen : Array.from(rawScreen || []);
-                    const res = core.pickFindSpawn({
-                        target,
-                        topic,
-                        screenTexts: screen,
-                        missCount: state.get('targetSpawnMiss') || 0,
-                        displayText: (item) => displayTextFor(item)
-                    });
-                    state.set('targetSpawnMiss', res.missCount || 0);
-                    return res.item || null;
-                }
-                if (!target || !topic) return null;
-                const screen = onScreenNormalized();
-                const targetShown = screen.has(judgeText(displayTextFor(target)));
-                const miss = state.get('targetSpawnMiss') || 0;
-                // 目标必须始终可找到：不在屏上就立刻补目标（严格去重，同词跨繁简也只出一份）
-                if (!targetShown) {
-                    state.set('targetSpawnMiss', 0);
-                    return target;
-                }
-                // 干扰项排除屏上已有文本：同屏同词最多一份，同时保证干扰词多样性
-                const pool = (topic.items || []).filter(i =>
-                    i.text !== target.text && !screen.has(judgeText(displayTextFor(i)))
-                );
-                if (pool.length > 0) {
-                    state.set('targetSpawnMiss', miss + 1);
-                    return utils.randPick(pool);
-                }
-                // 同主题可选干扰词已用尽：宁可本拍不出，也不复制同一个词填充
-                return null;
+                const rawScreen = (App.get('screenProbe') && typeof App.get('screenProbe').visibleTexts === 'function')
+                    ? App.get('screenProbe').visibleTexts((v) => v)
+                    : [];
+                const screen = Array.isArray(rawScreen) ? rawScreen : Array.from(rawScreen || []);
+                const res = requireCore().pickFindSpawn({
+                    target,
+                    topic,
+                    screenTexts: screen,
+                    missCount: state.get('targetSpawnMiss') || 0,
+                    displayText: (item) => displayTextFor(item)
+                });
+                state.set('targetSpawnMiss', res.missCount || 0);
+                return res.item || null;
             },
             getDisplayText(item) {
                 return displayTextFor(item);
@@ -321,18 +309,12 @@
                 const target = state.get('currentTarget');
                 if (!target) return exports.verdict(exports.VERDICT.IGNORE);
                 const targetText = displayTextFor(target);
-                const core = (typeof window !== 'undefined') ? window.__gameplayCore : null;
-                if (core && typeof core.judgeFindAnswer === 'function') {
-                    const r = core.judgeFindAnswer({
-                        target,
-                        targetDisplayText: targetText,
-                        clickedDisplayText: displayText
-                    });
-                    return exports.verdict(r.outcome === 'correct' ? exports.VERDICT.CORRECT : exports.VERDICT.WRONG);
-                }
-                // 英文忽略大小写；中文跨繁简先归一再比较（不清屏后屏上会存在旧形态）
-                const hit = judgeText(displayText).toLowerCase() === judgeText(targetText).toLowerCase();
-                return exports.verdict(hit ? exports.VERDICT.CORRECT : exports.VERDICT.WRONG);
+                const r = requireCore().judgeFindAnswer({
+                    target,
+                    targetDisplayText: targetText,
+                    clickedDisplayText: displayText
+                });
+                return exports.verdict(r.outcome === 'correct' ? exports.VERDICT.CORRECT : exports.VERDICT.WRONG);
             },
             handleMissed(el, item) {
                 const target = state.get('currentTarget');
@@ -831,15 +813,6 @@
         // 因此判定结果沿用 correct / wrong，计分、特效、语音全部复用 game 现有流程。
         // 它们不参与 detect() 自动接管，只由 game 层的"随机玩法"显式选中。
 
-        /** 通用：当前主题里排除目标后的干扰词池（与 find 同屏去重一致） */
-        function decoyPool(target, topic) {
-            const t = state.get('currentTopic') || topic || {};
-            const items = (t.items || []).filter(i =>
-                i && target && i.text !== target.text && !onScreenNormalized().has(judgeText(displayTextFor(i)))
-            );
-            return items;
-        }
-
         // ---- 找不同：所有干扰项都是同一个字，目标唯一 ----
         MODES.odd = {
             id: 'odd',
@@ -847,45 +820,28 @@
             presentation: { hint: '👀 火眼金睛 · 找出和其他不同的那个' },
             detect() { return false; },
             init(target, topic) {
-                const core = (typeof window !== 'undefined') ? window.__gameplayCore : null;
-                if (core && typeof core.chooseOddDecoy === 'function') {
-                    const rawScreen = (App.get('screenProbe') && typeof App.get('screenProbe').visibleTexts === 'function')
-                        ? App.get('screenProbe').visibleTexts((v) => v) : [];
-                    const screen = Array.isArray(rawScreen) ? rawScreen : Array.from(rawScreen || []);
-                    state.set('oddDecoy', core.chooseOddDecoy({ target, topic, screenTexts: screen, displayText: (item) => displayTextFor(item) }));
-                } else {
-                    const pool = decoyPool(target, topic);
-                    // 选一个固定干扰字，整局只用这一个，最大化"找不同"的视觉对比
-                    state.set('oddDecoy', pool.length ? pool[Math.floor(Math.random() * pool.length)] : null);
-                }
+                const rawScreen = (App.get('screenProbe') && typeof App.get('screenProbe').visibleTexts === 'function')
+                    ? App.get('screenProbe').visibleTexts((v) => v) : [];
+                const screen = Array.isArray(rawScreen) ? rawScreen : Array.from(rawScreen || []);
+                state.set('oddDecoy', requireCore().chooseOddDecoy({
+                    target, topic, screenTexts: screen, displayText: (item) => displayTextFor(item)
+                }));
                 state.set('targetSpawnMiss', 0);
             },
             pickSpawn() {
                 const target = state.get('currentTarget');
                 const topic = state.get('currentTopic');
                 const decoy = state.get('oddDecoy');
-                const core = (typeof window !== 'undefined') ? window.__gameplayCore : null;
-                if (core && typeof core.pickOddSpawn === 'function') {
-                    const rawScreen = (App.get('screenProbe') && typeof App.get('screenProbe').visibleTexts === 'function')
-                        ? App.get('screenProbe').visibleTexts((v) => v) : [];
-                    const screen = Array.isArray(rawScreen) ? rawScreen : Array.from(rawScreen || []);
-                    const res = core.pickOddSpawn({ target, decoy, screenTexts: screen, missCount: state.get('targetSpawnMiss') || 0, displayText: (item) => displayTextFor(item) });
-                    state.set('targetSpawnMiss', res.missCount || 0);
-                    return res.item || null;
-                }
-                if (!target || !topic) return null;
-                const screen = onScreenNormalized();
-                const targetShown = screen.has(judgeText(displayTextFor(target)));
-                if (!targetShown) {
-                    state.set('targetSpawnMiss', 0);
-                    return target;
-                }
-                // 干扰项少量补刷即可：只在该字不在屏上时补，避免刷屏
-                if (decoy && !screen.has(judgeText(displayTextFor(decoy)))) {
-                    state.set('targetSpawnMiss', (state.get('targetSpawnMiss') || 0) + 1);
-                    return decoy;
-                }
-                return null;
+                const rawScreen = (App.get('screenProbe') && typeof App.get('screenProbe').visibleTexts === 'function')
+                    ? App.get('screenProbe').visibleTexts((v) => v) : [];
+                const screen = Array.isArray(rawScreen) ? rawScreen : Array.from(rawScreen || []);
+                const res = requireCore().pickOddSpawn({
+                    target, decoy, screenTexts: screen,
+                    missCount: state.get('targetSpawnMiss') || 0,
+                    displayText: (item) => displayTextFor(item)
+                });
+                state.set('targetSpawnMiss', res.missCount || 0);
+                return res.item || null;
             },
             getDisplayText(item) { return displayTextFor(item); },
             shouldSkipEmoji() { return false; },
@@ -942,25 +898,12 @@
             handleMissed(el, item) { return MODES.find.handleMissed(el, item); }
         };
 
-        /** 无领域桥接时的最小目录；生产环境以 variants.ts 为唯一真相。 */
-        const DEFAULT_PLAY_VARIANTS = [
-            { id: 'find', name: '找一找', hint: '听一听，点出目标', access: { minTier: 'free' } },
-            { id: 'odd', name: '火眼金睛', hint: '找出和其他不一样的那个', access: { minTier: 'free' }, randomEligible: true },
-            { id: 'rush', name: '限时冲刺', hint: '每题 6 秒，快！点出目标', access: { minTier: 'free' }, randomEligible: true },
-            { id: 'peek', name: '遮遮看', hint: '从遮挡里认出目标字，点出来', access: { minTier: 'free' }, randomEligible: false }
-        ];
+        // 变体目录的唯一来源是 src/domain/gameplay/variants.ts；运行时只保留
+        // 通过 registerVariant 动态登记过的 id，用于幂等校验与注销。
         const runtimeVariants = new Map();
         function getPlayVariants() {
-            const core = coreGameplay();
-            if (core && typeof core.listPlayVariants === 'function') {
-                const list = core.listPlayVariants();
-                if (Array.isArray(list) && list.length) return list;
-            }
-            const merged = DEFAULT_PLAY_VARIANTS.map(v => ({ ...v, access: { ...v.access } }));
-            runtimeVariants.forEach(v => {
-                if (!merged.some(item => item.id === v.id)) merged.push(v);
-            });
-            return merged;
+            const list = requireCore().listPlayVariants();
+            return Array.isArray(list) ? list : [];
         }
         Object.defineProperty(exports, 'PLAY_VARIANTS', {
             get: function () { return getPlayVariants(); },
@@ -968,17 +911,10 @@
             configurable: true
         });
         exports.isPlayVariant = function (id) {
-            const core = (typeof window !== 'undefined') ? window.__gameplayCore : null;
-            if (core && typeof core.isPlayVariant === 'function') return core.isPlayVariant(id);
-            return getPlayVariants().some(v => v.id === id);
+            return requireCore().isPlayVariant(id);
         };
         exports.getVariantMeta = function (id) {
-            const core = coreGameplay();
-            if (core && typeof core.getPlayVariantMeta === 'function') {
-                const meta = core.getPlayVariantMeta(id);
-                if (meta) return meta;
-            }
-            return getPlayVariants().find(v => v.id === id) || null;
+            return requireCore().getPlayVariantMeta(id);
         };
         exports.RUSH_SECONDS = 6;
 
@@ -1010,12 +946,7 @@
 
         /** 当前用户选择的拓展玩法（random 由会话缓存决定具体变体）。 */
         function currentVariantPref() {
-            const core = coreGameplay();
-            if (core && typeof core.normalizeVariantPref === 'function') {
-                return core.normalizeVariantPref(state.get('playVariant'));
-            }
-            const variant = state.get('playVariant');
-            return (variant === 'random' || variant === 'off' || exports.isPlayVariant(variant)) ? variant : 'find';
+            return requireCore().normalizeVariantPref(state.get('playVariant'));
         }
 
         /** 每局随机一个拓展玩法；只在当前用户等级可用池中抽取。 */
@@ -1043,78 +974,39 @@
 
         /**
          * Resolve the mode for a topic.
-         * Selection is delegated to domain resolver (registry/contract stage 2);
-         * static/dialogue resolvers are still used for side effects and runtime objects.
+         * 玩法选择（mode id）完全由 src/domain 解析器决定，运行时只负责把 id 映射到
+         * 已注册的运行时对象；不再保留第二套 legacy 兜底分支。
          */
         function resolveMode(topic) {
-            const core = (typeof window !== 'undefined') ? window.__gameplayCore : null;
+            const core = requireCore();
             const access = App.get('access');
-            const pref = core && typeof core.normalizeVariantPref === 'function'
-                ? core.normalizeVariantPref(state.get('playVariant'))
-                : currentVariantPref();
+            const pref = core.normalizeVariantPref(state.get('playVariant'));
             if (pref === 'random' && !_sessionVariantId) pickRandomVariantId();
 
-            const ctx = core && typeof core.buildResolutionContext === 'function'
-                ? core.buildResolutionContext()
-                : {
-                    settings: {
-                        playVariant: state.get('playVariant'),
-                        playStyle: state.get('playStyle'),
-                        orderedStyle: state.get('orderedStyle'),
-                        language: state.get('language')
-                    },
-                    sessionVariantId: _sessionVariantId,
-                    fighterMode: !!state.get('fighterMode'),
-                    levelId: state.get('currentLevelId')
-                };
+            const ctx = core.buildResolutionContext();
             // keep session variant in sync for random mode
             if (!ctx.sessionVariantId) ctx.sessionVariantId = _sessionVariantId;
             ctx.settings = ctx.settings || {};
             ctx.settings.playVariant = pref;
 
-            const id = core && typeof core.resolveModeId === 'function'
-                ? core.resolveModeId(topic, ctx)
-                : null;
+            const id = core.resolveModeId(topic, ctx);
 
             if (id === 'dialogue') {
-                if (typeof _dialogueResolver === 'function') {
-                    const dlg = _dialogueResolver();
-                    if (dlg) return dlg;
-                }
-                if (MODES.dialogue) return MODES.dialogue;
+                const dlg = typeof _dialogueResolver === 'function' ? _dialogueResolver() : null;
+                return dlg || MODES.dialogue || MODES.find;
             }
             if (id === 'static-order' || id === 'static-find') {
-                if (typeof _staticResolver === 'function') {
-                    const staticMode = _staticResolver(topic);
-                    if (staticMode) return staticMode;
-                }
-                // fall through to legacy resolution if static resolver unavailable
-            } else if (id && MODES[id]) {
+                const staticMode = typeof _staticResolver === 'function' ? _staticResolver(topic) : null;
+                return staticMode || MODES[id] || MODES.find;
+            }
+            if (id && MODES[id]) {
                 // 所有已注册变体共用同一访问门槛，不再按具体 ID 分派。
-                if (id !== 'find' && exports.isPlayVariant(id)
-                    && access && !access.canUse(exports.getVariantMeta(id) || { id })) return MODES.find;
+                if (id !== 'find' && core.isPlayVariant(id)
+                    && access && !access.canUse(core.getPlayVariantMeta(id) || { id })) return MODES.find;
                 return MODES[id];
-            } else if (id && id !== 'find' && exports.isPlayVariant(id)) {
+            }
+            if (id && id !== 'find' && core.isPlayVariant(id)) {
                 console.warn(`[modes] variant runtime is not registered: ${id}`);
-                return MODES.find;
-            }
-
-            // Legacy fallback (should be rare): keep old behavior if domain unavailable.
-            if (topic && (topic.playType === 'word-pair' || topic.type === 'word-pair')) return MODES['pair-word'];
-            if (topic && (topic.generator === 'math' || topic.type === 'math' || topic.playType === 'math')) return MODES.math || MODES.find;
-            if (topic && (topic.playType === 'dialogue' || topic.playMode === 'dialogue' || topic.type === 'dialogue')) {
-                if (typeof _dialogueResolver === 'function') { const dlg = _dialogueResolver(); if (dlg) return dlg; }
-            }
-            if (typeof _staticResolver === 'function') { const sm = _staticResolver(topic); if (sm) return sm; }
-            if (MODES.match && MODES.match.detect(topic)) return MODES.match;
-            if (MODES.build && MODES.build.detect(topic)) return MODES.build;
-            const variant = currentVariantPref();
-            if (variant && variant !== 'off' && variant !== 'find') {
-                const vid = variant === 'random' ? pickRandomVariantId() : variant;
-                const allowed = core && typeof core.variantAllowed === 'function'
-                    ? core.variantAllowed(topic, vid)
-                    : !!exports.getVariantMeta(vid);
-                if (allowed && vid && MODES[vid] && (!access || access.canUse(exports.getVariantMeta(vid) || { id: vid }))) return MODES[vid];
             }
             return MODES.find;
         }
@@ -1139,16 +1031,19 @@
             if (!definition || definition.id !== meta.id) {
                 throw new Error(`[modes] variant runtime id must match meta id: ${meta.id}`);
             }
-            if (MODES[meta.id] || exports.getVariantMeta(meta.id)) {
+            if (MODES[meta.id] || runtimeVariants.has(meta.id)) {
                 throw new Error(`[modes] duplicate variant: ${meta.id}`);
             }
-            const core = coreGameplay();
-            if (core && typeof core.registerPlayVariant === 'function') core.registerPlayVariant(meta);
+            const core = requireCore();
+            // 允许调用方先把元信息登记进领域目录再挂运行时（两段式注册）；
+            // 只有本次调用新登记的元信息才在回滚时注销，避免误删调用方已登记的条目。
+            const metaAlreadyRegistered = !!core.getPlayVariantMeta(meta.id);
+            if (!metaAlreadyRegistered) core.registerPlayVariant(meta);
             try {
                 exports.registerMode(definition);
                 runtimeVariants.set(meta.id, { ...meta, access: { ...meta.access } });
             } catch (error) {
-                if (core && typeof core.unregisterPlayVariant === 'function') core.unregisterPlayVariant(meta.id);
+                if (!metaAlreadyRegistered) core.unregisterPlayVariant(meta.id);
                 throw error;
             }
             return MODES[meta.id];
@@ -1156,8 +1051,7 @@
 
         exports.unregisterVariant = function (id) {
             if (!runtimeVariants.has(id)) return false;
-            const core = coreGameplay();
-            if (core && typeof core.unregisterPlayVariant === 'function') core.unregisterPlayVariant(id);
+            requireCore().unregisterPlayVariant(id);
             runtimeVariants.delete(id);
             delete MODES[id];
             return true;

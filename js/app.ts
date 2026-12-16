@@ -1,5 +1,8 @@
 // ====== app.ts — 根命名空间与启动入口（ES Module + TypeScript）======
 declare global {
+    // 运行时注册中心由 js/app.ts 挂到全局；供启用 @ts-check 的旧式脚本引用。
+    // eslint-disable-next-line no-var
+    var App: any;
     interface Window {
         App: any;
         DataLoader: any;
@@ -25,10 +28,11 @@ App.get = function (name: string) {
 };
 
 const LOAD_ORDER = [
-    'gameActions', 'settingsSchema', 'config', 'utils', 'events', 'content', 'state', 'screenProbe', 'access', 'progress',
-    'audio', 'effects', 'render', 'visuals', 'bubbleMetrics', 'orderedRound', 'spawn',
-    'levels', 'settingsUI', 'hints', 'rushTimer', 'teardown', 'ui', 'modes', 'dialogue', 'staticModes', 'peek',
-    'mathGen', 'math', 'game', 'fighter'
+    'services', 'gameActions', 'settingsSchema', 'config', 'utils', 'events', 'content', 'state', 'flyingRegistry', 'screenProbe', 'access', 'progress',
+    'audio', 'effects', 'render', 'visuals', 'bubbleMetrics', 'orderedRound', 'proximityAssist', 'spawn',
+    'levels', 'settingsUI', 'hints', 'rushTimer', 'teardown', 'uiScreens', 'ui', 'lazyModules', 'modes', 'staticModes', 'peek',
+    'orderInteractions',
+    'hud', 'game', 'fighter'
 ];
 
 let _ready: Promise<any> | null = null;

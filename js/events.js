@@ -1,12 +1,20 @@
+// @ts-check
 // ====== events.js — 极简 EventBus（模块解耦）======
 (function () {
     'use strict';
 
-    App.register('events', function (exports) {
+    App.register('events', /** @param {any} exports */ function (exports) {
+        /** @typedef {(payload?: any) => void} Listener */
 
+        /** @type {Record<string, Listener[]>} */
         const listeners = {};
 
-        /** 订阅事件 */
+        /**
+         * 订阅事件
+         * @param {string} event
+         * @param {Listener} fn
+         * @returns {() => void} 注销函数
+         */
         exports.on = function (event, fn) {
             if (!listeners[event]) listeners[event] = [];
             listeners[event].push(fn);
@@ -14,13 +22,21 @@
             return function () { exports.off(event, fn); };
         };
 
-        /** 取消订阅 */
+        /**
+         * 取消订阅
+         * @param {string} event
+         * @param {Listener} fn
+         */
         exports.off = function (event, fn) {
             if (!listeners[event]) return;
             listeners[event] = listeners[event].filter(f => f !== fn);
         };
 
-        /** 发布事件 */
+        /**
+         * 发布事件
+         * @param {string} event
+         * @param {any} [payload]
+         */
         exports.emit = function (event, payload) {
             if (!listeners[event]) return;
             // 复制一份防止迭代中修改数组
@@ -30,8 +46,13 @@
             });
         };
 
-        /** 一次性订阅 */
+        /**
+         * 一次性订阅
+         * @param {string} event
+         * @param {Listener} fn
+         */
         exports.once = function (event, fn) {
+            /** @param {any} payload */
             const wrapper = function (payload) {
                 fn(payload);
                 exports.off(event, wrapper);

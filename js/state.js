@@ -7,6 +7,23 @@
         const utils = App.get('utils');
         const events = App.get('events');
 
+        // 持久化边界：默认沿用旧 utils 封装；组合根注入 StoragePort 后统一走端口。
+        // set/remove 保留布尔返回值，让 savePref / saveCoins 能继续报告写入失败。
+        let _storage = {
+            get: key => utils.storageGet(key),
+            set: (key, value) => utils.storageSet(key, value),
+            remove: key => utils.storageRemove(key)
+        };
+        exports.configure = function (options) {
+            const port = options && options.storage;
+            if (!port || typeof port.get !== 'function' || typeof port.set !== 'function' || typeof port.remove !== 'function') return;
+            _storage = {
+                get(key) { try { return port.get(key); } catch (err) { return null; } },
+                set(key, value) { try { port.set(key, value); return true; } catch (err) { return false; } },
+                remove(key) { try { port.remove(key); return true; } catch (err) { return false; } }
+            };
+        };
+
         /**
          * 状态结构定义 — 便于理解和验证每个字段的用途
          * @type {Object}
@@ -67,7 +84,6 @@
             maxStreak: { type: 'number', default: 0 },
             targetPool: { type: 'array', default: [] },
             gameItems: { type: 'array', default: [] },
-            flyingElements: { type: 'array', default: [] },
             globalFlyingCounter: { type: 'number', default: 0 },
             currentSkin: { type: 'string', default: null },
             // 玩法 id 由领域注册表决定；这里仅做字符串兜底，非法值在运行时回退 find。
@@ -110,8 +126,48 @@
             mathDaily: { type: 'object', default: {} }
         };
 
+        // ===== 状态分片：settings（持久化偏好）/ progress（跨局学习记录）/ session（单局运行时）=====
+        // 以前 resetForGame 靠手写 keepKeys 白名单，新增字段极易遗漏；现在由分片自动推导。
+        const PROGRESS_KEYS = new Set([
+            'coins', 'levelStars', 'levelBest', 'levelCleared', 'easyWords',
+            'mathSkills', 'mathReview', 'mathDaily'
+        ]);
+        // 这些字段虽属单局语义，但按产品约定跨局保留（当前主题/皮肤/战斗机/语言）。
+        const PRESERVE_SESSION_KEYS = new Set(['language', 'currentTopic', 'currentSkin', 'fighterMode']);
+
+        function sliceOf(key) {
+            if (PROGRESS_KEYS.has(key)) return 'progress';
+            if (STATE_STRUCTURE[key] && STATE_STRUCTURE[key].storage) return 'settings';
+            return 'session';
+        }
+
         // 飞行物大小从旧刻度 7~14 迁到新刻度 8~30；只允许迁移一次，避免每次 loadPrefs 重复翻倍
         const EMOJI_SCALE_MIGRATION_KEY = 'funnytype_emoji_scale_v2';
+
+        /**
+         * 状态 schema 版本：持久化结构或语义变化时 +1，并在 STATE_MIGRATIONS 中补一条迁移。
+         * 迁移函数按版本号从旧到新依次执行，执行完写回新版本号。
+         */
+        const STATE_VERSION = 2;
+        const STATE_VERSION_KEY = 'funnytype_state_version';
+        const STATE_MIGRATIONS = {
+            // v1 -> v2：飞行物 DOM 引用迁出 state（由 flyingRegistry 管理），清理历史残留键。
+            1: function () {
+                _storage.remove('funnytype_flying_elements');
+            }
+        };
+
+        function migrateState() {
+            const stored = Number(_storage.get(STATE_VERSION_KEY));
+            const from = Number.isFinite(stored) && stored > 0 ? stored : 1;
+            if (from >= STATE_VERSION) return;
+            for (let v = from; v < STATE_VERSION; v++) {
+                const migrate = STATE_MIGRATIONS[v];
+                if (typeof migrate === 'function') migrate();
+            }
+            _storage.set(STATE_VERSION_KEY, String(STATE_VERSION));
+        }
+        exports.STATE_VERSION = STATE_VERSION;
 
         // 私有单例状态 — 必须用 freshState() 取 default 值，
         // 直接 spread STATE_STRUCTURE 会把 {type,default,storage} 定义对象当值 → NaN → 全站文字 0px 隐形
@@ -144,8 +200,9 @@
             return state;
         }
 
-        /** 初始化：先恢复 localStorage 配置，再应用 CSS 变量 */
+        /** 初始化：先执行 schema 迁移，再恢复 localStorage 配置，最后应用 CSS 变量 */
         exports.init = function () {
+            migrateState();
             exports.loadPrefs();
             exports.applyScales();
         };
@@ -161,39 +218,20 @@
             return errors;
         };
 
-        /** 重新开始游戏时重置运行时状态（保留配置/游戏上下文） */
+        /** 重新开始游戏：只重置 session 分片，settings/progress 与显式保留的上下文自动留下。 */
         exports.resetForGame = function () {
-            // 要保持的键集合 - 持久化配置 + 游戏上下文
-            const keepKeys = new Set([
-                'coins', 'itemCount', 'speedLevel', 'fontScaleValue',
-                'emojiScaleValue', 'tradMode', 'showHintAlways', 'hintEffect', 'hintEffectByLevel', 'hintEffectDelayMs', 'playStyle',
-                'pairRelation',
-                'staticOrderStyle', 'orderedStyle', 'playVariant', 'showWordZh', 'showPinyin', 'showDialogueZh', 'speakAnswer',
-                'speakGender', 'skinChoice', 'language', 'currentTopic', 'currentSkin', 'fighterMode',
-                // v2.0/P1：关卡进度 / 易错词应跨局保留
-                'levelStars', 'levelBest', 'levelCleared', 'easyWords',
-                // 数学掌握度 / 错题队列 / 每日挑战跨局保留
-                'mathSkills', 'mathReview', 'mathDaily'
-            ]);
-
             const preserved = {};
-            keepKeys.forEach(k => {
-                if (_state.hasOwnProperty(k)) {
-                    preserved[k] = _state[k];
-                }
+            Object.keys(_state).forEach(k => {
+                const slice = sliceOf(k);
+                if (slice === 'session' && !PRESERVE_SESSION_KEYS.has(k) && Object.prototype.hasOwnProperty.call(STATE_STRUCTURE, k)) return;
+                // 未声明的运行时临时键（如测试注入的队列）也不跨局残留。
+                if (!Object.prototype.hasOwnProperty.call(STATE_STRUCTURE, k)) return;
+                preserved[k] = _state[k];
             });
 
-            // 使用结构化的 fresh state
             _state = freshState();
-
-            // 恢复保持的键
-            keepKeys.forEach(k => {
-                if (preserved.hasOwnProperty(k)) {
-                    // 类型验证
-                    if (validateKey(k, preserved[k])) {
-                        _state[k] = preserved[k];
-                    }
-                }
+            Object.keys(preserved).forEach(k => {
+                if (validateKey(k, preserved[k])) _state[k] = preserved[k];
             });
 
             // 确保 currentMode 有效（玩法 id 由注册表扩展；这里仅要求非空字符串）
@@ -227,10 +265,34 @@
         };
         exports.all = function () { return _state; };
 
+        /**
+         * 分片访问器：新代码按语义取用，避免把整棵全局 state 当参数传。
+         * get/set 会校验 key 所属分片，越界直接抛错，防止跨层误写。
+         */
+        function createSlice(name) {
+            const assertKey = (key) => {
+                if (sliceOf(key) !== name) throw new Error(`[state] ${key} 不属于 ${name} 分片`);
+            };
+            return {
+                keys: () => Object.keys(STATE_STRUCTURE).filter(k => sliceOf(k) === name),
+                get(key) { assertKey(key); return _state[key]; },
+                set(key, value) { assertKey(key); return exports.set(key, value); },
+                all() {
+                    const out = {};
+                    Object.keys(_state).forEach(k => { if (sliceOf(k) === name) out[k] = _state[k]; });
+                    return out;
+                }
+            };
+        }
+        exports.settings = createSlice('settings');
+        exports.progress = createSlice('progress');
+        exports.session = createSlice('session');
+        exports.sliceOf = sliceOf;
+
         /** 金币持久化 — 存储键同样只取 STATE_STRUCTURE，避免调用处拼字面量 */
         exports.saveCoins = function () {
             const key = STATE_STRUCTURE.coins.storage;
-            if (!utils.storageSet(key, String(_state.coins || 0))) {
+            if (!_storage.set(key, String(_state.coins || 0))) {
                 console.error('[state] 金币持久化失败:', key);
             }
         };
@@ -252,7 +314,7 @@
             if (!def) throw new Error(`[state] 未声明的设置项: ${key}`);
             if (!def.storage) throw new Error(`[state] 设置项未声明持久化键: ${key}`);
             if (!validateKey(key, value)) throw new Error(`[state] 设置值类型不合法: ${key}`);
-            if (!utils.storageSet(def.storage, String(value))) {
+            if (!_storage.set(def.storage, String(value))) {
                 throw new Error(`[state] 设置项持久化失败: ${key} -> ${def.storage}`);
             }
             _state[key] = value;
@@ -269,11 +331,11 @@
 
         /** 从 localStorage 恢复持久化配置（与 savePref 对应） */
         exports.loadPrefs = function () {
-            const emojiMigrated = utils.storageGet(EMOJI_SCALE_MIGRATION_KEY) === '1';
+            const emojiMigrated = _storage.get(EMOJI_SCALE_MIGRATION_KEY) === '1';
             Object.keys(STATE_STRUCTURE).forEach(key => {
                 const def = STATE_STRUCTURE[key];
                 if (!def.storage) return;
-                const raw = utils.storageGet(def.storage);
+                const raw = _storage.get(def.storage);
                 if (raw === null || raw === undefined) return;
                 let v;
                 if (def.type === 'number') v = Number(raw);
@@ -283,20 +345,14 @@
                 // 老用户本地存的是旧刻度，×2 迁移；用一次性标记避免新刻度被反复翻倍
                 if (key === 'emojiScaleValue' && !emojiMigrated && v <= 14) {
                     v = Math.min(30, v * 2);
-                    utils.storageSet(def.storage, String(v));
+                    _storage.set(def.storage, String(v));
                 }
                 if (validateKey(key, v)) _state[key] = v;
             });
-            if (!emojiMigrated) utils.storageSet(EMOJI_SCALE_MIGRATION_KEY, '1');
+            if (!emojiMigrated) _storage.set(EMOJI_SCALE_MIGRATION_KEY, '1');
             // 已移除的浏览器合成音色设置：清理老用户 localStorage 残留
-            ['funnytype_voice', 'funnytype_voice_zh', 'funnytype_voice_en'].forEach(k => utils.storageRemove(k));
+            ['funnytype_voice', 'funnytype_voice_zh', 'funnytype_voice_en'].forEach(k => _storage.remove(k));
         };
-
-        /** 把 gameState 暴露到 window 兼容旧代码（过渡用） */
-        Object.defineProperty(window, 'gameState', {
-            get: function () { return _state; },
-            configurable: true
-        });
 
         /** 状态重置快捷方式 - 仅用于测试/调试 */
         exports.resetState = function () {

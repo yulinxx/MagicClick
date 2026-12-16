@@ -30,8 +30,22 @@
             exports.showScreen('welcome-screen');
         };
 
-        /** 选择语言后显示主题菜单 */
+        /** 选择语言后显示主题菜单。
+         *  数学模块是独立 chunk，但这里必须保持「同步渲染」契约：调用方（含 E2E）
+         *  在返回后会立即点击卡片。若改为 ensureMath().then(render)，异步 render 会在
+         *  进入请求之后再次执行 invalidateTopicRequests('menu:math')，把开局取消。
+         *  因此只在后台触发预取，不阻塞、不重复渲染；真正使用时由 chunk 自身兜底。 */
         exports.showLanguageMenu = function (lang) {
+            if (lang === 'math') {
+                const lazy = App.get('lazyModules');
+                if (lazy && typeof lazy.ensureMath === 'function') {
+                    try { lazy.ensureMath().catch(err => console.error('[ui] 数学模块预取失败', err)); } catch (err) { console.error(err); }
+                }
+            }
+            renderLanguageMenu(lang);
+        };
+
+        function renderLanguageMenu(lang) {
             actions.run('invalidateTopicRequests', `menu:${lang}`);
             state.set('language', lang);
             const title = utils.$('language-title');
@@ -396,88 +410,31 @@
             gameScreen?.classList.add('has-level-switch');
         };
 
-        /** 初始化 — 绑定一次性 DOM 事件 */
+        /** 初始化 — 按 mount(el, props) 契约装配屏幕，屏幕模块不再反向依赖业务流程。 */
         exports.init = function () {
-            // 欢迎屏
-            const btnEn = document.getElementById('btn-en');
-            const btnZh = document.getElementById('btn-zh');
-            const btnMath = document.getElementById('btn-math');
-            if (btnEn) btnEn.addEventListener('click', () => exports.showLanguageMenu('en'));
-            if (btnZh) btnZh.addEventListener('click', () => exports.showLanguageMenu('zh'));
-            if (btnMath) btnMath.addEventListener('click', () => exports.showLanguageMenu('math'));
-
-            // 语言菜单的 🏠 首页按钮 → 回欢迎页（此前从未绑定，点击无反应）
-            const btnHome = document.getElementById('btn-home-menu');
-            if (btnHome) btnHome.addEventListener('click', exports.goHome);
-
-            // 语言菜单里的 ⚙️ 设置浮按钮 → 打开设置面板
-            const btnSettings = document.getElementById('btn-settings-from-menu');
-            if (btnSettings) btnSettings.addEventListener('click', () => exports.openSettingsPanel());
-
-            // 欢迎页的「家长设置」入口 → 打开同一个设置面板（无 topic 时开始按钮自动隐藏）
-            const btnWelcomeSettings = document.getElementById('btn-settings-from-welcome');
-            if (btnWelcomeSettings) btnWelcomeSettings.addEventListener('click', () => exports.openSettingsPanel());
-
-            // 结算页也保留设置入口：所有玩家页面都能打开同一份设置，值全局同步
-            const btnEndSettings = document.getElementById('btn-settings-from-end');
-            if (btnEndSettings) btnEndSettings.addEventListener('click', () => exports.openSettingsPanel());
-
-            // 题面常显 / 辅助显示 / 玩法选择等设置项由 settings-ui.js 统一绑定，
-            // 这里只保留菜单自身的导航与游戏内模式条。
-
-            // 底部动态 / 静态开关（唯一入口；玩法与级数由 game.js 的浮钮负责）
-            const modeBar = document.getElementById('mode-speed-bar');
-            const modeBtns = modeBar ? modeBar.querySelectorAll('.btn[data-mode]') : [];
-
-            if (modeBtns.length > 0) {
-                modeBtns.forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        const mode = btn.getAttribute('data-mode');
-                        if (actions.has('setCurrentMode')) {
-                            actions.run('setCurrentMode', mode);
-                        } else {
-                            try { state.savePref('playStyle', mode === 'dynamic' ? 'dynamic' : 'static'); } catch (err) { console.error(err); }
-                        }
-                    });
-                });
-            }
-
-            // 近义词 / 反义词专用切换
-            const pairRelationBtns = modeBar ? modeBar.querySelectorAll('#pair-relation-switch .btn') : [];
-            pairRelationBtns.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const relation = btn.getAttribute('data-pair-relation');
-                    actions.run('setPairRelation', relation);
-                });
-            });
-
-            // 设置面板关闭按钮 → 按来源恢复（游戏中被设置暂停的，关闭后继续）
-            const btnCloseSettings = document.getElementById('btn-close-settings');
-            if (btnCloseSettings) btnCloseSettings.addEventListener('click', exports.closeSettingsPanel);
-
-            // 简繁体切换已迁入设置页：由 settings-schema.js 统一提供，两处面板共用
-
-            // 设置按钮（菜单里的浮动按钮）
-            const showSettingsBtn = document.querySelector('[onclick="showSettingsFromMenu()"]');
-            // 兼容 onclick 字符串 — 直接 removeAttribute 然后重绑
-            document.querySelectorAll('[onclick]').forEach(el => {
-                const handler = el.getAttribute('onclick');
-                el.removeAttribute('onclick');
-                if (handler.includes('goHome')) {
-                    el.addEventListener('click', exports.goHome);
-                } else if (handler.includes('showLanguageMenu')) {
-                    const match = handler.match(/'([a-z]+)'/);
-                    if (match) el.addEventListener('click', () => exports.showLanguageMenu(match[1]));
-                } else if (handler.includes('showSettingsFromMenu')) {
-                    el.addEventListener('click', exports.openSettingsPanel);
-                } else if (handler.includes('startGame')) {
-                    el.addEventListener('click', () => actions.run('startGame'));
-                } else if (handler.includes('togglePause')) {
-                    el.addEventListener('click', () => actions.run('togglePause'));
-                } else if (handler.includes('exitGame')) {
-                    el.addEventListener('click', () => actions.run('exitGame'));
-                } else if (handler.includes('replayTarget')) {
-                    el.addEventListener('click', () => actions.run('replayTarget'));
+            App.get('uiScreens').mountAll({
+                selectLanguage: exports.showLanguageMenu,
+                goHome: exports.goHome,
+                openSettings: () => exports.openSettingsPanel(),
+                closeSettings: exports.closeSettingsPanel,
+                setMode: function (mode) {
+                    if (actions.has('setCurrentMode')) {
+                        actions.run('setCurrentMode', mode);
+                    } else {
+                        try { state.savePref('playStyle', mode === 'dynamic' ? 'dynamic' : 'static'); } catch (err) { console.error(err); }
+                    }
+                },
+                setPairRelation: relation => actions.run('setPairRelation', relation),
+                resume: () => actions.run('togglePause'),
+                restart: () => {
+                    utils.$('pause-screen')?.classList.add('hidden');
+                    actions.run('startGame');
+                },
+                exit: () => actions.run('exitGame'),
+                playAgain: () => actions.run('startGame'),
+                backToMenu: () => {
+                    utils.$('end-screen')?.classList.add('hidden');
+                    exports.showLanguageMenu(state.get('language'));
                 }
             });
 

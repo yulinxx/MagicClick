@@ -44,11 +44,15 @@
          */
         function resolve(topic) {
             if (!topic) return null;
-            // 数学题由 math 内核处理，静态点选/排序不接管
-            if (topic.generator === 'math' || topic.type === 'math' || topic.playType === 'math') return null;
-            // 拼词语专属内核，静态点选/排序不接管
-            if (topic.playType === 'word-pair' || topic.type === 'word-pair') return null;
             register();
+            // 主题分类由领域层统一裁决，运行时不再重复拼 type / generator / playType 判断。
+            const core = typeof window !== 'undefined' ? window.__gameplayCore : null;
+            const lang = topic.lang || state.get('language');
+            const kind = core && typeof core.classifyTopic === 'function'
+                ? core.classifyTopic(topic, lang)
+                : null;
+            if (!kind) return null;   // 领域核心缺失时拒绝接管，避免第二套分类规则
+            if (kind !== 'find' && kind !== 'ordered') return null;
             // 战斗机模式只走动态输入通道：静态玩法在此让位，
             // 避免开局后 fighterMode 被 pickNewTarget 静默关闭。
             if (state.get('fighterMode')) return null;
@@ -61,8 +65,6 @@
             }
             // 玩家未开启静态玩法 → 保持原动态流水线
             if (state.get('playStyle') !== 'static') return null;
-            // 配对型需要“提示字→答案字”的语义，保留原 match 内核
-            if (topic.type === 'pair') return null;
             return MODES['static-find'];
         }
 

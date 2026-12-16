@@ -8,6 +8,7 @@
         const audio = App.get('audio');
         const config = App.get('config');
         const actions = App.get('gameActions');
+        const flyingRegistry = App.get('flyingRegistry');
 
         let _fighterEl = null;
         let _fighterX = 50;
@@ -121,7 +122,7 @@
                 const targetText = getTargetText();
                 let victim = null;
                 let nearestDistance = Infinity;
-                for (const el of state.all().flyingElements) {
+                for (const el of flyingRegistry.list()) {
                     if (el.classList.contains('already-clicked')) continue;
                     if (el.classList.contains('target-expired') || el.classList.contains('math-choice-expired')) continue;   // 上一题残留的过期选项，子弹直接穿过
                     let r = el.getBoundingClientRect();
@@ -194,7 +195,7 @@
         function removeHitBubble(el) {
             if (!el) return;
             if (el._needRecycleTimer) clearTimeout(el._needRecycleTimer);
-            const list = state.all().flyingElements || [];
+            const list = flyingRegistry.list() || [];
             const index = list.indexOf(el);
             if (index >= 0) list.splice(index, 1);
             if (el.parentNode) el.parentNode.removeChild(el);
@@ -203,7 +204,7 @@
 
         function hintCorrectTarget(targetText) {
             if (!targetText) return;
-            const candidates = Array.from(state.all().flyingElements || [])
+            const candidates = Array.from(flyingRegistry.list() || [])
                 .filter(el => el && el.isConnected
                     && !el.classList.contains('already-clicked')
                     && !el.classList.contains('target-expired')
