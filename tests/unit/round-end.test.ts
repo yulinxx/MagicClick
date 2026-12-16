@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeRoundResult, buildEndScreenText } from '../../src/app/game/round-end';
+import { computeRoundResult, buildEndScreenText, shouldExitForEmptyNoAnswers } from '../../src/app/game/round-end';
 
 describe('round-end computeRoundResult', () => {
   const starRules = [
@@ -52,5 +52,14 @@ describe('round-end buildEndScreenText', () => {
     const t = buildEndScreenText({ stars: 0, pass: false, wrongClicks: 5, skipped: 1, done: 5, total: 10 });
     expect(t.title).toContain('再试一次');
     expect(t.detail).toContain('跳过 1 次');
+  });
+});
+
+describe('round-end shouldExitForEmptyNoAnswers', () => {
+  it('exits only when empty pool and no progress', () => {
+    expect(shouldExitForEmptyNoAnswers({ hasItems: false, correctOnce: 0, wrongClicks: 0 })).toBe(true);
+    expect(shouldExitForEmptyNoAnswers({ hasItems: false, correctOnce: 1, wrongClicks: 0 })).toBe(false);
+    expect(shouldExitForEmptyNoAnswers({ hasItems: false, correctOnce: 0, wrongClicks: 1 })).toBe(false);
+    expect(shouldExitForEmptyNoAnswers({ hasItems: true, correctOnce: 0, wrongClicks: 0 })).toBe(false);
   });
 });

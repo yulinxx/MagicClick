@@ -65,3 +65,12 @@ export function buildEndScreenText(opts: {
     + (skipped ? `，跳过 ${skipped} 次` : '');
   return { title, detail };
 }
+
+export function shouldExitForEmptyNoAnswers(opts: {
+  hasItems: boolean;
+  correctOnce: number;
+  wrongClicks: number;
+}): boolean {
+  const emptyPool = !opts.hasItems;
+  return emptyPool && (Number(opts.correctOnce) || 0) === 0 && (Number(opts.wrongClicks) || 0) === 0;
+}
