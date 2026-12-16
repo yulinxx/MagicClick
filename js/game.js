@@ -488,8 +488,8 @@
 
             // 题目级去重：最近 N 题不出现同一文本（按文本比较，避免同词重复条目对象不同而漏判）
             const uniqueTexts = new Set(items.map(i => i.text)).size;
-            // 窗口按题库规模自适应：大题库最多记 5 题；小题库至少 1 题，唯一词 ≤1 时不设窗口
-            const winSize = uniqueTexts <= 1 ? 0 : Math.min(5, Math.max(1, Math.floor(uniqueTexts / 3)));
+            const tp = App.get('targetPick');
+            const winSize = tp ? tp.computeRecentWindowSize(uniqueTexts) : (uniqueTexts <= 1 ? 0 : Math.min(5, Math.max(1, Math.floor(uniqueTexts / 3))));
 
             let pool = state.get('targetPool') || [];
             if (pool.length === 0) {
@@ -497,22 +497,24 @@
                 utils.shuffle(pool);
             }
             const prev = state.get('currentTarget');
-            let pickIdx = winSize > 0
-                ? pool.findIndex(it => !_recentTargetTexts.includes(it.text))
-                : 0;
-            if (pickIdx < 0) {
-                // 窗口内已无新词：重置窗口而不是卡死（题库耗尽场景）
-                _recentTargetTexts = [];
-                pickIdx = 0;
-            }
-            // 兜底：绝不紧接着重复上一题
-            if (prev && pool.length > 1 && pool[pickIdx].text === prev.text) {
-                const alt = pool.findIndex(it => it.text !== prev.text);
-                if (alt >= 0) pickIdx = alt;
+            let pickIdx;
+            if (tp) {
+                const sel = tp.selectTargetFromPool({ pool, recentTexts: _recentTargetTexts, winSize, prevText: prev && prev.text });
+                pickIdx = sel.index;
+                if (sel.resetRecent) _recentTargetTexts = [];
+            } else {
+                pickIdx = winSize > 0 ? pool.findIndex(it => !_recentTargetTexts.includes(it.text)) : 0;
+                if (pickIdx < 0) { _recentTargetTexts = []; pickIdx = 0; }
+                if (prev && pool.length > 1 && pool[pickIdx] && pool[pickIdx].text === prev.text) {
+                    const alt = pool.findIndex(it => it.text !== prev.text);
+                    if (alt >= 0) pickIdx = alt;
+                }
             }
             const target = pool.splice(pickIdx, 1)[0];
             state.set('targetPool', pool);
-            if (winSize > 0) {
+            if (tp) {
+                _recentTargetTexts = tp.updateRecentTexts(_recentTargetTexts, target && target.text, winSize);
+            } else if (winSize > 0 && target) {
                 _recentTargetTexts.push(target.text);
                 while (_recentTargetTexts.length > winSize) _recentTargetTexts.shift();
             }
