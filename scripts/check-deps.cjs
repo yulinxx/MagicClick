@@ -1,17 +1,22 @@
 #!/usr/bin/env node
 /**
- * check-deps.cjs — 静态检查 App.register / App.get 模块依赖（无需 madge）。
+ * check-deps.cjs — 基于 TypeScript AST 的真实依赖图检查。
+ *
+ * 不再用正则猜 `App.get(...)`：ts.createSourceFile 解析 js/ 与 src/ 下所有运行时文件，
+ * 从 CallExpression 提取静态注册/依赖边，并同步给出架构边界违规的精确行号。
  *
  * 报告：
- * 1. `App.get('x')` 但没有任何 `App.register('x')`（外部挂载的除外：DataLoader / window / config skins 等）
- * 2. 模块间环依赖（经 `App.get('name')` 边）
- * 3. `app.ts LOAD_ORDER` / `src/main.ts` import 完整性（粗略文本匹配）
+ * 1. App.get('x') 但没有任何 App.register('x')
+ * 2. 经 App.get 边形成的模块环
+ * 3. 已治理的依赖方向回潮
+ * 4. app.ts LOAD_ORDER / src/main.ts import 覆盖
+ * 5. 动态 App.get、__gameplayCore 扩散、window.gameState、Web Storage 直连、@ts-check 债务
  *
  * 用法：node scripts/check-deps.cjs [--strict]
- * 无 --strict 时报告环但不因此失败；npm run check-deps 默认传入 --strict，零环为门禁。
  */
 const fs = require('fs');
 const path = require('path');
+const ts = require('typescript');
 
 const ROOT = path.resolve(__dirname, '..');
 const JS_DIR = path.join(ROOT, 'js');
@@ -23,101 +28,177 @@ const FORBIDDEN_EDGES = [
     { from: 'staticLayout', to: 'staticModes', reason: 'layout reads orderedRound directly; static modes only build rounds and judge answers' }
 ];
 
-function listJs(dir) {
+function listFiles(dir, exts) {
     const out = [];
     for (const name of fs.readdirSync(dir)) {
         const full = path.join(dir, name);
         const stat = fs.statSync(full);
-        if (stat.isDirectory()) out.push(...listJs(full));
-        else if (/\.js$/.test(name)) out.push(full);
+        if (stat.isDirectory()) out.push(...listFiles(full, exts));
+        else if (exts.some(ext => name.endsWith(ext))) out.push(full);
     }
     return out;
 }
 
-function stripComments(src) {
-    return src
-        .replace(/\/\*[\s\S]*?\*\//g, '')
-        .replace(/(^|[^:])\/\/[^\n]*/g, '$1');
+const jsFiles = listFiles(JS_DIR, ['.js', '.mjs']);
+const tsFiles = listFiles(path.join(ROOT, 'src'), ['.ts']);
+const runtimeFiles = [...jsFiles, ...tsFiles];
+const rel = file => path.relative(ROOT, file).replace(/\\/g, '/');
+
+function parse(file) {
+    const text = fs.readFileSync(file, 'utf8');
+    return {
+        file,
+        rel: rel(file),
+        text,
+        sf: ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true,
+            file.endsWith('.ts') ? ts.ScriptKind.TS : ts.ScriptKind.JS)
+    };
 }
 
-const files = listJs(JS_DIR);
-const registered = new Map(); // name -> file
-const deps = new Map();       // name -> Set<name>
+function walk(node, visit) {
+    visit(node);
+    ts.forEachChild(node, child => walk(child, visit));
+}
 
-for (const file of files) {
-    const raw = fs.readFileSync(file, 'utf8');
-    const src = stripComments(raw);
-    const rel = path.relative(ROOT, file).replace(/\\/g, '/');
+function callName(node) {
+    const expr = node.expression;
+    if (!ts.isPropertyAccessExpression(expr)) return null;
+    const owner = expr.expression;
+    if (!ts.isIdentifier(owner) || owner.text !== 'App') return null;
+    return expr.name.text;
+}
 
-    for (const m of src.matchAll(/App\.register\(\s*['"]([^'"]+)['"]/g)) {
-        const name = m[1];
-        if (!registered.has(name)) registered.set(name, rel);
-        if (!deps.has(name)) deps.set(name, new Set());
+function literal(node) {
+    if (!node) return null;
+    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) return node.text;
+    return null;
+}
+
+function lineOf(unit, node) {
+    return unit.sf.getLineAndCharacterOfPosition(node.getStart(unit.sf)).line + 1;
+}
+
+const registered = new Map();
+const deps = new Map();
+const imports = new Set();
+const guardrailViolations = [];
+const moduleFactories = new Map();
+
+const GAMEPLAY_CORE_ALLOW = new Set([
+    // 组合根负责装配核心，legacy 适配层负责读取；其余模块禁止直连。
+    'src/main.ts',
+    'src/app/legacy/gameplay-facade.ts',
+    'js/modes.js',
+    'js/modes-static.js'
+]);
+const STORAGE_ALLOW = new Set(['js/utils.js', 'src/adapters/local.ts']);
+const LEGACY_UNCHECKED = new Set([
+    'js/access.js', 'js/audio.js', 'js/bubble-metrics.js', 'js/config.js', 'js/content.js',
+    'js/data-loader.js', 'js/dialogue.js', 'js/effects.js', 'js/fighter.js', 'js/game-fonts.js',
+    'js/game.js', 'js/hints.js', 'js/layout.js', 'js/levels.js', 'js/math-gen.js', 'js/math.js',
+    'js/modes-static.js', 'js/modes.js', 'js/ordered-round.js', 'js/peek-shapes.js', 'js/peek.js',
+    'js/progress.js', 'js/render.js', 'js/rush-timer.js', 'js/screen-probe.js',
+    'js/settings-schema.js', 'js/settings-ui.js', 'js/skin-packages.js', 'js/spawn.js', 'js/state.js',
+    'js/static-layout.js', 'js/teardown.js', 'js/trad-map.js', 'js/ui.js', 'js/utils-game.js',
+    'js/utils.js', 'js/visuals.js',
+    'js/skins/candy.js', 'js/skins/desert.js', 'js/skins/fireworks.js', 'js/skins/forest.js',
+    'js/skins/gloom-forest.js', 'js/skins/ink.js', 'js/skins/jungle.js', 'js/skins/line-art.fx.js',
+    'js/skins/line-art.js', 'js/skins/magic.js', 'js/skins/neon.js', 'js/skins/ocean.js',
+    'js/skins/origami.js', 'js/skins/pixel.js', 'js/skins/sky.js', 'js/skins/snow.js',
+    'js/skins/snowfall.js', 'js/skins/space.js', 'js/skins/underwater.js'
+]);
+
+let tsCheckedCount = 0;
+for (const file of jsFiles) {
+    const head = fs.readFileSync(file, 'utf8').split(/\r?\n/).slice(0, 5).join('\n');
+    if (head.includes('@ts-check')) tsCheckedCount++;
+    else if (!LEGACY_UNCHECKED.has(rel(file))) {
+        guardrailViolations.push(`${rel(file)} 未启用 // @ts-check（新增 JS 文件必须类型检查，或直接写成 .ts）`);
     }
-    // 也把单文件未 register 的脚本（app.ts 自身）跳过
 }
 
-for (const file of files) {
-    const raw = fs.readFileSync(file, 'utf8');
-    const src = stripComments(raw);
-    const rel = path.relative(ROOT, file).replace(/\\/g, '/');
+for (const file of runtimeFiles) {
+    const unit = parse(file);
+    const local = [];
+    const got = [];
 
-    // 找出本文件定义了哪些模块
-    const local = [...src.matchAll(/App\.register\(\s*['"]([^'"]+)['"]/g)].map(m => m[1]);
-    const got = [...src.matchAll(/App\.get\(\s*['"]([^'"]+)['"]/g)].map(m => m[1]);
+    walk(unit.sf, node => {
+        if (ts.isCallExpression(node)) {
+            const name = callName(node);
+            const arg = node.arguments[0];
+            if (name === 'register') {
+                const moduleName = literal(arg);
+                if (moduleName) {
+                    local.push(moduleName);
+                    if (!registered.has(moduleName)) registered.set(moduleName, unit.rel);
+                    if (!moduleFactories.has(moduleName)) moduleFactories.set(moduleName, unit.rel);
+                }
+            } else if (name === 'get') {
+                if (arg && literal(arg)) got.push(literal(arg));
+                else guardrailViolations.push(`${unit.rel}:${lineOf(unit, node)} 动态 App.get() 无法静态分析依赖`);
+            }
+        }
+        if (ts.isImportDeclaration(node)) {
+            const spec = literal(node.moduleSpecifier);
+            if (spec) imports.add(spec);
+        }
+        // 动态 import() 也算显式依赖：懒加载 chunk 不应被误报为未导入。
+        if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {
+            const spec = literal(node.arguments[0]);
+            if (spec) imports.add(spec);
+        }
+        if (ts.isIdentifier(node) && node.text === '__gameplayCore'
+            && !GAMEPLAY_CORE_ALLOW.has(unit.rel)) {
+            guardrailViolations.push(`${unit.rel}:${lineOf(unit, node)} 直连 __gameplayCore（只允许 gameplay-facade 与 modes* 适配层）`);
+        }
+        if (ts.isPropertyAccessExpression(node)
+            && node.name.text === 'gameState'
+            && ts.isIdentifier(node.expression) && node.expression.text === 'window') {
+            guardrailViolations.push(`${unit.rel}:${lineOf(unit, node)} 使用 window.gameState 后门`);
+        }
+        if (ts.isIdentifier(node) && (node.text === 'localStorage' || node.text === 'sessionStorage')
+            && !STORAGE_ALLOW.has(unit.rel)) {
+            guardrailViolations.push(`${unit.rel}:${lineOf(unit, node)} 直连 Web Storage（只允许 js/utils.js 封装）`);
+        }
+    });
 
     for (const name of local) {
         const set = deps.get(name) || new Set();
         got.forEach(g => set.add(g));
         deps.set(name, set);
     }
-    if (!local.length && got.length) {
-        // 文件级脚本（如 app.ts）不在模块图里；单独列出对外部依赖
-        deps.set(rel + '::(file)', new Set(got));
-    }
+    if (!local.length && got.length) deps.set(`${unit.rel}::(file)`, new Set(got));
 }
 
-// ---- 1. unknown names ----
 const EXTERNAL = new Set([
-    'App', 'DataLoader', 'events', 'utilsGame', // utilsGame 在模块内注册；保留容错
-    // app-level / 外部挂载
-    'progress', 'fighter', 'staticLayout', 'staticModes' // 这些若未扫到 register 再报告
+    'App', 'DataLoader', 'events', 'utilsGame',
+    'progress', 'fighter', 'staticLayout', 'staticModes'
 ]);
 const allNames = new Set(registered.keys());
-const unknown = [];
+const unknownReal = [];
 for (const [from, set] of deps) {
     for (const to of set) {
-        if (!allNames.has(to) && !EXTERNAL.has(to)) unknown.push({ from, to });
+        if (!allNames.has(to) && !EXTERNAL.has(to)) unknownReal.push({ from, to });
     }
 }
-// 复核 EXTERNAL 里哪些其实已注册
-const unknownReal = unknown.filter(u => !allNames.has(u.to));
 
-// ---- 2. cycles ----
 const cycles = [];
-function findCycles() {
-    const WHITE = 0, GRAY = 1, BLACK = 2;
-    const color = new Map([...allNames].map(n => [n, WHITE]));
-    const stack = [];
-    function dfs(n) {
-        color.set(n, GRAY);
-        stack.push(n);
-        const edges = [...(deps.get(n) || [])].filter(t => allNames.has(t));
-        for (const t of edges) {
-            if (color.get(t) === GRAY) {
-                const i = stack.indexOf(t);
-                cycles.push(stack.slice(i).concat(t));
-            } else if (color.get(t) === WHITE) {
-                dfs(t);
-            }
-        }
-        stack.pop();
-        color.set(n, BLACK);
+const WHITE = 0, GRAY = 1, BLACK = 2;
+const color = new Map([...allNames].map(n => [n, WHITE]));
+const stack = [];
+function dfs(n) {
+    color.set(n, GRAY);
+    stack.push(n);
+    for (const to of [...(deps.get(n) || [])].filter(t => allNames.has(t))) {
+        if (color.get(to) === GRAY) {
+            const i = stack.indexOf(to);
+            cycles.push(stack.slice(i).concat(to));
+        } else if (color.get(to) === WHITE) dfs(to);
     }
-    for (const n of allNames) if (color.get(n) === WHITE) dfs(n);
+    stack.pop();
+    color.set(n, BLACK);
 }
-findCycles();
-// 去重（同一个环可能从不同入口找到）
+for (const n of allNames) if (color.get(n) === WHITE) dfs(n);
 const cycleKeys = new Set();
 const uniqCycles = [];
 for (const c of cycles) {
@@ -127,28 +208,28 @@ for (const c of cycles) {
     uniqCycles.push(c);
 }
 
-// ---- 3. 已治理的依赖方向禁止回潮 ----
-const forbiddenViolations = FORBIDDEN_EDGES.filter(edge => (deps.get(edge.from) || new Set()).has(edge.to));
+const forbiddenViolations = FORBIDDEN_EDGES.filter(edge =>
+    (deps.get(edge.from) || new Set()).has(edge.to));
+
+const appUnit = fs.existsSync(APP_TS) ? parse(APP_TS) : null;
+let loadOrder = [];
+if (appUnit) {
+    walk(appUnit.sf, node => {
+        if (!ts.isVariableDeclaration(node) || !ts.isIdentifier(node.name) || node.name.text !== 'LOAD_ORDER') return;
+        const init = node.initializer;
+        if (init && ts.isArrayLiteralExpression(init)) {
+            loadOrder = init.elements.map(item => literal(item)).filter(Boolean);
+        }
+    });
+}
+const importedNames = new Set([...imports].map(p => path.basename(p).replace(/\.(js|ts|mjs)$/, '')));
+const notInLoadOrder = [...allNames].filter(n => !loadOrder.includes(n));
+
 console.log('\n== Forbidden dependency regressions ==');
 if (!forbiddenViolations.length) console.log('  (none)');
 forbiddenViolations.forEach(edge => console.log(`  ${edge.from} -> ${edge.to}: ${edge.reason}`));
 
-// ---- 4. LOAD_ORDER / main.ts coverage ----
-const appSrc = fs.existsSync(APP_TS) ? fs.readFileSync(APP_TS, 'utf8') : '';
-const loadOrderMatch = appSrc.match(/LOAD_ORDER\s*=\s*\[([\s\S]*?)\]/);
-const loadOrder = loadOrderMatch
-    ? [...loadOrderMatch[1].matchAll(/['"]([^'"]+)['"]/g)].map(m => m[1])
-    : [];
-const mainSrc = fs.existsSync(SRC_MAIN) ? fs.readFileSync(SRC_MAIN, 'utf8') : '';
-const imported = [...mainSrc.matchAll(/import\s+['"]([^'"]+)['"]/g)].map(m => m[1]);
-const importedNames = new Set(imported.map(p => {
-    const base = path.basename(p).replace(/\.js$/, '').replace(/\.ts$/, '');
-    return base;
-}));
-
-const notInLoadOrder = [...allNames].filter(n => !loadOrder.includes(n) && registered.has(n));
-
-console.log(`scanned ${files.length} files; registered modules: ${allNames.size}`);
+console.log(`\nscanned ${runtimeFiles.length} files (AST); registered modules: ${allNames.size}`);
 console.log('\n== Unknown App.get targets ==');
 if (!unknownReal.length) console.log('  (none)');
 unknownReal.forEach(u => console.log(`  ${u.from} -> ${u.to}`));
@@ -161,13 +242,19 @@ console.log('\n== Registered but not in app.ts LOAD_ORDER (lazily loaded OK) =='
 if (!notInLoadOrder.length) console.log('  (none)');
 notInLoadOrder.forEach(n => console.log(`  ${n}  (${registered.get(n)})`));
 
-console.log(`\n== src/main.ts imported entries: ${importedNames.size}; LOAD_ORDER: ${loadOrder.length} ==`);
+console.log(`\n== src/main.ts imports: ${importedNames.size}; LOAD_ORDER: ${loadOrder.length} ==`);
 const notImported = [...allNames].filter(n => {
     const file = registered.get(n) || '';
-    const base = path.basename(file).replace(/\.js$/, '');
-    return !importedNames.has(base) && !imported.some(p => p.includes(base));
+    if (file === 'src/main.ts') return false;   // 组合根内注册的端口由 main.ts 自己装配
+    return !importedNames.has(path.basename(file).replace(/\.js$/, ''));
 });
 if (notImported.length) notImported.forEach(n => console.log(`  NOT IMPORTED: ${n} (${registered.get(n)})`));
 else console.log('  (all registered modules appear imported)');
 
-if (forbiddenViolations.length || unknownReal.length || (STRICT && uniqCycles.length)) process.exitCode = 1;
+console.log('\n== Architecture guardrails (AST: dynamic App.get / gameplayCore / storage / @ts-check) ==');
+console.log(`  @ts-check enabled in js/: ${tsCheckedCount} file(s); legacy unchecked allowlist: ${LEGACY_UNCHECKED.size}`);
+if (!guardrailViolations.length) console.log('  (none)');
+guardrailViolations.forEach(v => console.log(`  ${v}`));
+
+const failed = forbiddenViolations.length || unknownReal.length || guardrailViolations.length || (STRICT && uniqCycles.length);
+if (failed) process.exitCode = 1;

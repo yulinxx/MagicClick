@@ -37,7 +37,12 @@ function copyRuntimeAssetsPlugin(): Plugin {
             };
             copyIfExists(DATA_DIR, path.join(outDir, 'data'), 'data/');
             copyIfExists(TWEMOJI_DIR, path.join(outDir, 'assets', 'twemoji'), 'assets/twemoji/');
-            copyIfExists(AUDIO_DIR, path.join(outDir, 'assets', 'audio'), 'assets/audio/');
+            // 本地只想快速验证打包产物时可设 SKIP_AUDIO_COPY=1（audio 约 460MB，CI/发布不可跳过）。
+            if (process.env.SKIP_AUDIO_COPY === '1') {
+                console.warn('[build] SKIP_AUDIO_COPY=1：跳过复制 assets/audio/（仅供本地验证）');
+            } else {
+                copyIfExists(AUDIO_DIR, path.join(outDir, 'assets', 'audio'), 'assets/audio/');
+            }
             // 字体本体由 Vite 输出到 dist/assets/（平铺，无 fonts 子目录），
             // 因此许可证的目标目录需要显式创建，否则 cpSync 单文件拷贝会 ENOENT。
             const fontsOut = path.join(outDir, 'assets', 'fonts');
@@ -66,7 +71,9 @@ export default defineConfig({
     plugins: [copyRuntimeAssetsPlugin()],
     build: {
         outDir: 'dist',
-        emptyOutDir: true,
+        // 默认清空 dist；本地受限沙箱若对批量删除有守卫，设 E2E_NO_EMPTY=1 覆盖写不清空。
+        // CI / 发布构建不要设置该变量。
+        emptyOutDir: process.env.E2E_NO_EMPTY !== '1',
         // 生产构建默认不输出 sourcemap（减小部署体积）；需要排查线上问题时 SOURCEMAP=1 npm run build
         sourcemap: process.env.SOURCEMAP === '1',
         rollupOptions: { input: 'index.html' }

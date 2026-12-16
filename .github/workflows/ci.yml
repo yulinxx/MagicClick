@@ -5,6 +5,16 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      scope:
+        description: '运行范围（e2e-only 用于单独补跑 E2E，不影响 verify/deploy）'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - e2e-only
+          - verify-only
 
 permissions:
   contents: read
@@ -16,6 +26,8 @@ concurrency:
 jobs:
   verify:
     name: 校验 + 单测 + 构建（Node ${{ matrix.node }}）
+    # e2e-only 补跑时跳过 verify；push / pull_request / all / verify-only 均运行
+    if: github.event_name != 'workflow_dispatch' || inputs.scope != 'e2e-only'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -74,6 +86,8 @@ jobs:
 
   e2e:
     name: E2E（无头 Chrome）
+    # verify-only 补跑时跳过 e2e；push / pull_request / all / e2e-only 均运行
+    if: github.event_name != 'workflow_dispatch' || inputs.scope != 'verify-only'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -100,8 +114,15 @@ jobs:
           echo "::error::未找到 Chrome/Chromium，E2E 无法运行"
           exit 1
 
+      # 用最小音频集构建：跳过 461MB 整目录复制（本地/受限环境会 SIGTERM），
+      # 只复制 manifest 引用的约 143MB。若产物缺关键资源，E2E 启动前会 fail-fast 并给出指引。
+      - name: 构建 E2E 产物（最小音频集）
+        run: npm run build:e2e
+        env:
+          CI: '1'
+
       - name: 浏览器 E2E
-        run: npm run e2e
+        run: node --experimental-websocket tests/static-modes-e2e.mjs
         env:
           CI: '1'
 
@@ -112,6 +133,17 @@ jobs:
 
       - name: 构建产物冒烟
         run: npm run smoke:release
+
+      - name: E2E 失败时上传产物诊断
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-dist-diagnostics
+          path: |
+            dist/index.html
+            dist/assets/audio/*/manifest.json
+          retention-days: 3
+          if-no-files-found: ignore
 
   deploy:
     name: 发布到 GitHub Pages
