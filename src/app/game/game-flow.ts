@@ -21,6 +21,7 @@ export function runStartGame(ctx: {
   skinPicker: any;
   startPrep: any;
   access: any;
+  roundConfig: any;
   topicSessionInvalidate: (reason: string) => void;
   getSelectedLevelId: () => string | null;
   setSelectedLevelId: (id: string | null) => void;
@@ -89,7 +90,10 @@ export function runStartGame(ctx: {
       })
     : null;
   const level = prep ? prep.level : null;
-  state.set('targetTotal', prep ? prep.targetTotal : (config.TARGET_TOTAL || 20));
+  const targetTotal = prep && prep.targetTotal != null
+    ? (roundConfig ? roundConfig.resolveTargetTotal(config, { targetTotal: prep.targetTotal }) : prep.targetTotal)
+    : (roundConfig ? roundConfig.resolveTargetTotal(config, level) : (config.TARGET_TOTAL || 20));
+  state.set('targetTotal', targetTotal);
   state.set('passRate', prep ? prep.passRate : ((level && (level as any).passRate) || config.PASS_RATE || 0.9));
   const currentLevelId = prep ? prep.currentLevelId : (selectedLevelId || (level && (level as any).levelId) || `${(topic && (topic as any).id) || 'level'}-lv1`);
   state.set('currentLevelId', currentLevelId);

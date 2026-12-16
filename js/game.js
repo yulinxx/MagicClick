@@ -128,24 +128,17 @@
         /** 每局目标数统一兜底：最低不少于 config.MIN_TARGET_TOTAL，避免旧存档/手写关卡低于下限 */
         function minTargetTotal() {
             const rc = App.get('roundConfig');
-            if (rc && rc.minTargetTotal) return rc.minTargetTotal(config);
-            return Number(config.MIN_TARGET_TOTAL) || Number(config.TARGET_TOTAL) || 20;
+            return rc.minTargetTotal(config);
         }
 
         function resolveTargetTotal(level) {
             const rc = App.get('roundConfig');
-            if (rc && rc.resolveTargetTotal) return rc.resolveTargetTotal(config, level);
-            const min = minTargetTotal();
-            const raw = (level && level.targetTotal != null) ? level.targetTotal : config.TARGET_TOTAL;
-            return Math.max(min, Number(raw) || min);
+            return rc.resolveTargetTotal(config, level);
         }
 
         function currentTargetTotal() {
             const rc = App.get('roundConfig');
-            if (rc && rc.currentTargetTotal) return rc.currentTargetTotal(config, state.get('targetTotal'));
-            const min = minTargetTotal();
-            const raw = state.get('targetTotal') || config.TARGET_TOTAL;
-            return Math.max(min, Number(raw) || min);
+            return rc.currentTargetTotal(config, state.get('targetTotal'));
         }
 
         function exitForEmptyQuestions() {
@@ -450,6 +443,7 @@
                     skinPicker: App.get('skinPicker'),
                     startPrep: App.get('startPrep'),
                     access: App.get('access'),
+                    roundConfig: App.get('roundConfig'),
                     topicSessionInvalidate: (reason) => exports.invalidateTopicRequests(reason),
                     getSelectedLevelId: () => levelSelection ? levelSelection.get() : null,
                     setSelectedLevelId: (id) => levelSelection && levelSelection.set && levelSelection.set(id),
