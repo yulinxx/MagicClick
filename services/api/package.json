@@ -1,0 +1,10 @@
+{
+  "name": "@magicclick/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "服务端权威 API 骨架：进度、权益与账本后续在此扩展为 NestJS + Prisma",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}
