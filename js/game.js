@@ -24,6 +24,13 @@
         const teardown = App.get('teardown');
         const flyingRegistry = App.get('flyingRegistry');
         const hud = App.get('hud');
+        const orderedRound = App.get('orderedRound');
+        const math = App.get('math');
+        const render = App.get('render');
+        const staticLayout = App.get('staticLayout');
+        const progress = App.get('progress');
+        const dialogue = App.get('dialogue');
+        const visuals = App.get('visuals');
 
         /** Runner resolution lives in modes (mode/runner registry). */
         function isStaticRunner() {
@@ -275,22 +282,21 @@
             let items = Array.isArray(topic.items) ? topic.items : [];
             if (isMath) {
                 const gen = App.get('mathGen');
-                const prog = App.get('progress');
                 if (gen && topic.mulTableMode && typeof gen.buildMulTablePool === 'function') {
                     // 九九乘法表：初/中/高按因数范围出题，随机档(levelNum=0)用全表；
                     // 每局重新洗牌，多备几题作缓冲。只有初级题目会语音报答案。
                     items = gen.buildMulTablePool(24, random ? 0 : levelNum);
                 } else if (gen && topic.dailyMode && typeof gen.buildPool === 'function') {
-                    const date = App.get('math')?.todayKey?.() || '';
-                    let daily = prog?.getMathDaily?.(date);
+                    const date = math?.todayKey?.() || '';
+                    let daily = progress?.getMathDaily?.(date);
                     if (!daily || !Array.isArray(daily.questions) || !daily.questions.length) {
                         const qs = gen.buildPool(0, 5, 15);
-                        prog?.saveMathDaily?.(date, qs);
+                        progress?.saveMathDaily?.(date, qs);
                         daily = { questions: qs };
                     }
                     items = daily.questions.map(q => Object.assign({}, q));
                 } else if (gen && topic.reviewMode && typeof gen.buildReviewPool === 'function') {
-                    items = gen.buildReviewPool(prog?.getMathReview?.() || [], 24);
+                    items = gen.buildReviewPool(progress?.getMathReview?.() || [], 24);
                 } else if (gen && typeof gen.buildPool === 'function') {
                     items = gen.buildPool(random ? 0 : levelNum, totalLevels, 24);
                 } else {
@@ -437,9 +443,9 @@
                 return gf.runStartGame({
                     App, state, config, utils, events, spawn, effects, audio, ui, modes, utilsGame,
                     teardown, rushTimer, hints, hud,
-                    orderedRound: App.get('orderedRound'),
+                    orderedRound: orderedRound,
                     fighter: App.get('fighter'),
-                    math: App.get('math'),
+                    math: math,
                     gameFonts: App.get('gameFonts'),
                     skinPicker: App.get('skinPicker'),
                     startPrep: App.get('startPrep'),
@@ -484,7 +490,7 @@
             // 数学题换题：不清屏。上一题选项标记为「过期」后继续飞走，
             // 新题选项连续补入，画面上始终有泡泡流动（点击过期泡泡不计对错）。
             const isMathTopic = !!(topic && (topic.generator === 'math' || topic.type === 'math' || topic.playType === 'math'));
-            if (isMathTopic) App.get('math')?.expireOldChoices?.();
+            if (isMathTopic) math?.expireOldChoices?.();
 
             // 题目级去重：最近 N 题不出现同一文本（按文本比较，避免同词重复条目对象不同而漏判）
             const uniqueTexts = new Set(items.map(i => i.text)).size;
@@ -535,7 +541,7 @@
             // 先让「换一个」就位：静态布局要实测它的下沿来计算安全区
             exports.showSkipButton();
             // 静态玩法：新目标 → 重建整批（点选泡泡 / 排序槽位）
-            const staticLayout = App.get('staticLayout');
+            // staticLayout hoisted at top
             if (isStaticRunner()) {
                 // 静态玩法不使用战斗机输入通道，避免两套点击/命中同时生效
                 if (state.get('fighterMode')) {
@@ -570,7 +576,7 @@
             state.set('skipCount', (state.get('skipCount') || 0) + 1);
             ui.showLevelToast('🔄 已换一题（不影响准确率）');
             state.set('targetSpawnMiss', 0);
-            App.get('orderedRound').setProgress(0);
+            orderedRound.setProgress(0);
             _locked = true;
             // 被跳过的目标放回题库末尾，不消耗"要答对 N 题"的进度
             const pool = state.get('targetPool') || [];
@@ -593,9 +599,9 @@
             hud?.hideOrderSwitch();
             teardown.clearLevelToast();
             newSession();
-            App.get('orderedRound').clear();
+            orderedRound.clear();
             teardown.stopGameSurface({ hintHidden: true });
-            App.get('math')?.teardown?.();
+            math?.teardown?.();
             rushTimer.clear();
             _currentTarget = null;
             _locked = true;
@@ -678,10 +684,9 @@
 
             // v2.0/P1：记录关卡进度
             try {
-                const progress = App.get('progress');
                 const topic = state.get('currentTopic') || {};
                 const levelId = state.get('currentLevelId') || topic.levelId || `${topic.id || 'level'}-lv1`;
-                progress.recordResult(levelId, { percent, pass, correctOnce: done, total, bestScore: percent });
+                progress?.recordResult?.(levelId, { percent, pass, correctOnce: done, total, bestScore: percent });
             } catch (e) {}
 
             let title;
@@ -710,7 +715,7 @@
             utils.$('end-streak').textContent = state.get('maxStreak');
             utils.$('end-screen').classList.remove('hidden');
 
-            App.get('math')?.endSession?.({ percent, pass, done, total, stars, accuracy, wrongClicks });
+            math?.endSession?.({ percent, pass, done, total, stars, accuracy, wrongClicks });
             events.emit(events.EVENTS.GAME_END, { percent, pass, done, total, stars, accuracy, wrongClicks });
         };
 
@@ -849,7 +854,6 @@
          */
         exports.resolveMathTarget = function (correct, element, errorTag) {
             if (state.get('gameActive') === false || state.get('paused') || _locked) return;
-            const math = App.get('math');
             if (correct) {
                 _locked = true;
                 const awarded = utilsGame.awardCorrect(state.get('streak'));
@@ -891,7 +895,6 @@
             if (!item || !wordText) return;
             const display = utils.$('target-display');
             const box = display?.querySelector('.target-box');
-            const render = App.get('render');
             if (!box || !render || typeof render.makeRuby !== 'function') return;
 
             const rawWord = String(wordText);
@@ -984,7 +987,6 @@
          */
         /** 拼词语成功：完整词 + 中文意思；只在判定为 CORRECT 时调用，不影响下一步提示。 */
         function renderPairWordSuccess(wordText, item) {
-            const render = App.get('render');
             const targetEl = utils.$('target-text');
             const box = utils.$('target-display')?.querySelector('.target-box');
             if (targetEl) {
@@ -1089,7 +1091,7 @@
                     // 拼词语只推进当前待选字：点中的卡片完成命中动画，其余选项保持原位。
                     popOutFlying(element);
                     exports.updateTargetDisplay();
-                    if (isStaticRunner()) App.get('staticLayout')?.refreshPairWordChoices?.(element);
+                    if (isStaticRunner()) staticLayout?.refreshPairWordChoices?.(element);
                     break;
                 }
                 default:
@@ -1129,10 +1131,10 @@
         /** 学古诗：当前应朗读的“当前一句”（非诗 / 完成后返回 null） */
         function currentPoemLineText() {
             try {
-                const order = App.get('orderedRound').current();
+                const order = orderedRound.current();
                 if (!order) return null;
                 if (order.isPoem && !order.done) {
-                    const line = App.get('orderedRound').currentLine();
+                    const line = orderedRound.currentLine();
                     return line ? String(line.text || '').trim() : null;
                 }
                 if (state.get('currentMode') === 'build' && Array.isArray(order.expected)) {
@@ -1144,7 +1146,6 @@
 
         /** 更新目标大字 / 模式提示 */
         exports.updateTargetDisplay = function () {
-            const render = App.get('render');
             const item = state.get('currentTarget');
             const targetEl = utils.$('target-text');
             const labelEl = utils.$('target-label');
@@ -1308,7 +1309,7 @@
             if (mode === 'dialogue') {
                 targetEl.innerHTML = '';
                 targetEl.dataset.plainText = '';
-                targetEl.dataset.speakText = App.get('dialogue')?.currentPromptText?.() || '';
+                targetEl.dataset.speakText = dialogue?.currentPromptText?.() || '';
                 return;
             }
 
@@ -1317,7 +1318,7 @@
             if (mode === 'build' || mode === 'static-order') {
                 const fullText = modes.displayTextFor(item);
                 // 整首诗点完后强制显示整首（温习），不依赖“题面常显”开关
-                const round = App.get('orderedRound').current();
+                const round = orderedRound.current();
                 const order = mode === 'static-order' ? round : null;
                 const poemDone = !!(order && order.isPoem && order.done);
                 utils.$('game-screen')?.classList.toggle('order-hint-visible', hints.shouldShowHintAlways() || poemDone);
@@ -1472,7 +1473,7 @@
                     layoutAtWidth(sr.right - 12);
                     // 只有避让位置真的变化时才重排候选区，避免“重排 → 再测题面”形成帧循环。
                     if (topChanged && isStaticRunner()) {
-                        requestAnimationFrame(() => App.get('staticLayout')?.relayout?.());
+                        requestAnimationFrame(() => staticLayout?.relayout?.());
                     }
                 }
             }
@@ -1482,7 +1483,6 @@
         function fitTargetText(targetEl) {
             const el = targetEl || utils.$('target-text');
             if (!el) return;
-            const visuals = App.get('visuals');
             if (!visuals || typeof visuals.fitTextToWidth !== 'function') return;
             const display = utils.$('target-display');
             const box = display && display.querySelector('.target-box');
@@ -1534,13 +1534,12 @@
             }
             // 题面高度变化后，由当前模式声明是否需要同步重排静态候选区。
             if (currentCapabilities('layout').reflow) {
-                requestAnimationFrame(() => App.get('staticLayout')?.relayout?.());
+                requestAnimationFrame(() => staticLayout?.relayout?.());
             }
         };
 
         /** 设置里切换辅助显示后立即刷新场上泡泡标签，无需重开本局 */
         exports.refreshAuxLabels = function () {
-            const render = App.get('render');
             if (!render || !render.bubbleLabelHTML) return;
             const pinyinOn = state.get('showPinyin') !== false;
 
@@ -1562,7 +1561,7 @@
             // 动态拼句：槽位拼音与泡泡拼音共用同一个全局开关。
             utils.qsa('#phrase-slot-panel .phrase-slot').forEach((slot, i) => {
                 let py = slot.querySelector('.slot-pinyin');
-                const round = App.get('orderedRound').current();
+                const round = orderedRound.current();
                 const pinyins = round ? round.expectedPinyins : [];
                 const shownPinyin = pinyinOn ? String(pinyins[i] || '').trim() : '';
                 if (shownPinyin) {
@@ -1615,7 +1614,7 @@
             });
 
             // 拼音显隐会改变卡片尺寸，重新测量静态 / 动态 / 槽位布局。
-            App.get('staticLayout')?.relayout?.();
+            staticLayout?.relayout?.();
             App.get('spawn')?.reflowVisible?.();
             hints.relayout?.();
         };
@@ -1717,7 +1716,7 @@
             const strategy = speech.strategy || 'default';
             // 英语对话：重听当前 A 的英文问句（不读中文）。
             if (strategy === 'dialogue') {
-                App.get('dialogue')?.speakCurrent?.();
+                dialogue?.speakCurrent?.();
                 return;
             }
             const el = utils.$('target-text');
@@ -1844,7 +1843,7 @@
                 missed: exports.handleFlyingMissed
             });
             // 统一背景装饰：仅装饰、低层级、不拦截交互；动态 / 静态 / 级数共用。
-            App.get('render')?.mountAmbientDecor?.(utils.$('stage'));
+            render?.mountAmbientDecor?.(utils.$('stage'));
             rushTimer.configure({
                 onTimeout: () => {
                     // 超时：算一次失误，但沿用"跳过"流程不计入答对数，避免卡关
