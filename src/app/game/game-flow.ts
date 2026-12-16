@@ -39,7 +39,7 @@ export function runStartGame(ctx: {
   const {
     App, state, config, utils, events, spawn, audio, ui, modes,
     teardown, rushTimer, hud,
-    orderedRound, fighter, math, gameFonts, skinPicker, startPrep,
+    orderedRound, fighter, math, gameFonts, skinPicker, startPrep, access, roundConfig,
     topicSessionInvalidate, newSession, exitForEmptyQuestions, applySkin,
     isStaticRunner, pickNewTarget
   } = ctx;
@@ -122,7 +122,7 @@ export function runStartGame(ctx: {
         skins: config.SKINS || [],
         levelSkinId: level && (level as any).skinId,
         skinChoice: state.get('skinChoice'),
-        access: ctx.access,
+        access,
         kidUnsafeIds: KID_UNSAFE_SKINS,
         randPick: (arr: any[]) => utils.randPick(arr)
       });
