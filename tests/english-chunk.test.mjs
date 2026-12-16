@@ -19,7 +19,9 @@ function loadModes(lang, { withStatic = true } = {}) {
         language: lang,
         currentTopic: { id: 'en-sentences', type: 'sentence' },
         currentTarget: { text: 'Goodbye' },
-        playStyle: 'dynamic'
+        playStyle: 'dynamic',
+        // 显式声明动态拼句：有序主题的呈现方式由 orderedStyle 决定，不再依赖「静态内核缺失」的兜底。
+        orderedStyle: 'dynamic'
     };
     const App = {
         register(name, factory) { factories[name] = factory; },

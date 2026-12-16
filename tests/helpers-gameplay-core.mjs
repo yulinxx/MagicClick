@@ -37,6 +37,10 @@ export function bindGameActions(actions, game, names) {
 export function loadGameplayCore(readState) {
     const files = [
         'src/domain/model.ts',
+        'src/domain/gameplay/contract.ts',
+        'src/domain/gameplay/text-policy.ts',
+        'src/domain/gameplay/find.ts',
+        'src/domain/gameplay/odd.ts',
         'src/domain/gameplay/variants.ts',
         'src/domain/gameplay/resolve.ts'
     ];
@@ -68,6 +72,11 @@ export function loadGameplayCore(readState) {
         wrapped(module.exports, requireLocal, module);
     }
     const resolve = modules.get('src/domain/gameplay/resolve.ts').exports;
+    const variants = modules.get('src/domain/gameplay/variants.ts').exports;
+    const find = modules.get('src/domain/gameplay/find.ts').exports;
+    const odd = modules.get('src/domain/gameplay/odd.ts').exports;
+    const defaultNormalize = (text) => String(text == null ? '' : text).toLowerCase();
+    const defaultPick = (items) => items[0];
     return {
         isOrderedTopic: resolve.isOrderedTopic,
         isBuildTopic: resolve.isBuildTopic,
@@ -75,8 +84,29 @@ export function loadGameplayCore(readState) {
         normalizeVariantPref: resolve.normalizeVariantPref,
         variantAllowed: resolve.variantAllowed,
         isPlayVariant: resolve.isPlayVariant,
-        getPlayVariantMeta: resolve.getPlayVariantMeta,
-        listPlayVariants: resolve.listPlayVariants,
+        getPlayVariantMeta: variants.getPlayVariantMeta,
+        listPlayVariants: variants.listPlayVariants,
+        registerPlayVariant: variants.registerPlayVariant,
+        unregisterPlayVariant: variants.unregisterPlayVariant,
+        pickFindSpawn(input) {
+            return find.pickFindSpawn({
+                ...input,
+                pick: input.pick || defaultPick,
+                normalize: input.normalize || defaultNormalize
+            });
+        },
+        judgeFindAnswer(input) {
+            return find.judgeFindAnswer({ ...input, normalize: input.normalize || defaultNormalize });
+        },
+        chooseOddDecoy(input) {
+            return odd.chooseOddDecoy(
+                input.target, input.topic, input.pick || defaultPick,
+                input.displayText, input.normalize || defaultNormalize, input.screenTexts
+            );
+        },
+        pickOddSpawn(input) {
+            return odd.pickOddSpawn({ ...input, normalize: input.normalize || defaultNormalize });
+        },
         buildResolutionContext() {
             const get = key => typeof readState === 'function' ? readState(key) : undefined;
             return {

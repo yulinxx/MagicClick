@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { assertE2eAssets, staticServerSource } from './helpers-e2e-preflight.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // 默认跑构建产物 dist/；可用 DIALOGUE_E2E_ROOT 指向其它构建目录（如 vite build --outDir /tmp/xxx）
@@ -278,15 +279,10 @@ const PAGE_HELPERS = `window.__dt = {
 
 async function main() {
     if (!CHROME || !fs.existsSync(CHROME)) throw new Error('未找到 Chrome: ' + CHROME);
-    if (!fs.existsSync(path.join(SERVE_ROOT, 'index.html'))) {
-        throw new Error('未找到 dist/index.html，请先执行构建');
-    }
+    // 启动浏览器前确认产物与音频 manifest 就绪，缺失时给出明确修复指引
+    assertE2eAssets(SERVE_ROOT);
 
-    const server = spawn(process.execPath, ['-e', `
-        const http=require('http');const fs=require('fs');const path=require('path');const R=${JSON.stringify(SERVE_ROOT)};
-        http.createServer((req,res)=>{let p=decodeURIComponent(req.url.split('?')[0]);if(p==='/')p='/index.html';const f=path.join(R,p);
-        fs.readFile(f,(e,d)=>{if(e){res.writeHead(404);res.end('nf');return;}const ext=path.extname(f);const ct=ext==='.html'?'text/html':ext==='.js'?'application/javascript':ext==='.json'?'application/json':ext==='.css'?'text/css':'application/octet-stream';res.writeHead(200,{'Content-Type':ct});res.end(d);});}).listen(${HTTP_PORT},'127.0.0.1');
-    `], { stdio: 'ignore' });
+    const server = spawn(process.execPath, ['-e', staticServerSource(SERVE_ROOT, HTTP_PORT)], { stdio: 'ignore' });
     const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ft-dialogue-'));
     const chrome = spawn(CHROME, [
         '--headless=new', '--disable-gpu', '--no-sandbox', '--disable-dev-shm-usage',

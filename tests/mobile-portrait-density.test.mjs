@@ -68,6 +68,13 @@ function loadSpawn({ width, height, portrait, playStyle = 'dynamic', visibleCoun
                 pickSpawn: () => null
             };
             if (name === 'bubbleMetrics') return { textScale: () => 1 };
+            if (name === 'flyingRegistry') return { list: () => [], snapshot: () => [], remove() {}, clear() {} };
+            // 临近减速已拆成独立模块；这些用例只验证出生限流，提供空契约即可。
+            if (name === 'proximityAssist') return {
+                configure() {}, bindClick() {}, start() {}, stop() {}, reset() {},
+                updatePointer() {}, clearPointer() {}, applySpeedToFlying() {},
+                releaseFor() {}, isPointerLocked: () => false
+            };
             if (name === 'layout') return { isPortrait: () => portrait };
             if (name === 'screenProbe') return { visibleItems: () => Array.from({ length: visibleCount }, (_, i) => ({
                 dataset: { itemText: 'x' + i }

@@ -430,6 +430,7 @@ function createFighterHarness({ verdict, targetText = 'B', withNearbyTarget = fa
                 judgeText: text => String(text == null ? '' : text)
             };
             if (name === 'gameActions') return actions;
+            if (name === 'flyingRegistry') return { list: () => bubbles };
             if (name === 'game') return game;
             return null;
         }
@@ -623,10 +624,14 @@ test('横屏飞行轨道避开顶部 HUD；竖屏仍只避让拼句槽，泡泡�
 });
 
 test('游戏内切换：找一找有动态/静态，拼句保留点击/拖拽/动态，主页不重复', () => {
+    // HUD 视图层已从 game.js 拆出；切换条声明与写偏好逻辑在 hud.js 中。
+    const hudSource = fs.readFileSync(path.join(ROOT, 'js', 'hud.js'), 'utf-8');
+    assert.match(hudSource, /const FIND_STYLES = \[[\s\S]*?id: 'dynamic'[\s\S]*?id: 'static'/);
+    assert.ok(hudSource.includes('state.savePref(isOrder ? \'orderedStyle\' : \'playStyle\', opt.id)'));
+    assert.ok(hudSource.includes('wrap.dataset.switchKind = isOrder ? \'order\' : \'find\''));
     const gameSource = fs.readFileSync(path.join(ROOT, 'js', 'game.js'), 'utf-8');
-    assert.match(gameSource, /const FIND_STYLES = \[[\s\S]*?id: 'dynamic'[\s\S]*?id: 'static'/);
-    assert.ok(gameSource.includes('state.savePref(isOrder ? \'orderedStyle\' : \'playStyle\', opt.id)'));
-    assert.ok(gameSource.includes('wrap.dataset.switchKind = isOrder ? \'order\' : \'find\''));
+    assert.ok(gameSource.includes('hud?.configure({ restart: restartCurrentLevel })'), 'game 只注入重开回调，不持有切换条 DOM');
+    assert.ok(!gameSource.includes('const ORDER_STYLES'), 'game 不应再声明 HUD 选项');
     const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf-8');
     assert.ok(!html.includes('id="play-style-bar"'));
     assert.ok(!html.includes('class="play-style-btn'));
@@ -870,6 +875,7 @@ test('首页 / 学习内容：柔和马卡龙配色、清新图标与清晰焦�
     const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
     const ui = fs.readFileSync(path.join(ROOT, 'js/ui.js'), 'utf8');
     const fairytale = fs.readFileSync(path.join(ROOT, 'style-fairytale.css'), 'utf8');
+    const tokens = fs.readFileSync(path.join(ROOT, 'tokens.css'), 'utf8');
 
     for (const icon of ['📘', '📖', '🔢', '🏠', '⚙️']) assert.ok(html.includes(icon), `保留清新图标 ${icon}`);
     for (const oldIcon of ['🔤', '🏮', '🧮']) {
@@ -881,14 +887,14 @@ test('首页 / 学习内容：柔和马卡龙配色、清新图标与清晰焦�
     assert.ok(ui.includes('📚 选择学习内容'));
 
     for (const token of ['--macaron-pink', '--macaron-peach', '--macaron-cream', '--macaron-mint', '--macaron-sky', '--macaron-lavender']) {
-        assert.ok(fairytale.includes(token), `定义马卡龙色 ${token}`);
+        assert.ok(tokens.includes(token), `tokens.css 定义马卡龙色 ${token}`);
     }
     const blocks = Object.fromEntries(['english-btn', 'chinese-btn', 'math-btn', 'big-btn', 'welcome-settings-btn', 'settings-float-btn', 'back-btn', 'topic-card'].map(selector => [
         selector,
         fairytale.match(new RegExp(`(?:^|\\n)\\.${selector}\\s*\\{([\\s\\S]*?)\\}`))?.[1] || ''
     ]));
     assert.match(blocks['english-btn'], /var\(--macaron-sky\)/i);
-    assert.match(fairytale, /--macaron-sky:\s*#DCEFFF/i);
+    assert.match(tokens, /--macaron-sky:\s*#DCEFFF/i);
     assert.doesNotMatch(blocks['english-btn'], /#1D4ED8|#4338CA|#0F766E/i);
     assert.doesNotMatch(blocks['chinese-btn'], /#BE3B62|#B84A2E|#956000/i);
     assert.doesNotMatch(blocks['math-btn'], /#6745C7|#2F68C8|#047C96|#8B8CFF|#4FC3F7/i);

@@ -79,7 +79,7 @@ function loadModes(core, values = {}) {
         register(name, factory) { factories[name] = factory; },
         get(name) { return modules[name] || null; }
     };
-    const sandbox = { App: app, console, window: { __gameplayCore: core } };
+    const sandbox = { App: app, console, __gameplayCore: core };
     sandbox.window = sandbox;
     vm.runInNewContext(read('js/modes.js'), sandbox);
     const modes = {};
@@ -156,6 +156,7 @@ test('new dynamic variant resolves through metadata without any shared id branch
         const core = {
             listPlayVariants: () => domain.variants.listPlayVariants(),
             getPlayVariantMeta: id => domain.variants.getPlayVariantMeta(id),
+            isPlayVariant: id => domain.resolve.isPlayVariant(id),
             registerPlayVariant: value => domain.variants.registerPlayVariant(value),
             unregisterPlayVariant: id => domain.variants.unregisterPlayVariant(id),
             normalizeVariantPref: value => domain.resolve.normalizeVariantPref(value),
@@ -321,6 +322,7 @@ test('new static variant uses the generic mount and relayout declarations', () =
         const core = {
             listPlayVariants: () => domain.variants.listPlayVariants(),
             getPlayVariantMeta: id => domain.variants.getPlayVariantMeta(id),
+            isPlayVariant: id => domain.resolve.isPlayVariant(id),
             registerPlayVariant: value => domain.variants.registerPlayVariant(value),
             unregisterPlayVariant: id => domain.variants.unregisterPlayVariant(id),
             normalizeVariantPref: value => domain.resolve.normalizeVariantPref(value),
@@ -368,6 +370,12 @@ test('new static variant uses the generic mount and relayout declarations', () =
                 if (name === 'state') return state;
                 if (name === 'utils') return utils;
                 if (name === 'config') return { SKINS: [] };
+                // 静态布局的指针交互已拆到独立控制器；该用例只验证通用 mount 分支。
+                if (name === 'orderInteractions') return {
+                    configure() {}, cancelDrag() {}, selectToken() {}, onSlotClick() {},
+                    onLayerClick() {}, startTokenDrag() {}, placeToken() {},
+                    removeTokenFromSlot() {}, updateCounter() {}, clearWrong() {}
+                };
                 return null;
             }
         };

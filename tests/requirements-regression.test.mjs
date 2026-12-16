@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { loadGameplayCore } from './helpers-gameplay-core.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'data');
@@ -121,6 +122,8 @@ function loadModes(items, target) {
         }
     };
     globalThis.App = app;
+    globalThis.window = globalThis.window || globalThis;
+    globalThis.window.__gameplayCore = loadGameplayCore(key => stateData[key]);
     // eslint-disable-next-line no-eval
     eval(readText(path.join(ROOT, 'js', 'ordered-round.js')));
     // eslint-disable-next-line no-eval
@@ -170,7 +173,9 @@ test('REQ3 英语拼词语：答对显示中文；左上角提示常驻；支持
     const modes = readText(path.join(ROOT, 'js', 'modes.js'));
     const pairMode = modes.slice(modes.indexOf("MODES['pair-word']"), modes.indexOf('MODES.odd'));
     assert.ok(pairMode.includes('presentation: { persistentHint: true }'), '拼词语声明常驻题面');
-    const playStyleInfo = game.slice(game.indexOf('function playStyleSwitchInfo'), game.indexOf('function currentOrderStyle'));
+    // 呈现方式切换的可见性规则已拆到 hud.js（视图层），game.js 只保留流程。
+    const hud = readText(path.join(ROOT, 'js', 'hud.js'));
+    const playStyleInfo = hud.slice(hud.indexOf('function playStyleSwitchInfo'), hud.indexOf('function currentOrderStyle'));
     assert.ok(playStyleInfo.includes('isPairWord'));
     assert.ok(playStyleInfo.includes('(isOrder || isFind || isPairWord)'));
 

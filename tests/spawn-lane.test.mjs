@@ -33,23 +33,24 @@ function queuedBubble({ expired = false, connected = true, clicked = false } = {
 }
 
 test('queued expired bubbles are removed instead of revealed translucent', () => {
-    const state = { all: () => ({ flyingElements: [] }) };
+    const list = [];
+    const flyingRegistry = { list: () => list };
     const source = extractFunction('isExpiredFlying') + extractFunction('revealQueuedFlying');
-    const reveal = new Function('state', `${source}; return revealQueuedFlying;`)(state);
+    const reveal = new Function('flyingRegistry', `${source}; return revealQueuedFlying;`)(flyingRegistry);
     const expired = queuedBubble({ expired: true });
-    state.all().flyingElements.push(expired);
+    list.push(expired);
 
     reveal(expired);
 
     assert.equal(expired.removed, 1);
     assert.equal(expired.style.display, 'none');
-    assert.equal(state.all().flyingElements.length, 0);
+    assert.equal(list.length, 0);
 });
 
 test('queued current bubbles reveal normally and inactive bubbles stay hidden', () => {
-    const state = { all: () => ({ flyingElements: [] }) };
+    const flyingRegistry = { list: () => [] };
     const source = extractFunction('isExpiredFlying') + extractFunction('revealQueuedFlying');
-    const reveal = new Function('state', `${source}; return revealQueuedFlying;`)(state);
+    const reveal = new Function('flyingRegistry', `${source}; return revealQueuedFlying;`)(flyingRegistry);
     const current = queuedBubble();
     const clicked = queuedBubble({ clicked: true });
     const disconnected = queuedBubble({ connected: false });

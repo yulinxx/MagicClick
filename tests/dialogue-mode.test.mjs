@@ -13,14 +13,26 @@ const loadOrder = (() => {
     return [...m[1].matchAll(/['"]([^'"]+)['"]/g)].map(x => x[1]);
 })();
 
-test('dialogue: LOAD_ORDER 在 modes 之后实例化 dialogue 与 staticModes（反向注册必须先于 resolveMode）', () => {
-    for (const name of ['dialogue', 'staticModes']) {
-        assert.ok(loadOrder.includes(name), `LOAD_ORDER 应包含 ${name}，否则 resolver 不会注册`);
-    }
+test('dialogue: 独立 chunk 在进入对话题时加载，staticModes 仍在 modes 之后实例化', () => {
+    assert.ok(!loadOrder.includes('dialogue'), 'dialogue 已拆成懒加载 chunk，不再进入首屏 LOAD_ORDER');
+    assert.ok(loadOrder.includes('staticModes'), 'LOAD_ORDER 应包含 staticModes');
     const modesIdx = loadOrder.indexOf('modes');
     assert.ok(modesIdx >= 0, 'LOAD_ORDER 应包含 modes');
-    assert.ok(loadOrder.indexOf('dialogue') > modesIdx, 'dialogue 必须排在 modes 之后（工厂末尾要 registerDialogueResolver）');
     assert.ok(loadOrder.indexOf('staticModes') > modesIdx, 'staticModes 必须排在 modes 之后（工厂末尾要 registerStaticResolver）');
+    const lazy = readFileSync(new URL('../src/app/lazy-modules.ts', import.meta.url), 'utf8');
+    assert.match(lazy, /ensureDialogue[\s\S]*import\('\.\.\/\.\.\/js\/dialogue\.js'\)/, '对话 chunk 由 ensureDialogue 加载');
+    const game = readFileSync(new URL('../js/game.js', import.meta.url), 'utf8');
+    assert.match(game, /wantsDialogue[\s\S]*?ensureDialogue\(\)/, '进入对话题前必须等待 chunk 就绪');
+});
+
+test('dialogue: 懒加载后必须实例化模块以触发反向注册（仅 import 不够）', () => {
+    const lazy = readFileSync(new URL('../src/app/lazy-modules.ts', import.meta.url), 'utf8');
+    // dialogue.js 是 IIFE 自注册：import() 只把 factory 放入 App.register，
+    // 必须 App.get('dialogue') 触发工厂执行，末尾 registerDialogueResolver 才会生效。
+    assert.match(lazy, /ensureDialogue[\s\S]*?instantiateDialogue/,
+        'ensureDialogue 必须在 import 后实例化 dialogue 模块');
+    assert.match(lazy, /App\.get\('dialogue'\)/, '应通过 App.get("dialogue") 触发工厂执行');
+    assert.match(lazy, /App\.get\('math'\)/, 'ensureMath 同样应实例化 math 模块');
 });
 
 test('dialogue: 实现方在工厂末尾反向注册，modes 侧保留对应槽位', () => {

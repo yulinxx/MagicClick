@@ -156,7 +156,7 @@ test('重开本关不重置发音音色设置值（兼容旧存档）', () => {
     assert.equal(state.get('speakGender'), 'male');
 });
 
-test('resetForGame 为每局创建独立的数组和对象，不回灌上一局的飞行节点', () => {
+test('resetForGame 为每局创建独立的数组和对象，运行时不回灌上一局数据', () => {
     const app = {
         factories: {},
         register(name, factory) { this.factories[name] = factory; },
@@ -173,18 +173,56 @@ test('resetForGame 为每局创建独立的数组和对象，不回灌上一局�
     app.factories.state(state, app);
 
     state.resetForGame();
-    const staleNode = { dataset: { flyId: 'stale' }, isConnected: false };
-    state.all().flyingElements.push(staleNode);
+    state.set('gameItems', [{ text: 'old-answer' }]);
     state.set('customRuntimeQueue', [{ text: 'old-answer' }]);
     state.resetForGame();
 
-    assert.equal(state.all().flyingElements.includes(staleNode), false);
     assert.equal(state.get('customRuntimeQueue'), undefined, '未声明的运行时临时键也不能跨局残留');
-    state.all().flyingElements.push({ dataset: { flyId: 'current' } });
-    const nextFlying = state.all().flyingElements;
+    // 飞行物 DOM 引用已迁出 state，由 flyingRegistry 持有；state 不再保存任何节点引用。
+    assert.equal(state.get('flyingElements'), undefined, 'flyingElements 不应再出现在 state 中');
+    state.set('gameItems', [{ text: 'current' }]);
+    const nextItems = state.get('gameItems');
     state.resetForGame();
-    assert.equal(nextFlying.includes(staleNode), false);
-    assert.equal(state.all().flyingElements.includes(staleNode), false);
+    assert.notEqual(state.get('gameItems'), nextItems, '重置后数组必须是新容器');
+    assert.equal(Array.isArray(state.get('gameItems')), true, '重置后仍为数组');
+    assert.equal(state.get('gameItems').length, 0, '上一局运行时数组内容不会回灌');
+});
+
+test('state 分片：settings / progress / session 各司其职且 resetForGame 自动保留前两者', () => {
+    const app = {
+        factories: {},
+        register(name, factory) { this.factories[name] = factory; },
+        get(name) {
+            if (name === 'events') return { emit() {}, on() {}, off() {}, EVENTS: {} };
+            return null;
+        },
+    };
+    const sandbox = { App: app, document: { documentElement: { style: { setProperty() {} } } }, console };
+    sandbox.window = sandbox;
+    sandbox.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+    vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'js/state.js'), 'utf8'), sandbox);
+    const state = {};
+    app.factories.state(state, app);
+
+    assert.equal(state.sliceOf('playStyle'), 'settings');
+    assert.equal(state.sliceOf('levelStars'), 'progress');
+    assert.equal(state.sliceOf('gameActive'), 'session');
+    assert.equal(state.settings.get('playStyle'), 'dynamic');
+    assert.equal(state.progress.get('coins'), 0);
+    assert.equal(state.session.get('paused'), false);
+    assert.throws(() => state.settings.get('paused'), /不属于 settings 分片/);
+    assert.throws(() => state.session.set('playStyle', 'static'), /不属于 session 分片/);
+
+    state.settings.set('playStyle', 'static');
+    state.progress.set('coins', 42);
+    state.session.set('gameActive', true);
+    state.session.set('correctOnce', 7);
+    state.resetForGame();
+
+    assert.equal(state.get('playStyle'), 'static', 'settings 分片跨局保留');
+    assert.equal(state.get('coins'), 42, 'progress 分片跨局保留');
+    assert.equal(state.get('gameActive'), false, 'session 分片被重置');
+    assert.equal(state.get('correctOnce'), 0, '单局计数不回灌');
 });
 
 test('题面常显：开启后 find / match / pair-word / 拼句 / 静态与高等级题目都保持题面', () => {
@@ -233,4 +271,39 @@ test('记忆翻翻玩法已下线：注册、设置项与状态枚举均不再�
     assert.doesNotMatch(state, /'memory'/);
     const css = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8');
     assert.doesNotMatch(css, /memory-card|memoryReveal/);
+});
+
+test('state 持久化可注入 StoragePort，写入与读取全部经过端口', () => {
+    const values = new Map();
+    const calls = [];
+    const port = {
+        get(key) { calls.push(['get', key]); return values.has(key) ? values.get(key) : null; },
+        set(key, value) { calls.push(['set', key, value]); values.set(key, value); },
+        remove(key) { calls.push(['remove', key]); values.delete(key); }
+    };
+    const app = {
+        factories: {},
+        register(name, factory) { this.factories[name] = factory; },
+        get(name) {
+            if (name === 'events') return { emit() {}, on() {}, off() {}, EVENTS: {} };
+            if (name === 'utils') return {
+                storageGet() { throw new Error('不应回退到 utils'); },
+                storageSet() { throw new Error('不应回退到 utils'); },
+                storageRemove() { throw new Error('不应回退到 utils'); }
+            };
+            return null;
+        }
+    };
+    const sandbox = { App: app, document: { documentElement: { style: { setProperty() {} } } }, console };
+    sandbox.window = sandbox;
+    vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'js/state.js'), 'utf8'), sandbox);
+    const state = {};
+    app.factories.state(state, app);
+    state.configure({ storage: port });
+    state.init();
+    assert.ok(calls.some(([kind, key]) => kind === 'get' && key === 'funnytype_coins'));
+    calls.length = 0;
+    state.savePref('playStyle', 'static');
+    assert.deepEqual(calls, [['set', 'funnytype_play_style', 'static']]);
+    assert.equal(values.get('funnytype_play_style'), 'static');
 });

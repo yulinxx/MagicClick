@@ -8,9 +8,11 @@
  * 2) spawn.js 曾绑 mouseenter/mouseleave 改 animation-duration 为 20%，
  *    带负 delay 的泡泡会跳到动画终点（看起来像消失）。
  *
- * 现在统一走 updatePointer → playbackRate：鼠标移动那一刻捕获唯一一个泡泡，
- * 速率降到 PROXIMITY_ASSIST.minRate（0.3，原速的 30%），离开范围还原；
- * 鼠标静止后飘进来的泡泡不会被捕获。
+ * 现在统一走逐帧判定 → playbackRate：指针压在哪个泡泡上（含 hoverPad 缓冲），
+ * 就把那一个泡泡的速率降到 PROXIMITY_ASSIST.minRate（0.3，原速的 30%），
+ * 离开 leavePad 释放区后立即还原；同一时刻只减速一个泡泡，不依赖 mousemove，
+ * 鼠标静止时飘到指针下的泡泡同样会减速。滞回缓冲避免慢速泡泡刚挪出一点就脱锁、
+ * 速度反复跳变造成"来回晃动"。
  *
  * 另一个历史 bug 是拼句当前字的墙钟回收：减速后动画实际进度落后于定时器，
  * 回调仍把 currentTime 强制改回 12%，泡泡会突然跳回靠近起点的下方。
@@ -26,7 +28,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const kidsCss = fs.readFileSync(path.join(ROOT, 'style-kids.css'), 'utf8');
 const baseCss = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8');
 const configSrc = fs.readFileSync(path.join(ROOT, 'js', 'config.js'), 'utf8');
-const spawnSrc = fs.readFileSync(path.join(ROOT, 'js', 'spawn.js'), 'utf8');
+// 临近减速已从 spawn.js 拆到独立模块：测试按"运行时合并视图"检查同一套行为。
+const spawnSrc = fs.readFileSync(path.join(ROOT, 'js', 'spawn.js'), 'utf8')
+    + '\n' + fs.readFileSync(path.join(ROOT, 'js', 'proximity-assist.mjs'), 'utf8');
 
 test('飞行物 hover 不写任何样式：只变速度，不变几何也不插过渡动画', () => {
     assert.doesNotMatch(kidsCss, /\.flying-item\s*:hover\s*\{/);
@@ -50,32 +54,107 @@ test('不再用 mouseenter 改 animation-duration：那是泡泡"碰一下就消
     assert.doesNotMatch(spawnSrc, /slowedDur/);
 });
 
-test('只有鼠标移动才捕获一个泡泡：锁在 updatePointer 里更新，clearPointer 时释放', () => {
+test('updatePointer 只记录坐标：逐帧判定捕获，clearPointer 立即释放并还原', () => {
     assert.match(spawnSrc, /let _proxLockedEl = null/, '存在唯一泡泡锁');
     const update = spawnSrc.slice(
         spawnSrc.indexOf('exports.updatePointer'),
         spawnSrc.indexOf('exports.clearPointer')
     );
-    assert.match(update, /_proxLockedEl = pickBubbleAt\(/, '鼠标移动时重新捕获');
-    assert.match(update, /_hoverAssistUsed = true/, '记录该元素曾使用悬停减速');
+    assert.doesNotMatch(update, /pickBubbleAt|_proxLockedEl\s*=/, 'mousemove 里不直接锁定泡泡');
+    assert.match(update, /_pointer\.x = x[\s\S]*?_pointer\.active = true/, '只记录指针位置与激活状态');
     const clear = spawnSrc.slice(
         spawnSrc.indexOf('exports.clearPointer'),
         spawnSrc.indexOf('exports.applySpeedToFlying')
     );
-    assert.match(clear, /_proxLockedEl = null/, '离开舞台释放锁');
+    assert.match(clear, /_pointer\.active = false/, '离开舞台时停用指针');
+    assert.match(clear, /releaseProximityLock\(\)/, '离开舞台立即释放锁定');
+    const release = spawnSrc.slice(
+        spawnSrc.indexOf('function releaseProximityLock'),
+        spawnSrc.indexOf('exports.applySpeedToFlying')
+    );
+    assert.match(release, /_proxLockedEl = null/, '释放唯一锁');
+    assert.match(release, /_proxRate = 1/, '还原为基准速率');
+    assert.match(release, /applyComposedRate\(prev\)/, '把原速写回动画');
 });
 
-test('目标速率只作用于被锁定的泡泡：其余一律 1（含后飘进来的）', () => {
-    const fn = spawnSrc.slice(
-        spawnSrc.indexOf('function targetProximityRate'),
-        spawnSrc.indexOf('function applyComposedRate')
+test('悬停判定带滞回：压在泡泡上减速到 30%，离开范围恢复，同一时刻只减速一个', () => {
+    const start = spawnSrc.indexOf('function pointInsideBubble');
+    const end = spawnSrc.indexOf('/** 组合基准速率', start);
+    assert.ok(start >= 0 && end > start, 'must find hover resolution block');
+    const block = spawnSrc.slice(start, end);
+    assert.match(block, /hoverPad|PROX_ENTER_PAD/, '进入判定使用 hoverPad');
+    assert.match(block, /PROX_LEAVE_PAD/, '释放判定使用更大的 leavePad 形成滞回');
+    assert.match(block, /if \(!isPointerLocked\(el\)\) return 1/, '非锁定泡泡恒为原速');
+    assert.match(block, /return PROX_HOVER_RATE/, '锁定泡泡套用 minRate 速率');
+    assert.match(block, /pickBubbleAt\(x, y, PROX_ENTER_PAD\)/, '指针下的泡泡即时捕获');
+    assert.doesNotMatch(block, /PROX_RADIUS|PROX_TOUCH_RADIUS/, '不再有半径缓冲区批量减速');
+
+    const makeEl = (name, rect, extra = {}) => ({
+        name,
+        isConnected: true,
+        dataset: extra.isNeed ? { isNeed: 'true' } : {},
+        classList: { contains: c => !!(extra.classes && extra.classes.includes(c)) },
+        getBoundingClientRect: () => ({ left: rect[0], top: rect[1], right: rect[2], bottom: rect[3], width: rect[2] - rect[0], height: rect[3] - rect[1] }),
+        querySelector: () => null
+    });
+    const els = [
+        makeEl('A', [100, 100, 200, 160]),
+        makeEl('B', [400, 100, 500, 160], { isNeed: true })
+    ];
+    const flyingRegistry = { list: () => els };
+    // resolveHoverLock 读取闭包里的 _pointer / _proxLockedEl：通过参数注入同名变量
+    const harness = new Function(
+        'state', 'flyingRegistry', 'isExpiredFlying', 'PROX_HOVER_RATE', 'PROX_ENTER_PAD', 'PROX_LEAVE_PAD', 'exports',
+        `let _pointer = { x: 0, y: 0, active: false }; let _proxLockedEl = null;
+         function visibleRect(el) { return el.getBoundingClientRect(); }
+         ${block};
+         return {
+             pointer: v => { _pointer = v; },
+             locked: () => _proxLockedEl,
+             lock: el => { _proxLockedEl = el; },
+             resolveHoverLock, targetProximityRate
+         };`
     );
-    assert.match(spawnSrc, /function isPointerLocked\(el\)[\s\S]*?el === _proxLockedEl/, '通过唯一锁判断当前泡泡');
-    assert.match(fn, /if \(!isPointerLocked\(el\)\) return 1/, '非锁定泡泡恒为原速');
-    assert.match(fn, /return PROX_HOVER_RATE/, '锁定泡泡套用 PROX.minRate 速率');
-    assert.match(fn, /_proxLockedEl = null;\s*\n\s*return 1/, '飞出矩形立即释放并还原');
-    assert.match(spawnSrc, /applyComposedRate\(el\)/, '速率写入 Web Animations playbackRate');
-    assert.doesNotMatch(fn, /PROX_RADIUS|PROX_TOUCH_RADIUS/, '不再有半径缓冲区批量减速');
+    const h = harness(null, flyingRegistry, () => false, 0.3, 10, 32, {});
+
+    // 1) 指针静止压在 A 上：A 减速，B 保持原速
+    h.pointer({ x: 150, y: 130, active: true });
+    h.lock(h.resolveHoverLock());
+    assert.equal(h.locked()?.name, 'A', '压在 A 上应锁定 A');
+    assert.equal(h.targetProximityRate(els[0]), 0.3, 'A 减速到原速 30%');
+    assert.equal(h.targetProximityRate(els[1]), 1, 'B 保持原速');
+
+    // 2) 指针稍移出 A 的精确矩形（但在 leavePad 滞回区内）：仍保持 A，不抖动
+    h.pointer({ x: 215, y: 130, active: true });
+    h.lock(h.resolveHoverLock());
+    assert.equal(h.locked()?.name, 'A', '滞回区内保持锁定，避免速度来回跳');
+
+    // 3) 指针离开释放区：立即恢复原速
+    h.pointer({ x: 260, y: 130, active: true });
+    h.lock(h.resolveHoverLock());
+    assert.equal(h.locked(), null, '离开范围释放');
+    assert.equal(h.targetProximityRate(els[0]), 1, 'A 恢复原速');
+
+    // 4) 鼠标静止，泡泡自己飘到指针下：同样被捕获并减速（不依赖 mousemove）
+    h.pointer({ x: 450, y: 130, active: true });
+    assert.equal(h.resolveHoverLock()?.name, 'B', '静止指针下飘入的泡泡也会被捕获');
+
+    // 5) 离开舞台：停用指针后不捕获任何泡泡
+    h.pointer({ x: 450, y: 130, active: false });
+    assert.equal(h.resolveHoverLock(), null, '指针停用后不捕获');
+});
+
+test('取飞行动画时排除 CSS 过渡：避免减速写到过渡上、泡泡仍全速', () => {
+    const start = spawnSrc.indexOf('function pickFlightAnimation');
+    const end = spawnSrc.indexOf('function setAnimationRate', start);
+    assert.ok(start >= 0 && end > start, 'must find flight animation picker');
+    const fn = new Function(`${spawnSrc.slice(start, end)}; return pickFlightAnimation;`)();
+    const flight = { playState: 'running', effect: { getComputedTiming: () => ({ duration: 10000 }) } };
+    const fade = { playState: 'running', transitionProperty: 'opacity', effect: { getComputedTiming: () => ({ duration: 550 }) } };
+    const el = { getAnimations: () => [fade, flight] };
+    assert.equal(fn(el), flight, '必须选中飞行动画而不是排在前面的过渡');
+    const el2 = { getAnimations: () => [fade] };
+    assert.equal(fn(el2), null, '只有过渡时不误选');
 });
 
 function loadNeedRecycle({ progress, hovered }) {
@@ -178,14 +257,18 @@ test('animationend 对悬停过的当前字不回卷、不计漏点，并通过�
             return undefined;
         }
     };
+    const flyingRegistry = {
+        list: () => list,
+        remove: el => { const idx = list.indexOf(el); if (idx >= 0) list.splice(idx, 1); }
+    };
     const run = new Function(
-        'flying', 'item', 'displayText', 'durSec', 'state', '_proxLockedEl',
+        'flying', 'item', 'displayText', 'durSec', 'state', 'clearProximityLockFor', 'flyingRegistry',
         'respawnSnowfallNeed', 'scheduleNeedRecycle', 'getGame', 'isExpiredFlying', 'App',
         'NEED_RECYCLE_RESET_AT',
         `return ${block.slice(arrowStart, close + 1)};`
     );
     const handler = run(
-        flying, { _isNeed: true }, '我', 5, state, flying,
+        flying, { _isNeed: true }, '我', 5, state, () => {}, flyingRegistry,
         () => { throw new Error('snowfall respawn must not run for flow-up'); },
         () => { throw new Error('hovered bubble must not recycle'); },
         () => ({ handleFlyingMissed: () => { missed++; } }),

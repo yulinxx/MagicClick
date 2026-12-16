@@ -135,7 +135,7 @@ function loadModes() {
     globalThis.window.innerWidth = 1024; globalThis.window.innerHeight = 768;
     globalThis.localStorage = globalThis.localStorage || { getItem: () => null, setItem: () => {}, removeItem: () => {} };
     globalThis.document = globalThis.document || { documentElement: { style: { setProperty: () => {} } }, getElementById: () => null, querySelector: () => null, querySelectorAll: () => [] };
-    for (const m of ['js/utils.js', 'js/state.js', 'js/screen-probe.js', 'js/ordered-round.js', 'js/modes.js', 'js/modes-static.js', 'js/render.js']) {
+    for (const m of ['js/utils.js', 'js/state.js', 'js/flying-registry.js', 'js/screen-probe.js', 'js/ordered-round.js', 'js/modes.js', 'js/modes-static.js', 'js/render.js']) {
         // eslint-disable-next-line no-eval
         eval(fs.readFileSync(path.join(ROOT, m), 'utf-8'));
     }

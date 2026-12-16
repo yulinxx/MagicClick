@@ -21,8 +21,8 @@ test('幽暗森林皮肤：黑白灰乱形散落皮肤自注册，并从主入�
     assert.ok(Array.isArray(skin.flying) && skin.flying.length > 0);
 
     const main = read('src/main.ts');
-    assert.ok(main.includes("import '../js/skin-packages';"));
-    assert.ok(read('js/skin-packages.js').includes("import './skins/gloom-forest.js';"));
+    assert.ok(main.includes("createLazyModules"), '皮肤由组合根的懒加载模块预取');
+    assert.ok(read('js/skin-packages.js').includes("import.meta.glob('./skins/*.js')"));
 });
 
 test('乱形散落：随机形状 / 随机落点 / 竖屏四向离场，横屏不穿 HUD', () => {

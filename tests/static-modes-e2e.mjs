@@ -10,6 +10,7 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { assertE2eAssets, staticServerSource } from './helpers-e2e-preflight.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SERVE_ROOT = process.env.E2E_SERVE_ROOT || path.join(ROOT, 'dist');
@@ -740,16 +741,14 @@ const PAGE_HELPERS = `window.__ftest = {
 
 async function main() {
     if (!fs.existsSync(CHROME)) throw new Error('未找到 Google Chrome: ' + CHROME);
+    // 启动浏览器前先确认产物就绪，避免音频缺失时报出 'nf is not valid JSON' 等误导错误
+    assertE2eAssets(SERVE_ROOT);
 
     const HTTP_PORT = await freePort();
     const CDP_PORT = await freePort(new Set([HTTP_PORT]));
     const PAGE_URL = `http://127.0.0.1:${HTTP_PORT}/index.html`;
     // 用独立端口避免误连上次遗留的浏览器；Node 静态服务器避免并发 ERR_CONNECTION_RESET。
-    const server = spawn(process.execPath, ['-e', `
-        const http=require('http');const fs=require('fs');const path=require('path');const R=${JSON.stringify(SERVE_ROOT)};
-        http.createServer((req,res)=>{let p=decodeURIComponent(req.url.split('?')[0]);if(p==='/')p='/index.html';const f=path.join(R,p);
-        fs.readFile(f,(e,d)=>{if(e){res.writeHead(404);res.end('nf');return;}const ext=path.extname(f);const ct=ext==='.html'?'text/html':ext==='.js'?'application/javascript':ext==='.json'?'application/json':ext==='.css'?'text/css':ext==='.svg'?'image/svg+xml':'application/octet-stream';res.writeHead(200,{'Content-Type':ct});res.end(d);});}).listen(${HTTP_PORT},'127.0.0.1');
-    `], { stdio: 'ignore' });
+    const server = spawn(process.execPath, ['-e', staticServerSource(SERVE_ROOT, HTTP_PORT)], { stdio: 'ignore' });
     const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ft-static-'));
     const chrome = spawn(CHROME, [
         '--headless=new', '--disable-gpu', '--no-sandbox', '--disable-dev-shm-usage',
@@ -2692,11 +2691,12 @@ async function main() {
             const target = st.get('currentTarget');
             const text = target ? App.get('modes').getDisplayText(target) : null;
             const layer = document.getElementById('flying-items');
+            const registry = App.get('flyingRegistry');
             // 清掉屏上已有的同名泡泡，模拟「正确单词已经消失」
             [...layer.querySelectorAll('.flying-item')].forEach(el => {
                 if (el.dataset.itemText !== text) return;
                 el.remove();
-                st.all().flyingElements = st.all().flyingElements.filter(x => x !== el);
+                registry.remove(el);
             });
             // 再放一个已飞出屏幕、但仍 connected 的旧元素
             const stale = document.createElement('div');
@@ -2704,7 +2704,7 @@ async function main() {
             stale.dataset.itemText = text;
             stale.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:10px;height:10px;';
             layer.appendChild(stale);
-            st.all().flyingElements.push(stale);
+            registry.add(stale);
             const spawned = [];
             const mo = new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) {
                 if (n.nodeType !== 1) return;
@@ -2713,7 +2713,7 @@ async function main() {
             mo.observe(layer, { childList: true });
             await sleep(6000);
             mo.disconnect();
-            st.all().flyingElements = st.all().flyingElements.filter(x => x !== stale);
+            registry.remove(stale);
             stale.remove();
             g.exitGame();
             const idx = spawned.indexOf(text);
