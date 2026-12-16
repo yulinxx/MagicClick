@@ -80,7 +80,9 @@ E2E 需要本机安装 Chrome；会自动查找 Chrome / Chromium / Edge，也�
 ```text
 MagicClick/
 ├── index.html              # 单页 DOM：欢迎屏 / 语言菜单 / 游戏 / 暂停 / 结算 / 设置
-├── src/main.ts             # 唯一启动入口：按顺序 import 全部运行时模块并 App.init()
+├── tokens.css              # 设计令牌单一来源 + @layer 层叠顺序
+├── pnpm-workspace.yaml     # pnpm workspace：根包 + packages/* + services/*
+├── src/main.ts             # 唯一组合根：装配端口、懒加载边界与 App.init()
 ├── js/
 │   ├── app.ts              # window.App 注册中心 / 依赖装配 / manifest → LEVELS
 │   ├── config.js           # 皮肤、声音、速度、音效包、星级阈值、种子关卡配置
@@ -91,14 +93,17 @@ MagicClick/
 │   ├── progress.js         # 星级 / 最高分 / 通关 / 易错词
 │   ├── modes.js            # 动态内核：find / build / match / pair-word + 拓展变体
 │   ├── modes-static.js     # 静态内核：static-find / static-order
-│   ├── static-layout.js    # 静态网格、槽位、拖拽、点选布局
+│   ├── static-layout.js    # 静态网格、槽位、题面渲染与判定（指针交互已拆出）
+│   ├── order-interactions.mjs # 静态拼句的选中 / 拖拽 / 吸附 / 回放控制器
 │   ├── screen-probe.js     # 视口可见性探测：可见飞行元素 / 可见文本集合
-│   ├── spawn.js            # 动态飞行物生成、回收、临近减速
+│   ├── spawn.js            # 动态飞行物生成、轨道与生命周期
+│   ├── proximity-assist.mjs # 悬停减速：只改 playbackRate，不改时长或几何
 │   ├── game.js             # 游戏状态机与答题分发
 │   ├── math.js             # 数学会话：学习报告、数学菜单
 │   ├── math-gen.js         # 数学题生成：口算 / 九九乘法表 / 错题池 / 每日挑战
 │   ├── fighter.js          # 战斗机输入 / 导弹碰撞（当前无入口，保留实现）
-│   ├── ui.js               # 屏幕切换、菜单、设置、暂停、级数选择器
+│   ├── ui.js               # 屏幕切换、菜单、设置、级数选择器
+│   ├── ui-screens.mjs      # 屏幕 mount(el, props) / unmount() 契约与内置屏幕定义
 │   ├── audio.js / effects.js / render.js / visuals.js / utils*.js
 │   └── skins/              # 12 个场景皮肤（每局随机）
 ├── data/
@@ -121,7 +126,10 @@ MagicClick/
 │   ├── release-tools.test.mjs # 音频完整性检查的反例测试
 │   └── static-modes-e2e.mjs
 ├── public/                 # favicon 等公共静态资源；data/、assets/twemoji、assets/audio 由构建插件拷入 dist/
-├── vite.config.ts / tsconfig.json / package.json
+├── services/
+│   ├── tts-cache/          # 可选远程 TTS 缓存服务
+│   └── api/                # 服务端权威进度骨架（后续 NestJS + Prisma 落点）
+├── vite.config.ts / vitest.config.ts / tsconfig.json / package.json
 └── docs/                   # 当前架构、演进方案、测试、资源与发布文档
 ```
 
