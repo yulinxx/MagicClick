@@ -1051,7 +1051,8 @@
             if (!verdict) return;
 
             // 主动点错计入准确率（漏点不计）：是否计入由判定对象声明
-            if (verdict.outcome === modes.VERDICT.WRONG && verdict.countWrong) {
+            const hitH = App.get('hitHelpers');
+            if ((hitH && hitH.shouldCountWrong(verdict)) || (verdict.outcome === modes.VERDICT.WRONG && verdict.countWrong)) {
                 _wrongClicks += 1;
             }
 
