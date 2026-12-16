@@ -689,19 +689,18 @@
                 progress?.recordResult?.(levelId, { percent, pass, correctOnce: done, total, bestScore: percent });
             } catch (e) {}
 
-            let title;
-            let detail;
-            if (stars === 3) {
-                title = wrongClicks === 0 ? '🎉 太棒啦！全部答对！' : '🎉 太棒啦！满分通关！';
-            } else if (pass) {
-                title = '✨ 闯关成功！';
-            } else {
-                // 不说"失败/没通过"，只说"再试一次"——低龄孩子对评价词很敏感
-                title = '💪 再试一次吧！';
-            }
-            detail = `答对 ${done} / ${total} 题`
-                + (wrongClicks ? `，点错 ${wrongClicks} 次` : '')
-                + (skipped ? `，跳过 ${skipped} 次` : '');
+            const buildText = App.get('roundEndCalc')?.buildEndScreenText;
+            const txt = buildText ? buildText({ stars, pass, wrongClicks, skipped, done, total })
+              : (function(){
+                let title;
+                if (stars === 3) title = wrongClicks === 0 ? '🎉 太棒啦！全部答对！' : '🎉 太棒啦！满分通关！';
+                else if (pass) title = '✨ 闯关成功！';
+                else title = '💪 再试一次吧！';
+                const detail = `答对 ${done} / ${total} 题` + (wrongClicks ? `，点错 ${wrongClicks} 次` : '') + (skipped ? `，跳过 ${skipped} 次` : '');
+                return { title, detail };
+              })();
+            const title = txt.title;
+            const detail = txt.detail;
 
             utils.$('end-title').textContent = title;
             const detailEl = utils.$('end-detail');
