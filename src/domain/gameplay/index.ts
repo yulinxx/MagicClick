@@ -23,6 +23,7 @@ export { findGameplay } from './find';
 export { pickFindSpawn, judgeFindAnswer } from './find';
 export type { Gameplay, ResolutionContext, Verdict, GameplayRound } from './contract';
 export { verdict } from './contract';
+export { startRound, present, accept } from './round';
 export { toTraditional, judgeText, normalizeFindKey, displayTextForFind } from './text-policy';
 export type { TradOptions } from './text-policy';
 export { resolveGameplayId, isPlayVariant, variantAllowed, normalizeVariantPref, isOrderedTopic } from './resolve';

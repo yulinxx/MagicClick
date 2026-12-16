@@ -1,6 +1,9 @@
 import { createDefaultRandom } from '../../ports/random';
 import {
   defaultRegistry,
+  startRound,
+  present,
+  accept,
   pickFindSpawn,
   judgeFindAnswer,
   toTraditional,
@@ -12,7 +15,8 @@ import {
   variantAllowed,
   normalizeVariantPref,
   resolveGameplayId,
-  isOrderedTopic
+  isOrderedTopic,
+  classifyTopic
 } from '../../domain/gameplay/resolve';
 import {
   listPlayVariants,
@@ -24,32 +28,56 @@ import {
 type AnyItem = { text?: string; [k: string]: unknown };
 type AnyTopic = { id?: string; items?: AnyItem[]; [k: string]: unknown };
 
-const random = createDefaultRandom();
+type RandomPort = ReturnType<typeof createDefaultRandom>;
 
-function tradMap(): Record<string, string> | undefined {
-  const g = globalThis as unknown as { TRAD_FULL?: Record<string, string> };
-  return g.TRAD_FULL;
+export interface GameplayFacadeOptions {
+  /** 由组合根注入的 state 读取口；不传则退回 legacy 全局 App（仅兼容期使用）。 */
+  getState?: (key: string) => unknown;
+  /** 简繁映射表；领域层保持平台无关，由平台侧提供。 */
+  getTradMap?: () => Record<string, string> | undefined;
+  random?: RandomPort;
 }
 
-function normalize(text: unknown, item?: AnyItem | null, topicId?: string): string {
-  return normalizeFindKey(text, item as never, { topicId, tradMap: tradMap() });
-}
-
-function displayTextFor(item: AnyItem | null | undefined, fallback: (item: AnyItem) => string): string {
-  if (!item) return '';
-  return fallback(item);
-}
-
-function readState(key: string): unknown {
+function legacyReadState(key: string): unknown {
   const g = globalThis as any;
   const st = g.App && typeof g.App.get === 'function' ? g.App.get('state') : null;
   if (st && typeof st.get === 'function') return st.get(key);
   return undefined;
 }
 
-export const gameplayFacade = {
+/**
+ * 创建领域核心门面。新增代码必须显式注入依赖；不再从模块内部抓取 window.App。
+ */
+export function createGameplayFacade(options: GameplayFacadeOptions = {}) {
+  const random = options.random || createDefaultRandom();
+  const readState = options.getState || legacyReadState;
+  const getTradMap = options.getTradMap || (() => (globalThis as unknown as { TRAD_FULL?: Record<string, string> }).TRAD_FULL);
+
+  const normalize = (text: unknown, item?: AnyItem | null, topicId?: string): string =>
+    normalizeFindKey(text, item as never, { topicId, tradMap: getTradMap() });
+
+  return {
   registry: defaultRegistry,
   random,
+
+  /** 领域回合三件套：运行时不再各自实现 startRound/present/accept。 */
+  startRound(id: string, input: any) {
+    const gameplay = defaultRegistry.byId(id);
+    if (!gameplay) throw new Error(`[domain] 未注册的玩法：${id}`);
+    return startRound(gameplay, input);
+  },
+
+  present(id: string, round: any, shared: any) {
+    const gameplay = defaultRegistry.byId(id);
+    if (!gameplay) throw new Error(`[domain] 未注册的玩法：${id}`);
+    return present(gameplay, round, shared);
+  },
+
+  accept(id: string, round: any, input: any) {
+    const gameplay = defaultRegistry.byId(id);
+    if (!gameplay) throw new Error(`[domain] 未注册的玩法：${id}`);
+    return accept(gameplay, round, input);
+  },
 
   buildResolutionContext() {
     return {
@@ -76,6 +104,11 @@ export const gameplayFacade = {
 
   isOrderedTopic(topic: AnyTopic | null | undefined, lang?: string) {
     return isOrderedTopic(topic as any, lang);
+  },
+
+  /** 主题语义分类唯一入口（math / pair-word / dialogue / match / ordered / find）。 */
+  classifyTopic(topic: AnyTopic | null | undefined, lang?: string) {
+    return classifyTopic(topic as any, lang || (this.buildResolutionContext().settings as any).language);
   },
 
   variantAllowed(topic: AnyTopic | null | undefined, id?: string) {
@@ -152,16 +185,17 @@ export const gameplayFacade = {
 
   // Exposed for incremental migration/tests.
   toTraditional(text: unknown, item?: AnyItem | null, topicId?: string) {
-    return toTraditional(text, item as never, { topicId, tradMap: tradMap() });
+    return toTraditional(text, item as never, { topicId, tradMap: getTradMap() });
   }
-};
+  };
+}
+
+/** @deprecated 仅供尚未改造的 VM 测试/旧入口使用；生产装配请用 createGameplayFacade。 */
+export const gameplayFacade = createGameplayFacade();
 
 declare global {
   interface Window {
-    __gameplayCore?: typeof gameplayFacade;
+    __gameplayCore?: ReturnType<typeof createGameplayFacade>;
   }
 }
 
-if (typeof window !== 'undefined') {
-  window.__gameplayCore = gameplayFacade;
-}

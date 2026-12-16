@@ -1,3 +1,6 @@
-// Domain layer entry point (stage 0 scaffold).
-// Stage 1 will export gameplay contracts/registry from here.
-export {};
+// Domain public entry: platform-independent contracts and gameplay rules.
+export * from './model';
+export * from './gameplay/contract';
+export { startRound, present, accept } from './gameplay/round';
+export { createRegistry, defaultRegistry } from './gameplay';
+export { resolveGameplayId, classifyTopic, isPlayVariant } from './gameplay/resolve';

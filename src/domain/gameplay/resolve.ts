@@ -89,6 +89,18 @@ export function isMatchTopic(topic: Topic | null | undefined): boolean {
   return !!(topic && topic.type === 'pair');
 }
 
+/** 主题语义分类的唯一入口：运行时模块不再各自拼 `type==='math' || ...` 判断。 */
+export type TopicKind = 'math' | 'pair-word' | 'dialogue' | 'match' | 'ordered' | 'find';
+
+export function classifyTopic(topic: Topic | null | undefined, lang?: string): TopicKind {
+  if (isMathTopic(topic)) return 'math';
+  if (isPairWordTopic(topic)) return 'pair-word';
+  if (isDialogueTopic(topic)) return 'dialogue';
+  if (isMatchTopic(topic)) return 'match';
+  if (isOrderedTopic(topic, lang)) return 'ordered';
+  return 'find';
+}
+
 export function isBuildTopic(topic: Topic | null | undefined, lang?: string): boolean {
   return usesOrderedTokens(topic, lang);
 }
