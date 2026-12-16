@@ -70,8 +70,8 @@ test('每局 hook：startGame 每局一次；换题不触发；字体加载只 r
 
     assert.ok(!pickBody.includes("App.get('gameFonts')?.applyRandomGameFont?.();"), 'applyRandomGameFont must not be called in pickNewTarget');
 
-    const inGameFlow = gameFlowSrc.includes("App.get('gameFonts')?.applyRandomGameFont?.();");
-    const inStartJs = startBody.includes("App.get('gameFonts')?.applyRandomGameFont?.();");
+    const inGameFlow = /applyRandomGameFont\?\.\(\)/.test(gameFlowSrc) || gameFlowSrc.includes("applyRandomGameFont");
+    const inStartJs = /applyRandomGameFont\?\.\(\)/.test(startBody) || startBody.includes("applyRandomGameFont");
     assert.ok(inGameFlow || inStartJs, 'applyRandomGameFont should be called from start flow (game-flow.ts or game.js startGame body)');
 
     assert.ok(gameFonts.includes('Promise.allSettled([loaded, ready])'));

@@ -437,6 +437,13 @@
                 return gf.runStartGame({
                     App, state, config, utils, events, spawn, effects, audio, ui, modes, utilsGame,
                     teardown, rushTimer, hints, hud,
+                    orderedRound: App.get('orderedRound'),
+                    fighter: App.get('fighter'),
+                    math: App.get('math'),
+                    gameFonts: App.get('gameFonts'),
+                    skinPicker: App.get('skinPicker'),
+                    startPrep: App.get('startPrep'),
+                    access: App.get('access'),
                     topicSessionInvalidate: (reason) => exports.invalidateTopicRequests(reason),
                     getSelectedLevelId: () => levelSelection ? levelSelection.get() : null,
                     setSelectedLevelId: (id) => levelSelection && levelSelection.set && levelSelection.set(id),

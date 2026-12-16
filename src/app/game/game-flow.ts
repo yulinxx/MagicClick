@@ -14,6 +14,13 @@ export function runStartGame(ctx: {
   rushTimer: any;
   hints: any;
   hud: any;
+  orderedRound?: any;
+  fighter?: any;
+  math?: any;
+  gameFonts?: any;
+  skinPicker?: any;
+  startPrep?: any;
+  access?: any;
   topicSessionInvalidate: (reason: string) => void;
   getSelectedLevelId: () => string | null;
   setSelectedLevelId: (id: string | null) => void;
@@ -31,6 +38,7 @@ export function runStartGame(ctx: {
   const {
     App, state, config, utils, events, spawn, audio, ui, modes,
     teardown, rushTimer, hud,
+    orderedRound, fighter, math, gameFonts, skinPicker, startPrep,
     topicSessionInvalidate, newSession, exitForEmptyQuestions, applySkin,
     isStaticRunner, pickNewTarget
   } = ctx;
@@ -48,9 +56,9 @@ export function runStartGame(ctx: {
   }
 
   state.resetForGame();
-  try { App.get('orderedRound')?.clear?.(); } catch (e) {}
+  try { (orderedRound || App.get('orderedRound'))?.clear?.(); } catch (e) {}
   state.set('fighterMode', false);
-  try { App.get('fighter')?.disable?.(); } catch (e) {}
+  try { (fighter || App.get('fighter'))?.disable?.(); } catch (e) {}
 
   state.set('gameActive', true);
   state.set('paused', false);
@@ -64,17 +72,17 @@ export function runStartGame(ctx: {
 
   const topic = state.get('currentTopic');
   const isMathTopic = !!(topic && (topic.generator === 'math' || (topic as any).type === 'math' || (topic as any).playType === 'math'));
-  const math = App.get('math');
+  const mathMod = math || App.get('math');
   if (isMathTopic) {
-    if (math && math.startSession) math.startSession(topic);
-  } else if (math && math.teardown) {
-    math.teardown();
+    if (mathMod && mathMod.startSession) mathMod.startSession(topic);
+  } else if (mathMod && mathMod.teardown) {
+    mathMod.teardown();
   }
 
-  const startPrep = App.get('startPrep');
+  const startPrepMod = startPrep || App.get('startPrep');
   const selectedLevelId = ctx.getSelectedLevelId();
-  const prep = startPrep && startPrep.prepareRoundSetup
-    ? startPrep.prepareRoundSetup({
+  const prep = startPrepMod && startPrepMod.prepareRoundSetup
+    ? startPrepMod.prepareRoundSetup({
         config,
         topic,
         selectedLevelId,
@@ -96,18 +104,18 @@ export function runStartGame(ctx: {
 
   teardown.hideOverlays();
   teardown.clearPhraseUi();
-  App.get('gameFonts')?.applyRandomGameFont?.();
+  (gameFonts || App.get('gameFonts'))?.applyRandomGameFont?.();
 
-  const skinPicker = App.get('skinPicker');
+  const skinPickerMod = skinPicker || App.get('skinPicker');
   const KID_UNSAFE_SKINS = new Set(['gloom-forest', 'ink']);
   let skinToApply: any = null;
-  if (skinPicker && skinPicker.pickSkinForRound) {
+  if (skinPickerMod && skinPickerMod.pickSkinForRound) {
     try {
-      skinToApply = skinPicker.pickSkinForRound({
+      skinToApply = skinPickerMod.pickSkinForRound({
         skins: config.SKINS || [],
         levelSkinId: level && (level as any).skinId,
         skinChoice: state.get('skinChoice'),
-        access: App.get('access'),
+        access: ctx.access || App.get('access'),
         kidUnsafeIds: KID_UNSAFE_SKINS,
         randPick: (arr: any[]) => utils.randPick(arr)
       });
