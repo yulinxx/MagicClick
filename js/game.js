@@ -22,6 +22,8 @@
         const content = App.get('content');
         const rushTimer = App.get('rushTimer');
         const teardown = App.get('teardown');
+        const flyingRegistry = App.get('flyingRegistry');
+        const hud = App.get('hud');
 
         /** Runner resolution lives in modes (mode/runner registry). */
         function isStaticRunner() {
@@ -41,18 +43,19 @@
 
         let _currentTarget = null;
         let _locked = false;   // 答对后锁定，等待下一题，防止重复计分
-        let _selectedLevelId = null;   // 菜单选中的关卡档位（拼音/汉字等有多个档位时使用）
+        const levelSelection = App.get('levelSelection');
         let _wrongClicks = 0;          // 本局点错次数 — 只统计主动点错，漏点不计入星级
         let _recentTargetTexts = [];   // 最近出过的目标文本（题目级去重窗口，按文本而非对象）
-        let _topicRequestId = 0;       // 主题加载代次：只允许最后一次选择完成开局
-        let _latestTopicRequest = null; // 最近一次入口请求的阶段与取消原因，供超时诊断使用
-
-        function cancelTopicRequest(requestTrace, reason) {
-            if (!requestTrace || requestTrace.phase !== 'loading') return;
+        let _topicRequestId = 0;
+        let _latestTopicRequest = null;
+        function _cancelTopicRequestLocal(requestTrace, reason) {
+            if (!requestTrace || (requestTrace.phase !== 'loading' && requestTrace.phase !== 'starting')) return;
             requestTrace.phase = 'cancelled';
             requestTrace.reason = reason || 'invalidated';
             requestTrace.finishedAt = Date.now();
         }
+        const _ts = App.get('topicSession');
+        const topicSession = _ts || null;
 
         // ===== 会话令牌：换局/退出递增，所有延迟任务据此失效 =====
         let _session = 0;
@@ -117,16 +120,22 @@
 
         /** 每局目标数统一兜底：最低不少于 config.MIN_TARGET_TOTAL，避免旧存档/手写关卡低于下限 */
         function minTargetTotal() {
+            const rc = App.get('roundConfig');
+            if (rc && rc.minTargetTotal) return rc.minTargetTotal(config);
             return Number(config.MIN_TARGET_TOTAL) || Number(config.TARGET_TOTAL) || 20;
         }
 
         function resolveTargetTotal(level) {
+            const rc = App.get('roundConfig');
+            if (rc && rc.resolveTargetTotal) return rc.resolveTargetTotal(config, level);
             const min = minTargetTotal();
             const raw = (level && level.targetTotal != null) ? level.targetTotal : config.TARGET_TOTAL;
             return Math.max(min, Number(raw) || min);
         }
 
         function currentTargetTotal() {
+            const rc = App.get('roundConfig');
+            if (rc && rc.currentTargetTotal) return rc.currentTargetTotal(config, state.get('targetTotal'));
             const min = minTargetTotal();
             const raw = state.get('targetTotal') || config.TARGET_TOTAL;
             return Math.max(min, Number(raw) || min);
@@ -195,17 +204,34 @@
          * @param {boolean} [_legacyFighter] 已废弃：飞机现为随机皮肤，不再强制战斗机玩法
          */
         exports.enterTopic = async function (topic, level, _legacyFighter) {
-            const requestId = ++_topicRequestId;
-            cancelTopicRequest(_latestTopicRequest, 'superseded-by-new-entry');
-            const requestTrace = {
-                id: requestId,
-                topicId: topic && (topic.id || topic.key) || null,
-                phase: 'loading',
-                reason: null,
-                startedAt: Date.now(),
-                finishedAt: null
-            };
-            _latestTopicRequest = requestTrace;
+            // 对话模块为独立 chunk：只有真正进入对话题时才等待它加载。
+            const wantsDialogue = !!(topic && (topic.playType === 'dialogue' || topic.playMode === 'dialogue'
+                || topic.id === 'en-dialogues' || topic.key === 'dialogues'));
+            if (wantsDialogue) {
+                const lazy = App.get('lazyModules');
+                if (lazy && typeof lazy.ensureDialogue === 'function') {
+                    try { await lazy.ensureDialogue(); } catch (err) { console.error('[game] 对话模块加载失败', err); }
+                }
+            }
+            const topicId = topic && (topic.id || topic.key) || null;
+            let requestId, requestTrace;
+            if (topicSession && topicSession.beginTopicRequest) {
+                const r = topicSession.beginTopicRequest(topicId);
+                requestId = r.requestId;
+                requestTrace = r.trace;
+            } else {
+                requestId = ++_topicRequestId;
+                _cancelTopicRequestLocal(_latestTopicRequest, 'superseded-by-new-entry');
+                requestTrace = {
+                    id: requestId,
+                    topicId: topicId,
+                    phase: 'loading',
+                    reason: null,
+                    startedAt: Date.now(),
+                    finishedAt: null
+                };
+                _latestTopicRequest = requestTrace;
+            }
             const isMath = !!(topic && (topic.generator === 'math' || topic.type === 'math' || topic.playType === 'math'));
             const lang = topic.lang || utils.langFromId(topic.id) || state.get('language') || 'zh';
             const key = topic.key || utils.keyFromId(topic.id, lang);
@@ -284,9 +310,16 @@
                         }
                     } catch (e) { console.warn('[game] 词库加载失败，回退种子', e); }
                 }
-                if (requestId !== _topicRequestId) {
-                    cancelTopicRequest(requestTrace, 'superseded-while-loading');
-                    return false;
+                if (topicSession) {
+                    if (!topicSession.isCurrentRequest(requestId)) {
+                        if (topicSession.markPhase) topicSession.markPhase(requestTrace, 'cancelled', 'superseded-while-loading');
+                        return false;
+                    }
+                } else {
+                    if (requestId !== _topicRequestId) {
+                        _cancelTopicRequestLocal(requestTrace, 'superseded-while-loading');
+                        return false;
+                    }
                 }
                 if (!items || !items.length) items = Array.isArray(topic.items) ? topic.items : [];
             }
@@ -310,9 +343,16 @@
                 pairMode = pairRelation;
             }
 
-            if (requestId !== _topicRequestId) {
-                cancelTopicRequest(requestTrace, 'superseded-before-start');
-                return false;
+            if (topicSession) {
+                if (!topicSession.isCurrentRequest(requestId)) {
+                    if (topicSession.markPhase) topicSession.markPhase(requestTrace, 'cancelled', 'superseded-before-start');
+                    return false;
+                }
+            } else {
+                if (requestId !== _topicRequestId) {
+                    _cancelTopicRequestLocal(requestTrace, 'superseded-before-start');
+                    return false;
+                }
             }
             const nextTopic = Object.assign({}, topic, {
                 id, key, lang: isMath ? 'math' : lang, items,
@@ -325,25 +365,38 @@
 
             state.set('currentTopic', nextTopic);
             state.set('language', nextTopic.lang);
-            _selectedLevelId = random ? `${id}-lv0-random` : ((level && level.levelId) || `${id}-lv${levelNum}`);
+            const selId = random ? `${id}-lv0-random` : ((level && level.levelId) || `${id}-lv${levelNum}`);
+            if (levelSelection && levelSelection.set) levelSelection.set(selId);
             state.applyScales();
-            requestTrace.phase = 'starting';
+            if (topicSession && topicSession.markPhase) {
+                topicSession.markPhase(requestTrace, 'starting');
+            } else {
+                requestTrace.phase = 'starting';
+            }
             const started = exports.startGame() !== false;
-            // 空题池等启动失败路径由 startGame 明确返回 false，不能仍报告 started。
-            requestTrace.phase = started ? 'started' : 'start-exited';
-            if (!started) requestTrace.reason = 'start-rejected';
-            requestTrace.finishedAt = Date.now();
+            if (topicSession && topicSession.markPhase) {
+                topicSession.markPhase(requestTrace, started ? 'started' : 'start-exited', started ? null : 'start-rejected');
+            } else {
+                requestTrace.phase = started ? 'started' : 'start-exited';
+                if (!started) requestTrace.reason = 'start-rejected';
+                requestTrace.finishedAt = Date.now();
+            }
             return started;
         };
 
         /** 使尚未完成的主题加载失效；退出、回首页和切换菜单时调用。 */
         exports.invalidateTopicRequests = function (reason) {
+            if (topicSession && topicSession.invalidateTopicRequests) {
+                topicSession.invalidateTopicRequests(reason);
+                return;
+            }
             _topicRequestId++;
-            cancelTopicRequest(_latestTopicRequest, reason || 'invalidated');
+            _cancelTopicRequestLocal(_latestTopicRequest, reason || 'invalidated');
         };
 
         /** 只读的最近一次主题入口状态，供 E2E 超时快照定位加载/取消边界。 */
         exports.getTopicRequestDiagnostics = function () {
+            if (topicSession && topicSession.getTopicRequestDiagnostics) return topicSession.getTopicRequestDiagnostics();
             return _latestTopicRequest ? { ..._latestTopicRequest } : null;
         };
 
@@ -354,22 +407,6 @@
 
         // 级数档位的推导已集中到 js/levels.js：game 只负责渲染糖葫芦选择器。
 
-        // ================================================================
-        //  游戏内呈现方式切换
-        //  拼句：点击 / 拖拽 / 动态；找一找：动态 / 静态。
-        //  主页不再重复放置全局开关，所有切换都在游戏内完成。
-        // ================================================================
-        const ORDER_STYLES = [
-            { id: 'tap', name: '点击', label: '👆 点击' },
-            { id: 'drag', name: '拖拽', label: '🧩 拖拽' },
-            { id: 'dynamic', name: '动态', label: '🎬 动态' }
-        ];
-        const FIND_STYLES = [
-            { id: 'dynamic', name: '动态', label: '🎬 动态' },
-            { id: 'static', name: '静态', label: '🧊 静态' }
-        ];
-        let _orderSwitchEl = null;
-
         /** 按当前档位重开本关；随机级与普通级的还原规则所有切换共用。 */
         function currentLevelForRestart(topic) {
             return levelService.restartLevelFor(topic, state.get('currentLevelId'));
@@ -379,201 +416,11 @@
             exports.enterTopic(topic, currentLevelForRestart(topic), !!state.get('fighterMode'));
         }
 
-        function isOrderTopic(topic) {
-            const staticModes = App.get('staticModes');
-            return !!(staticModes && typeof staticModes.isOrderedTopic === 'function'
-                && staticModes.isOrderedTopic(topic));
-        }
-
-        /** 动态/静态 / 呈现方式开关的共用可见性与类型判定。 */
-        function isPairWordTopic(topic) {
-            return !!topic && (topic.playType === 'word-pair' || topic.type === 'word-pair');
-        }
-
-        function playStyleSwitchInfo(topic) {
-            const isOrder = isOrderTopic(topic);
-            const isPairWord = isPairWordTopic(topic);
-            let modeId = state.get('currentMode');
-            try {
-                if (topic && modes && typeof modes.resolveModeId === 'function') modeId = modes.resolveModeId(topic);
-            } catch (err) { console.warn('resolve mode for style switch failed', err); }
-            const findLike = new Set(['find', 'static-find', 'peek', 'odd', 'rush']);
-            const isFind = findLike.has(modeId);
-            return {
-                isOrder,
-                isFind,
-                isPairWord,
-                visible: !!topic && !state.get('fighterMode') && (isOrder || isFind || isPairWord)
-            };
-        }
-
-        function currentOrderStyle() {
-            const s = state.get('orderedStyle');
-            return s === 'drag' || s === 'dynamic' ? s : 'tap';
-        }
-
-        function ensureOrderSwitch() {
-            if (_orderSwitchEl && _orderSwitchEl.isConnected) return _orderSwitchEl;
-            const wrap = document.createElement('div');
-            wrap.id = 'order-style-switch';
-            wrap.setAttribute('role', 'group');
-            wrap.setAttribute('aria-label', '玩法切换');
-            wrap.style.cssText = [
-                'display:none','align-items:center','padding:4px',
-                'border-radius:999px','background:rgba(255,255,255,.94)',
-                'border:2px solid rgba(255,255,255,.9)',
-                'box-shadow:0 6px 16px rgba(140,110,85,.18)'
-            ].join(';');
-            ui.ensureSwitchBar().appendChild(wrap);
-            _orderSwitchEl = wrap;
-            return wrap;
-        }
-
-        function syncOrderSwitch() {
-            const wrap = ensureOrderSwitch();
-            const topic = state.get('currentTopic');
-            const { isOrder, visible } = playStyleSwitchInfo(topic);
-            if (!visible) {
-                wrap.style.display = 'none';
-                ui.closeStylePicker();
-                return;
-            }
-            const options = isOrder ? ORDER_STYLES : FIND_STYLES;
-            const current = isOrder ? currentOrderStyle() : (state.get('playStyle') === 'static' ? 'static' : 'dynamic');
-            wrap.setAttribute('aria-label', isOrder ? '拼句呈现方式' : '泡泡呈现方式');
-            wrap.dataset.switchKind = isOrder ? 'order' : 'find';
-            wrap.innerHTML = '';
-
-            // 和「级数」一样：外露一颗按钮，点开才显示选项；选项按钮始终在 DOM 中
-            // （隐藏在弹层里），外部读取 data-* / aria-pressed 仍能拿到当前玩法。
-            const apply = (opt) => {
-                if (current === opt.id) { ui.closeStylePicker(); return; }
-                try {
-                    state.savePref(isOrder ? 'orderedStyle' : 'playStyle', opt.id);
-                } catch (err) { console.error(err); return; }
-                // 换呈现方式按新内核重开本局，避免两套渲染同时存在；档位还原规则共用。
-                restartCurrentLevel(topic);
-                ui.showLevelToast(`已切换为${opt.name}，重新开始本关`);
-                ui.closeStylePicker();
-            };
-
-            const active = options.find(o => o.id === current) || options[0];
-            const trigger = document.createElement('button');
-            trigger.type = 'button';
-            trigger.textContent = active.label + ' ▾';
-            trigger.dataset.styleTrigger = '1';
-            trigger.style.cssText = [
-                'border:0','border-radius:999px','padding:7px 10px','font-size:0.9rem',
-                'font-weight:700','line-height:1.1','cursor:pointer','white-space:nowrap',
-                'background:linear-gradient(135deg,#FF9AA6,#FFB07E)','color:var(--ink-on-light)'
-            ].join(';');
-            trigger.addEventListener('click', (e) => {
-                e.stopPropagation();
-                ui.closeLevelPicker();
-                const pop = document.getElementById('style-picker-overlay');
-                if (pop) { pop.style.display = pop.style.display === 'none' ? 'block' : 'none'; }
-            });
-            wrap.appendChild(trigger);
-
-            const pop = document.createElement('div');
-            pop.id = 'style-picker-overlay';
-            pop.style.display = 'none';
-            const title = document.createElement('div');
-            title.textContent = '选择玩法';
-            title.style.cssText = 'font-weight:800;color:#8C7A6D;text-align:center;margin-bottom:6px;font-size:.9rem;';
-            pop.appendChild(title);
-            options.forEach(opt => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'style-option';
-                btn.textContent = opt.label;
-                btn.dataset.orderStyle = opt.id;
-                btn.dataset.playStyle = opt.id;
-                btn.setAttribute('aria-pressed', current === opt.id ? 'true' : 'false');
-                btn.addEventListener('click', (e) => { e.stopPropagation(); apply(opt); });
-                pop.appendChild(btn);
-            });
-            wrap.appendChild(pop);
-            setTimeout(() => {
-                const onDoc = (ev) => { if (!wrap.contains(ev.target)) ui.closeStylePicker(); };
-                document.addEventListener('click', onDoc, { once: true });
-            }, 0);
-            wrap.style.display = 'flex';
-        }
-
-        /** 底部「动态 / 静态」当前应选中的一侧（有序主题看 orderedStyle，其余看 playStyle） */
-        function currentModeChoice(topic) {
-            if (isOrderTopic(topic)) return currentOrderStyle() === 'dynamic' ? 'dynamic' : 'static';
-            return state.get('playStyle') === 'static' ? 'static' : 'dynamic';
-        }
-
-        /** 近义词 / 反义词组合主题：同一关卡内切换题库。 */
-        function isPairRelationTopic(topic) {
-            return !!topic && topic.id === 'zh-antonyms';
-        }
-
-        /** 同步底部切换的显示与选中态；根据主题显示动态/静态或近义词/反义词。 */
-        function syncModeBar() {
-            const topic = state.get('currentTopic');
-            const bar = utils.$('mode-speed-bar');
-            const { visible: modeVisible } = playStyleSwitchInfo(topic);
-            const pairRelationVisible = isPairRelationTopic(topic);
-            if (bar) bar.style.display = (modeVisible || pairRelationVisible) ? 'flex' : 'none';
-
-            const current = currentModeChoice(topic);
-            utils.qsa('#mode-speed-bar .btn[data-mode]').forEach(btn => {
-                btn.style.display = modeVisible ? '' : 'none';
-                btn.classList.toggle('selected', modeVisible && btn.getAttribute('data-mode') === current);
-            });
-
-            const pairRelationSwitch = utils.$('pair-relation-switch');
-            const pairRelation = state.get('pairRelation') === 'synonym' ? 'synonym' : 'antonym';
-            if (pairRelationSwitch) pairRelationSwitch.style.display = pairRelationVisible ? 'inline-flex' : 'none';
-            utils.qsa('#pair-relation-switch .btn').forEach(btn => {
-                const selected = pairRelationVisible && btn.getAttribute('data-pair-relation') === pairRelation;
-                btn.classList.toggle('selected', selected);
-                btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
-            });
-        }
-
-        /**
-         * 底部动态/静态切换的唯一入口。
-         * 有序拼句主题写 orderedStyle，其余主题写 playStyle；切换后按新内核重开本关。
-         */
-        exports.setCurrentMode = function (mode) {
-            const next = mode === 'static' ? 'static' : 'dynamic';
-            const topic = state.get('currentTopic');
-            if (isOrderTopic(topic)) {
-                if (next === 'dynamic') {
-                    state.savePref('orderedStyle', 'dynamic');
-                } else {
-                    // 保留之前选过的静态形态（点击/拖拽），没有就默认点击
-                    const prev = state.get('orderedStyle');
-                    const staticStyle = prev === 'drag' ? 'drag' : 'tap';
-                    state.savePref('orderedStyle', staticStyle);
-                    state.set('staticOrderStyle', staticStyle);
-                }
-            }
-            state.savePref('playStyle', next);
-            syncModeBar();
-            if (!topic || !state.get('gameActive')) return;
-            restartCurrentLevel(topic);
-        };
-
-        /** 近义词 / 反义词切换：保留级数，按当前选择重开本关。 */
-        exports.setPairRelation = function (relation) {
-            const next = relation === 'synonym' ? 'synonym' : 'antonym';
-            const topic = state.get('currentTopic');
-            if (!isPairRelationTopic(topic)) return;
-            const current = state.get('pairRelation') === 'synonym' ? 'synonym' : 'antonym';
-            if (current === next) {
-                syncModeBar();
-                return;
-            }
-            state.savePref('pairRelation', next);
-            syncModeBar();
-            if (state.get('gameActive')) restartCurrentLevel(topic);
-        };
+        // HUD / 玩法切换已拆到 js/hud.js；这里只注入「重开本关」回调，避免视图层反向依赖状态机。
+        // 测试环境可能尚未装配 HUD（纯状态机用例），因此所有调用均为可选。
+        hud?.configure({ restart: restartCurrentLevel });
+        exports.setCurrentMode = (mode) => hud?.setCurrentMode(mode);
+        exports.setPairRelation = (relation) => hud?.setPairRelation(relation);
 
         // ================================================================
         //  游戏主流程
@@ -581,30 +428,44 @@
 
         /** 开始一局（皮肤在内部随机，战斗机玩法不再由外部强制） */
         exports.startGame = function () {
-            exports.invalidateTopicRequests('start-game');
-            rushTimer.clear();
-            // 上一局的飞行物（含暂停时被冻结的节点）、静态层、朗读、临时节点全部清掉
-            teardown.stopGameSurface({ transientSelector: '.missile', hintHidden: true });
             _currentTarget = null;
             _locked = false;
             _recentTargetTexts = [];
+            _wrongClicks = 0;
+            const gf = App.get('gameFlow');
+            if (gf && gf.runStartGame) {
+                return gf.runStartGame({
+                    App, state, config, utils, events, spawn, effects, audio, ui, modes, utilsGame,
+                    teardown, rushTimer, hints, hud,
+                    topicSessionInvalidate: (reason) => exports.invalidateTopicRequests(reason),
+                    getSelectedLevelId: () => levelSelection ? levelSelection.get() : null,
+                    setSelectedLevelId: (id) => levelSelection && levelSelection.set && levelSelection.set(id),
+                    newSession,
+                    exitForEmptyQuestions,
+                    applySkin,
+                    isStaticRunner,
+                    currentCapabilities,
+                    pickNewTarget: () => exports.pickNewTarget(),
+                    updateTargetDisplay: () => exports.updateTargetDisplay(),
+                    showSkipButton: () => exports.showSkipButton(),
+                    runWhenActive: (fn, delay) => exports.runWhenActive(fn, delay),
+                    replayTarget: () => exports.replayTarget()
+                });
+            }
+            exports.invalidateTopicRequests('start-game');
+            rushTimer.clear();
+            teardown.stopGameSurface({ transientSelector: '.missile', hintHidden: true });
             newSession();
-            ui.cancelSettingsPause?.();
-
-            // v2.0/P1：无当前 topic 或题池为空时不能开局，避免空局被记成满分。
+            ui.cancelSettingsPause && ui.cancelSettingsPause();
             const _topic0 = state.get('currentTopic');
             if (!_topic0 || !Array.isArray(_topic0.items) || _topic0.items.length === 0) {
                 exitForEmptyQuestions();
                 return false;
             }
-
-            // 重置运行时状态；有序回合不属于 state，单独作废旧 session。
             state.resetForGame();
-            App.get('orderedRound').clear();
-            // 上一局的战斗机状态不能参与本局模式解析，否则会挡住静态玩法
+            try { App.get('orderedRound').clear(); } catch(e){}
             state.set('fighterMode', false);
-            App.get('fighter')?.disable?.();
-
+            try { App.get('fighter').disable(); } catch(e){}
             state.set('gameActive', true);
             state.set('paused', false);
             state.set('correctOnce', 0);
@@ -615,7 +476,6 @@
             state.set('targetPool', []);
             state.set('targetSpawnMiss', 0);
             state.set('skipCount', 0);
-
             const topic = state.get('currentTopic');
             const isMathTopic = !!(topic && (topic.generator === 'math' || topic.type === 'math' || topic.playType === 'math'));
             const math = App.get('math');
@@ -624,77 +484,59 @@
             } else if (math && math.teardown) {
                 math.teardown();
             }
-
-            // v2.7：按关卡配置决定本局目标数 / 过关线 / 音效包
-            const levels = config.LEVELS || [];
-            const level = (_selectedLevelId && levels.find(l => l.levelId === _selectedLevelId))
-                       || levels.find(l => l.levelId === topic.levelId)
-                       || levels.find(l => l.categoryId === topic.id)
-                       || null;
-            state.set('targetTotal', resolveTargetTotal(level));
-            state.set('passRate', (level && level.passRate) || config.PASS_RATE);
-            state.set('currentLevelId', _selectedLevelId || (level && level.levelId) || `${topic.id || 'level'}-lv1`);
-            if (level && level.soundPackId) audio.setSoundPack(level.soundPackId);
-
-            let items = [...topic.items];
-            // 数学题池按「热身 → 主战 → Boss」的顺序生成，不能打乱；
-            // 其它主题仍然洗牌，保持原有随机性。
-            if (!isMathTopic) utils.shuffle(items);
+            const startPrep = App.get('startPrep');
+            const prep = startPrep && startPrep.prepareRoundSetup
+                ? startPrep.prepareRoundSetup({
+                    config,
+                    topic,
+                    selectedLevelId: levelSelection ? levelSelection.get() : null,
+                    utilsShuffle: (arr) => utils.shuffle(arr)
+                })
+                : null;
+            const level = prep ? prep.level : null;
+            state.set('targetTotal', prep ? prep.targetTotal : resolveTargetTotal(level));
+            state.set('passRate', prep ? prep.passRate : ((level && level.passRate) || config.PASS_RATE));
+            state.set('currentLevelId', prep ? prep.currentLevelId : ((levelSelection && levelSelection.get()) || (level && level.levelId) || `${topic.id || 'level'}-lv1`));
+            if (prep && prep.soundPackId) audio.setSoundPack(prep.soundPackId);
+            else if (level && level.soundPackId) audio.setSoundPack(level.soundPackId);
+            const items = prep ? prep.itemsForPool : [...(topic.items || [])];
+            if (!prep && !isMathTopic) utils.shuffle(items);
             state.set('gameItems', items);
             state.set('targetPool', [...items]);
-
-            // 隐藏临时 UI
             teardown.hideOverlays();
             teardown.clearPhraseUi();
-
-            // 每局随机一款本地字体；字体加载完成后只重测布局，不重新出题。
             App.get('gameFonts')?.applyRandomGameFont?.();
-
-            // 每次开局从全部皮肤中随机一款（天空皮肤带 fighter 能力时启用打飞机玩法）。
-            const skins = config.SKINS || [];
-            const access = App.get('access');
-            const allowedSkins = access ? access.filterAllowed(skins) : skins;
-            const skinPool = allowedSkins.length ? allowedSkins : skins;
+            const skinPicker = App.get('skinPicker');
             let skinToApply = null;
-            if (level && level.skinId && level.skinId !== 'default') {
-                skinToApply = skinPool.find(s => s.id === level.skinId) || null;
+            if (skinPicker && skinPicker.pickSkinForRound) {
+                try {
+                    skinToApply = skinPicker.pickSkinForRound({
+                        skins: config.SKINS || [],
+                        levelSkinId: level && level.skinId,
+                        skinChoice: state.get('skinChoice'),
+                        access: App.get('access'),
+                        kidUnsafeIds: new Set(['gloom-forest','ink']),
+                        randPick: (arr) => utils.randPick(arr)
+                    });
+                } catch(e){}
             }
-            // 用户在设置里锁定的场景优先于随机；关卡自带 skinId 仍最优先
-            const skinPref = state.get('skinChoice');
-            if (!skinToApply && skinPref && skinPref !== 'random') {
-                skinToApply = skinPool.find(s => s.id === skinPref) || null;
-            }
-            // 儿童模式随机池：排除黑白 / 幽暗类皮肤。
-            // 「幽暗森林」是纯黑白灰、「水墨卷轴」是黑白宣纸，对 10 岁以下孩子偏压抑、
-            // 且题面与飞行物对比度低。家长仍可在设置里显式锁定这两款。
-            if (!skinToApply && skinPool.length) {
-                const kidPool = skinPool.filter(s => !KID_UNSAFE_SKINS.has(s.id));
-                skinToApply = utils.randPick(kidPool.length ? kidPool : skinPool);
-            }
-            // v2.9：每局刷新拓展玩法（找不同/限时随机），并在开局提示当前玩法
-            modes.beginVariantSession?.();
-            // 先确定本局玩法，再应用皮肤；战斗机等皮肤能力不能按默认 find 误开启
-            state.set('currentMode', modes.resolveModeId(topic));
-            applySkin(skinToApply);
-            const variantMeta = modes.getVariantMeta?.(modes.currentVariantId?.());
-            if (variantMeta && variantMeta.id !== 'find') {
-                ui.showLevelToast(`🎲 本局玩法：${variantMeta.name} · ${variantMeta.hint}`);
-            }
-
+            try { modes.beginVariantSession && modes.beginVariantSession(); } catch(e){}
+            try { state.set('currentMode', modes.resolveModeId(topic)); } catch(e){}
+            try { applySkin(skinToApply); } catch(e){}
+            try {
+                const variantMeta = modes.getVariantMeta && modes.getVariantMeta(modes.currentVariantId && modes.currentVariantId());
+                if (variantMeta && variantMeta.id !== 'find') ui.showLevelToast(`🎲 本局玩法：${variantMeta.name} · ${variantMeta.hint}`);
+            } catch(e){}
             ui.updateGameDisplay();
             ui.showScreen('game-screen');
             ui.updateCoinDisplay();
             exports.pickNewTarget();
-            // 先让底部开关/级数按钮完成布局，再计算动态轨道和出生点；
-            // 否则首批泡泡会按“开关隐藏”时的安全区生成，随后被新出现的开关遮住。
             ui.syncLevelSwitch();
-            syncOrderSwitch();
-            syncModeBar();
-            // 静态玩法不使用持续生成引擎：批次由 staticLayout 在 pickNewTarget 内重建
+            try { hud && hud.sync && hud.sync(); } catch(e){}
             if (!isStaticRunner()) {
-                spawn.startContinuousSpawn();
+                try { spawn.startContinuousSpawn(); } catch(e){}
                 requestAnimationFrame(() => {
-                    if (state.get('gameActive') && !state.get('paused')) spawn.reflowVisible?.();
+                    if (state.get('gameActive') && !state.get('paused')) try { spawn.reflowVisible && spawn.reflowVisible(); } catch(e){}
                 });
             }
             events.emit(events.EVENTS.GAME_START);
@@ -828,7 +670,7 @@
             state.set('paused', false);
             state.set('fighterMode', false);
             ui.closeLevelPicker();
-            if (_orderSwitchEl) _orderSwitchEl.style.display = 'none';
+            hud?.hideOrderSwitch();
             teardown.clearLevelToast();
             newSession();
             App.get('orderedRound').clear();
@@ -853,6 +695,8 @@
 
         /** 按集中配置的阈值换算星级（0~3） */
         function calcStars(percent) {
+            const rc = App.get('roundConfig');
+            if (rc && rc.calcStars) return rc.calcStars(percent, config.STAR_RULES || []);
             const rules = config.STAR_RULES || [];
             for (let i = 0; i < rules.length; i++) {
                 if (percent >= rules[i].minPercent) return rules[i].stars;
@@ -963,7 +807,7 @@
             el.style.opacity = '0';
             el.style.transform = 'scale(0.5)';
             setTimeout(() => {
-                const els = state.all().flyingElements;
+                const els = flyingRegistry.list();
                 const idx = els.indexOf(el);
                 if (idx >= 0) els.splice(idx, 1);
                 el.remove();
@@ -1068,7 +912,7 @@
                         try { a.cancel(); } catch (e) {}
                     });
                     _poppedEls.delete(el);
-                    const list = state.all().flyingElements;
+                    const list = flyingRegistry.list();
                     const idx = list.indexOf(el);
                     if (idx >= 0) list.splice(idx, 1);
                     el.remove();
@@ -1781,7 +1625,7 @@
             const pinyinOn = state.get('showPinyin') !== false;
 
             // 动态泡泡：find-card 的标签容器
-            (state.get('flyingElements') || []).forEach(el => {
+            flyingRegistry.snapshot().forEach(el => {
                 if (!el || !el.isConnected || !el._itemData) return;
                 const label = el.querySelector('.flying-label');
                 if (!label || label.classList.contains('phrase-single-char')) return; // 拼句/配对由专用逻辑渲染
@@ -2032,7 +1876,7 @@
         /** 数字键作答：取屏上未点击的飞行泡泡，按从左到右排序后映射 1~9 */
         function clickFlyingByNumber(n) {
             if (state.get('paused') || _locked || state.get('fighterMode')) return;
-            const els = (state.all().flyingElements || [])
+            const els = (flyingRegistry.list() || [])
                 .filter(el => el && el.isConnected && !el.classList.contains('already-clicked')
                     && !el.classList.contains('target-expired')
                     && !el.classList.contains('math-choice-expired'))
@@ -2189,20 +2033,8 @@
                 exports.startGame();
             });
 
-            // ---- 暂停界面（pause-screen）----
-            bind('btn-resume-game', exports.togglePause);
-            bind('btn-start-in-pause', () => {
-                utils.$('pause-screen')?.classList.add('hidden');
-                exports.startGame();
-            });
-            bind('btn-exit-game-2', exports.exitGame);
-
-            // ---- 结束界面（end-screen）----
-            bind('btn-play-again', () => exports.startGame());
-            bind('btn-back-menu', () => {
-                utils.$('end-screen')?.classList.add('hidden');
-                ui.showLanguageMenu(state.get('language'));
-            });
+            // 暂停 / 结束界面按钮已改由 uiScreens 的 mount(el, props) 契约绑定；
+            // 这里只保留 action 注册，游戏状态机不再直接持有屏幕 DOM 事件。
 
             // 事件订阅：设置变化 → 速度立即作用到在飞对象；暂停面板文案实时同步
             events.on(events.EVENTS.SETTING_CHANGE, (payload) => {

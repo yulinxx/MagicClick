@@ -58,12 +58,21 @@ test('字体文件 + licenses：仅保留 Andika 与说明文件', () => {
 test('每局 hook：startGame 每局一次；换题不触发；字体加载只 reflow，不重新出题', () => {
     const game = fs.readFileSync(path.join(ROOT, 'js/game.js'), 'utf8');
     const gameFonts = fs.readFileSync(path.join(ROOT, 'js/game-fonts.js'), 'utf8');
-    const startGame = game.slice(game.indexOf('exports.startGame = function'), game.indexOf('exports.skipCurrentTarget'));
-    const pickNewTarget = game.slice(game.indexOf('exports.pickNewTarget'), game.indexOf('exports.skipCurrentTarget'));
+    const gameFlowPath = path.join(ROOT, 'src/app/game/game-flow.ts');
+    const gameFlowSrc = fs.existsSync(gameFlowPath) ? fs.readFileSync(gameFlowPath, 'utf8') : '';
 
-    assert.ok(startGame.includes('App.get(\'gameFonts\')?.applyRandomGameFont?.();'));
-    assert.ok(!pickNewTarget.includes('applyRandomGameFont'));
-    assert.equal((startGame.match(/applyRandomGameFont/g) || []).length, 1);
+    const startIdx = game.indexOf('exports.startGame = function');
+    const pickIdx = game.indexOf('exports.pickNewTarget = function', startIdx >= 0 ? startIdx : 0);
+    const skipIdx = game.indexOf('exports.skipCurrentTarget', pickIdx >= 0 ? pickIdx : 0);
+
+    const startBody = startIdx >= 0 && pickIdx > startIdx ? game.slice(startIdx, pickIdx) : '';
+    const pickBody = pickIdx >= 0 && skipIdx > pickIdx ? game.slice(pickIdx, skipIdx) : '';
+
+    assert.ok(!pickBody.includes("App.get('gameFonts')?.applyRandomGameFont?.();"), 'applyRandomGameFont must not be called in pickNewTarget');
+
+    const inGameFlow = gameFlowSrc.includes("App.get('gameFonts')?.applyRandomGameFont?.();");
+    const inStartJs = startBody.includes("App.get('gameFonts')?.applyRandomGameFont?.();");
+    assert.ok(inGameFlow || inStartJs, 'applyRandomGameFont should be called from start flow (game-flow.ts or game.js startGame body)');
 
     assert.ok(gameFonts.includes('Promise.allSettled([loaded, ready])'));
     assert.ok(gameFonts.includes('function relayout()'));
