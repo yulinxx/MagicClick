@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeRoundResult } from '../../src/app/game/round-end';
+import { computeRoundResult, buildEndScreenText } from '../../src/app/game/round-end';
 
 describe('round-end computeRoundResult', () => {
   const starRules = [
@@ -35,5 +35,22 @@ describe('round-end computeRoundResult', () => {
     expect(r.pass).toBe(false);
     expect(r.percent).toBe(50);
     expect(r.stars).toBe(0);
+  });
+});
+
+describe('round-end buildEndScreenText', () => {
+  it('perfect no wrong clicks', () => {
+    const t = buildEndScreenText({ stars: 3, pass: true, wrongClicks: 0, skipped: 0, done: 10, total: 10 });
+    expect(t.title).toContain('全部答对');
+  });
+  it('pass but not 3 stars', () => {
+    const t = buildEndScreenText({ stars: 2, pass: true, wrongClicks: 1, skipped: 0, done: 9, total: 10 });
+    expect(t.title).toContain('闯关成功');
+    expect(t.detail).toContain('点错 1 次');
+  });
+  it('fail', () => {
+    const t = buildEndScreenText({ stars: 0, pass: false, wrongClicks: 5, skipped: 1, done: 5, total: 10 });
+    expect(t.title).toContain('再试一次');
+    expect(t.detail).toContain('跳过 1 次');
   });
 });

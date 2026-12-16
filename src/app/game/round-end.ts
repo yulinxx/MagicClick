@@ -40,3 +40,28 @@ export function computeRoundResult(input: RoundEndInput): RoundEndResult {
   const stars = defaultCalcStars(percent, input.starRules);
   return { done, total, wrongClicks, skipped, attempts, accuracy, percent, pass, stars };
 }
+
+export type EndScreenText = { title: string; detail: string };
+
+export function buildEndScreenText(opts: {
+  stars: number;
+  pass: boolean;
+  wrongClicks: number;
+  skipped: number;
+  done: number;
+  total: number;
+}): EndScreenText {
+  const { stars, pass, wrongClicks, skipped, done, total } = opts;
+  let title: string;
+  if (stars === 3) {
+    title = wrongClicks === 0 ? '🎉 太棒啦！全部答对！' : '🎉 太棒啦！满分通关！';
+  } else if (pass) {
+    title = '✨ 闯关成功！';
+  } else {
+    title = '💪 再试一次吧！';
+  }
+  const detail = `答对 ${done} / ${total} 题`
+    + (wrongClicks ? `，点错 ${wrongClicks} 次` : '')
+    + (skipped ? `，跳过 ${skipped} 次` : '');
+  return { title, detail };
+}
