@@ -10,7 +10,6 @@ describe('topic-session', () => {
 
     const r2 = ts.beginTopicRequest('t2');
     expect(r2.requestId).toBeGreaterThan(r1.requestId);
-    // previous should be cancelled/superseded
     const diag = ts.getTopicRequestDiagnostics();
     expect(diag?.topicId).toBe('t2');
     expect(diag?.phase).toBe('loading');
@@ -22,6 +21,8 @@ describe('topic-session', () => {
     ts.markPhase(r.trace, 'started');
     expect(r.trace.phase).toBe('started');
     expect(r.trace.finishedAt).not.toBeNull();
+    ts.markPhase(r.trace, 'cancelled', 'x');
+    expect(r.trace.reason).toBe('x');
   });
 
   it('invalidateTopicRequests cancels loading request', () => {
@@ -31,5 +32,13 @@ describe('topic-session', () => {
     const diag = ts.getTopicRequestDiagnostics();
     expect(diag?.phase).toBe('cancelled');
     expect(diag?.reason).toBe('exit');
+  });
+
+  it('isCurrentRequest reflects latest', () => {
+    const ts = createTopicSession();
+    const r1 = ts.beginTopicRequest('t1');
+    const r2 = ts.beginTopicRequest('t2');
+    expect(ts.isCurrentRequest(r1.requestId)).toBe(false);
+    expect(ts.isCurrentRequest(r2.requestId)).toBe(true);
   });
 });

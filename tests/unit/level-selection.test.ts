@@ -10,4 +10,12 @@ describe('level-selection', () => {
     ls.clear();
     expect(ls.get()).toBeNull();
   });
+  it('multiple sets overwrite', () => {
+    const ls = createLevelSelection();
+    ls.set('A');
+    ls.set('B');
+    expect(ls.get()).toBe('B');
+    ls.set(null);
+    expect(ls.get()).toBeNull();
+  });
 });
