@@ -90,15 +90,19 @@ export function runStartGame(ctx: {
       })
     : null;
   const level = prep ? prep.level : null;
-  const targetTotal = prep && prep.targetTotal != null
-    ? (roundConfig ? roundConfig.resolveTargetTotal(config, { targetTotal: prep.targetTotal }) : prep.targetTotal)
-    : (roundConfig ? roundConfig.resolveTargetTotal(config, level) : (config.TARGET_TOTAL || 20));
-  state.set('targetTotal', targetTotal);
-  state.set('passRate', prep ? prep.passRate : ((level && (level as any).passRate) || config.PASS_RATE || 0.9));
-  const currentLevelId = prep ? prep.currentLevelId : (selectedLevelId || (level && (level as any).levelId) || `${(topic && (topic as any).id) || 'level'}-lv1`);
-  state.set('currentLevelId', currentLevelId);
-  if (prep && prep.soundPackId) audio.setSoundPack(prep.soundPackId);
-  else if (level && (level as any).soundPackId) audio.setSoundPack((level as any).soundPackId);
+  if (prep) {
+    state.set('targetTotal', prep.targetTotal);
+    state.set('passRate', prep.passRate);
+    state.set('currentLevelId', prep.currentLevelId);
+    if (prep.soundPackId) audio.setSoundPack(prep.soundPackId);
+  } else {
+    const targetTotal = roundConfig ? roundConfig.resolveTargetTotal(config, level) : (config.TARGET_TOTAL || 20);
+    state.set('targetTotal', targetTotal);
+    state.set('passRate', (level && (level as any).passRate) || config.PASS_RATE || 0.9);
+    const currentLevelId = selectedLevelId || (level && (level as any).levelId) || `${(topic && (topic as any).id) || 'level'}-lv1`;
+    state.set('currentLevelId', currentLevelId);
+    if (level && (level as any).soundPackId) audio.setSoundPack((level as any).soundPackId);
+  }
 
   const items = prep ? prep.itemsForPool : [...((topic && (topic as any).items) || [])];
   if (!prep && !isMathTopic) utils.shuffle(items);
