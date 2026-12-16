@@ -659,16 +659,22 @@
 
             const done = state.get('correctOnce');
             const total = currentTargetTotal();
-            // 准确率只统计主动点错；漏点按既有设计不惩罚，也不进入分母
             const wrongClicks = _wrongClicks;
             const skipped = state.get('skipCount') || 0;
-            // 「换一个」不计入准确率：它只是换题，不是答错。孩子遇到不会的题主动跳过时
-            // 不应被当成错误惩罚，否则会诱导乱点刷题。分母只统计真实作答（答对+点错）。
-            const attempts = done + wrongClicks;
-            const accuracy = attempts > 0 ? done / attempts : 1;
-            const percent = Math.round(accuracy * 100);
-            const pass = accuracy >= (state.get('passRate') || config.PASS_RATE);
-            const stars = calcStars(percent);
+            const calc = App.get('roundEndCalc')?.computeRoundResult;
+            const r = calc ? calc({
+              done, total, wrongClicks, skipped,
+              passRate: state.get('passRate') || config.PASS_RATE,
+              starRules: config.STAR_RULES || []
+            }) : (function(){
+              const attempts = done + wrongClicks;
+              const accuracy = attempts > 0 ? done / attempts : 1;
+              const percent = Math.round(accuracy * 100);
+              const pass = accuracy >= (state.get('passRate') || config.PASS_RATE);
+              const stars = calcStars(percent);
+              return { done, total, wrongClicks, skipped, attempts, accuracy, percent, pass, stars };
+            })();
+            const { attempts, accuracy, percent, pass, stars } = r;
             teardown.hideSkipButton();
             state.set('paused', false);
             teardown.hideOverlays(['pause-screen', 'settings-panel']);
