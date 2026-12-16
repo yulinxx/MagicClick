@@ -59,26 +59,81 @@ function createGameHarness(options = {}) {
             langFromId: () => 'zh',
             keyFromId: id => String(id).replace(/^zh-/, ''),
             qsa: () => [],
-            $: () => null
+            $: () => null,
+            shuffle: arr => arr,
+            randPick: arr => arr && arr[0]
         },
-        config: { TARGET_TOTAL: 20, MIN_TARGET_TOTAL: 20, STAR_RULES: [] },
+        config: { TARGET_TOTAL: 20, MIN_TARGET_TOTAL: 20, STAR_RULES: [], SKINS: [] },
         state,
-        events: { EVENTS: {} },
-        spawn: {},
+        events: { EVENTS: { GAME_START: 'game:start' }, emit: noop },
+        spawn: { startContinuousSpawn: noop, reflowVisible: noop, expireCurrentChoices: noop, promoteCurrentNeed: noop, applySkinDecor: noop },
         effects: {},
-        audio: {},
-        ui,
-        modes: {},
+        audio: { setSoundPack: noop },
+        ui: Object.assign(ui, { updateGameDisplay: noop, showScreen: noop, updateCoinDisplay: noop, syncLevelSwitch: noop, setGameLevelSwitchVisible: noop }),
+        modes: { beginVariantSession: noop, resolveModeId: () => 'find', currentVariantId: () => 'find', getVariantMeta: () => null, initForTarget: noop },
         orderedRound: { clear: noop },
-        utilsGame: {},
-        fighter: {},
+        utilsGame: { updateBuildHints: noop },
+        fighter: { disable: noop, init: noop },
         levels: {},
-        hints: {},
+        hints: { currentLevelNumber: () => 1, showHint: noop, hideHint: noop },
         content: { repository: repo },
-        rushTimer: { clear: noop },
-        teardown,
+        rushTimer: { clear: noop, start: noop },
+        teardown: Object.assign({}, teardown, { clearRunFx: noop, teardownMath: noop, disableFighter: noop }),
         progress: { recordResult: (...args) => recordResults.push(args) },
-        math: { teardown: noop }
+        math: { teardown: noop, startSession: noop },
+        gameFonts: { applyRandomGameFont: noop },
+        skinPicker: { pickSkinForRound: () => null },
+        startPrep: null,
+        levelSelection: { get: () => null, set: noop },
+        gameFlow: {
+            runStartGame(ctx) {
+                if (ctx.topicSessionInvalidate) ctx.topicSessionInvalidate('start-game');
+                try { ctx.rushTimer && ctx.rushTimer.clear && ctx.rushTimer.clear(); } catch (e) {}
+                try { ctx.teardown && ctx.teardown.stopGameSurface && ctx.teardown.stopGameSurface({}); } catch (e) {}
+                try { ctx.newSession && ctx.newSession(); } catch (e) {}
+                try { ctx.ui && ctx.ui.cancelSettingsPause && ctx.ui.cancelSettingsPause(); } catch (e) {}
+                const _topic0 = ctx.state.get('currentTopic');
+                if (!_topic0 || !Array.isArray(_topic0.items) || _topic0.items.length === 0) {
+                    if (ctx.exitForEmptyQuestions) ctx.exitForEmptyQuestions();
+                    return false;
+                }
+                ctx.state.resetForGame();
+                try { ctx.App.get('orderedRound')?.clear?.(); } catch (e) {}
+                ctx.state.set('fighterMode', false);
+                try { ctx.App.get('fighter')?.disable?.(); } catch (e) {}
+                ctx.state.set('gameActive', true);
+                ctx.state.set('paused', false);
+                ctx.state.set('correctOnce', 0);
+                ctx.state.set('wrongAttempts', 0);
+                ctx.state.set('streak', 0);
+                ctx.state.set('maxStreak', 0);
+                ctx.state.set('targetPool', []);
+                ctx.state.set('targetSpawnMiss', 0);
+                ctx.state.set('skipCount', 0);
+                const topic = ctx.state.get('currentTopic');
+                const isMathTopic = !!(topic && (topic.generator === 'math' || topic.type === 'math' || topic.playType === 'math'));
+                const math = ctx.App.get('math');
+                if (isMathTopic) { try { math && math.startSession && math.startSession(topic); } catch (e) {} }
+                else { try { math && math.teardown && math.teardown(); } catch (e) {} }
+                const items = Array.isArray(topic.items) ? [...topic.items] : [];
+                ctx.state.set('gameItems', items);
+                ctx.state.set('targetPool', [...items]);
+                try { ctx.teardown && ctx.teardown.hideOverlays && ctx.teardown.hideOverlays(); } catch (e) {}
+                try { ctx.teardown && ctx.teardown.clearPhraseUi && ctx.teardown.clearPhraseUi(); } catch (e) {}
+                try { ctx.App.get('gameFonts')?.applyRandomGameFont?.(); } catch (e) {}
+                try { ctx.modes && ctx.modes.beginVariantSession && ctx.modes.beginVariantSession(); } catch (e) {}
+                try { ctx.state.set('currentMode', ctx.modes && ctx.modes.resolveModeId ? ctx.modes.resolveModeId(topic) : 'find'); } catch (e) {}
+                try { if (ctx.applySkin) ctx.applySkin(null); } catch (e) {}
+                try { ctx.ui && ctx.ui.updateGameDisplay && ctx.ui.updateGameDisplay(); } catch (e) {}
+                try { ctx.ui && ctx.ui.showScreen && ctx.ui.showScreen('game-screen'); } catch (e) {}
+                try { ctx.ui && ctx.ui.updateCoinDisplay && ctx.ui.updateCoinDisplay(); } catch (e) {}
+                try { if (ctx.pickNewTarget) ctx.pickNewTarget(); } catch (e) {}
+                try { ctx.ui && ctx.ui.syncLevelSwitch && ctx.ui.syncLevelSwitch(); } catch (e) {}
+                try { ctx.hud && ctx.hud.sync && ctx.hud.sync(); } catch (e) {}
+                try { ctx.events && ctx.events.emit && ctx.events.emit(ctx.events.EVENTS && ctx.events.EVENTS.GAME_START); } catch (e) {}
+                return true;
+            }
+        }
     };
     const factories = {};
     const App = {
