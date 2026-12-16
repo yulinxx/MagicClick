@@ -27,23 +27,6 @@
     --ft-glass-strong: rgba(255, 255, 255, 0.94);
     --ft-white-ring: rgba(255, 255, 255, 0.96);
     --ft-rainbow: linear-gradient(100deg, #FF7E9D 0%, #FFA45E 22%, #FFD75E 42%, #5EE2C4 64%, #65C9FF 82%, #B294FF 100%);
-    --ft-glow-warm: rgba(255, 150, 120, 0.30);
-    --ft-glow-cool: rgba(96, 192, 255, 0.28);
-    --ft-glow-pink: rgba(255, 126, 168, 0.34);
-    --ft-shadow-soft: 0 10px 30px rgba(112, 76, 116, 0.14);
-    --ft-shadow-pop: 0 18px 44px rgba(112, 76, 116, 0.22);
-    --ft-shadow-edge: 0 6px 0 rgba(255, 255, 255, 0.55);
-
-    /* 柔和马卡龙：按钮以浅色为主，深色只用于保证文字清晰。 */
-    --macaron-ink: #4B4059;
-    --macaron-pink: #FFDCE7;
-    --macaron-peach: #FFE5D3;
-    --macaron-cream: #FFF1C9;
-    --macaron-mint: #DCF3E8;
-    --macaron-sky: #DCEFFF;
-    --macaron-lavender: #E9DFFF;
-    --macaron-rose: #F5DDEA;
-    --macaron-focus: #6F5C8B;
 }
 
 /* ---------------------------------------------------------------

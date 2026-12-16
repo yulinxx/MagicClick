@@ -1,0 +1,47 @@
+/* css-guardrail: approved */
+/* ==================================================================
+   设计令牌单一来源 + 层叠顺序基座。
+   所有新样式必须落在 base / components / skins / utilities 层，
+   不得再用强制声明或 id 选择器压过旧样式表。
+   ================================================================== */
+@layer tokens, base, components, skins, utilities;
+
+@layer tokens {
+    :root {
+        color-scheme: light;
+
+        /* 发光与阴影 */
+        --ft-glow-warm: rgba(255, 150, 120, 0.30);
+        --ft-glow-cool: rgba(96, 192, 255, 0.28);
+        --ft-glow-pink: rgba(255, 126, 168, 0.34);
+        --ft-shadow-soft: 0 10px 30px rgba(112, 76, 116, 0.14);
+        --ft-shadow-pop: 0 18px 44px rgba(112, 76, 116, 0.22);
+        --ft-shadow-edge: 0 6px 0 rgba(255, 255, 255, 0.55);
+
+        /* 柔和马卡龙：按钮以浅色为主，深色只用于保证文字清晰。 */
+        --macaron-ink: #4B4059;
+        --macaron-pink: #FFDCE7;
+        --macaron-peach: #FFE5D3;
+        --macaron-cream: #FFF1C9;
+        --macaron-mint: #DCF3E8;
+        --macaron-sky: #DCEFFF;
+        --macaron-lavender: #E9DFFF;
+        --macaron-rose: #F5DDEA;
+        --macaron-focus: #6F5C8B;
+    }
+}
+
+@layer base {
+    /* 迁移中的基线规则：旧表删除同名声明后才真正接管。 */
+    .screen {
+        font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+}
+
+@layer components {
+    /* 新组件只使用 class / data-* 选择器，颜色与阴影一律取 tokens 层变量。 */
+    .ui-focus-ring:focus-visible {
+        outline: 3px solid var(--macaron-focus);
+        outline-offset: 3px;
+    }
+}
