@@ -105,9 +105,9 @@ git push origin v1.0.0
 
 ## 5.1 Pages 部署瞬时故障
 
-2026-12-14 与 2026-12-17 的发布中，`upload-pages-artifact` 已成功上传（run 的 artifacts 列表随后可查到 `github-pages`），但 `deploy-pages` 紧接着查询 artifact 得到 `Found 0 artifact(s)`，随后报 `No artifacts named "github-pages" were found`；两处失败均发生在 upload 完成后的同一秒内。同一次运行的 verify 和 E2E 均成功，重跑失败 job 或等待后部署可通过。
+2026-12-14 与 2026-12-17 的发布中，`upload-pages-artifact` 已成功上传（run 的 artifacts 列表随后可查到 `github-pages`），但 `deploy-pages` 紧接着查询 artifact 得到 `Found 0 artifact(s)`，随后报 `No artifacts named "github-pages" were found`；失败均发生在 upload 完成后的同一秒内。同一次运行的 verify 和 E2E 均成功，重跑失败 job 或等待后部署可通过。
 
-现在 deploy job 在 upload 与 deploy 之间增加了 `等待 Pages artifact 可见` 步骤：使用 `github.token` 轮询本次 run 的 artifacts API，确认 `github-pages` 出现后再调用 `deploy-pages`（需要 deploy job 的 `actions: read` 权限）。
+`deploy-pages@v4` 内部使用 `@actions/artifact` 的 Twirp `ListArtifacts` 接口按名称查找产物，而不是 REST `/actions/runs/{id}/artifacts`；两者可见时机不一致，只轮询 REST 仍会复现误报（run #118 即如此）。现在 deploy job 在 upload 与 deploy 之间运行本地 node action `.github/actions/wait-pages-artifact`：解析 runner 注入的 `ACTIONS_RUNTIME_TOKEN`（`scp` 中的 `Actions.Results:<run>:<job>`）并向同一 Twirp 接口轮询，确认 `github-pages` 可见后再调用 `deploy-pages`。
 
 若仍遇到相同日志，先核对 artifact 是否确实上传成功、测试是否全绿以及 GitHub Status；不要先改构建配置或放宽检查。确认是 artifact 查询/API 瞬时问题后，可只选择 **Re-run failed jobs**。若轮询也超时，再联系 GitHub 支持或检查 Pages 权限、环境与配额。
 

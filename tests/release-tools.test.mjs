@@ -6,7 +6,15 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import http from 'node:http';
+import { createRequire } from 'node:module';
 import { auditAudioDirectory } from '../scripts/check-audio.mjs';
+
+const require = createRequire(import.meta.url);
+const {
+    parseBackendIds,
+    listArtifactsUrl,
+    waitForPagesArtifact
+} = require('../.github/actions/wait-pages-artifact/index.js');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -230,4 +238,75 @@ test('prepare-e2e-audio copies manifest references and fails on missing expected
     ], { cwd: ROOT, encoding: 'utf8' });
     assert.notEqual(failed.status, 0);
     assert.match(failed.stderr, /缺少预期音频清单/);
+});
+
+function fakeRuntimeToken(scp) {
+    const payload = Buffer.from(JSON.stringify({ scp })).toString('base64url');
+    return `header.${payload}.signature`;
+}
+
+test('wait-pages-artifact parses run and job backend ids from each runtime token scope', () => {
+    const ids = parseBackendIds(fakeRuntimeToken('Actions.ExampleScope Actions.Results:run-123:job-456'));
+    assert.deepEqual(ids, { workflowRunBackendId: 'run-123', workflowJobRunBackendId: 'job-456' });
+    assert.throws(() => parseBackendIds('not-a-jwt'), /not a JWT/);
+    assert.throws(() => parseBackendIds(fakeRuntimeToken('Actions.ExampleScope')), /Actions\.Results/);
+});
+
+test('wait-pages-artifact polls the same Twirp ListArtifacts endpoint deploy-pages uses', async () => {
+    const calls = [];
+    const responses = [
+        { artifacts: [{ name: 'other-artifact' }] },
+        { artifacts: [{ name: 'other-artifact' }, { name: 'github-pages' }] }
+    ];
+    const fetchImpl = async (url, options) => {
+        calls.push({ url, options });
+        return {
+            ok: true,
+            status: 200,
+            json: async () => responses[calls.length - 1]
+        };
+    };
+    const sleeps = [];
+    const result = await waitForPagesArtifact({
+        resultsUrl: 'https://results.example.test/',
+        runtimeToken: fakeRuntimeToken('Actions.Results:run-1:job-2'),
+        attempts: 5,
+        delayMs: 1234,
+        fetchImpl,
+        sleep: async (ms) => { sleeps.push(ms); }
+    });
+
+    assert.equal(result.found, true);
+    assert.equal(result.attempt, 2);
+    assert.equal(calls.length, 2);
+    assert.equal(calls[0].url, listArtifactsUrl('https://results.example.test/'));
+    assert.equal(
+        calls[0].url,
+        'https://results.example.test/twirp/github.actions.results.api.v1.ArtifactService/ListArtifacts'
+    );
+    assert.equal(calls[0].options.method, 'POST');
+    assert.match(calls[0].options.headers.Authorization, /^Bearer header\./);
+    assert.deepEqual(JSON.parse(calls[0].options.body), {
+        workflowRunBackendId: 'run-1',
+        workflowJobRunBackendId: 'job-2'
+    });
+    assert.deepEqual(sleeps, [1234]);
+});
+
+test('wait-pages-artifact retries transient errors and fails after the last attempt', async () => {
+    const attempts = [];
+    await assert.rejects(
+        waitForPagesArtifact({
+            resultsUrl: 'https://results.example.test/',
+            runtimeToken: fakeRuntimeToken('Actions.Results:run-1:job-2'),
+            attempts: 3,
+            delayMs: 1,
+            fetchImpl: async () => { throw new Error('network down'); },
+            sleep: async () => {},
+            onAttempt: (entry) => attempts.push(entry)
+        }),
+        /artifact "github-pages" not visible after 3 attempts \(last error: network down\)/
+    );
+    assert.equal(attempts.length, 3);
+    assert.ok(attempts.every((entry) => entry.error && !entry.found));
 });

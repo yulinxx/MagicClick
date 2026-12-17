@@ -1,0 +1,18 @@
+name: Wait for GitHub Pages artifact
+description: Poll the Actions Results artifact service until the github-pages artifact is visible
+inputs:
+  name:
+    description: Artifact name to wait for
+    required: false
+    default: github-pages
+  attempts:
+    description: Maximum number of ListArtifacts polls
+    required: false
+    default: '90'
+  delay_ms:
+    description: Delay between polls in milliseconds
+    required: false
+    default: '2000'
+runs:
+  using: node20
+  main: index.js
