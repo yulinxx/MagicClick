@@ -12,6 +12,7 @@
 - Pages 发布在 `upload-pages-artifact` 与 `deploy-pages` 之间轮询确认 artifact 可见，规避 Actions API 可见性延迟导致的 “No artifacts named github-pages” 误报。
 - 将结算流程从 `js/game.js` 提取到 `src/app/game/end-flow.ts`，通过 `src/main.ts` 组合根显式注入依赖，并补充单元测试。
 - 将换题流程从 `js/game.js` 提取到 `src/app/game/target-flow.ts`，复用 `target-pick` 纯选择逻辑，并补充静态/动态、暂停、结算和整句朗读分支测试。
+- 将主题进入的纯元信息计算（身份、题库 key、级数、玩法覆盖与选择 id）提取到 `src/app/game/topic-plan.ts`，通过 `src/main.ts` 注册 `topicPlan`，并补充 8 个单元测试。
 - 线上发布冒烟对每个音频目录抽样首/中/末最多 3 条录音，并增加“线上缺音频索引必须失败”的测试。
 
 ### 文档

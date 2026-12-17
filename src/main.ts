@@ -40,6 +40,7 @@ import { computeRoundResult, buildEndScreenText } from './app/game/round-end';
 import { runEndGame } from './app/game/end-flow';
 import { computeRecentWindowSize, selectTargetFromPool, updateRecentTexts } from './app/game/target-pick';
 import { pickNewTargetFlow } from './app/game/target-flow';
+import { planTopicEntry, buildNextTopic, computeSelectionId } from './app/game/topic-plan';
 import { shouldCountWrong } from './app/game/hit-helpers';
 import { createLazyModules } from './app/lazy-modules';
 import { createLocalServices, createOfflineProgressCache } from './adapters/local';
@@ -98,6 +99,7 @@ function boot() {
     App.register('endFlow', (exports: any) => Object.assign(exports, { runEndGame }));
     App.register('targetPick', (exports: any) => Object.assign(exports, { computeRecentWindowSize, selectTargetFromPool, updateRecentTexts }));
     App.register('targetFlow', (exports: any) => Object.assign(exports, { pickNewTarget: pickNewTargetFlow }));
+    App.register('topicPlan', (exports: any) => Object.assign(exports, { planTopicEntry, buildNextTopic, computeSelectionId }));
     App.register('hitHelpers', (exports: any) => Object.assign(exports, { shouldCountWrong }));
     // 皮肤 / 对话 / 数学拆成独立 chunk：空闲预取，进入对应玩法时由 ensure* 兜底。
     const lazyModules = createLazyModules();

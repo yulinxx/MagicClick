@@ -232,44 +232,20 @@
                 };
                 _latestTopicRequest = requestTrace;
             }
-            const isMath = !!(topic && (topic.generator === 'math' || topic.type === 'math' || topic.playType === 'math'));
-            const lang = topic.lang || utils.langFromId(topic.id) || state.get('language') || 'zh';
-            const key = topic.key || utils.keyFromId(topic.id, lang);
-            const id = topic.id || `${lang}-${key}`;
-            // 学近反义词：一个入口，按 pairRelation 切换两套题库；级数仍沿用 zh-antonyms。
-            const isPairRelationTopic = !isMath && lang === 'zh' && (id === 'zh-antonyms' || key === 'antonyms');
-            const pairRelation = state.get('pairRelation') === 'synonym' ? 'synonym' : 'antonym';
-            const sourceKey = isPairRelationTopic
-                ? (pairRelation === 'synonym' ? 'synonyms' : 'antonyms')
-                : key;
-            // 数学题只是借用「学数字」的级数范围，元信息仍从 zh/numbers 读取
-            const metaLang = isMath ? 'zh' : lang;
-            const metaKey = isMath ? (topic.key || 'numbers') : sourceKey;
+            const topicPlan = App.get('topicPlan');
+            if (!topicPlan || !topicPlan.planTopicEntry) {
+                console.error('[game] topicPlan not available');
+                return false;
+            }
             const repo = content.repository;
-
-            // 解析级数：Random 跨级；否则用 level.manifestLevel / difficulty / level
-            let levelNum = 1;
-            let random = !!(level && level.random);
-            let totalLevels = (level && level.totalLevels) || 1;
-            try {
-                const meta = repo.topicMeta(metaLang, metaKey);
-                if (meta && meta.totalLevels) totalLevels = meta.totalLevels;
-            } catch (e) {}
-            // 乘法闯关：乘法 3 档 + 除法 3 档（共 6 档，随机档追加）
-            if (isMath) {
-                if (topic.mulTableMode) {
-                    totalLevels = (Array.isArray(topic.mathLevels) && topic.mathLevels.length)
-                        ? topic.mathLevels.length : 6;
-                } else {
-                    totalLevels = (topic.reviewMode || topic.dailyMode) ? 1 : Math.min(5, totalLevels || 5);
-                }
-            }
-            if (random) {
-                levelNum = 0; // 标记随机
-            } else if (level) {
-                levelNum = Number(level.manifestLevel || level.difficulty || level.level || 1) || 1;
-                if (isMath) levelNum = Math.max(1, Math.min(totalLevels, levelNum));
-            }
+            const plan = topicPlan.planTopicEntry({
+                topic, level,
+                language: state.get('language'),
+                pairRelation: state.get('pairRelation'),
+                utils,
+                repo
+            });
+            const { isMath, lang, sourceKey, levelNum, random, totalLevels } = plan;
 
             // 加载/生成题目：数学走生成器，其他主题走词库
             let items = Array.isArray(topic.items) ? topic.items : [];
@@ -323,25 +299,6 @@
                 if (!items || !items.length) items = Array.isArray(topic.items) ? topic.items : [];
             }
 
-            // 主题级玩法（poems 古诗、pair 反义词等）来自分片元信息
-            let playMode = topic.playMode;
-            let mode = topic.mode;
-            let pairMode = topic.pairMode;
-            if (!isMath) {
-                try {
-                    const meta = repo.topicMeta(lang, sourceKey);
-                    if (meta) {
-                        if (!playMode && meta.playMode) playMode = meta.playMode;
-                        if (!mode && meta.mode) mode = meta.mode;
-                        if (!pairMode && meta.pairMode) pairMode = meta.pairMode;
-                    }
-                } catch (e) {}
-            }
-            if (isPairRelationTopic) {
-                mode = pairRelation;
-                pairMode = pairRelation;
-            }
-
             if (topicSession) {
                 if (!topicSession.isCurrentRequest(requestId)) {
                     if (topicSession.markPhase) topicSession.markPhase(requestTrace, 'cancelled', 'superseded-before-start');
@@ -353,18 +310,11 @@
                     return false;
                 }
             }
-            const nextTopic = Object.assign({}, topic, {
-                id, key, lang: isMath ? 'math' : lang, items,
-                level: levelNum, manifestLevel: levelNum, totalLevels, random,
-                ...(isMath ? { generator: 'math', type: 'math', playType: 'math' } : {}),
-                ...(playMode ? { playMode } : {}),
-                ...(mode ? { mode } : {}),
-                ...(pairMode ? { pairMode } : {})
-            });
+            const nextTopic = topicPlan.buildNextTopic(topic, plan, items);
 
             state.set('currentTopic', nextTopic);
             state.set('language', nextTopic.lang);
-            const selId = random ? `${id}-lv0-random` : ((level && level.levelId) || `${id}-lv${levelNum}`);
+            const selId = topicPlan.computeSelectionId(plan, level);
             if (levelSelection && levelSelection.set) levelSelection.set(selId);
             state.applyScales();
             if (topicSession && topicSession.markPhase) {

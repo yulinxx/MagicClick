@@ -3,10 +3,26 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import ts from 'typescript';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const gameSource = fs.readFileSync(path.join(ROOT, 'js', 'game.js'), 'utf8');
 const noop = () => {};
+
+function loadTsModule(relativePath) {
+    const source = fs.readFileSync(path.join(ROOT, relativePath), 'utf8');
+    const output = ts.transpileModule(source, {
+        compilerOptions: {
+            module: ts.ModuleKind.CommonJS,
+            target: ts.ScriptTarget.ES2020
+        }
+    }).outputText;
+    const mod = { exports: {} };
+    new Function('exports', 'module', output)(mod.exports, mod);
+    return mod.exports;
+}
+
+const topicPlan = loadTsModule('src/app/game/topic-plan.ts');
 
 function deferred() {
     let resolve;
@@ -77,6 +93,7 @@ function createGameHarness(options = {}) {
         levels: {},
         hints: { currentLevelNumber: () => 1, showHint: noop, hideHint: noop },
         content: { repository: repo },
+        topicPlan,
         rushTimer: { clear: noop, start: noop },
         teardown: Object.assign({}, teardown, { clearRunFx: noop, teardownMath: noop, disableFighter: noop }),
         progress: { recordResult: (...args) => recordResults.push(args) },

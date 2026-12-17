@@ -917,12 +917,12 @@ test('学近反义词：中文学反义词 / 学同义词合并，近/反义词�
     assert.ok(zh.antonyms.levels.length > 0);
 
     const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-    const gameSource = fs.readFileSync(path.join(ROOT, 'js', 'game.js'), 'utf8');
+    const topicPlanSource = fs.readFileSync(path.join(ROOT, 'src', 'app', 'game', 'topic-plan.ts'), 'utf8');
     assert.ok(html.includes('id="pair-relation-switch"'));
     assert.ok(html.includes('data-pair-relation="synonym"'));
     assert.ok(html.includes('data-pair-relation="antonym"'));
     assert.ok(html.includes('近义词') && html.includes('反义词'));
-    assert.ok(gameSource.includes("pairRelation === 'synonym' ? 'synonyms' : 'antonyms'"), '由 pairRelation 分支显式选择题库');
+    assert.ok(topicPlanSource.includes("pairRelation === 'synonym' ? 'synonyms' : 'antonyms'"), '由 pairRelation 分支显式选择题库');
 });
 
 test('学习卡片：去掉级数 / 年级范围提示，只显示图标和主题名', () => {
