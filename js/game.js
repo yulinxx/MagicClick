@@ -283,21 +283,23 @@
             }
             const items = resolved.items;
 
-            if (!topicSession.isCurrentRequest(requestId)) {
-                topicSession.markPhase(requestTrace, 'cancelled', 'superseded-before-start');
+            const topicEntry = App.get('topicEntry');
+            if (!topicEntry || !topicEntry.finalizeTopicEntry) {
+                console.error('[game] topicEntry not available');
                 return false;
             }
-            const nextTopic = topicPlan.buildNextTopic(topic, plan, items);
-
-            state.set('currentTopic', nextTopic);
-            state.set('language', nextTopic.lang);
-            const selId = topicPlan.computeSelectionId(plan, level);
-            if (levelSelection && levelSelection.set) levelSelection.set(selId);
-            state.applyScales();
-            topicSession.markPhase(requestTrace, 'starting');
-            const started = exports.startGame() !== false;
-            topicSession.markPhase(requestTrace, started ? 'started' : 'start-exited', started ? null : 'start-rejected');
-            return started;
+            return topicEntry.finalizeTopicEntry({
+                topicSession,
+                requestId,
+                requestTrace,
+                topic,
+                level,
+                plan,
+                items,
+                state,
+                levelSelection,
+                startGame: () => exports.startGame()
+            });
         };
 
         /** 使尚未完成的主题加载失效；退出、回首页和切换菜单时调用。 */

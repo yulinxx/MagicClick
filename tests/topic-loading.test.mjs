@@ -4,6 +4,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const gameSource = fs.readFileSync(path.join(ROOT, 'js', 'game.js'), 'utf8');
@@ -18,12 +21,22 @@ function loadTsModule(relativePath) {
         }
     }).outputText;
     const mod = { exports: {} };
-    new Function('exports', 'module', output)(mod.exports, mod);
+    const localRequire = (spec) => {
+        if (spec.startsWith('.')) {
+            const resolved = path.normalize(path.join(path.dirname(path.join(ROOT, relativePath)), spec));
+            const withExt = resolved.endsWith('.ts') ? resolved : resolved + '.ts';
+            const rel = path.relative(ROOT, withExt);
+            return loadTsModule(rel);
+        }
+        return require(spec);
+    };
+    new Function('exports', 'module', 'require', output)(mod.exports, mod, localRequire);
     return mod.exports;
 }
 
 const topicPlan = loadTsModule('src/app/game/topic-plan.ts');
 const topicItems = loadTsModule('src/app/game/topic-items.ts');
+const topicEntry = loadTsModule('src/app/game/topic-entry.ts');
 
 function deferred() {
     let resolve;
@@ -96,6 +109,7 @@ function createGameHarness(options = {}) {
         content: { repository: repo },
         topicPlan,
         topicItems,
+        topicEntry,
         rushTimer: { clear: noop, start: noop },
         teardown: Object.assign({}, teardown, { clearRunFx: noop, teardownMath: noop, disableFighter: noop }),
         progress: { recordResult: (...args) => recordResults.push(args) },
