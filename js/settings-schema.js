@@ -1,3 +1,4 @@
+// @ts-check
 // ====== settings-schema.js — 设置项唯一描述 ======
 // 纯数据 + 文案换算，不碰 DOM / state / audio。
 // 主菜单设置面板与游戏内暂停面板都从这里渲染，避免两份 HTML 与两套绑定逻辑。
@@ -5,17 +6,21 @@
 (function () {
     'use strict';
 
-    App.register('settingsSchema', function (exports, App) {
-        const RANGES = {
+    App.register('settingsSchema', /** @param {any} exports */ function (exports) {
+        const RANGES = /** @type {Record<string, {min:number,max:number}>} */ ({
             itemCount: { min: 1, max: 20 },
             speedLevel: { min: 1, max: 5 },
             fontScaleValue: { min: 6, max: 14 }
-        };
+        });
 
         const SCALE_LABELS = ['极小', '小', '中', '大', '很大', '巨大'];
         const SPEED_LABELS = ['很慢', '慢', '中', '快', '很快'];
 
-        /** 数值 → 统一档位文案；主面板与暂停面板共用，避免同一数值显示不同档位 */
+        /**
+         * 数值 → 统一档位文案；主面板与暂停面板共用，避免同一数值显示不同档位
+         * @param {string} key
+         * @param {unknown} value
+         */
         function getLabel(key, value) {
             const v = Number(value);
             if (!isFinite(v)) return String(value);

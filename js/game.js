@@ -61,8 +61,38 @@
             requestTrace.reason = reason || 'invalidated';
             requestTrace.finishedAt = Date.now();
         }
-        const _ts = App.get('topicSession');
-        const topicSession = _ts || null;
+        const topicSession = App.get('topicSession') || {
+            beginTopicRequest(topicId) {
+                const requestId = ++_topicRequestId;
+                _cancelTopicRequestLocal(_latestTopicRequest, 'superseded-by-new-entry');
+                const trace = {
+                    id: requestId,
+                    topicId: topicId || null,
+                    phase: 'loading',
+                    reason: null,
+                    startedAt: Date.now(),
+                    finishedAt: null
+                };
+                _latestTopicRequest = trace;
+                return { requestId, trace };
+            },
+            isCurrentRequest(requestId) { return requestId === _topicRequestId; },
+            markPhase(trace, phase, reason) {
+                if (!trace) return;
+                trace.phase = phase;
+                if (reason) trace.reason = reason;
+                if (phase === 'started' || phase === 'cancelled' || phase === 'start-exited') {
+                    trace.finishedAt = Date.now();
+                }
+            },
+            invalidateTopicRequests(reason) {
+                _topicRequestId++;
+                _cancelTopicRequestLocal(_latestTopicRequest, reason || 'invalidated');
+            },
+            getTopicRequestDiagnostics() {
+                return _latestTopicRequest ? { ..._latestTopicRequest } : null;
+            }
+        };
 
         // ===== 会话令牌：换局/退出递增，所有延迟任务据此失效 =====
         let _session = 0;
@@ -214,24 +244,9 @@
                 }
             }
             const topicId = topic && (topic.id || topic.key) || null;
-            let requestId, requestTrace;
-            if (topicSession && topicSession.beginTopicRequest) {
-                const r = topicSession.beginTopicRequest(topicId);
-                requestId = r.requestId;
-                requestTrace = r.trace;
-            } else {
-                requestId = ++_topicRequestId;
-                _cancelTopicRequestLocal(_latestTopicRequest, 'superseded-by-new-entry');
-                requestTrace = {
-                    id: requestId,
-                    topicId: topicId,
-                    phase: 'loading',
-                    reason: null,
-                    startedAt: Date.now(),
-                    finishedAt: null
-                };
-                _latestTopicRequest = requestTrace;
-            }
+            const request = topicSession.beginTopicRequest(topicId);
+            const requestId = request.requestId;
+            const requestTrace = request.trace;
             const topicPlan = App.get('topicPlan');
             if (!topicPlan || !topicPlan.planTopicEntry) {
                 console.error('[game] topicPlan not available');
@@ -260,31 +275,17 @@
                 math,
                 mathGen: App.get('mathGen'),
                 progress,
-                isCurrentRequest: () => {
-                    if (topicSession) return topicSession.isCurrentRequest(requestId);
-                    return requestId === _topicRequestId;
-                }
+                isCurrentRequest: () => topicSession.isCurrentRequest(requestId)
             });
             if (!resolved.ok) {
-                if (topicSession) {
-                    if (topicSession.markPhase) topicSession.markPhase(requestTrace, 'cancelled', resolved.reason);
-                } else {
-                    _cancelTopicRequestLocal(requestTrace, resolved.reason);
-                }
+                topicSession.markPhase(requestTrace, 'cancelled', resolved.reason);
                 return false;
             }
             const items = resolved.items;
 
-            if (topicSession) {
-                if (!topicSession.isCurrentRequest(requestId)) {
-                    if (topicSession.markPhase) topicSession.markPhase(requestTrace, 'cancelled', 'superseded-before-start');
-                    return false;
-                }
-            } else {
-                if (requestId !== _topicRequestId) {
-                    _cancelTopicRequestLocal(requestTrace, 'superseded-before-start');
-                    return false;
-                }
+            if (!topicSession.isCurrentRequest(requestId)) {
+                topicSession.markPhase(requestTrace, 'cancelled', 'superseded-before-start');
+                return false;
             }
             const nextTopic = topicPlan.buildNextTopic(topic, plan, items);
 
@@ -293,36 +294,20 @@
             const selId = topicPlan.computeSelectionId(plan, level);
             if (levelSelection && levelSelection.set) levelSelection.set(selId);
             state.applyScales();
-            if (topicSession && topicSession.markPhase) {
-                topicSession.markPhase(requestTrace, 'starting');
-            } else {
-                requestTrace.phase = 'starting';
-            }
+            topicSession.markPhase(requestTrace, 'starting');
             const started = exports.startGame() !== false;
-            if (topicSession && topicSession.markPhase) {
-                topicSession.markPhase(requestTrace, started ? 'started' : 'start-exited', started ? null : 'start-rejected');
-            } else {
-                requestTrace.phase = started ? 'started' : 'start-exited';
-                if (!started) requestTrace.reason = 'start-rejected';
-                requestTrace.finishedAt = Date.now();
-            }
+            topicSession.markPhase(requestTrace, started ? 'started' : 'start-exited', started ? null : 'start-rejected');
             return started;
         };
 
         /** 使尚未完成的主题加载失效；退出、回首页和切换菜单时调用。 */
         exports.invalidateTopicRequests = function (reason) {
-            if (topicSession && topicSession.invalidateTopicRequests) {
-                topicSession.invalidateTopicRequests(reason);
-                return;
-            }
-            _topicRequestId++;
-            _cancelTopicRequestLocal(_latestTopicRequest, reason || 'invalidated');
+            topicSession.invalidateTopicRequests(reason);
         };
 
         /** 只读的最近一次主题入口状态，供 E2E 超时快照定位加载/取消边界。 */
         exports.getTopicRequestDiagnostics = function () {
-            if (topicSession && topicSession.getTopicRequestDiagnostics) return topicSession.getTopicRequestDiagnostics();
-            return _latestTopicRequest ? { ..._latestTopicRequest } : null;
+            return topicSession.getTopicRequestDiagnostics();
         };
 
         // ================================================================

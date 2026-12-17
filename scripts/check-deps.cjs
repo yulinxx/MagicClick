@@ -98,7 +98,7 @@ const LEGACY_UNCHECKED = new Set([
     'js/game.js', 'js/hints.js', 'js/layout.js', 'js/levels.js', 'js/math-gen.js', 'js/math.js',
     'js/modes-static.js', 'js/modes.js', 'js/ordered-round.js', 'js/peek-shapes.js', 'js/peek.js',
     'js/progress.js', 'js/render.js',
-    'js/settings-schema.js', 'js/settings-ui.js', 'js/skin-packages.js', 'js/spawn.js', 'js/state.js',
+    'js/settings-ui.js', 'js/skin-packages.js', 'js/spawn.js', 'js/state.js',
     'js/static-layout.js', 'js/trad-map.js', 'js/ui.js', 'js/utils-game.js',
     'js/utils.js', 'js/visuals.js',
     'js/skins/candy.js', 'js/skins/desert.js', 'js/skins/fireworks.js', 'js/skins/forest.js',
