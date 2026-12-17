@@ -465,104 +465,30 @@
 
         /** 选新目标 — 核心入口 */
         exports.pickNewTarget = function () {
-            if (!state.get('gameActive') || state.get('paused')) return;
-
-            // 达成目标数 → 结算（不再依赖词库是否用完）
-            const total = currentTargetTotal();
-            if (state.get('correctOnce') >= total) {
-                exports.endGame();
+            const tf = App.get('targetFlow');
+            if (!tf || !tf.pickNewTarget) {
+                console.error('[game] targetFlow not available');
                 return;
             }
-
-            const topic = state.get('currentTopic');
-            const items = (topic && topic.items) || [];
-            if (items.length === 0) {
-                exitForEmptyQuestions();
-                return;
-            }
-
-            // 数学题换题：不清屏。上一题选项标记为「过期」后继续飞走，
-            // 新题选项连续补入，画面上始终有泡泡流动（点击过期泡泡不计对错）。
-            const isMathTopic = !!(topic && (topic.generator === 'math' || topic.type === 'math' || topic.playType === 'math'));
-            if (isMathTopic) math?.expireOldChoices?.();
-
-            // 题目级去重：最近 N 题不出现同一文本（按文本比较，避免同词重复条目对象不同而漏判）
-            const uniqueTexts = new Set(items.map(i => i.text)).size;
-            const tp = App.get('targetPick');
-            const winSize = tp ? tp.computeRecentWindowSize(uniqueTexts) : (uniqueTexts <= 1 ? 0 : Math.min(5, Math.max(1, Math.floor(uniqueTexts / 3))));
-
-            let pool = state.get('targetPool') || [];
-            if (pool.length === 0) {
-                pool = [...items];
-                utils.shuffle(pool);
-            }
-            const prev = state.get('currentTarget');
-            let pickIdx;
-            if (tp) {
-                const sel = tp.selectTargetFromPool({ pool, recentTexts: _recentTargetTexts, winSize, prevText: prev && prev.text });
-                pickIdx = sel.index;
-                if (sel.resetRecent) _recentTargetTexts = [];
-            } else {
-                pickIdx = winSize > 0 ? pool.findIndex(it => !_recentTargetTexts.includes(it.text)) : 0;
-                if (pickIdx < 0) { _recentTargetTexts = []; pickIdx = 0; }
-                if (prev && pool.length > 1 && pool[pickIdx] && pool[pickIdx].text === prev.text) {
-                    const alt = pool.findIndex(it => it.text !== prev.text);
-                    if (alt >= 0) pickIdx = alt;
-                }
-            }
-            const target = pool.splice(pickIdx, 1)[0];
-            state.set('targetPool', pool);
-            if (tp) {
-                _recentTargetTexts = tp.updateRecentTexts(_recentTargetTexts, target && target.text, winSize);
-            } else if (winSize > 0 && target) {
-                _recentTargetTexts.push(target.text);
-                while (_recentTargetTexts.length > winSize) _recentTargetTexts.shift();
-            }
-
-            _currentTarget = target;
-            _locked = false;
-            state.set('currentTarget', target);
-
-            // 根据 topic 自动 resolve 模式 + 初始化
-            modes.initForTarget(target, topic);
-            // 找一找保留旧泡泡为有效选项；其它动态玩法换题只停用旧题判定，退出/重开才彻底清场。
-            if (!isStaticRunner() && !currentCapabilities('spawn').keepPreviousChoices) spawn.expireCurrentChoices?.();
-            // 换题时可能沿用上一句留下的同名飞行词，同样需要当前答案的回收保护。
-            spawn.promoteCurrentNeed?.();
-            // 限时冲刺：为本题重启倒计时（其它玩法内部会直接跳过）
-            rushTimer.start();
-
-            exports.updateTargetDisplay();
-            utilsGame.updateBuildHints();
-            // 先让「换一个」就位：静态布局要实测它的下沿来计算安全区
-            exports.showSkipButton();
-            // 静态玩法：新目标 → 重建整批（点选泡泡 / 排序槽位）
-            // staticLayout hoisted at top
-            if (isStaticRunner()) {
-                // 静态玩法不使用战斗机输入通道，避免两套点击/命中同时生效
-                if (state.get('fighterMode')) {
-                    state.set('fighterMode', false);
-                    teardown.disableFighter();
-                }
-                staticLayout.renderBatch();
-            } else {
-                // 声明整批补题的玩法在换题后立即请求补发。
-                if (currentCapabilities('spawn').requestRefill) spawn.requestRefill?.();
-            }
-            hints.showHint();
-            ui.updateGameDisplay();
-
-            // 声音优先：整句玩法先读当前句；其它玩法沿用延迟重听。
-            if (currentCapabilities('speech').beforeNext === 'idiom') {
-                // 学古诗：**只念当前一句**，不全念完；整首诗完成后再整首重读（见 static-layout.finishSequence）
-                const poemLine = currentPoemLineText();
-                const speakText = poemLine != null ? poemLine : modes.displayTextFor(target);
-                audio.speakIdiom(speakText, state.get('language') === 'en' ? 'en-US' : 'zh-CN');
-            } else {
-                exports.runWhenActive(() => exports.replayTarget(), 250);
-            }
-
-            events.emit(events.EVENTS.TARGET_CHANGE, _currentTarget);
+            tf.pickNewTarget({
+                state, utils, utilsGame, math, modes, spawn, rushTimer, staticLayout, teardown,
+                hints, ui, audio, events,
+                currentTargetTotal,
+                endGame: () => exports.endGame(),
+                exitForEmptyQuestions,
+                isStaticRunner,
+                currentCapabilities,
+                getRecentTexts: () => _recentTargetTexts,
+                setRecentTexts: (texts) => { _recentTargetTexts = texts; },
+                getCurrentTarget: () => _currentTarget,
+                setCurrentTarget: (target) => { _currentTarget = target; },
+                setLocked: (locked) => { _locked = locked; },
+                updateTargetDisplay: () => exports.updateTargetDisplay(),
+                showSkipButton: () => exports.showSkipButton(),
+                replayTarget: () => exports.replayTarget(),
+                runWhenActive: (fn, delay) => exports.runWhenActive(fn, delay),
+                currentPoemLineText
+            });
         };
 
         /** 跳过当前目标（不计分、不扣分） */
