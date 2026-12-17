@@ -4,7 +4,15 @@
 
 ## [Unreleased]
 
-暂无。
+### 修复
+
+- 音频发布一致性：将 `zh-numbers` 录音与清单纳入 Git，新增 `check:audio:tracked` 检查（CI 与 `verify` 均执行）；构建、E2E 准备和发布冒烟统一从发布物自身的 `assets/audio/index.json` 与清单推导预期目录和录音，避免本机与线上口径不一致。
+- TTS 缓存服务默认 fail-closed：未配置 `ALLOWED_ORIGINS` 时启动失败/请求返回 503；`ALLOW_MISSING_ORIGIN` 与 `TRUST_PROXY` 默认关闭，并补全来源允许列表与代理头校验测试。
+- CI 的 `verify` job 补齐 `check:css` 与 `typecheck:api`，与本地 `npm run verify` 的静态检查集合一致。
+
+### 文档
+
+- 同步 `docs/TESTING.md` 的验证清单、CI 步骤与 Node 版本说明；清理文档与脚本中过时的音频文件数量描述。
 
 ## [1.0.0] - 2026-12-14（当前 main 基线，尚未打标签）
 
@@ -17,7 +25,7 @@
 
 ### 变更
 
-- CI 的 Node.js 基线统一为 22；`engines` 调整为 `>=22.0.0`。
+- `engines` 调整为 `>=20.0.0`；CI 的 `verify` job 使用 Node 20 / 22 矩阵，`e2e` 与 `deploy` job 使用 Node 22。
 - 对话浏览器 E2E 与 TTS 缓存服务测试纳入主验证流程和 CI。
 - 本地录音继续随 Git 管理，新增音频不再被 `.gitignore` 整体忽略。
 - 原始语料默认纳入版本管理；受版权、体积或来源限制的文件必须逐项说明，不能继续使用整类忽略规则。

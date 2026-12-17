@@ -32,7 +32,7 @@ export function assertE2eAssets(serveRoot, options = {}) {
         throw new Error(
             `E2E 构建产物缺少关键资源：\n${list}\n` +
             '请先运行：npm run build:e2e\n' +
-            '（该命令会跳过 461MB 全量音频复制，只准备 E2E 所需的最小音频集）'
+            '（该命令会跳过全量音频复制，只准备 E2E 所需的最小音频集）'
         );
     }
 }

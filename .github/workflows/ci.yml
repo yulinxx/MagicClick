@@ -63,6 +63,9 @@ jobs:
       - name: 领域边界检查
         run: npm run check:domain
 
+      - name: CSS 护栏检查
+        run: npm run check:css
+
       - name: 模块依赖方向与零环检查
         run: npm run check-deps
 
@@ -71,6 +74,9 @@ jobs:
 
       - name: 领域类型检查
         run: npm run typecheck:domain
+
+      - name: API 类型检查
+        run: npm run typecheck:api
 
       - name: 单元测试（含需求回归）
         run: npm test
@@ -117,8 +123,8 @@ jobs:
           echo "::error::未找到 Chrome/Chromium，E2E 无法运行"
           exit 1
 
-      # 用最小音频集构建：跳过 461MB 整目录复制（本地/受限环境会 SIGTERM），
-      # 只复制 manifest 引用的约 143MB。若产物缺关键资源，E2E 启动前会 fail-fast 并给出指引。
+      # 用最小音频集构建：跳过全量音频整目录复制（本地/受限环境会 SIGTERM），
+      # 只复制 manifest 引用的录音。若产物缺关键资源，E2E 启动前会 fail-fast 并给出指引。
       - name: 构建 E2E 产物（最小音频集）
         run: npm run build:e2e
         env:

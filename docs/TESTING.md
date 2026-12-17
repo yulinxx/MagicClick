@@ -15,22 +15,25 @@ Windows PowerShell 可把 `npm` 换成 `npm.cmd`。`npm run verify` 按顺序以
 2. `npm run check:audio`：按 `assets/audio/index.json` 校验 12 个音频目录的清单引用存在且非空；
 3. `npm run check:audio:tracked`：用 Git 跟踪清单确认预期目录、manifest 和全部引用录音都已入库；
 4. `npm run check:domain`：领域层边界检查（`src/domain/**`、`src/ports/**` 不得引用 DOM / 存储 / 网络等平台 API）；
-5. `npm run check-deps`：以 `--strict` 检查未注册模块依赖和全部模块环，并阻止已治理的反向依赖回潮；当前要求零环，出现任意环即失败；
-6. `npm test`：全部 Node 测试（`scripts/run-tests.mjs` 递归收集 `tests/**/*.test.mjs`，包括需求回归与发布工具反例）；
-7. `npm run typecheck`：TypeScript strict 类型检查；
-8. `npm run typecheck:domain`：领域层类型检查（`tsconfig.domain.json`）；
-9. `npm run test:domain`：领域层 vitest 单测与一致性测试；
-10. `npm run test:tts`：通过 `npm --prefix services/tts-cache ci` 安装并运行 TTS 缓存服务测试；
-11. `npm run e2e`：先 `vite build`，再运行 `tests/static-modes-e2e.mjs` 的真实点击 / 拖拽 / 音频请求 / 布局 E2E；
-12. `npm run e2e:dialogue`：复用已有 `dist/`，运行英语对话专项 E2E；
-13. `npm run smoke:release`：检查 `dist/` 入口资源、全部关卡 JSON、发布物音频索引、预期目录清单与样本。
+5. `npm run check:css`：CSS 护栏检查（`scripts/check-css-guardrails.mjs`）；
+6. `npm run check-deps`：以 `--strict` 检查未注册模块依赖和全部模块环，并阻止已治理的反向依赖回潮；当前要求零环，出现任意环即失败；
+7. `npm run lint`：ESLint 基础检查（旧规则为 warning，架构边界为 error）；
+8. `npm test`：全部 Node 测试（`scripts/run-tests.mjs` 递归收集 `tests/**/*.test.mjs`，包括需求回归与发布工具反例）；
+9. `npm run typecheck`：TypeScript strict 类型检查；
+10. `npm run typecheck:domain`：领域层类型检查（`tsconfig.domain.json`）；
+11. `npm run typecheck:api`：API 服务类型检查（`services/api/tsconfig.json`）；
+12. `npm run test:domain`：领域层 vitest 单测与一致性测试；
+13. `npm run test:tts`：通过 `npm --prefix services/tts-cache ci` 安装并运行 TTS 缓存服务测试；
+14. `npm run e2e`：先 `vite build`，再运行 `tests/static-modes-e2e.mjs` 的真实点击 / 拖拽 / 音频请求 / 布局 E2E；
+15. `npm run e2e:dialogue`：复用已有 `dist/`，运行英语对话专项 E2E；
+16. `npm run smoke:release`：检查 `dist/` 入口资源、全部关卡 JSON、发布物音频索引、预期目录清单与样本。
 
 `npm run e2e` 已包含构建；`verify` 最后仍会执行 `smoke:release`，因此检查的是最近一次 E2E 构建产物。需要单独重新构建时运行 `npm run build`。
 
 ## 当前状态
 
 - 2026-12-17 发布一致性整改后实测：Node 测试 **267/267** 通过，领域测试 **20 个文件 / 79/79** 通过，TTS 服务测试 **43/43** 通过；`typecheck` 三组、数据/音频/音频入库/领域/依赖检查均通过。模块依赖图为 **0 组环**。发布冒烟覆盖 **72 个关卡数据文件、12 类录音样本、12 份音频清单 / 12,752 个目录内唯一录音路径**（同一拼音文件被多个汉字复用时只检查一次）；主/对话 E2E 数字以当次 `npm run verify` 输出为准。
-- 本机版本为 Node 26.4.0；CI 基线为 Node 22，Node 22 的实际结果以本次 PR 的 Actions 记录为准，不能把本机结果表述为 Node 22 已验证。
+- 本机版本为 Node 24.21.0；CI 的 `verify` job 使用 Node 20 / 22 矩阵，`e2e` 与 `deploy` job 使用 Node 22；实际结果以 Actions 记录为准，不能把本机结果表述为某个 CI Node 版本已验证。
 - 2026-12-17 整改前对线上站点执行过只读冒烟：线上缺少 `zh-numbers` manifest 与录音（404），验证了本次新增的预期音频目录与实际发布物校验会拦截该缺口；是否已修复以重新部署后的线上冒烟为准，不代表当前分支已经部署。
 - 历史上 `tests/unit.test.mjs` 的飞行轨道源码匹配失败与 REQ6、REQ7、REQ9 发音断言失败均已过时，不再列为当前失败项。
 - 如再次出现失败，不要为了通过而删除或放宽断言；应记录失败用例、实际结果与最小复现，并单独评审修复。
@@ -60,7 +63,7 @@ npm run build
 |---|---|---|
 | Node 单测 / 集成测试 | `npm test` | `tests/**/*.test.mjs`，由 `scripts/run-tests.mjs` 递归收集并调用 `node --test`；文件数与通过数以当次输出为准 |
 | 需求回归 | `npm run test:requirements` | `tests/requirements-regression.test.mjs` |
-| 领域层单测 | `npm run test:domain` | `vitest run`，配置见 `vitest.config.ts`：`tests/unit/**/*.test.ts`、`tests/parity/**/*.test.ts`，环境 node；共 8 个文件、26 个用例 |
+| 领域层单测 | `npm run test:domain` | `vitest run`，配置见 `vitest.config.ts`：`tests/unit/**/*.test.ts`、`tests/parity/**/*.test.ts`，环境 node；当前 20 个文件、79 个用例，以当次输出为准 |
 | 浏览器 E2E | `npm run e2e` | `tests/static-modes-e2e.mjs`，需要本机 Chrome |
 | 英语对话 E2E | `npm run e2e:dialogue` | `tests/dialogue-e2e.mjs`，需要 `dist/`；已纳入 `verify` 和 CI 的 `e2e` job |
 | TTS 服务测试 | `npm run test:tts` | `services/tts-cache/src/*.test.mjs`，每次通过 `npm ci` 安装子服务依赖 |
@@ -150,9 +153,9 @@ python3 scripts/gen-missing-speech.py
 
 `.github/workflows/ci.yml`（名称 `CI/CD`）在 push 到 `main` / `master`、pull request 与手动触发（`workflow_dispatch`）时运行，包含三个 job：
 
-- `verify` job（校验 + 单测 + 构建）：`check` → `check:audio` → `check:domain` → `check-deps` → `typecheck` → `typecheck:domain` → `test` → `test:domain` → `test:tts` → `build` → `smoke:release`；
-- `e2e` job（无头 Chrome）：自动定位 Chrome/Chromium/Edge，以 `CI=1` 运行 `npm run e2e` 和 `npm run e2e:dialogue`，随后执行 `smoke:release`；
-- `deploy` job（发布到 GitHub Pages）：仅在 push 或手动触发且分支为 `main` 时执行，依赖 `verify` 与 `e2e` 两个 job，均通过后以 `GITHUB_PAGES=1` 构建并发布 `dist/`。发布后对 `actions/deploy-pages` 输出的 URL 执行线上冒烟，最多尝试 6 次；任一前置 job 失败则不会发布。
-- 三个 job 统一使用 Node 22，与 `.nvmrc`、`package.json` 的 `engines` 一致；GitHub 上的实际运行结果以 PR/Actions 记录为准。
+- `verify` job（校验 + 单测 + 构建，Node 20 / 22 矩阵）：`audit:high` → `lint` → `check` → `check:audio` → `check:audio:tracked` → `check:domain` → `check:css` → `check-deps` → `typecheck` → `typecheck:domain` → `typecheck:api` → `test` → `test:domain` → `test:tts` → `build` → `smoke:release`；
+- `e2e` job（无头 Chrome，Node 22）：自动定位 Chrome/Chromium/Edge，以 `CI=1` 运行 `npm run build:e2e`、主站 E2E 和 `npm run e2e:dialogue`，随后执行 `smoke:release`；
+- `deploy` job（发布到 GitHub Pages，Node 22）：仅在 push 或手动触发且分支为 `main` 时执行，依赖 `verify` 与 `e2e` 两个 job，均通过后以 `GITHUB_PAGES=1` 构建并发布 `dist/`。发布后对 `actions/deploy-pages` 输出的 URL 执行线上冒烟，最多尝试 6 次；任一前置 job 失败则不会发布。
+- `.nvmrc` 为 Node 22，`package.json` 的 `engines` 为 `>=20.0.0`；`verify` 同时验证 20 / 22，`e2e` 与 `deploy` 使用 22。GitHub 上的实际运行结果以 PR/Actions 记录为准。
 
 本地 / PR 可直接用 `npm run verify` 一键复现主要门禁；CI 中的 `verify` job 不含浏览器 E2E，E2E 由 `e2e` job 单独执行。版本标签、Release 和回滚步骤见 [RELEASE.md](RELEASE.md)。

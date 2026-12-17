@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// 为 E2E 准备构建产物：跳过 461MB 全量音频复制，改为精确复制 manifest 引用的最小音频集。
+// 为 E2E 准备构建产物：跳过全量音频复制，改为精确复制 manifest 引用的最小音频集。
 // 跨平台：用 Node 设置环境变量，避免 Windows 下 `SKIP_AUDIO_COPY=1 vite build` 语法失效。
 //
 // 流程：
 //   1) SKIP_AUDIO_COPY=1 执行 vite build（数据 / 皮肤 / 脚本等正常打包）
-//   2) 执行 prepare-e2e-audio.mjs 生成 dist/assets/audio（约 143MB，E2E + smoke 够用）
+//   2) 执行 prepare-e2e-audio.mjs 生成 dist/assets/audio（只含清单引用录音，E2E + smoke 够用）
 
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
