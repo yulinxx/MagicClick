@@ -14,6 +14,7 @@
 - 将换题流程从 `js/game.js` 提取到 `src/app/game/target-flow.ts`，复用 `target-pick` 纯选择逻辑，并补充静态/动态、暂停、结算和整句朗读分支测试。
 - 将主题进入的纯元信息计算（身份、题库 key、级数、玩法覆盖与选择 id）提取到 `src/app/game/topic-plan.ts`，通过 `src/main.ts` 注册 `topicPlan`，并补充 8 个单元测试。
 - `npm run lint` 增加 `--max-warnings 403` 基线，防止新增 warning；后续清理 warning 时同步下调。
+- 为 `js/access.js` 与 `js/rush-timer.js` 补 `// @ts-check` 和最小 JSDoc，并从 `check-deps` 未检查白名单移除（白名单 56 → 54）。
 - 线上发布冒烟对每个音频目录抽样首/中/末最多 3 条录音，并增加“线上缺音频索引必须失败”的测试。
 
 ### 文档

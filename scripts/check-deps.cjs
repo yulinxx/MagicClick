@@ -93,11 +93,11 @@ const GAMEPLAY_CORE_ALLOW = new Set([
 ]);
 const STORAGE_ALLOW = new Set(['js/utils.js', 'src/adapters/local.ts']);
 const LEGACY_UNCHECKED = new Set([
-    'js/access.js', 'js/audio.js', 'js/bubble-metrics.js', 'js/config.js', 'js/content.js',
+    'js/audio.js', 'js/bubble-metrics.js', 'js/config.js', 'js/content.js',
     'js/data-loader.js', 'js/dialogue.js', 'js/effects.js', 'js/fighter.js', 'js/game-fonts.js',
     'js/game.js', 'js/hints.js', 'js/layout.js', 'js/levels.js', 'js/math-gen.js', 'js/math.js',
     'js/modes-static.js', 'js/modes.js', 'js/ordered-round.js', 'js/peek-shapes.js', 'js/peek.js',
-    'js/progress.js', 'js/render.js', 'js/rush-timer.js', 'js/screen-probe.js',
+    'js/progress.js', 'js/render.js', 'js/screen-probe.js',
     'js/settings-schema.js', 'js/settings-ui.js', 'js/skin-packages.js', 'js/spawn.js', 'js/state.js',
     'js/static-layout.js', 'js/teardown.js', 'js/trad-map.js', 'js/ui.js', 'js/utils-game.js',
     'js/utils.js', 'js/visuals.js',

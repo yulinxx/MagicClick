@@ -1,3 +1,4 @@
+// @ts-check
 // ====== rush-timer.js — 限时冲刺每题倒计时 ======
 // 从 game.js 搬出；game 保留 clearRushTimer / startRushTimer 门面转发。
 // onTimeout 由装配方注入，避免本模块反向依赖 game。
@@ -5,16 +6,21 @@
 (function () {
     'use strict';
 
-    App.register('rushTimer', function (exports, App) {
+    App.register('rushTimer', /** @param {any} exports @param {any} App */ function (exports, App) {
         const utils = App.get('utils');
         const state = App.get('state');
         const modes = App.get('modes');
 
+        /** @type {ReturnType<typeof setTimeout> | null} */
         let _rushTimer = null;
         let _rushSession = 0;   // 会话令牌，换题/换局后旧计时失效
+        /** @type {(() => void) | null} */
         let _onTimeout = null;
 
-        /** 注入超时行为（game 接计数/反馈/换题） */
+        /**
+         * 注入超时行为（game 接计数/反馈/换题）
+         * @param {{ onTimeout?: () => void }} [options]
+         */
         function configure(options) {
             if (options && typeof options.onTimeout === 'function') _onTimeout = options.onTimeout;
         }
