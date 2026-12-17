@@ -245,59 +245,35 @@
                 utils,
                 repo
             });
-            const { isMath, lang, sourceKey, levelNum, random, totalLevels } = plan;
 
             // 加载/生成题目：数学走生成器，其他主题走词库
-            let items = Array.isArray(topic.items) ? topic.items : [];
-            if (isMath) {
-                const gen = App.get('mathGen');
-                if (gen && topic.mulTableMode && typeof gen.buildMulTablePool === 'function') {
-                    // 九九乘法表：初/中/高按因数范围出题，随机档(levelNum=0)用全表；
-                    // 每局重新洗牌，多备几题作缓冲。只有初级题目会语音报答案。
-                    items = gen.buildMulTablePool(24, random ? 0 : levelNum);
-                } else if (gen && topic.dailyMode && typeof gen.buildPool === 'function') {
-                    const date = math?.todayKey?.() || '';
-                    let daily = progress?.getMathDaily?.(date);
-                    if (!daily || !Array.isArray(daily.questions) || !daily.questions.length) {
-                        const qs = gen.buildPool(0, 5, 15);
-                        progress?.saveMathDaily?.(date, qs);
-                        daily = { questions: qs };
-                    }
-                    items = daily.questions.map(q => Object.assign({}, q));
-                } else if (gen && topic.reviewMode && typeof gen.buildReviewPool === 'function') {
-                    items = gen.buildReviewPool(progress?.getMathReview?.() || [], 24);
-                } else if (gen && typeof gen.buildPool === 'function') {
-                    items = gen.buildPool(random ? 0 : levelNum, totalLevels, 24);
-                } else {
-                    items = [];
-                }
-            } else {
-                // 调用方显式传入自定义 items 且未指定级别时，尊重调用方（如测试/子集/自定义词包）
-                const hasCustomItems = Array.isArray(topic.items) && topic.items.length > 0;
-                const shouldLoad = !hasCustomItems || !!level || random || !!topic.forceLoad;
-                if (shouldLoad) {
-                    try {
-                        if (random) {
-                            items = await repo.range(lang, sourceKey, 1, totalLevels);
-                        } else {
-                            const loaded = await repo.level(lang, sourceKey, levelNum || 1);
-                            if (loaded && Array.isArray(loaded.items) && loaded.items.length) items = loaded.items;
-                        }
-                    } catch (e) { console.warn('[game] 词库加载失败，回退种子', e); }
-                }
-                if (topicSession) {
-                    if (!topicSession.isCurrentRequest(requestId)) {
-                        if (topicSession.markPhase) topicSession.markPhase(requestTrace, 'cancelled', 'superseded-while-loading');
-                        return false;
-                    }
-                } else {
-                    if (requestId !== _topicRequestId) {
-                        _cancelTopicRequestLocal(requestTrace, 'superseded-while-loading');
-                        return false;
-                    }
-                }
-                if (!items || !items.length) items = Array.isArray(topic.items) ? topic.items : [];
+            const topicItems = App.get('topicItems');
+            if (!topicItems || !topicItems.resolveTopicItems) {
+                console.error('[game] topicItems not available');
+                return false;
             }
+            const resolved = await topicItems.resolveTopicItems({
+                topic,
+                plan,
+                level,
+                repo,
+                math,
+                mathGen: App.get('mathGen'),
+                progress,
+                isCurrentRequest: () => {
+                    if (topicSession) return topicSession.isCurrentRequest(requestId);
+                    return requestId === _topicRequestId;
+                }
+            });
+            if (!resolved.ok) {
+                if (topicSession) {
+                    if (topicSession.markPhase) topicSession.markPhase(requestTrace, 'cancelled', resolved.reason);
+                } else {
+                    _cancelTopicRequestLocal(requestTrace, resolved.reason);
+                }
+                return false;
+            }
+            const items = resolved.items;
 
             if (topicSession) {
                 if (!topicSession.isCurrentRequest(requestId)) {

@@ -23,6 +23,7 @@ function loadTsModule(relativePath) {
 }
 
 const topicPlan = loadTsModule('src/app/game/topic-plan.ts');
+const topicItems = loadTsModule('src/app/game/topic-items.ts');
 
 function deferred() {
     let resolve;
@@ -94,6 +95,7 @@ function createGameHarness(options = {}) {
         hints: { currentLevelNumber: () => 1, showHint: noop, hideHint: noop },
         content: { repository: repo },
         topicPlan,
+        topicItems,
         rushTimer: { clear: noop, start: noop },
         teardown: Object.assign({}, teardown, { clearRunFx: noop, teardownMath: noop, disableFighter: noop }),
         progress: { recordResult: (...args) => recordResults.push(args) },
