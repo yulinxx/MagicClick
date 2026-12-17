@@ -30,15 +30,40 @@ const DEFAULT_RATE_LIMIT = 60; // 次 / 分钟 / IP
 const RATE_WINDOW_MS = 60_000;
 const BAD_VCN_TTL_MS = 10 * 60_000; // 已知未授权发音人 10 分钟内不再重试
 
+function normalizeOrigin(raw) {
+  if (!raw) return '';
+  try {
+    const parsed = new URL(String(raw));
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
+    return parsed.origin;
+  } catch {
+    return '';
+  }
+}
+
 function parseAllowedOrigins(raw) {
-  if (!raw) return null; // null = 不限制
-  return raw.split(',').map(s => s.trim()).filter(Boolean);
+  if (!raw || !String(raw).trim()) return []; // 空 = 未配置，请求一律拒绝
+  const allowed = [];
+  for (const part of String(raw).split(',')) {
+    const token = part.trim();
+    if (!token) continue;
+    if (token === '*') return ['*'];
+    const normalized = normalizeOrigin(token);
+    if (!normalized) throw new Error(`Invalid ALLOWED_ORIGINS entry: ${token}`);
+    if (!allowed.includes(normalized)) allowed.push(normalized);
+  }
+  return allowed;
 }
 
 function originAllowed(origin, allowed) {
-  if (!allowed) return true;
-  if (!origin) return true;
-  return allowed.some(a => origin === a || origin.endsWith(a));
+  if (!allowed || allowed.length === 0 || !origin) return false;
+  const normalized = normalizeOrigin(origin);
+  if (!normalized) return false;
+  return allowed.includes('*') || allowed.includes(normalized);
+}
+
+function envFlag(value) {
+  return /^(?:1|true|yes)$/i.test(String(value || '').trim());
 }
 
 /**
@@ -57,6 +82,8 @@ export function buildRequestHandler(deps) {
   const maxChars = config.maxChars ?? DEFAULT_MAX_CHARS;
   const rateLimit = config.rateLimitPerMin ?? DEFAULT_RATE_LIMIT;
   const allowed = parseAllowedOrigins(config.allowedOrigins);
+  const allowMissingOrigin = config.allowMissingOrigin === true;
+  const trustProxy = config.trustProxy === true;
 
   const isBadVcn = (vcn) => {
     const exp = badVcns.get(vcn);
@@ -122,8 +149,10 @@ export function buildRequestHandler(deps) {
   };
 
   const clientIp = (req) => {
-    const fwd = req.headers['x-forwarded-for'];
-    if (fwd) return String(fwd).split(',')[0].trim();
+    if (trustProxy) {
+      const fwd = req.headers['x-forwarded-for'];
+      if (fwd) return String(fwd).split(',')[0].trim();
+    }
     return req.socket?.remoteAddress || 'unknown';
   };
 
@@ -157,7 +186,13 @@ export function buildRequestHandler(deps) {
     if (req.method !== 'GET' || u.pathname !== '/speak') {
       return send(404, { error: 'not found' });
     }
-    if (!originAllowed(origin, allowed) && !originAllowed(req.headers.referer || '', allowed)) {
+    if (allowed.length === 0) {
+      return send(503, { error: 'tts origin allowlist is not configured' });
+    }
+    const requestAllowed = origin
+      ? originAllowed(origin, allowed)
+      : (allowMissingOrigin || originAllowed(req.headers.referer || '', allowed));
+    if (!requestAllowed) {
       return send(403, { error: 'origin not allowed' });
     }
     const ip = clientIp(req);
@@ -198,6 +233,10 @@ export function buildRequestHandler(deps) {
 
 /** 用真实依赖启动服务（供 `npm start` / 部署）。 */
 export function startServer(port = process.env.PORT ? Number(process.env.PORT) : 8787) {
+  const allowedOrigins = process.env.ALLOWED_ORIGINS;
+  if (!allowedOrigins || !allowedOrigins.trim()) {
+    throw new Error('[tts-cache] ALLOWED_ORIGINS is required (comma-separated origins; use * only for explicit open access)');
+  }
   const cache = createCacheFromEnv(process.env);
   const handler = buildRequestHandler({
     cache,
@@ -208,7 +247,9 @@ export function startServer(port = process.env.PORT ? Number(process.env.PORT) :
       apiKey: process.env.XFYUN_API_KEY,
       apiSecret: process.env.XFYUN_API_SECRET,
       endpoint: process.env.XFYUN_ENDPOINT,
-      allowedOrigins: process.env.ALLOWED_ORIGINS,
+      allowedOrigins,
+      allowMissingOrigin: envFlag(process.env.ALLOW_MISSING_ORIGIN),
+      trustProxy: envFlag(process.env.TRUST_PROXY),
       maxChars: Number(process.env.MAX_CHARS) || undefined,
       rateLimitPerMin: process.env.RATE_LIMIT != null ? Number(process.env.RATE_LIMIT) : undefined,
       speed: process.env.XFYUN_SPEED != null ? Number(process.env.XFYUN_SPEED) : undefined,

@@ -1,6 +1,6 @@
 # TTS 语音方案（现阶段 / 后期自建）
 
-> 最后更新：2026-12-12。本文记录 MagicClick 的语音播放策略、现阶段 GitHub Pages 部署方式，以及后期自建服务器时的按需 TTS + 缓存 + 预生成方案，避免后续遗忘。
+> 最后更新：2026-12-17。本文记录 MagicClick 的语音播放策略、现阶段 GitHub Pages 部署方式，以及后期自建服务器时的按需 TTS + 缓存 + 预生成方案，避免后续遗忘。
 
 ## 1. 当前播放链路（代码实际行为）
 
@@ -34,8 +34,8 @@ GitHub Pages 只能托管静态文件，**不能运行** `services/tts-cache` �
 现阶段策略：
 
 - `SPEECH_ENDPOINT` 保持空串（默认）。
-- 不依赖仓库内 `assets/audio/`（该目录本地可保留，但被 `.gitignore` 忽略，不随 Pages 发布）。
-- 页面语音走**浏览器 `speechSynthesis` 兜底**，保证静态站可用、0 成本。
+- 本地预生成录音随 Git 管理并随 Pages 发布：`assets/audio/index.json` 声明 12 个预期目录（含 `zh-numbers`），构建只复制各目录 manifest 及其引用文件。
+- 页面语音优先播放本地录音；缺少录音或播放失败时走**浏览器 `speechSynthesis` 兜底**，保证静态站可用、0 成本。
 - 若某设备浏览器 TTS 不可用/需手势解锁（iOS 常见），属于已知限制；代码已有首次手势解锁逻辑。
 
 ## 3. 后期自建服务器方案（推荐）
@@ -126,9 +126,11 @@ npm start              # 默认 http://localhost:8787
 
 注意：
 
-- 生产环境设置 `ALLOWED_ORIGINS`（CORS 白名单）。
+- `ALLOWED_ORIGINS` 是必填的精确来源白名单（逗号分隔，如 `https://yulinxx.github.io`）；留空时服务启动和 `/speak` 请求都会拒绝，只有显式写 `*` 才放开。来源按完整 origin 精确匹配，不再做后缀匹配。
+- 默认拒绝既无 `Origin` 也无允许 `Referer` 的请求；同源反向代理若确实不带 `Origin`，才显式设置 `ALLOW_MISSING_ORIGIN=1`。
+- 默认不信任 `X-Forwarded-For`；确认部署在可信代理后才设置 `TRUST_PROXY=1`，避免伪造 IP 绕过限流。
 - 不要提交 `.env`。
-- `assets/audio/` 当前随 Git 管理并由构建复制；新增录音必须同时提交清单与文件，完整性用 `npm run check:audio` 校验。后续若迁移对象存储或 CDN，应先修改资源恢复与发布流程，再调整 `.gitignore`。
+- `assets/audio/` 当前随 Git 管理并由构建按 manifest 引用复制；新增录音必须同时提交清单与文件，完整性用 `npm run check:audio` 和 `npm run check:audio:tracked` 校验。后续若迁移对象存储或 CDN，应先修改资源恢复与发布流程，再调整资源清单规则。
 
 ## 6. 两套“音频”不要混淆
 
