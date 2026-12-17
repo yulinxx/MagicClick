@@ -162,6 +162,7 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
+      actions: read
       pages: write
       id-token: write
     concurrency:
@@ -188,6 +189,30 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+
+      # deploy-pages@v4 会立即按名称查询本次 run 的 artifact；上传成功后 Actions API
+      # 偶尔有数秒可见性延迟，会误报 “No artifacts named github-pages”。先轮询确认可见再部署。
+      - name: 等待 Pages artifact 可见
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
+          REPO: ${{ github.repository }}
+        run: |
+          for attempt in $(seq 1 30); do
+            response=$(curl -sS \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/$REPO/actions/runs/$RUN_ID/artifacts?per_page=100" || true)
+            count=$(printf '%s' "$response" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{const j=JSON.parse(s);console.log((j.artifacts||[]).filter(a=>a.name==='github-pages'&&!a.expired).length)}catch(e){console.log(0)}})")
+            if [ "$count" -gt 0 ]; then
+              echo "github-pages artifact visible on attempt $attempt"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::github-pages artifact not visible after 60 seconds"
+          exit 1
 
       - id: deployment
         uses: actions/deploy-pages@v4

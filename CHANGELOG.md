@@ -9,6 +9,8 @@
 - 音频发布一致性：将 `zh-numbers` 录音与清单纳入 Git，新增 `check:audio:tracked` 检查（CI 与 `verify` 均执行）；构建、E2E 准备和发布冒烟统一从发布物自身的 `assets/audio/index.json` 与清单推导预期目录和录音，避免本机与线上口径不一致。
 - TTS 缓存服务默认 fail-closed：未配置 `ALLOWED_ORIGINS` 时启动失败/请求返回 503；`ALLOW_MISSING_ORIGIN` 与 `TRUST_PROXY` 默认关闭，并补全来源允许列表与代理头校验测试。
 - CI 的 `verify` job 补齐 `check:css` 与 `typecheck:api`，与本地 `npm run verify` 的静态检查集合一致。
+- Pages 发布在 `upload-pages-artifact` 与 `deploy-pages` 之间轮询确认 artifact 可见，规避 Actions API 可见性延迟导致的 “No artifacts named github-pages” 误报。
+- 将结算流程从 `js/game.js` 提取到 `src/app/game/end-flow.ts`，通过 `src/main.ts` 组合根显式注入依赖，并补充单元测试。
 
 ### 文档
 
