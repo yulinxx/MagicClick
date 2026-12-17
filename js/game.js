@@ -626,20 +626,6 @@
             return 0;
         }
 
-        /** 结算页星级节点（只创建一次，不依赖 index.html 改版） */
-        function ensureEndStars() {
-            let el = utils.$('end-stars');
-            if (!el) {
-                el = document.createElement('div');
-                el.id = 'end-stars';
-                el.className = 'end-stars';
-                const title = utils.$('end-title');
-                if (title && title.parentNode) title.parentNode.insertBefore(el, title.nextSibling);
-                else utils.$('end-screen')?.appendChild(el);
-            }
-            return el;
-        }
-
         /** 结束游戏 */
         exports.endGame = function () {
             const topic = state.get('currentTopic');
@@ -651,73 +637,21 @@
                 exitForEmptyQuestions();
                 return;
             }
-            state.set('gameActive', false);
-            state.set('fighterMode', false);
-            rushTimer.clear();
-            newSession();
-            teardown.stopGameSurface();
-            _currentTarget = null;
-            _locked = true;
-
-            const done = state.get('correctOnce');
-            const total = currentTargetTotal();
-            const wrongClicks = _wrongClicks;
-            const skipped = state.get('skipCount') || 0;
-            const calc = App.get('roundEndCalc')?.computeRoundResult;
-            const r = calc ? calc({
-              done, total, wrongClicks, skipped,
-              passRate: state.get('passRate') || config.PASS_RATE,
-              starRules: config.STAR_RULES || []
-            }) : (function(){
-              const attempts = done + wrongClicks;
-              const accuracy = attempts > 0 ? done / attempts : 1;
-              const percent = Math.round(accuracy * 100);
-              const pass = accuracy >= (state.get('passRate') || config.PASS_RATE);
-              const stars = calcStars(percent);
-              return { done, total, wrongClicks, skipped, attempts, accuracy, percent, pass, stars };
-            })();
-            const { attempts, accuracy, percent, pass, stars } = r;
-            teardown.hideSkipButton();
-            state.set('paused', false);
-            teardown.hideOverlays(['pause-screen', 'settings-panel']);
-
-            // v2.6：过关/结算音效（levelUp）
-            if (pass) audio.playSound('classic', 'levelUp');
-
-            // v2.0/P1：记录关卡进度
-            try {
-                const topic = state.get('currentTopic') || {};
-                const levelId = state.get('currentLevelId') || topic.levelId || `${topic.id || 'level'}-lv1`;
-                progress?.recordResult?.(levelId, { percent, pass, correctOnce: done, total, bestScore: percent });
-            } catch (e) {}
-
-            const buildText = App.get('roundEndCalc')?.buildEndScreenText;
-            const txt = buildText ? buildText({ stars, pass, wrongClicks, skipped, done, total })
-              : (function(){
-                let title;
-                if (stars === 3) title = wrongClicks === 0 ? '🎉 太棒啦！全部答对！' : '🎉 太棒啦！满分通关！';
-                else if (pass) title = '✨ 闯关成功！';
-                else title = '💪 再试一次吧！';
-                const detail = `答对 ${done} / ${total} 题` + (wrongClicks ? `，点错 ${wrongClicks} 次` : '') + (skipped ? `，跳过 ${skipped} 次` : '');
-                return { title, detail };
-              })();
-            const title = txt.title;
-            const detail = txt.detail;
-
-            utils.$('end-title').textContent = title;
-            const detailEl = utils.$('end-detail');
-            if (detailEl) detailEl.textContent = detail;
-            const starEl = ensureEndStars();
-            starEl.textContent = stars > 0
-                ? '★'.repeat(stars) + '☆'.repeat(3 - stars)
-                : '☆☆☆';
-            utils.$('end-score').textContent = percent + ' / 100';
-            utils.$('end-coins').textContent = state.get('coins');
-            utils.$('end-streak').textContent = state.get('maxStreak');
-            utils.$('end-screen').classList.remove('hidden');
-
-            math?.endSession?.({ percent, pass, done, total, stars, accuracy, wrongClicks });
-            events.emit(events.EVENTS.GAME_END, { percent, pass, done, total, stars, accuracy, wrongClicks });
+            const ef = App.get('endFlow');
+            if (!ef || !ef.runEndGame) {
+                console.error('[game] endFlow not available');
+                return;
+            }
+            ef.runEndGame({
+                state, config, utils, audio, progress, math, events, teardown, rushTimer,
+                roundEndCalc: App.get('roundEndCalc'),
+                exitForEmptyQuestions,
+                newSession,
+                currentTargetTotal,
+                getWrongClicks: () => _wrongClicks,
+                clearCurrentTarget: () => { _currentTarget = null; },
+                lock: () => { _locked = true; }
+            });
         };
 
         // ================================================================

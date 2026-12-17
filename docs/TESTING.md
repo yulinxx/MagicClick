@@ -32,7 +32,7 @@ Windows PowerShell 可把 `npm` 换成 `npm.cmd`。`npm run verify` 按顺序以
 
 ## 当前状态
 
-- 2026-12-17 发布一致性整改后实测：Node 测试 **267/267** 通过，领域测试 **20 个文件 / 79/79** 通过，TTS 服务测试 **43/43** 通过；`typecheck` 三组、数据/音频/音频入库/领域/依赖检查均通过。模块依赖图为 **0 组环**。发布冒烟覆盖 **72 个关卡数据文件、12 类录音样本、12 份音频清单 / 12,752 个目录内唯一录音路径**（同一拼音文件被多个汉字复用时只检查一次）；主/对话 E2E 数字以当次 `npm run verify` 输出为准。
+- 2026-12-17 发布一致性整改与结算流程抽取后实测：Node 测试 **267/267** 通过，领域测试 **21 个文件 / 82/82** 通过，TTS 服务测试 **43/43** 通过；`typecheck` 三组、数据/音频/音频入库/领域/依赖检查均通过。模块依赖图为 **0 组环**。发布冒烟覆盖 **72 个关卡数据文件、12 类录音样本、12 份音频清单 / 12,752 个目录内唯一录音路径**（同一拼音文件被多个汉字复用时只检查一次）；主/对话 E2E 数字以当次 `npm run verify` 输出为准。
 - 本机版本为 Node 24.21.0；CI 的 `verify` job 使用 Node 20 / 22 矩阵，`e2e` 与 `deploy` job 使用 Node 22；实际结果以 Actions 记录为准，不能把本机结果表述为某个 CI Node 版本已验证。
 - 2026-12-17 整改前对线上站点执行过只读冒烟：线上缺少 `zh-numbers` manifest 与录音（404），验证了本次新增的预期音频目录与实际发布物校验会拦截该缺口；是否已修复以重新部署后的线上冒烟为准，不代表当前分支已经部署。
 - 历史上 `tests/unit.test.mjs` 的飞行轨道源码匹配失败与 REQ6、REQ7、REQ9 发音断言失败均已过时，不再列为当前失败项。
@@ -63,7 +63,7 @@ npm run build
 |---|---|---|
 | Node 单测 / 集成测试 | `npm test` | `tests/**/*.test.mjs`，由 `scripts/run-tests.mjs` 递归收集并调用 `node --test`；文件数与通过数以当次输出为准 |
 | 需求回归 | `npm run test:requirements` | `tests/requirements-regression.test.mjs` |
-| 领域层单测 | `npm run test:domain` | `vitest run`，配置见 `vitest.config.ts`：`tests/unit/**/*.test.ts`、`tests/parity/**/*.test.ts`，环境 node；当前 20 个文件、79 个用例，以当次输出为准 |
+| 领域层单测 | `npm run test:domain` | `vitest run`，配置见 `vitest.config.ts`：`tests/unit/**/*.test.ts`、`tests/parity/**/*.test.ts`，环境 node；当前 21 个文件、82 个用例，以当次输出为准 |
 | 浏览器 E2E | `npm run e2e` | `tests/static-modes-e2e.mjs`，需要本机 Chrome |
 | 英语对话 E2E | `npm run e2e:dialogue` | `tests/dialogue-e2e.mjs`，需要 `dist/`；已纳入 `verify` 和 CI 的 `e2e` job |
 | TTS 服务测试 | `npm run test:tts` | `services/tts-cache/src/*.test.mjs`，每次通过 `npm ci` 安装子服务依赖 |
