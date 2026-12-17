@@ -16,7 +16,7 @@
 - 将主题题目解析（数学生成/每日题/错题复习池/普通题库加载与过期请求判断）提取到 `src/app/game/topic-items.ts`，通过 `src/main.ts` 注册 `topicItems`，并补充 8 个单元测试。
 - 统一 `game.js` 主题请求会话适配：无 `topicSession` 模块时使用同接口本地兜底，消除 `enterTopic`/诊断接口重复分支。
 - `npm run lint` 增加 `--max-warnings 403` 基线，防止新增 warning；后续清理 warning 时同步下调。
-- 为 `js/access.js`、`js/rush-timer.js`、`js/teardown.js`、`js/bubble-metrics.js`、`js/screen-probe.js` 与 `js/settings-schema.js` 补 `// @ts-check` 和最小 JSDoc，并从 `check-deps` 未检查白名单移除（白名单 56 → 50）。
+- 为 `js/access.js`、`js/rush-timer.js`、`js/teardown.js`、`js/bubble-metrics.js`、`js/screen-probe.js`、`js/settings-schema.js` 与 `js/config.js` 补 `// @ts-check` 和最小 JSDoc，并从 `check-deps` 未检查白名单移除（白名单 56 → 49）。
 - 线上发布冒烟对每个音频目录抽样首/中/末最多 3 条录音，并增加“线上缺音频索引必须失败”的测试。
 
 ### 文档

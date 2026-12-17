@@ -1,8 +1,9 @@
+// @ts-check
 // ====== config.js — 所有静态配置（游戏皮肤、声音、速度映射等）======
 (function () {
     'use strict';
 
-    App.register('config', function (exports) {
+    App.register('config', /** @param {any} exports */ function (exports) {
 
         /**
          * 皮肤/场景配置 — 每个皮肤在 js/skins/<id>.js 中独立定义并自注册到 App.skins。
@@ -166,7 +167,7 @@
          *   USE_LOCAL_AUDIO：true 时远程失败后额外尝试本地 manifest 录音（过渡期回滚用），默认 false。
          *   REMOTE_TIMEOUT_MS：远程首字节超时（ms），超时先回退浏览器合成，但不取消请求（后台暖缓存）。
          */
-        const _mcRuntimeAudio = (typeof window !== 'undefined' && window.__MC_CONFIG__) || {};
+        const _mcRuntimeAudio = (typeof window !== 'undefined' && /** @type {any} */ (window).__MC_CONFIG__) || {};
         exports.audio = {
             SPEECH_ENDPOINT: _mcRuntimeAudio.speechEndpoint || '',
             USE_LOCAL_AUDIO: !!_mcRuntimeAudio.useLocalAudio,
