@@ -204,16 +204,25 @@ async function run() {
                 continue;
             }
             stats.audioManifests += 1;
-            const firstReference = [...collectAudioReferences(manifest)][0];
-            if (!firstReference) {
+            const references = [...collectAudioReferences(manifest)];
+            if (references.length === 0) {
                 failures.push(`audio manifest ${audioDirName}: references no audio files`);
                 continue;
             }
-            const response = await expectFile(
-                `assets/audio/${audioDirName}/${firstReference}`,
-                `audio sample ${audioDirName}`
-            );
-            if (response) stats.audioSamples += 1;
+            // 线上抽样首/中/末，避免只验证每条清单的第一条；完整引用检查仍由本地构建审计保证。
+            const sampleIndexes = [...new Set([
+                0,
+                Math.floor((references.length - 1) / 2),
+                references.length - 1
+            ])];
+            for (const index of sampleIndexes) {
+                const reference = references[index];
+                const response = await expectFile(
+                    `assets/audio/${audioDirName}/${reference}`,
+                    `audio sample ${audioDirName}[${index}]`
+                );
+                if (response) stats.audioSamples += 1;
+            }
         }
 
         if (failures.length > 0) {
