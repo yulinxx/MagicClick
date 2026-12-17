@@ -577,7 +577,7 @@
                     );
                     anims.push(pop);
                     _hitAnims.add(pop);
-                } catch (err) {
+                } catch (_err) {
                     el.style.scale = popScale;
                     el.style.translate = popTranslate;
                 }
@@ -596,7 +596,7 @@
                         });
                         anims.push(a);
                         _hitAnims.add(a);
-                    } catch (err) { el.style.opacity = '0'; }
+                    } catch (_err) { el.style.opacity = '0'; }
                 } else {
                     el.style.transition = 'opacity ' + fadeMs + 'ms ease-out';
                     el.style.opacity = '0';
@@ -608,7 +608,7 @@
                 exports.runWhenActive(() => {
                     anims.forEach(a => {
                         _hitAnims.delete(a);
-                        try { a.cancel(); } catch (e) {}
+                        try { a.cancel(); } catch (_e) { void _e; }
                     });
                     _poppedEls.delete(el);
                     const list = flyingRegistry.list();
@@ -915,7 +915,7 @@
                 if (state.get('currentMode') === 'build' && Array.isArray(order.expected)) {
                     return order.expected.join(state.get('language') === 'en' ? ' ' : '');
                 }
-            } catch (e) { /* ignore */ }
+            } catch (_e) { /* ignore */ }
             return null;
         }
 
@@ -971,7 +971,6 @@
                 ? `🧩 拼词语 · 只提示一个字，再选 ${pwLeft || pwNeed} 个字拼成词语`
                 : '🧩 拼词语 · 选出能和题面组成词语的另一半';
             // 静态拼句的题面上方不再写说明句：槽位序号与底部计数已经提示了
-            const tapStyle = state.get('staticOrderStyle') === 'tap';
             if (labelEl) {
                 labelEl.style.display = hideFindPrompt ? 'none' : '';
                 labelEl.textContent = mode === 'match'
@@ -1125,7 +1124,7 @@
             }
 
             // 显示形态统一由 modes.displayTextFor 决定：字母随机、单词全小写、中文按繁体
-            let targetText = modes.displayTextFor(item);
+            const targetText = modes.displayTextFor(item);
 
             const shownPinyin = render && typeof render.displayPinyin === 'function'
                 ? render.displayPinyin(item) : item.pinyin;
@@ -1430,7 +1429,7 @@
             const pauseScreen = utils.$('pause-screen');
             const gs = utils.$('game-screen');
             utils.qsa('.flying-item').forEach(el => { el.style.animationPlayState = 'paused'; });
-            _hitAnims.forEach(a => { try { a.pause(); } catch (e) {} });   // 命中放大/淡出同步冻结
+            _hitAnims.forEach(a => { try { a.pause(); } catch (_e) { void _e; } });   // 命中放大/淡出同步冻结
             gs?.classList.add('game-paused');   // 同时冻结特效/装饰的 CSS 动画
             utils.qsa('.missile').forEach(m => m.remove());   // 导弹是瞬时节点，暂停时清掉避免恢复后跳帧
             audio.forceStop();
@@ -1452,7 +1451,7 @@
                 // 正在播放命中反馈的元素保持定格，避免恢复后继续飘走
                 if (!el.classList.contains('hit-popping')) el.style.animationPlayState = 'running';
             });
-            _hitAnims.forEach(a => { try { a.play(); } catch (e) {} });   // 恢复命中放大/淡出
+            _hitAnims.forEach(a => { try { a.play(); } catch (_e) { void _e; } });   // 恢复命中放大/淡出
             utils.$('game-screen')?.classList.remove('game-paused');
             utils.$('pause-screen')?.classList.add('hidden');
             utils.$('settings-panel')?.classList.add('hidden');

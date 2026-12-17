@@ -1,8 +1,9 @@
+// @ts-check
 // ====== game-fonts.js — 每局随机字体（只改视觉，不改题目 / 判定 / 音频） ======
 (function () {
     'use strict';
 
-    App.register('gameFonts', function (exports, App) {
+    App.register('gameFonts', /** @param {any} exports @param {any} App */ function (exports, App) {
         const actions = App.get('gameActions');
         const LATIN_FALLBACK = "'Chalkboard SE', 'Comic Sans MS', 'Marker Felt', cursive, sans-serif";
         const CJK_SANS = "'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Heiti SC', sans-serif";
@@ -53,14 +54,15 @@
 
             const picked = pickRandomGameFont();
             if (!picked) return null;
+            const pickedAny = /** @type {any} */ (picked);
 
             gs.style.setProperty('--game-font-family', picked.family);
             gs.dataset.gameFont = picked.id;
             gs.dataset.gameFontLabel = picked.label;
 
             const fonts = document.fonts;
-            const loadFamily = picked.loadFamily;
-            const styleReady = picked.loadCss ? Promise.resolve().then(picked.loadCss).catch(() => {}) : Promise.resolve();
+            const loadFamily = pickedAny.loadFamily;
+            const styleReady = pickedAny.loadCss ? Promise.resolve().then(pickedAny.loadCss).catch(() => {}) : Promise.resolve();
             const loaded = styleReady.then(() => {
                 if (loadFamily && fonts && typeof fonts.load === 'function') {
                     return fonts.load(`16px "${loadFamily}"`, '汉字 Aa 123 太阳');

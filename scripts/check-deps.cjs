@@ -94,7 +94,7 @@ const GAMEPLAY_CORE_ALLOW = new Set([
 const STORAGE_ALLOW = new Set(['js/utils.js', 'src/adapters/local.ts']);
 const LEGACY_UNCHECKED = new Set([
     'js/audio.js', 'js/content.js',
-    'js/data-loader.js', 'js/dialogue.js', 'js/effects.js', 'js/fighter.js', 'js/game-fonts.js',
+    'js/data-loader.js', 'js/dialogue.js', 'js/effects.js', 'js/fighter.js',
     'js/game.js', 'js/hints.js', 'js/layout.js', 'js/levels.js', 'js/math-gen.js', 'js/math.js',
     'js/modes-static.js', 'js/modes.js', 'js/ordered-round.js', 'js/peek-shapes.js', 'js/peek.js',
     'js/progress.js', 'js/render.js',

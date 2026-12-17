@@ -17,7 +17,7 @@ Windows PowerShell 可把 `npm` 换成 `npm.cmd`。`npm run verify` 按顺序以
 4. `npm run check:domain`：领域层边界检查（`src/domain/**`、`src/ports/**` 不得引用 DOM / 存储 / 网络等平台 API）；
 5. `npm run check:css`：CSS 护栏检查（`scripts/check-css-guardrails.mjs`）；
 6. `npm run check-deps`：以 `--strict` 检查未注册模块依赖和全部模块环，并阻止已治理的反向依赖回潮；当前要求零环，出现任意环即失败；
-7. `npm run lint`：ESLint 基础检查（旧规则为 warning，架构边界为 error）；`--max-warnings 403` 锁定当前 warning 基线，只允许减少不允许新增；
+7. `npm run lint`：ESLint 基础检查（旧规则为 warning，架构边界为 error）；`--max-warnings 391` 锁定当前 warning 基线，只允许减少不允许新增；
 8. `npm test`：全部 Node 测试（`scripts/run-tests.mjs` 递归收集 `tests/**/*.test.mjs`，包括需求回归与发布工具反例）；
 9. `npm run typecheck`：TypeScript strict 类型检查；
 10. `npm run typecheck:domain`：领域层类型检查（`tsconfig.domain.json`）；

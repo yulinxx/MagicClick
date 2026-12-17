@@ -34,7 +34,7 @@
     "kid-scan": "node scripts/kid-scan.cjs",
     "check-deps": "node scripts/check-deps.cjs --strict",
     "test:tts": "npm --prefix services/tts-cache ci --no-audit --no-fund && npm --prefix services/tts-cache test",
-    "lint": "eslint --max-warnings 403 js/ src/ scripts/ tests/ services/tts-cache/src",
+    "lint": "eslint --max-warnings 391 js/ src/ scripts/ tests/ services/tts-cache/src",
     "audit:high": "npm audit --audit-level=high --omit=dev",
     "smoke:release": "node scripts/release-smoke.mjs --root dist",
     "verify": "npm run check && npm run check:audio && npm run check:audio:tracked && npm run check:domain && npm run check:css && npm run check-deps && npm run lint && npm test && npm run typecheck && npm run typecheck:domain && npm run typecheck:api && npm run test:domain && npm run test:tts && npm run e2e && npm run e2e:dialogue && npm run smoke:release",
