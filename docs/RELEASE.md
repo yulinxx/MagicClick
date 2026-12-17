@@ -76,7 +76,7 @@ npm version patch --no-git-tag-version
 8. deploy 末尾会对 `https://yulinxx.github.io/MagicClick/` 执行线上冒烟，最多尝试 6 次，每次间隔 10 秒。
 9. 发布后仍需按改动范围做一次真实浏览器/设备抽查；脚本不能证明发音、手感和视觉效果完全正常。
 
-线上冒烟覆盖入口与构建资源、manifest 引用的全部关卡 JSON，以及每个音频目录的一条样本。它不替代完整 E2E。
+线上冒烟覆盖入口与构建资源、manifest 引用的全部关卡 JSON，以及发布物 `assets/audio/index.json` 声明的每个预期音频目录的 manifest 与一条样本；它不读取本机工作区音频目录，也不替代完整 E2E。
 
 ## 5. 建立正式版本标签
 

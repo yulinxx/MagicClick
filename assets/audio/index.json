@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "note": "运行时音频目录清单：新增、删除或重命名目录时必须同步更新；check:audio、构建和发布冒烟共用。",
+  "directories": [
+    "en-alphabet",
+    "en-sentences",
+    "en-word-pairs",
+    "en-words",
+    "zh-chars",
+    "zh-idioms",
+    "zh-numbers",
+    "zh-phrases",
+    "zh-pinyin",
+    "zh-poems",
+    "zh-word-pairs",
+    "zh-words"
+  ]
+}

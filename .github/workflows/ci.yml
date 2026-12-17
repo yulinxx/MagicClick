@@ -57,6 +57,9 @@ jobs:
       - name: 音频清单完整性校验
         run: npm run check:audio
 
+      - name: 音频入库完整性校验
+        run: npm run check:audio:tracked
+
       - name: 领域边界检查
         run: npm run check:domain
 

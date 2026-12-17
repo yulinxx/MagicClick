@@ -1,12 +1,78 @@
 import { defineConfig, type Plugin } from 'vite';
-import { cpSync, existsSync, mkdirSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+    collectAudioReferences,
+    listManifestDirectories,
+    readAudioIndex
+} from './scripts/lib/audio-inventory.mjs';
 
 const DATA_DIR = fileURLToPath(new URL('./data', import.meta.url));
 const TWEMOJI_DIR = fileURLToPath(new URL('./assets/twemoji', import.meta.url));
 const AUDIO_DIR = fileURLToPath(new URL('./assets/audio', import.meta.url));
 const FONTS_DIR = fileURLToPath(new URL('./assets/fonts', import.meta.url));
+
+/** 只复制 index.json 声明的音频目录、manifest 与清单引用文件；缺任何预期资源直接构建失败。 */
+function copyAudioByManifests(srcDir: string, destDir: string): void {
+    if (!existsSync(srcDir)) {
+        throw new Error(`[build] 音频源目录不存在: ${srcDir}`);
+    }
+    const expectedDirs = readAudioIndex(srcDir);
+    const declared = new Set(expectedDirs);
+    const errors: string[] = [];
+    for (const directory of listManifestDirectories(srcDir)) {
+        if (!declared.has(directory)) {
+            errors.push(`未在 index.json 声明的音频目录: ${directory}/manifest.json`);
+        }
+    }
+
+    rmSync(destDir, { recursive: true, force: true });
+    mkdirSync(destDir, { recursive: true });
+    copyFileSync(path.join(srcDir, 'index.json'), path.join(destDir, 'index.json'));
+
+    let copied = 0;
+    for (const directory of expectedDirs) {
+        const manifestPath = path.join(srcDir, directory, 'manifest.json');
+        if (!existsSync(manifestPath)) {
+            errors.push(`缺少预期音频清单: ${directory}/manifest.json`);
+            continue;
+        }
+        let manifest: unknown;
+        try {
+            manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+        } catch (error) {
+            errors.push(`${directory}/manifest.json: 无效 JSON (${(error as Error).message})`);
+            continue;
+        }
+        const manifestOut = path.join(destDir, directory, 'manifest.json');
+        mkdirSync(path.dirname(manifestOut), { recursive: true });
+        copyFileSync(manifestPath, manifestOut);
+        copied += 1;
+
+        for (const reference of collectAudioReferences(manifest)) {
+            const clean = String(reference).split(/[?#]/)[0];
+            const from = path.resolve(srcDir, directory, clean);
+            if (!from.startsWith(`${path.resolve(srcDir)}${path.sep}`)) {
+                errors.push(`${directory}/${reference}: 路径越出音频目录`);
+                continue;
+            }
+            if (!existsSync(from)) {
+                errors.push(`${directory}/${reference}: 引用的录音文件不存在`);
+                continue;
+            }
+            const to = path.join(destDir, directory, clean);
+            mkdirSync(path.dirname(to), { recursive: true });
+            copyFileSync(from, to);
+            copied += 1;
+        }
+    }
+
+    if (errors.length > 0) {
+        throw new Error(`[build] 音频资源不完整（${errors.length} 项）:\n${errors.slice(0, 20).join('\n')}`);
+    }
+    console.log(`[build] 已按清单复制音频目录 ${expectedDirs.length} 个，文件 ${copied} 个`);
+}
 
 /**
  * data/ 是运行时按需加载的内容目录；twemoji 与 audio 的路径由运行时拼接，
@@ -26,8 +92,6 @@ function copyRuntimeAssetsPlugin(): Plugin {
             outDir = path.resolve(config.root, config.build.outDir);
         },
         closeBundle() {
-            // 源目录可能不存在（如 assets/audio 已从仓库移除、仅本地保留）——缺失时跳过并 warn，
-            // 不能让 cpSync 抛 ENOENT 中断整个构建（CI 上没有本地 audio 也必须能 build）。
             const copyIfExists = (src: string, dest: string, label: string) => {
                 if (!existsSync(src)) {
                     console.warn(`[build] 跳过复制 ${label}：源目录不存在 (${src})`);
@@ -37,11 +101,11 @@ function copyRuntimeAssetsPlugin(): Plugin {
             };
             copyIfExists(DATA_DIR, path.join(outDir, 'data'), 'data/');
             copyIfExists(TWEMOJI_DIR, path.join(outDir, 'assets', 'twemoji'), 'assets/twemoji/');
-            // 本地只想快速验证打包产物时可设 SKIP_AUDIO_COPY=1（audio 约 460MB，CI/发布不可跳过）。
+            // 完整构建按 index.json + manifest 引用复制音频；E2E 最小音频构建显式跳过，由 prepare-e2e-audio 接管。
             if (process.env.SKIP_AUDIO_COPY === '1') {
                 console.warn('[build] SKIP_AUDIO_COPY=1：跳过复制 assets/audio/（仅供本地验证）');
             } else {
-                copyIfExists(AUDIO_DIR, path.join(outDir, 'assets', 'audio'), 'assets/audio/');
+                copyAudioByManifests(AUDIO_DIR, path.join(outDir, 'assets', 'audio'));
             }
             // 字体本体由 Vite 输出到 dist/assets/（平铺，无 fonts 子目录），
             // 因此许可证的目标目录需要显式创建，否则 cpSync 单文件拷贝会 ENOENT。

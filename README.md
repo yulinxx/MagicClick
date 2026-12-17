@@ -48,7 +48,8 @@ Vite 会自动探测并切换端口（如 5174、5175），终端会显示实际
 | `npm run data` | 重新生成 `data/*.json`、`data/manifest.json`、`js/trad-map.js` |
 | `npm run grades` | 生成「幼儿园 → 初三」10 个年级：累计词池用 `sliceTo`；英语单词/句子/复合词、拼词语等用逐年级独立文件 |
 | `npm run check` | 校验数据（拼音、繁体、重复、数量、空填充） |
-| `npm run check:audio` | 校验全部录音清单引用存在且非空 |
+| `npm run check:audio` | 按 `assets/audio/index.json` 校验全部录音清单引用存在且非空 |
+| `npm run check:audio:tracked` | 用 Git 跟踪清单确认录音清单和引用文件都已入库 |
 | `npm run test:tts` | 安装并测试 `services/tts-cache` 子服务 |
 | `npm run smoke:release` | 检查 `dist/` 的页面资源、全部关卡数据和录音完整性 |
 | `npm run typecheck` | `tsc --noEmit` |

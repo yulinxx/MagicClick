@@ -1,6 +1,6 @@
 # 测试与自动化
 
-> 最后同步：2026-12-14（以 `package.json` scripts、`.github/workflows/ci.yml`、`vitest.config.ts` 与 `tests/` 实际内容为准）
+> 最后同步：2026-12-17（以 `package.json` scripts、`.github/workflows/ci.yml`、`vitest.config.ts` 与 `tests/` 实际内容为准）
 
 ## 一键完整验证
 
@@ -12,25 +12,26 @@ npm run verify
 Windows PowerShell 可把 `npm` 换成 `npm.cmd`。`npm run verify` 按顺序以 `&&` 串联执行，任一步失败即中止：
 
 1. `npm run check`：题库、拼音、繁体、重复、数量与空填充校验；
-2. `npm run check:audio`：校验 11 个音频目录的清单引用存在且非空；
-3. `npm run check:domain`：领域层边界检查（`src/domain/**`、`src/ports/**` 不得引用 DOM / 存储 / 网络等平台 API）；
-4. `npm run check-deps`：以 `--strict` 检查未注册模块依赖和全部模块环，并阻止已治理的反向依赖回潮；当前要求零环，出现任意环即失败；
-5. `npm test`：全部 Node 测试（`scripts/run-tests.mjs` 递归收集 `tests/**/*.test.mjs`，包括需求回归与发布工具反例）；
-6. `npm run typecheck`：TypeScript strict 类型检查；
-7. `npm run typecheck:domain`：领域层类型检查（`tsconfig.domain.json`）；
-8. `npm run test:domain`：领域层 vitest 单测与一致性测试；
-9. `npm run test:tts`：通过 `npm --prefix services/tts-cache ci` 安装并运行 TTS 缓存服务测试；
-10. `npm run e2e`：先 `vite build`，再运行 `tests/static-modes-e2e.mjs` 的真实点击 / 拖拽 / 音频请求 / 布局 E2E；
-11. `npm run e2e:dialogue`：复用已有 `dist/`，运行英语对话专项 E2E；
-12. `npm run smoke:release`：检查 `dist/` 入口资源、全部关卡 JSON、构建音频完整性和每类录音样本。
+2. `npm run check:audio`：按 `assets/audio/index.json` 校验 12 个音频目录的清单引用存在且非空；
+3. `npm run check:audio:tracked`：用 Git 跟踪清单确认预期目录、manifest 和全部引用录音都已入库；
+4. `npm run check:domain`：领域层边界检查（`src/domain/**`、`src/ports/**` 不得引用 DOM / 存储 / 网络等平台 API）；
+5. `npm run check-deps`：以 `--strict` 检查未注册模块依赖和全部模块环，并阻止已治理的反向依赖回潮；当前要求零环，出现任意环即失败；
+6. `npm test`：全部 Node 测试（`scripts/run-tests.mjs` 递归收集 `tests/**/*.test.mjs`，包括需求回归与发布工具反例）；
+7. `npm run typecheck`：TypeScript strict 类型检查；
+8. `npm run typecheck:domain`：领域层类型检查（`tsconfig.domain.json`）；
+9. `npm run test:domain`：领域层 vitest 单测与一致性测试；
+10. `npm run test:tts`：通过 `npm --prefix services/tts-cache ci` 安装并运行 TTS 缓存服务测试；
+11. `npm run e2e`：先 `vite build`，再运行 `tests/static-modes-e2e.mjs` 的真实点击 / 拖拽 / 音频请求 / 布局 E2E；
+12. `npm run e2e:dialogue`：复用已有 `dist/`，运行英语对话专项 E2E；
+13. `npm run smoke:release`：检查 `dist/` 入口资源、全部关卡 JSON、发布物音频索引、预期目录清单与样本。
 
 `npm run e2e` 已包含构建；`verify` 最后仍会执行 `smoke:release`，因此检查的是最近一次 E2E 构建产物。需要单独重新构建时运行 `npm run build`。
 
 ## 当前状态
 
-- 2026-12-14 流程整改后实测：**29 个 Node 测试文件 / 247/247 用例**通过，领域测试 **8 个文件 / 26/26** 通过，TTS 服务测试 **39/39** 通过，主浏览器 E2E **112/112** 通过，对话专项 E2E **43/43** 通过；`typecheck`、`typecheck:domain`、数据/音频/领域/依赖检查和 `verify` 均通过。模块依赖图为 **0 组环**。发布冒烟覆盖 **72 个关卡数据文件、11 类录音样本**，音频完整检查覆盖 **11 份清单 / 9,948 个目录内唯一录音路径**（同一拼音文件被多个汉字复用时只检查一次）。
+- 2026-12-17 发布一致性整改后实测：Node 测试 **267/267** 通过，领域测试 **20 个文件 / 79/79** 通过，TTS 服务测试 **43/43** 通过；`typecheck` 三组、数据/音频/音频入库/领域/依赖检查均通过。模块依赖图为 **0 组环**。发布冒烟覆盖 **72 个关卡数据文件、12 类录音样本、12 份音频清单 / 12,752 个目录内唯一录音路径**（同一拼音文件被多个汉字复用时只检查一次）；主/对话 E2E 数字以当次 `npm run verify` 输出为准。
 - 本机版本为 Node 26.4.0；CI 基线为 Node 22，Node 22 的实际结果以本次 PR 的 Actions 记录为准，不能把本机结果表述为 Node 22 已验证。
-- 本次还对当时的线上站点执行了只读冒烟：`https://yulinxx.github.io/MagicClick/` 返回的入口资源、72 个关卡数据文件和 11 类录音样本均通过；该结果只证明当时发布物可访问，不代表新版本已经部署。
+- 2026-12-17 整改前对线上站点执行过只读冒烟：线上缺少 `zh-numbers` manifest 与录音（404），验证了本次新增的预期音频目录与实际发布物校验会拦截该缺口；是否已修复以重新部署后的线上冒烟为准，不代表当前分支已经部署。
 - 历史上 `tests/unit.test.mjs` 的飞行轨道源码匹配失败与 REQ6、REQ7、REQ9 发音断言失败均已过时，不再列为当前失败项。
 - 如再次出现失败，不要为了通过而删除或放宽断言；应记录失败用例、实际结果与最小复现，并单独评审修复。
 
@@ -46,6 +47,7 @@ npm run e2e                      # 完整浏览器 E2E（含 vite build）
 npm run build && npm run e2e:dialogue   # 英语「对话」玩法 E2E，需要先有 dist/
 npm run test:tts                 # 安装并运行 TTS 缓存服务测试
 npm run check:audio              # 全部录音清单完整性
+npm run check:audio:tracked      # 确认录音清单与引用文件已随 Git 入库
 npm run build && npm run smoke:release # 构建产物静态冒烟
 npm run typecheck
 npm run check
@@ -62,7 +64,7 @@ npm run build
 | 浏览器 E2E | `npm run e2e` | `tests/static-modes-e2e.mjs`，需要本机 Chrome |
 | 英语对话 E2E | `npm run e2e:dialogue` | `tests/dialogue-e2e.mjs`，需要 `dist/`；已纳入 `verify` 和 CI 的 `e2e` job |
 | TTS 服务测试 | `npm run test:tts` | `services/tts-cache/src/*.test.mjs`，每次通过 `npm ci` 安装子服务依赖 |
-| 发布物冒烟 | `npm run smoke:release` | `dist/` 页面资源、全部关卡 JSON、音频清单与每类录音样本；线上可用 `node scripts/release-smoke.mjs --url <地址>` |
+| 发布物冒烟 | `npm run smoke:release` | `dist/` 页面资源、全部关卡 JSON、发布物内音频索引、预期目录 manifest 与抽样录音；线上可用 `node scripts/release-smoke.mjs --url <地址>`，不会读取本机音频目录 |
 
 注意：`npm test` 只收集 `.test.mjs`，不会执行 `.test.ts`；领域层 vitest 文件只能由 `npm run test:domain` 运行。`tests/fixtures/*.json`（`levels.json`、`resolution-contexts.json`、`topics.json`）为领域层测试的固定样例数据，其中 `tests/unit/domain/placeholder.test.ts` 读取 `topics.json`。
 

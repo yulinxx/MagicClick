@@ -1,12 +1,13 @@
-// 对构建目录或已发布站点做静态冒烟：页面资源、全部关卡数据、音频清单与抽样录音。
+// 对构建目录或已发布站点做静态冒烟：页面资源、全部关卡数据、发布物音频索引、音频清单与抽样录音。
 // 用法：node scripts/release-smoke.mjs --root dist
 //       node scripts/release-smoke.mjs --url https://example.com/MagicClick/
 import assert from 'node:assert/strict';
-import { readFile, readdir } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import http from 'node:http';
-import { auditAudioDirectory } from './check-audio.cjs';
+import { auditAudioDirectory } from './check-audio.mjs';
+import { collectAudioReferences, parseAudioIndex } from './lib/audio-inventory.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REQUEST_TIMEOUT_MS = 20_000;
@@ -114,23 +115,6 @@ async function readJson(client, relativePath) {
     }
 }
 
-function collectAudioReferences(manifest) {
-    const references = new Set();
-    const visit = (value) => {
-        if (typeof value === 'string') {
-            if (/\.(?:mp3|m4a)(?:[?#].*)?$/i.test(value)) references.add(value);
-            return;
-        }
-        if (Array.isArray(value)) {
-            value.forEach(visit);
-            return;
-        }
-        if (value && typeof value === 'object') Object.values(value).forEach(visit);
-    };
-    visit(manifest);
-    return [...references];
-}
-
 async function run() {
     const options = parseArgs(process.argv.slice(2));
     const isLocalRoot = Boolean(options.root);
@@ -185,28 +169,49 @@ async function run() {
             stats.dataFiles += 1;
         }
 
-        const audioDir = path.join(ROOT, 'assets', 'audio');
-        if (isLocalRoot) {
-            const buildAudioDir = path.resolve(ROOT, options.root, 'assets', 'audio');
-            const audioAudit = auditAudioDirectory(buildAudioDir);
-            if (audioAudit.errors.length > 0) failures.push(...audioAudit.errors.slice(0, 30));
-            stats.audioManifests = audioAudit.summary.manifests;
+        // 预期目录清单必须来自发布物本身，不能扫描本机 assets/audio 工作区。
+        const audioIndexResponse = await expectFile('assets/audio/index.json', 'audio index');
+        let expectedAudioDirs = [];
+        if (audioIndexResponse) {
+            try {
+                const indexData = JSON.parse(audioIndexResponse.body.toString('utf8'));
+                expectedAudioDirs = parseAudioIndex(indexData, 'assets/audio/index.json');
+            } catch (error) {
+                failures.push(`assets/audio/index.json is invalid: ${error.message}`);
+            }
         }
 
-        // 线上只抽样每个目录的第一条录音；完整存在性由本地 check:audio 与构建目录审计保证。
-        const entries = await readdir(audioDir, { withFileTypes: true }).catch(() => []);
-        for (const entry of entries) {
-            if (!entry.isDirectory()) continue;
-            const manifestPath = path.join(audioDir, entry.name, 'manifest.json');
-            const manifestText = await readFile(manifestPath, 'utf8').catch(() => null);
-            if (!manifestText) continue;
-            const manifest = JSON.parse(manifestText);
-            const firstReference = collectAudioReferences(manifest)[0];
-            if (!firstReference) continue;
-            if (!isLocalRoot) stats.audioManifests += 1;
+        if (isLocalRoot && expectedAudioDirs.length > 0) {
+            const buildAudioDir = path.resolve(ROOT, options.root, 'assets', 'audio');
+            const audioAudit = auditAudioDirectory(buildAudioDir, {
+                expectedDirectories: expectedAudioDirs
+            });
+            if (audioAudit.errors.length > 0) failures.push(...audioAudit.errors.slice(0, 30));
+        }
+
+        // 每个预期目录都请求 manifest，并抽样第一条录音；完整引用检查由构建目录审计与 CI 保证。
+        for (const audioDirName of expectedAudioDirs) {
+            const manifestResponse = await expectFile(
+                `assets/audio/${audioDirName}/manifest.json`,
+                `audio manifest ${audioDirName}`
+            );
+            if (!manifestResponse) continue;
+            let manifest;
+            try {
+                manifest = JSON.parse(manifestResponse.body.toString('utf8'));
+            } catch (error) {
+                failures.push(`audio manifest ${audioDirName}: invalid JSON (${error.message})`);
+                continue;
+            }
+            stats.audioManifests += 1;
+            const firstReference = [...collectAudioReferences(manifest)][0];
+            if (!firstReference) {
+                failures.push(`audio manifest ${audioDirName}: references no audio files`);
+                continue;
+            }
             const response = await expectFile(
-                `assets/audio/${entry.name}/${firstReference}`,
-                `audio sample ${entry.name}`
+                `assets/audio/${audioDirName}/${firstReference}`,
+                `audio sample ${audioDirName}`
             );
             if (response) stats.audioSamples += 1;
         }

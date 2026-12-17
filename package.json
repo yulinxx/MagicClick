@@ -20,7 +20,8 @@
     "verify:e2e": "npm run build:e2e && node --experimental-websocket tests/static-modes-e2e.mjs && npm run e2e:dialogue && npm run smoke:release",
     "speech:missing": "python3 scripts/gen-missing-speech.py",
     "check": "node scripts/check-data.cjs",
-    "check:audio": "node scripts/check-audio.cjs",
+    "check:audio": "node scripts/check-audio.mjs",
+    "check:audio:tracked": "node scripts/check-audio.mjs --tracked",
     "check:domain": "node scripts/check-domain-boundaries.mjs",
     "check:css": "node scripts/check-css-guardrails.mjs",
     "serve": "vite",
@@ -36,7 +37,7 @@
     "lint": "eslint js/ src/ scripts/ tests/ services/tts-cache/src",
     "audit:high": "npm audit --audit-level=high --omit=dev",
     "smoke:release": "node scripts/release-smoke.mjs --root dist",
-    "verify": "npm run check && npm run check:audio && npm run check:domain && npm run check:css && npm run check-deps && npm run lint && npm test && npm run typecheck && npm run typecheck:domain && npm run typecheck:api && npm run test:domain && npm run test:tts && npm run e2e && npm run e2e:dialogue && npm run smoke:release",
+    "verify": "npm run check && npm run check:audio && npm run check:audio:tracked && npm run check:domain && npm run check:css && npm run check-deps && npm run lint && npm test && npm run typecheck && npm run typecheck:domain && npm run typecheck:api && npm run test:domain && npm run test:tts && npm run e2e && npm run e2e:dialogue && npm run smoke:release",
     "e2e:dialogue": "node tests/dialogue-e2e.mjs"
   },
   "devDependencies": {

@@ -1,6 +1,6 @@
 # 数据、语音与第三方资源
 
-> 最后校正：2026-12-14。本文只描述仓库中实际存在的资源与可执行的恢复方式。
+> 最后校正：2026-12-17。本文只描述仓库中实际存在的资源与可执行的恢复方式。
 
 ## 1. 日常运行与发布
 
@@ -28,13 +28,16 @@ npm.cmd run smoke:release
 
 ## 2. 音频入库与校验
 
-当前选择是继续随 Git 管理录音。`.gitignore` 不再忽略整个 `assets/audio/`，新增、删除或重命名录音时必须同时提交对应清单和资源变更。
+当前选择是继续随 Git 管理录音。`.gitignore` 不再忽略整个 `assets/audio/`，新增、删除或重命名录音时必须同时提交对应清单和资源变更。预期目录统一记录在 `assets/audio/index.json`；新增或删除音频目录必须同步修改它，否则校验、构建和发布冒烟都会失败。
 
 ```powershell
 npm.cmd run check:audio
+npm.cmd run check:audio:tracked
 ```
 
-该命令检查 11 个音频目录的 `manifest.json`，要求所有被引用的本地 `.mp3` / `.m4a` 都存在、位于对应音频目录内且非空；同一路径被多个词条复用时只检查一次。它不判断发音内容是否正确，也不删除或审计未被清单引用的历史文件。例如 `zh-chars` 中存在旧的按汉字命名的录音和拼音复用录音，未引用文件需要单独确认后再清理。
+`check:audio` 检查 `index.json` 声明的 12 个音频目录（含 `zh-numbers`），要求每个目录的 `manifest.json` 和所有被引用的本地 `.mp3` / `.m4a` 都存在、位于对应音频目录内且非空；同一路径被多个词条复用时只检查一次。`check:audio:tracked` 还会通过 `git ls-files` 核对预期目录、清单和全部引用文件确实已被 Git 跟踪，防止出现“本机检查通过、线上缺资源”。它不判断发音内容是否正确，也不删除或审计未被清单引用的历史文件。例如 `zh-chars` 中存在旧的按汉字命名的录音和拼音复用录音，未引用文件需要单独确认后再清理。
+
+构建只复制 `index.json` 声明目录的 `manifest.json` 及其引用文件，与 E2E 最小音频集使用同一规则；缺少任何预期清单或引用都会直接失败。
 
 运行时顺序以 `js/audio.js` 为准：
 
@@ -105,6 +108,6 @@ npm.cmd run smoke:release
 node scripts/release-smoke.mjs --url https://yulinxx.github.io/MagicClick/
 ```
 
-本地模式会审计 `dist/assets/audio` 中的全部清单引用，并检查 `data/manifest.json` 引用的全部关卡文件。线上模式检查入口、构建资源、全部关卡 JSON 和每个音频目录的第一条样本，不请求全部上万条录音。
+本地模式会读取构建产物内的 `assets/audio/index.json`，审计 `dist/assets/audio` 中全部预期目录的清单引用，并检查 `data/manifest.json` 引用的全部关卡文件。线上模式同样从目标站点读取音频索引，检查入口、构建资源、全部关卡 JSON、每个预期目录的 manifest 和第一条样本；它不再读取本机 `assets/audio` 工作区来决定样本，也不请求全部上万条录音。
 
 该脚本不执行浏览器点击，也不验证发音内容；完整交互由 `npm run e2e` 和 `npm run e2e:dialogue` 覆盖。

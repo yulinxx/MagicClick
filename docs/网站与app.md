@@ -32,7 +32,7 @@
 - 入口：`index.html` → `src/main.ts`（按顺序引入 `js/` 各模块）。
 - 模块组织：`js/` 下按功能拆分（`game.js`、`modes*.js`、`audio.js`、`state.js`、`content.js` 等），通过 `window.App` 注册表协作；玩法规则正逐步迁入 `src/domain/gameplay/`。
 - 数据：`data/manifest.json` + `data/zh|en/*.json`（共 107 个文件，约 4.9 MB），由脚本离线生成；年级字表（`*_grade-pool.json`）为累计前缀，加载时按稳定键去重（`js/data-loader.js`）；`data.js` 仅作种子兜底。
-- 语音：本地预生成 MP3（`assets/audio/*`，11 个目录，录音音色 `female` / `male`）。播放时先查 manifest，再按单个文件请求；找不到录音或播放失败时回退浏览器 Web Speech（`speechSynthesis`）朗读。答对/答错音效由 Web Audio 合成。
+- 语音：本地预生成 MP3（`assets/audio/*`，12 个目录，含 `zh-numbers`；录音音色 `female` / `male`，预期目录见 `assets/audio/index.json`）。播放时先查 manifest，再按单个文件请求；找不到录音或播放失败时回退浏览器 Web Speech（`speechSynthesis`）朗读。答对/答错音效由 Web Audio 合成。
 - 音色：**不是用户设置项**。代码规定提问/朗读默认女声，答对后的最终播报用男声（`js/audio.js`）。
 - 存储：`localStorage` 保存金币、设置、关卡进度、错词、用户等级（`funnytype_user_tier`）等（无账号、无云端）。
 - 权限骨架：`js/access.js` 定义 free / plus / pro 三档 `minTier` 过滤，但当前所有皮肤、关卡、玩法变体的 `minTier` 都是 `free`，**没有任何付费内容**；`userTier` 只存在本地，默认 free，用户可自行修改。
