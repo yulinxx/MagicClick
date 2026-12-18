@@ -20,6 +20,7 @@
 - 小批清理 `js/game.js` 安全 lint warning（unused catch/const），lint 基线从 403 下调到 391。
 - 为 `js/access.js`、`js/rush-timer.js`、`js/teardown.js`、`js/bubble-metrics.js`、`js/screen-probe.js`、`js/settings-schema.js` 与 `js/config.js` 补 `// @ts-check` 和最小 JSDoc，并从 `check-deps` 未检查白名单移除（白名单 56 → 49）。
 - 将 `js/static-layout.js` 的纯计算（`textFit` / `neatGrid` / `pickMatrixCount`）提取到 `src/app/game/static-layout-calc.ts`，通过 `src/main.ts` 注册 `staticLayoutCalc`；`static-layout.js` 保留 fallback 委托，并补充 5 个单元测试。
+- 将 `js/spawn.js` 的皮肤策略归一化纯函数 `resolveSkinPolicy` 提取到 `src/app/game/spawn-policy.ts`，通过 `src/main.ts` 注册 `spawnPolicy`；`spawn.js` 保留 fallback 委托，并补充 4 个单元测试。
 - 线上发布冒烟对每个音频目录抽样首/中/末最多 3 条录音，并增加“线上缺音频索引必须失败”的测试。
 
 ### 文档

@@ -183,6 +183,8 @@
         // Skins declare visuals/strategy; core consumes capabilities (no skin-id branches).
         function asObj(v) { return (v && typeof v === 'object' && !Array.isArray(v)) ? v : null; }
         function resolveSkinPolicy(skin) {
+            const mod = App.get('spawnPolicy');
+            if (mod && typeof mod.resolveSkinPolicy === 'function') return mod.resolveSkinPolicy(skin);
             const src = skin || {};
             const policy = asObj(src.spawnPolicy) || {};
             const decor = asObj(src.decor) || {};
