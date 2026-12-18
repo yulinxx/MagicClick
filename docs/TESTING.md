@@ -17,7 +17,7 @@ Windows PowerShell 可把 `npm` 换成 `npm.cmd`。`npm run verify` 按顺序以
 4. `npm run check:domain`：领域层边界检查（`src/domain/**`、`src/ports/**` 不得引用 DOM / 存储 / 网络等平台 API）；
 5. `npm run check:css`：CSS 护栏检查（`scripts/check-css-guardrails.mjs`）；
 6. `npm run check-deps`：以 `--strict` 检查未注册模块依赖和全部模块环，并阻止已治理的反向依赖回潮；当前要求零环，出现任意环即失败；
-7. `npm run lint`：ESLint 基础检查（旧规则为 warning，架构边界为 error）；`--max-warnings 391` 锁定当前 warning 基线，只允许减少不允许新增；
+7. `npm run lint`：ESLint 基础检查（架构边界为 error）；`--max-warnings 0` 锁定 warning 基线为 0，不允许新增；
 8. `npm test`：全部 Node 测试（`scripts/run-tests.mjs` 递归收集 `tests/**/*.test.mjs`，包括需求回归与发布工具反例）；
 9. `npm run typecheck`：TypeScript strict 类型检查；
 10. `npm run typecheck:domain`：领域层类型检查（`tsconfig.domain.json`）；
@@ -32,7 +32,7 @@ Windows PowerShell 可把 `npm` 换成 `npm.cmd`。`npm run verify` 按顺序以
 
 ## 当前状态
 
-- 2026-12-17 发布一致性整改、结算流程、换题流程与主题进入元信息/题目解析抽取后实测：Node 测试 **272/272** 通过，领域测试 **25 个文件 / 107/107** 通过，TTS 服务测试 **43/43** 通过；`typecheck` 三组、数据/音频/音频入库/领域/依赖检查均通过。模块依赖图为 **0 组环**。发布冒烟覆盖 **72 个关卡数据文件、12 份音频清单 / 12,752 个目录内唯一录音路径**（同一拼音文件被多个汉字复用时只检查一次），线上每个音频目录抽样首/中/末最多 3 条录音；主/对话 E2E 数字以当次 `npm run verify` 输出为准。
+- 2026-12-18 同步实测（含 P3-2/P3-5 小切片与 lint warning 清零）：Node 测试 **272/272** 通过，领域测试 **27 个文件 / 116/116** 通过，TTS 服务测试 **43/43** 通过，主 E2E **120/120** 通过，对话 E2E **43/43** 通过；`lint`（0 error / 0 warning）、`typecheck` 三组、数据/音频/音频入库/领域/依赖检查均通过。模块依赖图为 **0 组环**。发布冒烟覆盖 **72 个关卡数据文件、12 份音频清单 / 12,752 个目录内唯一录音路径**（同一拼音文件被多个汉字复用时只检查一次），线上每个音频目录抽样首/中/末最多 3 条录音。
 - 本机版本为 Node 24.21.0；CI 的 `verify` job 使用 Node 20 / 22 矩阵，`e2e` 与 `deploy` job 使用 Node 22；实际结果以 Actions 记录为准，不能把本机结果表述为某个 CI Node 版本已验证。
 - 2026-12-17 整改前对线上站点执行过只读冒烟：线上缺少 `zh-numbers` manifest 与录音（404），验证了本次新增的预期音频目录与实际发布物校验会拦截该缺口；是否已修复以重新部署后的线上冒烟为准，不代表当前分支已经部署。
 - 历史上 `tests/unit.test.mjs` 的飞行轨道源码匹配失败与 REQ6、REQ7、REQ9 发音断言失败均已过时，不再列为当前失败项。
