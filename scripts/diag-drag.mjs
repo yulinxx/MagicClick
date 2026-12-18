@@ -20,7 +20,7 @@ const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'diag-drag-'));
 const chrome = spawn(CHROME, ['--headless=new','--disable-gpu','--no-sandbox','--disable-dev-shm-usage','--mute-audio','--no-first-run',`--remote-debugging-port=${CDP_PORT}`,`--user-data-dir=${profile}`,'about:blank'], { stdio:'ignore' });
 
 async function connect() {
-  for (let i=0;i<60;i++){ try{const r=await fetch(`http://127.0.0.1:${CDP_PORT}/json/version`);if(r.ok)break;}catch{} await sleep(200); }
+  for (let i=0;i<60;i++){ try{const r=await fetch(`http://127.0.0.1:${CDP_PORT}/json/version`);if(r.ok)break;}catch{ /* ignore */ } await sleep(200); }
   const t = await (await fetch(`http://127.0.0.1:${CDP_PORT}/json/new?about:blank`,{method:'PUT'})).json();
   const ws = new WebSocket(t.webSocketDebuggerUrl);
   await new Promise(r=>ws.onopen=r);

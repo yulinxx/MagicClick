@@ -27,7 +27,7 @@
             return rand(lower, 100 - lower);
         }
 
-        function makeShape(kind, size) {
+        function makeShape(kind, _size) {
             const s = svgEl('svg', { viewBox: '0 0 40 40', width: '100%', height: '100%', 'aria-hidden': 'true' });
             const palettes = [
                 { a: '#E7F1FB', b: '#A9CBEA', c: '#CFE3F6', stroke: '#4A7FAF', edge: '#7AA7CF' },

@@ -19,7 +19,7 @@ const fs = require('fs');
 const path = require('path');
 
 let pinyinFn = null;
-try { pinyinFn = require('pinyin-pro').pinyin; } catch (e) { pinyinFn = null; }
+try { pinyinFn = require('pinyin-pro').pinyin; } catch (_e) { pinyinFn = null; }
 
 const ROOT = path.resolve(__dirname, '..');
 const DATA = path.join(ROOT, 'data');
@@ -176,9 +176,6 @@ function maxCharLevel(text) {
     return m;
 }
 function itemText(it) { return String(it.text || it.title || it.left || ''); }
-function itemKey(it) {
-    return String(it.text || it.title || `${it.left || ''}|${it.right || ''}`);
-}
 function cmpKey(a, b) {
     for (let i = 0; i < Math.max(a.length, b.length); i++) {
         const x = a[i] == null ? 0 : a[i];
@@ -308,9 +305,6 @@ function zhNumber(n) {
     if (n === 100) return '一百';
     const t = Math.floor(n / 10), o = n % 10;
     return ZH_DIGITS[t] + '十' + (o ? ZH_DIGITS[o] : '');
-}
-function numberItem(n) {
-    return { text: enNumber(n), zh: zhNumber(n), emoji: n <= 9 ? ['0️⃣', '1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣'][n] : '' };
 }
 
 /* ---------------- 主流程 ---------------- */
@@ -602,7 +596,7 @@ function main() {
 
     // ===== 9. 英语复合词：合并后按难度排序，再均分为 10 个年级 =====
     {
-        const { items, sample } = readMerged('en', 'word-pairs');
+        const { items } = readMerged('en', 'word-pairs');
         const sorted = items.slice().sort((a, b) => cmpKey(
             [Number(a.difficulty) || 2, String(a.text || '').length, String(a.left || '').length],
             [Number(b.difficulty) || 2, String(b.text || '').length, String(b.left || '').length]

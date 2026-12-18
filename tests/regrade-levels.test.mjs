@@ -557,7 +557,7 @@ test('validateCounts checks per-level structure + accumulative monotonicity + op
     // Per-level minRequired checks when minima supplied.
     const after = clone(manifest);
     const idioms = findTopic(after, 'zh-idioms');
-    idioms.levels.forEach((lv, i) => {
+    idioms.levels.forEach((lv) => {
         lv.count = 50; // not enough for higher accepted B+ cells
         if (lv.sliceTo != null) lv.sliceTo = 50;
     });
@@ -1240,7 +1240,6 @@ test('item identity: applyRemoveNet optional compensationProof + separately vali
 test('item identity: makeDiffReport contains every required field; conservative per-key diff + original→proposed + aliases', () => {
     const a = { ...clone(REALISTIC['zh-idioms']), text: '一心一意' };
     const b = { ...clone(REALISTIC['zh-idioms']), text: '三心二意' };
-    const c = { ...clone(REALISTIC['zh-idioms']), text: '七上八下' };
     const original = [a, b];
     const originalSnapshot = clone(original);
 

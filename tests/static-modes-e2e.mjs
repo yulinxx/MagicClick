@@ -64,7 +64,7 @@ function findChromeExecutable() {
             const output = execFileSync(finder, [command], { encoding: 'utf-8', stdio: ['ignore', 'pipe', 'ignore'] });
             const first = output.split(/\r?\n/).map(line => line.trim()).find(line => line && fs.existsSync(line));
             if (first) return first;
-        } catch {}
+        } catch { /* ignore */ }
     }
     return candidates[0] || commands[0];
 }
@@ -92,9 +92,9 @@ function killProcessTree(child) {
         try {
             execFileSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
             return;
-        } catch {}
+        } catch { /* ignore */ }
     }
-    try { child.kill('SIGKILL'); } catch {}
+    try { child.kill('SIGKILL'); } catch { /* ignore */ }
 }
 
 const results = [];
@@ -109,7 +109,7 @@ async function waitHttp(url, timeoutMs) {
         try {
             const r = await fetch(url);
             if (r.ok) return await r.json().catch(() => true);
-        } catch (e) { /* retry */ }
+        } catch (_e) { /* retry */ }
         await sleep(120);
     }
     throw new Error('timeout waiting for ' + url);
@@ -2930,7 +2930,7 @@ async function main() {
     } finally {
         killProcessTree(chrome);
         killProcessTree(server);
-        try { fs.rmSync(profileDir, { recursive: true, force: true }); } catch (e) {}
+        try { fs.rmSync(profileDir, { recursive: true, force: true }); } catch (_e) { /* ignore */ }
     }
 
     const failed = results.filter(r => !r.ok);

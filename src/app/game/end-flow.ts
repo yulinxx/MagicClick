@@ -90,7 +90,7 @@ export function runEndGame(ctx: {
     const currentTopic = state.get('currentTopic') || {};
     const levelId = state.get('currentLevelId') || currentTopic.levelId || `${currentTopic.id || 'level'}-lv1`;
     progress?.recordResult?.(levelId, { percent, pass, correctOnce: done, total, bestScore: percent });
-  } catch (e) {}
+  } catch (_e) { /* ignore */ }
 
   const buildText = roundEndCalc?.buildEndScreenText || buildEndScreenText;
   const txt = buildText({ stars, pass, wrongClicks, skipped, done, total });

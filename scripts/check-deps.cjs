@@ -20,7 +20,6 @@ const ts = require('typescript');
 
 const ROOT = path.resolve(__dirname, '..');
 const JS_DIR = path.join(ROOT, 'js');
-const SRC_MAIN = path.join(ROOT, 'src', 'main.ts');
 const APP_TS = path.join(JS_DIR, 'app.ts');
 const STRICT = process.argv.includes('--strict');
 const FORBIDDEN_EDGES = [

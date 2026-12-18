@@ -208,7 +208,6 @@
             const skins = config.SKINS || [];
             return skins.find(s => s.id === state.get('currentSkin')) || skins[0] || null;
         }
-        function currentSkinPolicy() { return resolveSkinPolicy(currentSkinObject()); }
 
         /** Bottom decor: declared by skin decor.floor */
         exports.syncSkinFloor = function (skin) {

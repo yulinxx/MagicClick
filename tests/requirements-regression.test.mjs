@@ -34,15 +34,6 @@ function checkVoiceIn(base, table, key, relativeBase = base) {
     }
 }
 
-// 发布版（档位甲）部分目录已裁剪为空：保留 manifest（带 note 说明），运行时缺音频静默。
-function assertPrunedEmpty(base, table) {
-    const entries = audioTable(base, table);
-    assert.deepEqual(Object.keys(entries), [], `${base} 应已裁剪为空`);
-    const manifest = readJson(path.join(AUDIO, base, 'manifest.json'));
-    assert.equal(manifest.schema, 'v2');
-    assert.ok(manifest.note, `${base} 裁剪目录应有 note 说明`);
-    assert.ok(manifest.voices && manifest.voices.female, `${base} 应保留 female 音色声明`);
-}
 
 // 发布版单音色（仅 female）：目录保留 L01 常用词条发音，断言 manifest/schema/note/音色声明
 // 与样本 key 的真实 female 文件（>800 字节），且不存在 male 目录 / male 引用。
@@ -77,7 +68,6 @@ function zhLevels(topic, levels = 10) {
     }
     return out;
 }
-function norm(value) { return String(value || '').trim().toLowerCase(); }
 
 function loadRender(values = {}) {
     const modules = {};
@@ -124,9 +114,7 @@ function loadModes(items, target) {
     globalThis.App = app;
     globalThis.window = globalThis.window || globalThis;
     globalThis.window.__gameplayCore = loadGameplayCore(key => stateData[key]);
-    // eslint-disable-next-line no-eval
     eval(readText(path.join(ROOT, 'js', 'ordered-round.js')));
-    // eslint-disable-next-line no-eval
     eval(readText(path.join(ROOT, 'js', 'modes.js')));
     const modes = app.get('modes');
     modes.initForTarget(target, topic);

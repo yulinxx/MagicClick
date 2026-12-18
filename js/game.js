@@ -16,7 +16,6 @@
         const ui = App.get('ui');
         const modes = App.get('modes');
         const utilsGame = App.get('utilsGame');
-        const fighter = App.get('fighter');   // 🆕 补加载
         const levelService = App.get('levels');
         const hints = App.get('hints');
         const content = App.get('content');
@@ -46,8 +45,6 @@
          * 这两款是纯黑白 / 幽暗风格，对 10 岁以下孩子偏压抑、题面对比度也低；
          * 家长仍可在设置里显式锁定它们（skinChoice 不经过这个过滤）。
          */
-        const KID_UNSAFE_SKINS = new Set(['gloom-forest', 'ink']);
-
         let _currentTarget = null;
         let _locked = false;   // 答对后锁定，等待下一题，防止重复计分
         const levelSelection = App.get('levelSelection');
@@ -154,17 +151,6 @@
         // ================================================================
         //  皮肤管理
         // ================================================================
-
-        /** 每局目标数统一兜底：最低不少于 config.MIN_TARGET_TOTAL，避免旧存档/手写关卡低于下限 */
-        function minTargetTotal() {
-            const rc = App.get('roundConfig');
-            return rc.minTargetTotal(config);
-        }
-
-        function resolveTargetTotal(level) {
-            const rc = App.get('roundConfig');
-            return rc.resolveTargetTotal(config, level);
-        }
 
         function currentTargetTotal() {
             const rc = App.get('roundConfig');
@@ -454,16 +440,6 @@
             else ui.goHome();
         };
 
-        /** 按集中配置的阈值换算星级（0~3） */
-        function calcStars(percent) {
-            const rc = App.get('roundConfig');
-            if (rc && rc.calcStars) return rc.calcStars(percent, config.STAR_RULES || []);
-            const rules = config.STAR_RULES || [];
-            for (let i = 0; i < rules.length; i++) {
-                if (percent >= rules[i].minPercent) return rules[i].stars;
-            }
-            return 0;
-        }
 
         /** 结束游戏 */
         exports.endGame = function () {

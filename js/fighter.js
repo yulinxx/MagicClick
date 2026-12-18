@@ -173,7 +173,7 @@
         }
         function dropWrongBubble(el) {
             if (!el) return;
-            try { el.style.animationPlayState = 'paused'; } catch (e) {}
+            try { el.style.animationPlayState = 'paused'; } catch (_e) { /* ignore */ }
             try {
                 const anim = el.animate([
                     { translate: '0px 0px', rotate: '0deg', scale: '1', opacity: 1 },
@@ -181,7 +181,7 @@
                     { translate: '0px 180px', rotate: '20deg', scale: '0.72', opacity: 0 }
                 ], { duration: 460, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
                 anim.onfinish = () => removeHitBubble(el);
-            } catch (e) {
+            } catch (_e) {
                 // fallback
                 el.style.transition = 'translate .42s ease-in, rotate .42s ease-in, scale .42s ease-in, opacity .42s ease-in';
                 el.style.translate = '0px 160px';
@@ -218,7 +218,7 @@
                         { scale: '0.98', filter: 'brightness(1.05)', offset: 0.65 },
                         { scale: '1', filter: 'brightness(1)' }
                     ], { duration: 650, easing: 'ease-out' });
-                } catch (e) {}
+                } catch (_e) { /* ignore */ }
                 // 轻量可见描边
                 el.classList.add('fighter-hint-target');
                 setTimeout(() => el.classList.remove('fighter-hint-target'), 700);

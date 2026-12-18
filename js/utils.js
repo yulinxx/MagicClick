@@ -64,7 +64,7 @@
             try {
                 const v = localStorage.getItem(key);
                 return v === null ? fallback : v;
-            } catch (e) {
+            } catch (_e) {
                 return fallback;
             }
         };
@@ -82,7 +82,7 @@
 
         /** 安全删除 localStorage 条目 */
         exports.storageRemove = function (key) {
-            try { localStorage.removeItem(key); } catch (e) {}
+            try { localStorage.removeItem(key); } catch (_e) { /* ignore */ }
         };
 
         /** 防抖 */

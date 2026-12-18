@@ -47,7 +47,6 @@ function installBrowser(App, opts = {}) {
         exports.set = (key, value) => { values[key] = value; };
     });
 
-    // eslint-disable-next-line no-eval
     eval(audioSource.replace("import('./audio-url.mjs')", `import(${JSON.stringify(pathToFileURL(path.join(ROOT, 'js', 'audio-url.mjs')).href)})`));
     globalThis.App = App;
 }
@@ -62,7 +61,7 @@ test('无合成环境下缺本地音频时静默不抛错', async () => {
         audio.speak('你好', 'zh-CN');                              // 中文无本地录音目录 → 静默
         audio.speakTwice('hello', 'en-US');                        // 清单加载失败 → 静默
         audio.speak('ai', 'zh-CN', { kind: 'alphabet', twice: false }); // 拼音无录音 → 静默
-    } catch (e) { ok = false; }
+    } catch (_e) { ok = false; }
     assert.ok(ok, '无合成兜底时不应抛错');
     await sleep(250);
     audio.forceStop();

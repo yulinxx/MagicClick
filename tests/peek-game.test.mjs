@@ -124,9 +124,8 @@ test('peek 判定：点错记错不揭开，点对揭开并计分换题', () => 
 });
 
 test('peek 在非 line-art 皮肤下不渲染几何图形（仅本皮肤显示）', () => {
-    const { peek } = loadPeek();
+    loadPeek();
     // 覆盖 skin 为其它皮肤
-    const layer = global.document.createElement('div');
     const topic = { id: 'zh-chars', items: [{ text: '口' }, { text: '日' }, { text: '目' }, { text: '田' }, { text: '中' }] };
     // loadPeek 内部 state.currentSkin 默认 line-art；这里临时改掉
     // 通过重新加载一个 state 为 candy 的实例
@@ -178,7 +177,6 @@ test('peek 在非 line-art 皮肤下不渲染几何图形（仅本皮肤显示�
 test('peek 接线：variant/模式/运行器/静态分支/状态枚举已替换 connect', () => {
     const modes = read('js/modes.js');
     const layout = read('js/static-layout.js');
-    const game = read('js/game.js');
     const state = read('js/state.js');
     const main = read('src/main.ts');
     const resolve = read('src/domain/gameplay/resolve.ts');

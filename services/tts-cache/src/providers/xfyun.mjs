@@ -89,7 +89,7 @@ export function synthesize(spokenText, opts) {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
-      try { ws.close(); } catch {}
+      try { ws.close(); } catch { /* ignore */ }
       err ? reject(err) : resolve(val);
     };
     const timer = setTimeout(() => finish(new Error('讯飞合成超时')), timeoutMs);

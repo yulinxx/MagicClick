@@ -50,7 +50,7 @@ export function planTopicEntry(opts: {
   try {
     const meta = repo.topicMeta(metaLang, metaKey);
     if (meta && meta.totalLevels) totalLevels = meta.totalLevels;
-  } catch (e) {}
+  } catch (_e) { /* ignore */ }
   // 乘法闯关：乘法 3 档 + 除法 3 档（共 6 档，随机档追加）
   if (isMath) {
     if (topic.mulTableMode) {
@@ -79,7 +79,7 @@ export function planTopicEntry(opts: {
         if (!mode && meta.mode) mode = meta.mode;
         if (!pairMode && meta.pairMode) pairMode = meta.pairMode;
       }
-    } catch (e) {}
+    } catch (_e) { /* ignore */ }
   }
   if (isPairRelationTopic) {
     mode = pairRelation;

@@ -56,7 +56,7 @@ export class DiskCache {
       await writeFile(tmp, buf);
       await rename(tmp, path);
     } catch (e) {
-      try { await unlink(tmp); } catch {}
+      try { await unlink(tmp); } catch { /* ignore */ }
       throw e;
     }
   }

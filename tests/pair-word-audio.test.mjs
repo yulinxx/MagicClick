@@ -2,7 +2,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -16,7 +15,6 @@ function loadRender() {
         get(name) { if (!modules[name] && factories[name]) { modules[name] = {}; factories[name](modules[name], App); } return modules[name]; }
     };
     globalThis.App = App;
-    // eslint-disable-next-line no-eval
     eval(fs.readFileSync(path.join(ROOT, 'js/render.js'), 'utf-8'));
     return App.get('render');
 }

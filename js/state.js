@@ -18,9 +18,9 @@
             const port = options && options.storage;
             if (!port || typeof port.get !== 'function' || typeof port.set !== 'function' || typeof port.remove !== 'function') return;
             _storage = {
-                get(key) { try { return port.get(key); } catch (err) { return null; } },
-                set(key, value) { try { port.set(key, value); return true; } catch (err) { return false; } },
-                remove(key) { try { port.remove(key); return true; } catch (err) { return false; } }
+                get(key) { try { return port.get(key); } catch (_err) { return null; } },
+                set(key, value) { try { port.set(key, value); return true; } catch (_err) { return false; } },
+                remove(key) { try { port.remove(key); return true; } catch (_err) { return false; } }
             };
         };
 

@@ -11,10 +11,10 @@
 (function () {
     'use strict';
 
-    var TWEMOJI_BASE = 'assets/twemoji/';
+    const TWEMOJI_BASE = 'assets/twemoji/';
 
     // emoji 字符 → 本地 Twemoji 文件名（仅收录 data.js 与皮肤当前实际用到的字符）
-    var TWEMOJI_MAP = {
+    const TWEMOJI_MAP = {
         "🀄": "1f004.svg",
         "🆕": "1f195.svg",
         "🇨🇳": "1f1e8-1f1f3.svg",
@@ -656,33 +656,33 @@
     };
 
     // 去掉变体选择符后再查一次，兼容未来数据里出现不带 FE0F 的等价写法
-    var TWEMOJI_MAP_PLAIN = {};
+    const TWEMOJI_MAP_PLAIN = {};
     Object.keys(TWEMOJI_MAP).forEach(function (key) {
-        var plain = key.replace(/\uFE0F/g, '');
+        const plain = key.replace(/\uFE0F/g, '');
         if (!TWEMOJI_MAP_PLAIN[plain]) TWEMOJI_MAP_PLAIN[plain] = TWEMOJI_MAP[key];
     });
 
     function resolveAsset(emoji) {
         if (!emoji) return '';
-        var key = String(emoji);
+        const key = String(emoji);
         return TWEMOJI_MAP[key] || TWEMOJI_MAP_PLAIN[key.replace(/\uFE0F/g, '')] || '';
     }
 
     // 数据里没有配图的词条（部分汉字/词语的 emoji 是空字符串）用这组图标兜底。
     // 优先使用调用方传入的皮肤图标池（skin.flying），没有时退回学习主题图标。
-    var DEFAULT_CARRIER_EMOJIS = ['📖', '✏️', '💡', '🌟', '📚'];
-    var _fallbackEmojiIdx = 0;
+    const DEFAULT_CARRIER_EMOJIS = ['📖', '✏️', '💡', '🌟', '📚'];
+    let _fallbackEmojiIdx = 0;
 
     function pickFallbackEmoji(pool) {
-        var list = [];
+        let list = [];
         if (Array.isArray(pool)) {
-            for (var i = 0; i < pool.length; i++) {
+            for (let i = 0; i < pool.length; i++) {
                 if (pool[i]) list.push(pool[i]);
             }
         }
         if (!list.length) list = DEFAULT_CARRIER_EMOJIS;
         // 轮转而不是纯随机：同一批泡泡默认图标分布均匀，也不会连续重复
-        var picked = list[_fallbackEmojiIdx % list.length];
+        const picked = list[_fallbackEmojiIdx % list.length];
         _fallbackEmojiIdx++;
         return picked;
     }

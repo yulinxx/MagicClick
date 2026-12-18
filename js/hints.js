@@ -49,7 +49,7 @@
                 const raw = state.get('hintEffectByLevel');
                 const parsed = typeof raw === 'string' ? JSON.parse(raw || '{}') : raw;
                 return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
-            } catch (e) {
+            } catch (_e) {
                 return {};
             }
         }
@@ -196,7 +196,6 @@
         function showHint() {
             const td = targetDisplay();
             if (!td) return;
-            const mode = state.get('currentMode');
             const persistent = !!presentation().persistentHint;
             if (_hintTimer) { clearTimeout(_hintTimer); _hintTimer = null; }
             clearAllHintState();

@@ -23,7 +23,7 @@ test('manifest: pinyin + alphabet 有真实 levels', () => {
 });
 
 test('manifest: count/totalItems 与文件一致', () => {
-    for (const [lang, o] of Object.entries(manifest.languages)) {
+    for (const [, o] of Object.entries(manifest.languages)) {
         for (const [, topic] of Object.entries(o.topics)) {
             const graded = topic.levels.some(l => l.sliceTo != null);
             let sum = 0;
@@ -134,7 +134,7 @@ test('年级级数：技能阶梯也补年级标签（字母 / 拼音 / 数字 /
 });
 
 test('数据质量: 拼音无 "*", 不重复填充', () => {
-    for (const [lang, o] of Object.entries(manifest.languages)) {
+    for (const [, o] of Object.entries(manifest.languages)) {
         for (const [key, topic] of Object.entries(o.topics)) {
             for (const lv of topic.levels) {
                 const d = JSON.parse(fs.readFileSync(path.join(DATA, lv.file), 'utf-8'));
@@ -299,32 +299,12 @@ test('英语录音：单词/常用词/口语本地双音色，清单完整', () 
 
 test('英语发音：已有本地音频有效，新增词条缺音频时静默，并随发布目录复制', () => {
     const audioRoot = path.join(ROOT, 'assets', 'audio');
-    const checked = new Set();
 
     function readEn(file) {
         return JSON.parse(fs.readFileSync(path.join(DATA, 'en', file), 'utf-8'));
     }
     function speechKey(item) {
         return item.text.trim().replace(/\s+/g, ' ').toLowerCase();
-    }
-    function checkValidRecordedAsset(audioDir, entry, minBytes, label) {
-        // v1 是单个文件名字符串；v2 是 { female, male }，两种都要逐条校验
-        const files = typeof entry === 'string' ? [entry]
-            : (entry && typeof entry === 'object' ? ['female', 'male'].map(g => entry[g]) : []);
-        assert.ok(files.length > 0 && files.every(f => typeof f === 'string' && f),
-            `缺少发音映射：${label}`);
-        for (const file of files) {
-            assert.match(file, /\.(mp3|m4a)$/);
-            const abs = path.join(audioDir, file);
-            assert.ok(fs.existsSync(abs), `缺少音频文件：${label} → ${file}`);
-            if (checked.has(abs)) continue;
-            checked.add(abs);
-            const buf = fs.readFileSync(abs);
-            assert.ok(buf.length > minBytes, `音频过小：${file}`);
-            const isMp3 = buf.subarray(0, 3).toString('ascii') === 'ID3' || buf[0] === 0xff;
-            const isM4a = buf.subarray(4, 8).toString('ascii') === 'ftyp';
-            assert.ok(isMp3 || isM4a, `音频格式无效：${file}`);
-        }
     }
 
     // 发布版 en-words / en-sentences 提供男女双音色；缺音频年级运行时静默，题库保留。
@@ -686,7 +666,6 @@ test('繁体映射 js/trad-map.js 存在且正确', () => {
 // ===== progress 逻辑（浏览器 IIFE，用 shim 加载） =====
 function loadProgress(initialStore = {}) {
     const store = { ...initialStore };
-    const listeners = {};
     const reg = {};
     global.window = global;
     global.App = {

@@ -58,7 +58,7 @@ function wordPinyins(word) {
     try {
         const arr = pinyin(word, { type: 'array', toneType: 'symbol' });
         return arr.length === cs.length ? arr : null;
-    } catch (e) {
+    } catch (_e) {
         return null;
     }
 }
@@ -88,7 +88,7 @@ function collectWordSources() {
             try {
                 const j = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf-8'));
                 (j.items || []).forEach(it => add(it.text));
-            } catch (e) {}
+            } catch (_e) { /* ignore */ }
         }
     }
 
@@ -127,7 +127,7 @@ function buildIndex(allWords, charPinyinMap) {
 }
 
 /** 给单个字挑选 2~5 个词 */
-function pickWords(ch, cp, candidates, extraWords) {
+function pickWords(ch, cp, candidates, _extraWords) {
     const extraSet = new Set((EXTRA[ch] || '').split(/\s+/).filter(Boolean));
     // 打分：人工补充优先(因多是词频表缺失的口语词) > 2字词 > 词首命中 > 词长短
     const scored = candidates.map((c, i) => {

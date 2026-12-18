@@ -1,6 +1,6 @@
 // 默认（静态站）平台适配器：全部为本地/空实现。
 // 动态化接入时只需在组合根替换这些对象，业务模块无需改动。
-import type { AdsPort, AdPlacement, AuthPort, AuthSession, EntitlementSnapshot, StoragePort, TelemetryPort, TelemetryEvent } from '../ports/platform';
+import type { AdsPort, AuthPort, EntitlementSnapshot, StoragePort, TelemetryPort, TelemetryEvent } from '../ports/platform';
 import type { ProgressEvent, ProgressPort, ProgressSnapshot } from '../ports/progress';
 
 export function createLocalStorageAdapter(): StoragePort {

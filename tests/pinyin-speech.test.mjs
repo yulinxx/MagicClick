@@ -44,7 +44,7 @@ test('学拼音：相关词语是真实儿童词 / 示例字，不凭空造词',
             for (const it of JSON.parse(fs.readFileSync(path.join(DATA, 'zh', f), 'utf-8')).items || []) {
                 if (it.text) kid.add(it.text);
             }
-        } catch (e) {}
+        } catch (_e) { /* ignore */ }
     }
     for (const it of loadPinyinLevels()) {
         for (const w of it.words) {
@@ -64,13 +64,9 @@ test('学拼音：modes.speakTextFor 读标准拼音本身，不读示例汉字'
     globalThis.window = globalThis.window || globalThis;
     globalThis.localStorage = globalThis.localStorage || { getItem: () => null, setItem: () => {}, removeItem: () => {} };
     globalThis.document = globalThis.document || { documentElement: { style: { setProperty: () => {} } }, getElementById: () => null, querySelector: () => null, querySelectorAll: () => [] };
-    // eslint-disable-next-line no-eval
     eval(fs.readFileSync(path.join(ROOT, 'js/utils.js'), 'utf-8'));
-    // eslint-disable-next-line no-eval
     eval(fs.readFileSync(path.join(ROOT, 'js/state.js'), 'utf-8'));
-    // eslint-disable-next-line no-eval
     eval(fs.readFileSync(path.join(ROOT, 'js/screen-probe.js'), 'utf-8'));
-    // eslint-disable-next-line no-eval
     eval(fs.readFileSync(path.join(ROOT, 'js/modes.js'), 'utf-8'));
     globalThis.App = App;
     try {

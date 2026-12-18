@@ -6,7 +6,7 @@
 (function () {
     'use strict';
 
-    App.register('content', function (exports, App) {
+    App.register('content', function (exports, _App) {
         // ====== 内容仓库：window.DataLoader 的唯一入口 ======
         // 其它模块一律通过这里取数据，不再直接触碰全局 DataLoader（依赖倒置）。
         // DataLoader 只在 data-loader.js 内实现；此处是唯一的适配层。
@@ -24,7 +24,7 @@
             manifestTopics(lang) {
                 const dl = window.DataLoader;
                 if (!dl || typeof dl.listTopics !== 'function') return null;
-                try { return dl.listTopics(lang) || []; } catch (e) { return null; }
+                try { return dl.listTopics(lang) || []; } catch (_e) { return null; }
             },
             /** 主题清单：manifest 优先，manifest 不可用时回退种子 data.js */
             topics(lang) {
@@ -36,7 +36,7 @@
             topicMeta(lang, key) {
                 const dl = window.DataLoader;
                 if (!dl || typeof dl.getTopicMeta !== 'function') return null;
-                try { return dl.getTopicMeta(lang, key); } catch (e) { return null; }
+                try { return dl.getTopicMeta(lang, key); } catch (_e) { return null; }
             },
             /** 加载某一级内容 */
             level(lang, key, n) {

@@ -136,7 +136,6 @@ function loadModes() {
     globalThis.localStorage = globalThis.localStorage || { getItem: () => null, setItem: () => {}, removeItem: () => {} };
     globalThis.document = globalThis.document || { documentElement: { style: { setProperty: () => {} } }, getElementById: () => null, querySelector: () => null, querySelectorAll: () => [] };
     for (const m of ['js/utils.js', 'js/state.js', 'js/flying-registry.js', 'js/screen-probe.js', 'js/ordered-round.js', 'js/modes.js', 'js/modes-static.js', 'js/render.js']) {
-        // eslint-disable-next-line no-eval
         eval(fs.readFileSync(path.join(ROOT, m), 'utf-8'));
     }
     App.factories = factories;
@@ -400,7 +399,6 @@ function loadGameTarget(App, targetEl) {
     Object.assign(App.modules, modules);
     globalThis.getComputedStyle = () => ({ display: 'block', maxWidth: 'none', paddingLeft: '0', paddingRight: '0' });
     const source = fs.readFileSync(path.join(ROOT, 'js/game.js'), 'utf-8');
-    // eslint-disable-next-line no-eval
     eval(source);
     const game = {};
     App.factories.game(game, App);
@@ -453,12 +451,6 @@ test('pair-word game target updates immediately on each correct click', () => {
 
         const queue = state.get('pairWordAnswerQueue');
         const first = queue[0];
-        const firstEl = {
-            classList: { contains: () => false, add() {} },
-            style: {},
-            dataset: {},
-            remove() {}
-        };
         const clickPart = part => {
             const el = {
                 classList: { contains: () => false, add() {} },

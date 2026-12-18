@@ -37,7 +37,7 @@ export function runStartGame(ctx: {
   replayTarget: () => void;
 }): boolean {
   const {
-    App, state, config, utils, events, spawn, audio, ui, modes,
+    state, config, utils, events, spawn, audio, ui, modes,
     teardown, rushTimer, hud,
     orderedRound, fighter, math, gameFonts, skinPicker, startPrep, access, roundConfig,
     topicSessionInvalidate, newSession, exitForEmptyQuestions, applySkin,
@@ -57,9 +57,9 @@ export function runStartGame(ctx: {
   }
 
   state.resetForGame();
-  try { orderedRound?.clear?.(); } catch (e) {}
+  try { orderedRound?.clear?.(); } catch (_e) { /* ignore */ }
   state.set('fighterMode', false);
-  try { fighter?.disable?.(); } catch (e) {}
+  try { fighter?.disable?.(); } catch (_e) { /* ignore */ }
 
   state.set('gameActive', true);
   state.set('paused', false);
@@ -126,18 +126,18 @@ export function runStartGame(ctx: {
         kidUnsafeIds: KID_UNSAFE_SKINS,
         randPick: (arr: any[]) => utils.randPick(arr)
       });
-    } catch (e) {}
+    } catch (_e) { /* ignore */ }
   }
 
-  try { modes.beginVariantSession?.(); } catch (e) {}
-  try { state.set('currentMode', modes.resolveModeId(topic)); } catch (e) {}
-  try { if (applySkin) applySkin(skinToApply); } catch (e) {}
+  try { modes.beginVariantSession?.(); } catch (_e) { /* ignore */ }
+  try { state.set('currentMode', modes.resolveModeId(topic)); } catch (_e) { /* ignore */ }
+  try { if (applySkin) applySkin(skinToApply); } catch (_e) { /* ignore */ }
   try {
     const variantMeta = modes.getVariantMeta?.(modes.currentVariantId?.());
     if (variantMeta && variantMeta.id !== 'find') {
       ui.showLevelToast(`🎲 本局玩法：${variantMeta.name} · ${variantMeta.hint}`);
     }
-  } catch (e) {}
+  } catch (_e) { /* ignore */ }
 
   ui.updateGameDisplay();
   ui.showScreen('game-screen');
@@ -146,10 +146,10 @@ export function runStartGame(ctx: {
   ui.syncLevelSwitch?.();
   hud?.sync?.();
   if (!isStaticRunner()) {
-    try { spawn.startContinuousSpawn?.(); } catch (e) {}
+    try { spawn.startContinuousSpawn?.(); } catch (_e) { /* ignore */ }
     requestAnimationFrame(() => {
       if (state.get('gameActive') && !state.get('paused')) {
-        try { spawn.reflowVisible?.(); } catch (e) {}
+        try { spawn.reflowVisible?.(); } catch (_e) { /* ignore */ }
       }
     });
   }

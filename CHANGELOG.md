@@ -20,6 +20,7 @@
 - 小批清理 `js/game.js` 安全 lint warning（unused catch/const），lint 基线从 403 下调到 391。
 - 小批清理全仓 `prefer-const` warning（28 处，含 `js/audio.js` manifest 缓存声明等），lint 基线从 391 下调到 363。
 - ESLint 为 `js/**/*.js` 声明 `App` 全局只读，消除 104 条 `App is not defined` 噪声 warning；lint 基线从 363 下调到 259。
+- 清理剩余 lint warning（`no-unused-vars`/`no-empty`/`no-var`/`no-constant-binary-expression`/未使用 eslint-disable 指令等），并移除 `js/modes.js` 中未定义 `charPinyins` 的死分支；lint 基线下调到 0。
 - 为 `js/access.js`、`js/rush-timer.js`、`js/teardown.js`、`js/bubble-metrics.js`、`js/screen-probe.js`、`js/settings-schema.js` 与 `js/config.js` 补 `// @ts-check` 和最小 JSDoc，并从 `check-deps` 未检查白名单移除（白名单 56 → 49）。
 - 将 `js/static-layout.js` 的纯计算（`textFit` / `neatGrid` / `pickMatrixCount`）提取到 `src/app/game/static-layout-calc.ts`，通过 `src/main.ts` 注册 `staticLayoutCalc`；`static-layout.js` 保留 fallback 委托，并补充 5 个单元测试。
 - 将 `js/spawn.js` 的皮肤策略归一化纯函数 `resolveSkinPolicy` 提取到 `src/app/game/spawn-policy.ts`，通过 `src/main.ts` 注册 `spawnPolicy`；`spawn.js` 保留 fallback 委托，并补充 4 个单元测试。

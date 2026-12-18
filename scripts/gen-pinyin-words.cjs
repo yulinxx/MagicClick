@@ -16,10 +16,6 @@ const ZH = path.join(DATA, 'zh');
 const INITIALS = new Set(['b','p','m','f','d','t','n','l','g','k','h','j','q','x','zh','ch','sh','r','z','c','s']);
 const MAX_WORDS = 6;             // 每个拼音最多几个相关词
 const KID_WORD_LEN = 2;          // 儿童词库里只取两字词做相关词
-
-function basePy(ch) {
-    return String(pinyin(ch, { toneType: 'none' })).trim().toLowerCase();
-}
 function wordParts(text) {
     return String(pinyin(text, { toneType: 'symbol' })).trim().split(/\s+/).filter(Boolean);
 }
@@ -37,7 +33,7 @@ function loadKidWords() {
             if (!f.endsWith('.json')) continue;
             if (!(f.startsWith('words_L') || f.startsWith('chars_L'))) continue;
             let items = [];
-            try { items = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf-8')).items || []; } catch (e) {}
+            try { items = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf-8')).items || []; } catch (_e) { /* ignore */ }
             for (const it of items) {
                 const t = String(it.text || '').trim();
                 if (Array.from(t).length !== KID_WORD_LEN) continue;

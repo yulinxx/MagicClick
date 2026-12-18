@@ -3,7 +3,7 @@
 import { createServer } from 'node:http';
 import { URL } from 'node:url';
 import { existsSync, readFileSync } from 'node:fs';
-import { DiskCache, SingleFlight, cacheKey, createCacheFromEnv } from './cache.mjs';
+import { SingleFlight, cacheKey, createCacheFromEnv } from './cache.mjs';
 import { normalizeText } from './normalize.mjs';
 import { synthesize, VOICE_MAP, vcnOf } from './providers/xfyun.mjs';
 
@@ -22,7 +22,7 @@ import { synthesize, VOICE_MAP, vcnOf } from './providers/xfyun.mjs';
       if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) v = v.slice(1, -1);
       if (process.env[m[1]] == null) process.env[m[1]] = v;
     }
-  } catch (e) { /* .env 缺失或损坏不影响启动 */ }
+  } catch (_e) { /* .env 缺失或损坏不影响启动 */ }
 })();
 
 const DEFAULT_MAX_CHARS = 200;

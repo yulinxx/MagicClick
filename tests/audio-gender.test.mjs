@@ -124,7 +124,6 @@ function makeApp(speakGender) {
         exports.get = key => values[key];
         exports.set = (key, v) => { values[key] = v; };
     });
-    // eslint-disable-next-line no-eval
     eval(audioSource);
     globalThis.App = App;
     return App;

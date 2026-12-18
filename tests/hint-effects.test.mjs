@@ -8,7 +8,7 @@ import { createGameActions } from './helpers-gameplay-core.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-function classList(el) {
+function classList(_el) {
     const set = new Set();
     return {
         add(...names) { names.forEach(n => set.add(n)); },

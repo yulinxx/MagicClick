@@ -60,7 +60,7 @@
                 // 过期泡泡保持当前位置缓缓淡出，不再干扰新题阅读
                 // 透明度统一交给 .math-choice-expired，避免内联 0.28 与新题样式互相覆盖
                 // 飞行动画不暂停，仍按原轨迹自然离场
-                try { el.style.removeProperty('opacity'); } catch (e) {}
+                try { el.style.removeProperty('opacity'); } catch (_e) { /* ignore */ }
                 // 兜底清理：快速连续换题时，避免过期泡泡短时堆积过多占用画面
                 if (!el._expireTimer) {
                     el._expireTimer = setTimeout(() => {
@@ -184,7 +184,7 @@
             let src = [];
             try {
                 src = mathGen.levels();
-            } catch (e) { src = []; }
+            } catch (_e) { src = []; }
             const levels = src.slice(0, mathGen.MAX_LEVEL).map(lv => ({
                 level: lv.level,
                 name: lv.name || lv.anchor || `第${lv.level}级`,
@@ -209,7 +209,7 @@
             let mulLevels = [];
             try {
                 if (mathGen && typeof mathGen.mulLevels === 'function') mulLevels = mathGen.mulLevels();
-            } catch (e) { mulLevels = []; }
+            } catch (_e) { mulLevels = []; }
             if (!mulLevels.length) {
                 mulLevels = [
                     { level: 1, name: '乘法·初级', anchor: '乘法 1–5 · 语音报答案', count: 15 },
@@ -261,7 +261,7 @@
                     })),
                     items: []
                 });
-            } catch (e) { /* 忽略元信息读取失败 */ }
+            } catch (_e) { /* 忽略元信息读取失败 */ }
             const daily = (typeof progress.getMathDaily === 'function')
                 ? progress.getMathDaily(todayKey()) : null;
             out.push({
@@ -526,7 +526,7 @@
         }
 
         // ================= 会话生命周期 =================
-        function startSession(topic) {
+        function startSession(_topic) {
             state.set('mathSession', {
                 startedAt: now(), correct: 0, wrong: 0, forgiven: 0, attempts: 0,
                 skills: {}, errorTags: {}, wrongOnCurrent: 0, reviewAdded: 0

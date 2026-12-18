@@ -25,7 +25,7 @@
             try {
                 const v = raw ? JSON.parse(raw) : null;
                 return (v && typeof v === 'object') ? v : {};
-            } catch (e) { return {}; }
+            } catch (_e) { return {}; }
         }
         function saveMap(key, obj) { utils.storageSet(key, JSON.stringify(obj || {})); }
 
@@ -34,7 +34,7 @@
             try {
                 const v = raw ? JSON.parse(raw) : null;
                 return Array.isArray(v) ? v : [];
-            } catch (e) { return []; }
+            } catch (_e) { return []; }
         }
         function saveArr(key, arr) { utils.storageSet(key, JSON.stringify(arr || [])); }
 
@@ -102,7 +102,7 @@
         };
 
         /** 解锁（预留：会员付费解锁由用户体系驱动） */
-        exports.unlockLevels = function (subjectId, categoryId, difficulty) {
+        exports.unlockLevels = function (_subjectId, _categoryId, _difficulty) {
             // P1：本地演示 — 按难度阈值的关卡默认可玩；付费解锁逻辑留待 user/tier 阶段
             return true;
         };

@@ -47,8 +47,7 @@
         const _enWordPairsManifest = null, _enWordPairsManifestPromise = null;
         const _speechTimers = new Set();
         // 浏览器语音合成兜底：本地录音缺失 / 播放失败时用系统 TTS 念出，
-        // 保证每个模式都能出声（录音仍然优先）。_ttsUtterance 供 forceStop 取消。
-        let _ttsUtterance = null;
+        // 保证每个模式都能出声（录音仍然优先）。
         // 远程合成请求控制器：forceStop 时主动 abort（超时回退时不 abort，让后台暖缓存）。
         let _remoteController = null;
         let _releaseRecordedFile = null;
@@ -65,21 +64,9 @@
 
         function cancelTTS() {
             if (!synthAvailable()) return;
-            try { window.speechSynthesis.cancel(); } catch (e) {}
-            _ttsUtterance = null;
+            try { window.speechSynthesis.cancel(); } catch (_e) { /* ignore */ }
         }
 
-        /** 受控朗读延迟：代次失效或暂停中直接丢弃，避免退出/暂停后仍发声 */
-        function scheduleSpeech(fn, ms, gen) {
-            const id = setTimeout(() => {
-                _speechTimers.delete(id);
-                if (gen !== _speechGeneration) return;
-                if (App.get('state').get('paused')) return;
-                fn();
-            }, ms);
-            _speechTimers.add(id);
-            return id;
-        }
 
         function forceStopSpeaking() {
             _speechGeneration++;
@@ -92,11 +79,11 @@
             clearSpeechTimers();
             cancelTTS();
             if (_remoteController) {
-                try { _remoteController.abort(); } catch (e) {}
+                try { _remoteController.abort(); } catch (_e) { /* ignore */ }
                 _remoteController = null;
             }
             if (_wordAudio) {
-                try { _wordAudio.pause(); _wordAudio.currentTime = 0; } catch (e) {}
+                try { _wordAudio.pause(); _wordAudio.currentTime = 0; } catch (_e) { /* ignore */ }
                 _wordAudio = null;
             }
         }
@@ -193,14 +180,14 @@
                     if (want === 'female') return pool.find(isFemale) || inLang[0] || null;
                     if (want === 'male') return pool.find(isMale) || inLang[0] || null;
                     return inLang[0] || null;
-                } catch (e) { return null; }
+                } catch (_e) { return null; }
             };
 
             const playOne = () => {
                 if (settled || gen !== _speechGeneration) { settled = true; return; }
                 try {
                     if (App.get('state').get('paused')) { settled = true; return; }
-                } catch (e) {}
+                } catch (_e) { /* ignore */ }
                 const utter = new window.SpeechSynthesisUtterance(speechText);
                 utter.lang = lang || (langPrefixOf(lang) === 'zh' ? 'zh-CN' : 'en-US');
                 const v = pickVoice();
@@ -216,12 +203,10 @@
                         _speechTimers.add(id);
                     } else {
                         settled = true;
-                        _ttsUtterance = null;
-                        if (typeof o.onDone === 'function') { try { o.onDone(); } catch (e) {} }
+                        if (typeof o.onDone === 'function') { try { o.onDone(); } catch (_e) { /* ignore */ } }
                     }
                 };
-                utter.onerror = () => { settled = true; _ttsUtterance = null; };
-                _ttsUtterance = utter;
+                utter.onerror = () => { settled = true; };
                 logSpeech(speechText, lang, v, { kind: o.kind || 'word', source: 'browser-tts', gender: o.gender || null, seq: _wordAudioSeq });
                 synth.speak(utter);
             };
@@ -342,13 +327,13 @@
         }
 
         // 用对象包装让函数内部能通过 .value 访问外部 var
-        var _zcv = { value: _zhCharsManifest }, _zcp = { value: _zhCharsManifestPromise };
-        var _zwv = { value: _zhWordsManifest }, _zwp = { value: _zhWordsManifestPromise };
-        var _ziv = { value: _zhIdiomsManifest }, _zip = { value: _zhIdiomsManifestPromise };
-        var _zpv = { value: _zhPhrasesManifest }, _zpp = { value: _zhPhrasesManifestPromise };
-        var _zov = { value: _zhPoemsManifest }, _zop = { value: _zhPoemsManifestPromise };
-        var _znv = { value: _zhNumbersManifest }, _znp = { value: _zhNumbersManifestPromise };
-        var _ewv = { value: _enWordPairsManifest }, _ewp = { value: _enWordPairsManifestPromise };
+        const _zcv = { value: _zhCharsManifest }, _zcp = { value: _zhCharsManifestPromise };
+        const _zwv = { value: _zhWordsManifest }, _zwp = { value: _zhWordsManifestPromise };
+        const _ziv = { value: _zhIdiomsManifest }, _zip = { value: _zhIdiomsManifestPromise };
+        const _zpv = { value: _zhPhrasesManifest }, _zpp = { value: _zhPhrasesManifestPromise };
+        const _zov = { value: _zhPoemsManifest }, _zop = { value: _zhPoemsManifestPromise };
+        const _znv = { value: _zhNumbersManifest }, _znp = { value: _zhNumbersManifestPromise };
+        const _ewv = { value: _enWordPairsManifest }, _ewp = { value: _enWordPairsManifestPromise };
 
         function loadZhChars() { return _mkLoader(_zcv, _zcp, ZH_CHARS_BASE, 'zh-chars')(); }
         function loadZhWords() { return _mkLoader(_zwv, _zwp, ZH_WORDS_BASE, 'zh-words')(); }
@@ -403,9 +388,6 @@
             return [trimmed];
         }
 
-        function recordedLookupKey(dirKey, text) {
-            return recordedLookupKeys(dirKey, text)[0] || '';
-        }
 
         function lookupManifestValue(manifest, dirKey, text) {
             if (!manifest) return null;
@@ -469,7 +451,7 @@
                 if (!entry) continue;
                 const manifest = entry.getManifest();
                 if (!manifest) {
-                    try { await entry.load(); } catch (e) { continue; }
+                    try { await entry.load(); } catch (_e) { continue; }
                 }
                 const m = entry.getManifest();
                 if (!m) continue;
@@ -501,7 +483,7 @@
                 if (fileReleased) return;
                 fileReleased = true;
                 if (typeof file === 'string' && file.startsWith('blob:')) {
-                    try { URL.revokeObjectURL(file); } catch (e) {}
+                    try { URL.revokeObjectURL(file); } catch (_e) { /* ignore */ }
                 }
                 if (_releaseRecordedFile === releaseFile) _releaseRecordedFile = null;
             };
@@ -513,7 +495,7 @@
                 releaseFile();
                 clearSpeechTimers();
                 if (_wordAudio) {
-                    try { _wordAudio.pause(); } catch (e) {}
+                    try { _wordAudio.pause(); } catch (_e) { /* ignore */ }
                     _wordAudio = null;
                 }
                 // 本地音频播放失败 → 回退浏览器语音合成（录音仍然优先）。
@@ -550,7 +532,7 @@
                     } else {
                         releaseFile();
                         if (typeof o.onDone === 'function') {
-                            try { o.onDone(); } catch (e) {}
+                            try { o.onDone(); } catch (_e) { /* ignore */ }
                         }
                     }
                 };
@@ -691,7 +673,7 @@
                 done = true;
                 if (audioCfg.USE_LOCAL_AUDIO) { playLocal(speechText, text, lang, o, gen); return; }
                 if (!speakWithTTS(text, lang, o, gen)) {
-                    if (typeof o.onDone === 'function') { try { o.onDone(); } catch (e) {} }
+                    if (typeof o.onDone === 'function') { try { o.onDone(); } catch (_e) { /* ignore */ } }
                 }
             };
 
@@ -799,7 +781,7 @@
                 _audioCtx = new AC();
             }
             if (_audioCtx.state === 'suspended') {
-                try { _audioCtx.resume(); } catch (e) {}
+                try { _audioCtx.resume(); } catch (_e) { /* ignore */ }
             }
             return _audioCtx;
         }
@@ -865,7 +847,7 @@
                 } else if (type === 'click') {
                     toneAt(800, ctx.currentTime, p.dur || 0.06, 'square', vol);
                 }
-            } catch (e) {}
+            } catch (_e) { /* ignore */ }
         }
 
         /** v2.6：按 SoundPack + 音效键播放 */
@@ -894,7 +876,7 @@
                 }
 
                 playSoundByKey(key, p);
-            } catch (e) {}
+            } catch (_e) { /* ignore */ }
         }
 
         /** v2.6：切换当前音效包（关卡皮肤切换时调用） */

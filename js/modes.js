@@ -128,12 +128,6 @@
             '面包': '麵包',
             '面条': '麵條'
         };
-        // 显式同义/别名（不模糊猜测）。默认「人家」≠「家人」；需要别名时在此声明
-        const ALIASES = (typeof window !== 'undefined' && window.JUDGE_ALIASES) ? window.JUDGE_ALIASES : {};
-        function applyAlias(text) {
-            const t = String(text == null ? '' : text);
-            return ALIASES[t] || t;
-        }
         // 同字不同义：按主题消歧
         const TRAD_TOPIC_WORDS = {
             'zh-antonyms': { '干': '乾' },
@@ -281,6 +275,7 @@
             spawn: { keepPreviousChoices: true },
             detect() { return true; },
             init(target, topic) {
+                void target; void topic;
                 state.set('targetSpawnMiss', 0);
             },
             pickSpawn() {
@@ -331,7 +326,7 @@
             return exports.verdict(exports.VERDICT.CORRECT, {
                 handler: typeof _buildCorrect === 'function'
                     ? (el) => _buildCorrect(el)
-                    : (el) => { /* registration pending */ }
+                    : (_el) => { /* registration pending */ }
             });
         }
         // 拼一拼点错：计入主动点错（由 game 层统一计数），并由 utilsGame 做温和提示（不归零进度）。
@@ -339,7 +334,7 @@
             return exports.verdict(exports.VERDICT.WRONG, {
                 handler: typeof _buildWrong === 'function'
                     ? (el) => _buildWrong(el)
-                    : (el) => { /* registration pending */ }
+                    : (_el) => { /* registration pending */ }
             });
         }
 
@@ -740,11 +735,9 @@
                 if (t.midPinyin) arr[1] = t.midPinyin;
                 if (t.rightPinyin) arr[2] = t.rightPinyin;
             }
-            if (arr.some(x => !x) && typeof charPinyins === 'function') {
-                const rawText = String(t.text || '').trim();
-                const aligned = charPinyins(rawText, t.pinyin);
-                for (let i = 0; i < n && i < aligned.length; i++) if (!arr[i]) arr[i] = aligned[i] || '';
-            }
+            // NOTE: legacy fallback for per-char pinyin alignment was dead code
+            // (referenced undefined charPinyins). Removed to keep behavior unchanged
+            // while clearing lint no-undef. Revisit if missing-part pinyin needs recovery.
             return arr;
         }
 
@@ -830,7 +823,6 @@
             },
             pickSpawn() {
                 const target = state.get('currentTarget');
-                const topic = state.get('currentTopic');
                 const decoy = state.get('oddDecoy');
                 const rawScreen = (App.get('screenProbe') && typeof App.get('screenProbe').visibleTexts === 'function')
                     ? App.get('screenProbe').visibleTexts((v) => v) : [];
@@ -889,7 +881,7 @@
             presentation: { label: '⚡ 限时！', hint: '⚡ 限时冲刺 · 快！在时间内点出目标' },
             timer: { seconds: 6 },
             detect() { return false; },
-            init(target, topic) { state.set('targetSpawnMiss', 0); },
+            init(_target, _topic) { state.set('targetSpawnMiss', 0); },
             pickSpawn() { return MODES.find.pickSpawn(); },
             getDisplayText(item) { return displayTextFor(item); },
             shouldSkipEmoji() { return false; },

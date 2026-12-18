@@ -58,7 +58,7 @@
                 audio.playSound('combo');
             }
             // 分数 / 进度条即时刷新（单个字答对也要走这里，不能等下一题）
-            try { exports.updateGameDisplay(); } catch (e) {}
+            try { exports.updateGameDisplay(); } catch (_e) { /* ignore */ }
             return { coins, correctOnce: state.get('correctOnce'), streak: newStreak };
         };
 
@@ -71,7 +71,7 @@
                 const t = state.get('currentTarget');
                 const text = t && (t.text || (t.left && t.right ? `${t.left} ${t.right}` : ''));
                 if (text) App.get('progress')?.addEasyWord?.(text);
-            } catch (e) {}
+            } catch (_e) { /* ignore */ }
         };
 
         /** 动态拼句常显题面：放在实测槽位面板下方，避免长句换行后互相遮挡 */
@@ -157,7 +157,7 @@
             const modes = App.get('modes');
             let sourceText = '';
             if (modes && typeof modes.displayTextFor === 'function') {
-                try { sourceText = modes.displayTextFor(currentTarget) || ''; } catch (e) {}
+                try { sourceText = modes.displayTextFor(currentTarget) || ''; } catch (_e) { /* ignore */ }
             }
             if (!sourceText) sourceText = currentTarget.text || chars.join(english ? ' ' : '');
             source.querySelector('.phrase-source-text').textContent = String(sourceText || '');
@@ -225,7 +225,6 @@
                 ordered.advanceLine();
                 advancedLine = ordered.currentLine();
             }
-            const next = after.index;
             // 下一个词可能已作为干扰词在屏上；立即更新它的“当前答案”身份和回收保护。
             App.get('spawn')?.promoteCurrentNeed?.();
             actions.run('updatePhraseHints');

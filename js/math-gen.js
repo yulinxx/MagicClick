@@ -39,7 +39,6 @@
             while (y) { const t = x % y; x = y; y = t; }
             return x || 1;
         }
-        function lcm(a, b) { return Math.abs(a * b) / gcd(a, b); }
         function simplify(n, d) {
             const g = gcd(n, d);
             return [n / g, d / g];
@@ -117,7 +116,7 @@
                         max: maxForLevel(lv.level || (i + 1))
                     }));
                 }
-            } catch (e) { /* fallback */ }
+            } catch (_e) { /* fallback */ }
             return FALLBACK_LEVELS.map(l => ({ ...l }));
         }
 
@@ -160,13 +159,13 @@
                 push(ans - 1, '计算错（少 1）');
                 push(ans - 10, '进位/数位错');
                 push(ans + 10, '进位/数位错');
-                if (Number(a) !== undefined) push(Number(a) - Number(b), '运算符号看错');
+                push(Number(a) - Number(b), '运算符号看错');
             } else if (op === '−') {
                 push(ans + 1, '计算错（多 1）');
                 push(ans - 1, '计算错（少 1）');
                 push(ans + 10, '退位/数位错');
                 push(ans - 10, '退位/数位错');
-                if (Number(a) !== undefined) push(Number(a) + Number(b), '运算符号看错');
+                push(Number(a) + Number(b), '运算符号看错');
             } else if (op === '×') {
                 push(ans + Number(a || 0), '漏乘了一项');
                 push(ans - Number(b || 1), '口诀/进位错');
@@ -666,7 +665,6 @@
             const op = (opts && opts.op) || '×';
             const x = clamp(Number(a) || 1, 1, MUL_MAX);
             const y = clamp(Number(b) || 1, 1, MUL_MAX);
-            const ans = (op === '×') ? x * y : (x * y) / x; // 除法时 y 是除数，商 = y
             const speakAnswer = !!(opts && opts.speakAnswer);
             const fillBlank = !!(opts && opts.fillBlank);
 

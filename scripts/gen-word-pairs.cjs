@@ -19,7 +19,7 @@ const DATA = path.join(ROOT, 'data');
 const SRC = path.join(__dirname, 'sources');
 
 let pinyinFn = null;
-try { pinyinFn = require('pinyin-pro').pinyin; } catch (e) { pinyinFn = null; }
+try { pinyinFn = require('pinyin-pro').pinyin; } catch (_e) { pinyinFn = null; }
 
 const TOPIC_KEY = 'word-pairs';
 const TOPIC_LABEL_ZH = '拼词语';
@@ -81,7 +81,7 @@ function genZhWordPairs() {
     const seen = new Set();
     for (const f of files) {
         let items = [];
-        try { items = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf-8')).items || []; } catch (e) {}
+        try { items = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf-8')).items || []; } catch (_e) { /* ignore */ }
         for (const it of items) {
             const text = String(it.text || '').trim();
             const n = Array.from(text).length;
@@ -203,7 +203,7 @@ function genEnWordPairs() {
     return { totalItems: items.length, totalLevels: chunk(items, EN_PER_LEVEL).length };
 }
 
-function writeLevels(lang, label, items, perLevel, withPinyin) {
+function writeLevels(lang, label, items, perLevel, _withPinyin) {
     cleanLevels(lang, TOPIC_KEY);
     const levels = chunk(items, perLevel);
     if (levels.length === 0) levels.push([]);

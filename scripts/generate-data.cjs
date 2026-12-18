@@ -14,22 +14,6 @@ const DATA = path.join(ROOT, 'data');
 const SRC = path.join(__dirname, 'sources');
 
 // 唯一真相：canonical id 与 manifest key 的映射（与 js/config.js / data.js 一致）
-const TOPIC_META = {
-    'zh-chars':    { lang: 'zh', key: 'chars',    label: '学汉字',   icon: '🀄', emoji: '⛵', playType: 'single' },
-    'zh-words':    { lang: 'zh', key: 'words',    label: '学词语',   icon: '📖', emoji: '🛳️', playType: 'word' },
-    'zh-antonyms': { lang: 'zh', key: 'antonyms', label: '学近反义词', icon: '↔️', emoji: '🎮', playType: 'pair', pairMode: 'antonym' },
-    'zh-synonyms': { lang: 'zh', key: 'synonyms', label: '学同义词', icon: '✨', emoji: '🌟', playType: 'pair', pairMode: 'synonym', hiddenInMenu: true },
-    'zh-idioms':   { lang: 'zh', key: 'idioms',   label: '学成语',   icon: '🎋', emoji: '🐉', playType: 'word' },
-    'zh-phrases':  { lang: 'zh', key: 'phrases',  label: '词句组合', icon: '💝', emoji: '🎁', playType: 'phrase' },
-    'zh-poems':    { lang: 'zh', key: 'poems',    label: '学古诗',   icon: '📜', emoji: '📜', playType: 'phrase', playMode: 'static-order' },
-    'zh-pinyin':   { lang: 'zh', key: 'pinyin',   label: '学拼音',   icon: '🔡', emoji: '🚂', playType: 'single' },
-    'zh-numbers':  { lang: 'zh', key: 'numbers',  label: '学数字',   icon: '🐼', emoji: '🎲', playType: 'single' },
-    'en-alphabet': { lang: 'en', key: 'alphabet', label: '学字母',   icon: '🔤', emoji: '✈️', playType: 'single' },
-    'en-words':    { lang: 'en', key: 'words',    label: '学单词',   icon: '📝', emoji: '🚀', playType: 'word' },
-    'en-common':   { lang: 'en', key: 'common',   label: '数字·星期·月份', icon: '🔢', emoji: '📅', playType: 'word', hiddenInMenu: true },
-    'en-sentences':{ lang: 'en', key: 'sentences',label: '日常口语', icon: '💬', emoji: '💬', playType: 'sentence', playMode: 'static-order' },
-    'en-dialogues':{ lang: 'en', key: 'dialogues',label: '对话', icon: '🗣️', emoji: '💬', playType: 'dialogue', playMode: 'dialogue' }
-};
 
 /** 用 pinyin-pro 取拼音（带声调符号），整词一次性转换保留语境 */
 function py(text) {
@@ -180,10 +164,10 @@ function mmah() {
         if (fs.existsSync(file)) {
             for (const line of fs.readFileSync(file, 'utf-8').split(/\n/)) {
                 if (!line.trim()) continue;
-                try { const o = JSON.parse(line); if (o.character) _mmah.set(o.character, o); } catch {}
+                try { const o = JSON.parse(line); if (o.character) _mmah.set(o.character, o); } catch { /* ignore */ }
             }
         }
-    } catch {}
+    } catch { /* ignore */ }
     return _mmah;
 }
 function meaningFor(c) {
@@ -199,10 +183,6 @@ function loadCommonChars() {
     } catch { return []; }
 }
 // 懒加载英文释义源（可选，无则降级）
-function loadJsonSource(name) {
-    try { const f = path.join(SRC, name); if (fs.existsSync(f)) return JSON.parse(fs.readFileSync(f, 'utf-8')); } catch {}
-    return null;
-}
 
 // ===== 汉字分级数据 =====
 const CHARS_L01 = [
@@ -444,7 +424,7 @@ function genWords() {
                 if (sourced.length >= 1200) break;
             }
         }
-    } catch {}
+    } catch { /* ignore */ }
 
     const unique = dedupeBy(curated.concat(sourced), x => x.text);
     const PER = 200;
@@ -524,48 +504,6 @@ function genPair(topic, pool, _perLevel, mode) {
 }
 
 // ===== 成语 =====
-const IDIOMS_POOL = [
-    ['画蛇添足','huà shé tiān zú','画蛇多画脚','🐍'], ['守株待兔','shǒu zhū dài tù','守树等兔子','🐰'],
-    ['井底之蛙','jǐng dǐ zhī wā','井底的青蛙','🐸'], ['亡羊补牢','wáng yáng bǔ láo','丢羊补羊圈','🐑'],
-    ['掩耳盗铃','yǎn ěr dào líng','捂耳朵偷铃铛','🔔'], ['狐假虎威','hú jiǎ hǔ wēi','狐狸借老虎威风','🦊'],
-    ['叶公好龙','yè gōng hào lóng','叶公喜欢龙','🐲'], ['自相矛盾','zì xiāng máo dùn','自己矛盾','🛡️'],
-    ['刻舟求剑','kè zhōu qiú jiàn','刻船找剑','⚔️'], ['杯弓蛇影','bēi gōng shé yǐng','杯弓像蛇','🍷'],
-    ['对牛弹琴','duì niú tán qín','对着牛弹琴','🐄'], ['熟能生巧','shú néng shēng qiǎo','熟练了就巧','🎯'],
-    ['勤学苦练','qín xué kǔ liàn','勤劳学习苦练习','📖'], ['一心一意','yī xīn yī yì','专心','💖'],
-    ['三心二意','sān xīn èr yì','不专心','💔'], ['五颜六色','wǔ yán liù sè','颜色很多','🌈'],
-    ['七上八下','qī shàng bā xià','心里不安','🎢'], ['九牛一毛','jiǔ niú yī máo','很少一点','🐂'],
-    ['一鸣惊人','yī míng jīng rén','一下子出名','🦅'], ['马到成功','mǎ dào chéng gōng','马上成功','🐎'],
-    ['心想事成','xīn xiǎng shì chéng','想的都成','💫'], ['万事如意','wàn shì rú yì','一切都好','🎊'],
-    ['一帆风顺','yī fān fēng shùn','一路顺利','⛵'], ['步步高升','bù bù gāo shēng','一步步升','🪜'],
-    ['画龙点睛','huà lóng diǎn jīng','画龙点眼睛','🐲'], ['破釜沉舟','pò fǔ chén zhōu','砸锅沉船','⚔️'],
-    ['背水一战','bèi shuǐ yī zhàn','背水打仗','🏞️'], ['卧薪尝胆','wò xīn cháng dǎn','睡柴尝胆','💪'],
-    ['负荆请罪','fù jīng qǐng zuì','背柴请罪','🙏'], ['完璧归赵','wán bì guī zhào','完玉归赵','💎'],
-    ['纸上谈兵','zhǐ shàng tán bīng','纸上谈兵','📜'], ['指鹿为马','zhǐ lù wéi mǎ','指鹿当马','🦌'],
-    ['四面楚歌','sì miàn chǔ gē','四面楚歌','🎵'], ['草木皆兵','cǎo mù jiē bīng','草木都像兵','🌿'],
-    ['狡兔三窟','jiǎo tù sān kū','狡猾兔子三窝','🐰'], ['兔死狐悲','tù sǐ hú bēi','兔死狐狸悲','🦊'],
-    ['鹤立鸡群','hè lì jī qún','鹤在鸡群','🦩'], ['龙腾虎跃','lóng téng hǔ yuè','龙跳虎跃','🐲'],
-    ['虎视眈眈','hǔ shì dān dān','虎眼看','🐯'], ['狼狈为奸','láng bèi wéi jiān','狼狈干坏事','🐺'],
-    ['狐朋狗友','hú péng gǒu yǒu','狐狸朋友','🦊'], ['牛刀小试','niú dāo xiǎo shì','牛刀小用','🐂'],
-    ['杀鸡取卵','shā jī qǔ luǎn','杀鸡取蛋','🐔'], ['鹤发童颜','hè fà tóng yán','白发年轻面','🦩'],
-    ['虎背熊腰','hǔ bèi xióng yāo','虎背熊腰','🐻'], ['龙飞凤舞','lóng fēi fèng wǔ','龙飞凤舞','🐲'],
-    ['鸡飞狗跳','jī fēi gǒu tiào','鸡飞狗跳','🐶'], ['闻鸡起舞','wén jī qǐ wǔ','听鸡起床练剑','🐔'],
-    ['卧薪尝胆','wò xīn cháng dǎn','睡柴尝胆','💪'], ['四面楚歌','sì miàn chǔ gē','四面楚歌','🎵'],
-    ['三顾茅庐','sān gù máo lú','三次拜访草庐','🏡'], ['望梅止渴','wàng méi zhǐ kě','望梅止渴','🍑'],
-    ['画饼充饥','huà bǐng chōng jī','画饼充饥','🥞'], ['守株待兔','shǒu zhū dài tù','守树等兔子','🐰'],
-    ['亡羊补牢','wáng yáng bǔ láo','丢羊补羊圈','🐑'], ['掩耳盗铃','yǎn ěr dào líng','捂耳朵偷铃铛','🔔'],
-    ['叶公好龙','yè gōng hào lóng','叶公喜欢龙','🐲'], ['对牛弹琴','duì niú tán qín','对牛弹琴','🐄'],
-    ['井底之蛙','jǐng dǐ zhī wā','井底的青蛙','🐸'], ['狐假虎威','hú jiǎ hǔ wēi','狐狸借虎威','🦊'],
-    ['刻舟求剑','kè zhōu qiú jiàn','刻船找剑','⚔️'], ['杯弓蛇影','bēi gōng shé yǐng','杯弓蛇影','🍷'],
-    ['自相矛盾','zì xiāng máo dùn','自己矛盾','🛡️'], ['熟能生巧','shú néng shēng qiǎo','熟练生巧','🎯'],
-    ['聚精会神','jù jīng huì shén','集中精神','🎯'], ['专心致志','zhuān xīn zhì zhì','一心一意','💖'],
-    ['三心二意','sān xīn èr yì','不专心','💔'], ['丢三落四','diū sān là sì','粗心大意','📚'],
-    ['粗心大意','cū xīn dà yì','不仔细','🔍'], ['一丝不苟','yī sī bù gǒu','非常认真','📏'],
-    ['持之以恒','chí zhī yǐ héng','坚持到底','🎯'], ['半途而废','bàn tú ér fèi','半途放弃','🚶'],
-    ['勤学苦练','qín xué kǔ liàn','勤劳学习','📖'], ['废寝忘食','fèi qǐn wàng shí','忘了睡觉吃饭','🤰'],
-    ['凿壁偷光','záo bì tōu guāng','凿墙借光','💡'], ['囊萤映雪','náng yíng yìng xuě','借萤雪光学习','✨'],
-    ['悬梁刺股','xuán liáng cì gǔ','挂梁扎腿防困','🎯'], ['韦编三绝','wéi biān sān jué','书编断了三次','📜'],
-    ['悬头刺股','xuán tóu cì gǔ','同悬梁刺股','🎯'], ['手不释卷','shǒu bù shì juàn','手里不放下书','📖']
-];
 
 // ===== 词句组合 =====
 const PHRASES_POOL = [
@@ -821,7 +759,7 @@ function genEnAlphabet() {
                     if (it.word) preserved[k].word = it.word;
                     if (it.emoji) preserved[k].emoji = it.emoji;
                 });
-            } catch {}
+            } catch { /* ignore */ }
         }
     }
     // data.js seed fallback
@@ -835,7 +773,7 @@ function genEnAlphabet() {
             if (it.word) preserved[k].word = it.word;
             if (it.emoji) preserved[k].emoji = it.emoji;
         });
-    } catch {}
+    } catch { /* ignore */ }
     cleanLevels('en', 'alphabet');
     const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
     const items = letters.map(ch => ({
@@ -946,12 +884,12 @@ function genPoems() {
         const w = new Function('window', seedSrc + ';return window;')({});
         const seedPoems = ((w.topicsByLanguage || {}).zh || []).find(t => t.id === 'zh-poems');
         if (seedPoems && seedPoems.items) pool.push(...seedPoems.items);
-    } catch (e) {}
+    } catch (_e) { /* ignore */ }
     const dir = path.join(DATA, 'zh');
     if (fs.existsSync(dir)) {
         for (const f of fs.readdirSync(dir)) {
             if (f.startsWith('poems_L') && f.endsWith('.json')) {
-                try { pool.push(...(JSON.parse(fs.readFileSync(path.join(dir, f), 'utf-8')).items || [])); } catch {}
+                try { pool.push(...(JSON.parse(fs.readFileSync(path.join(dir, f), 'utf-8')).items || [])); } catch { /* ignore */ }
             }
         }
     }
@@ -1028,7 +966,7 @@ const manifest = rebuildManifest();
 
 // ===== 校验：文件存在 + 数量一致 + 拼音无 '*' + 不重复填充 =====
 let mismatch = 0;
-for (const [lang, langObj] of Object.entries(manifest.languages)) {
+for (const [, langObj] of Object.entries(manifest.languages)) {
     for (const [topic, topicObj] of Object.entries(langObj.topics)) {
         for (const lv of (topicObj.levels || [])) {
             const full = path.join(DATA, lv.file);
@@ -1078,7 +1016,7 @@ else console.log(`❌ 共 ${mismatch} 处不一致`);
         if (!fs.existsSync(dir)) continue;
         for (const f of fs.readdirSync(dir)) {
             if (!f.endsWith('.json')) continue;
-            try { scan(JSON.parse(fs.readFileSync(path.join(dir, f), 'utf-8')).items); } catch {}
+            try { scan(JSON.parse(fs.readFileSync(path.join(dir, f), 'utf-8')).items); } catch { /* ignore */ }
         }
     }
     const jsFile = path.join(ROOT, 'js', 'trad-map.js');

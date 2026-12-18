@@ -125,7 +125,7 @@
             if (prefersReducedMotion()) return;
             const previous = wrongShakeAnims.get(element);
             if (previous) {
-                try { previous.cancel(); } catch (e) {}
+                try { previous.cancel(); } catch (_e) { /* ignore */ }
             }
             if (typeof element.animate !== 'function') {
                 exports.shakeScreen();
@@ -151,7 +151,7 @@
                 };
                 animation.onfinish = clear;
                 animation.oncancel = clear;
-            } catch (e) {
+            } catch (_e) {
                 // 动画 API 异常不能中断计分、音效和重读题目的主流程
                 exports.shakeScreen();
             }
@@ -307,7 +307,7 @@
                 // 从飞行物 **顶部往上 30px** 开始冒，避开 hit-popping 的放大光晕
                 // （浮动文字中心将对齐此点，再加动画向上飘，完全不遮挡）
                 cy = r.height ? r.top - 30 : 0;
-            } catch (e) { return; }
+            } catch (_e) { return; }
             const pr = utils.$('flying-items')?.getBoundingClientRect?.();
             if (pr) { cx -= pr.left; cy -= pr.top; }
             const container = pr ? utils.$('flying-items') : (utils.$('stage') || document.body);
@@ -332,7 +332,7 @@
                 cx = r.width ? r.left + r.width / 2 : 0;
                 // 同 greatFloat：从飞行物顶部往上 10px 开始
                 cy = r.height ? r.top - 10 : 0;
-            } catch (e) { return; }
+            } catch (_e) { return; }
             const pr = utils.$('flying-items')?.getBoundingClientRect?.();
             if (pr) { cx -= pr.left; cy -= pr.top; }
             const container = pr ? utils.$('flying-items') : (utils.$('stage') || document.body);

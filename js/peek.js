@@ -10,7 +10,6 @@
     App.register('peek', function (exports, App) {
         const state = App.get('state');
         const utils = App.get('utils');
-        const SVG_NS = 'http://www.w3.org/2000/svg';
 
         let _busy = false;
         let _seq = 0; // 防止异步回调作用到旧一题
@@ -24,11 +23,6 @@
             const node = document.createElement(tag);
             if (cls) node.className = cls;
             if (attrs) Object.keys(attrs).forEach(k => node.setAttribute(k, attrs[k]));
-            return node;
-        }
-        function svgEl(tag, attrs) {
-            const node = document.createElementNS(SVG_NS, tag);
-            Object.keys(attrs || {}).forEach(k => node.setAttribute(k, String(attrs[k])));
             return node;
         }
 
@@ -75,7 +69,6 @@
 
         /** 页面级几何图形：平面/立体、实心/空心/虚线，多种绘制 */
         const _shapes = (App.get('peekShapes') || {});
-        const makeShape = _shapes.makeShape;
         const placeShape = _shapes.placeShape;
 
         function revealWord(btn) {

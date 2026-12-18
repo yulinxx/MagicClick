@@ -31,7 +31,6 @@ function findChromeExecutable() {
             '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
         );
     } else if (platform === 'win32') {
-        const localAppData = process.env.LOCALAPPDATA || path.join(home, 'AppData', 'Local');
         const programFiles = process.env.PROGRAMFILES || 'C:\\Program Files';
         candidates.push(
             path.join(programFiles, 'Google', 'Chrome', 'Application', 'chrome.exe'),
@@ -51,7 +50,7 @@ function findChromeExecutable() {
             const output = execFileSync('which', [command], { encoding: 'utf-8', stdio: ['ignore', 'pipe', 'ignore'] });
             const resolved = output.split('\n')[0].trim();
             if (resolved && fs.existsSync(resolved)) return resolved;
-        } catch (e) { /* keep looking */ }
+        } catch (_e) { /* keep looking */ }
     }
     return '';
 }
@@ -71,9 +70,9 @@ function killProcessTree(child) {
             // 只结束本次测试启动的进程树，避免固定端口服务或无头 Chrome 残留。
             execFileSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
             return;
-        } catch (e) { /* 进程可能已退出 */ }
+        } catch (_e) { /* 进程可能已退出 */ }
     }
-    try { child.kill('SIGKILL'); } catch (e) { /* 进程可能已退出 */ }
+    try { child.kill('SIGKILL'); } catch (_e) { /* 进程可能已退出 */ }
 }
 
 async function waitHttp(url, timeoutMs) {
@@ -82,7 +81,7 @@ async function waitHttp(url, timeoutMs) {
         try {
             const r = await fetch(url);
             if (r.ok) return await r.json().catch(() => true);
-        } catch (e) { /* retry */ }
+        } catch (_e) { /* retry */ }
         await sleep(120);
     }
     throw new Error('timeout waiting for ' + url);
@@ -135,7 +134,7 @@ class CDP {
     async waitFor(expression, timeoutMs = 8000, label = expression) {
         const start = Date.now();
         while (Date.now() - start < timeoutMs) {
-            try { if (await this.eval(expression)) return true; } catch (e) { /* page may still load */ }
+            try { if (await this.eval(expression)) return true; } catch (_e) { /* page may still load */ }
             await sleep(120);
         }
         throw new Error('timeout waiting for ' + label);
@@ -443,10 +442,10 @@ async function main() {
         check('页面运行期无 JS 异常与 console.error', cdp.errors.length === 0, { errors: cdp.errors.slice(0, 5) });
     } finally {
         // Browser.close 在页面异常或 WebSocket 无响应时可能永不返回，清理阶段不能等待它。
-        try { cdp?.ws?.close(); } catch (e) { /* ignore */ }
+        try { cdp?.ws?.close(); } catch (_e) { /* ignore */ }
         killProcessTree(chrome);
         killProcessTree(server);
-        try { fs.rmSync(profileDir, { recursive: true, force: true }); } catch (e) { /* ignore */ }
+        try { fs.rmSync(profileDir, { recursive: true, force: true }); } catch (_e) { /* ignore */ }
     }
 
     const failed = results.filter(r => !r.ok);

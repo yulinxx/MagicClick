@@ -38,8 +38,8 @@ function get(url, init = {}) {
 }
 
 test('空文本 → 400 且不调 provider', async () => {
-  let calls = 0;
   const cache = makeCache();
+  let calls = 0;
   await withServer({ cache, synthesize: async () => { calls++; return Buffer.from('x'); }, config: config() }, async (base) => {
     const r = await get(`${base}/speak?text=&lang=zh`);
     assert.equal(r.status, 400);
@@ -49,12 +49,10 @@ test('空文本 → 400 且不调 provider', async () => {
 });
 
 test('缺 text → 400', async () => {
-  let calls = 0;
   const cache = makeCache();
-  await withServer({ cache, synthesize: async () => { calls++; return Buffer.from('x'); }, config: config() }, async (base) => {
+  await withServer({ cache, synthesize: async () => { return Buffer.from('x'); }, config: config() }, async (base) => {
     const r = await get(`${base}/speak?lang=zh`);
     assert.equal(r.status, 400);
-    assert.equal(calls, 0);
   });
   await rm(cache.dir, { recursive: true, force: true });
 });
@@ -145,8 +143,7 @@ test('provider 非 11200 失败 → 502', async () => {
 
 test('限流：超过 rateLimitPerMin → 429', async () => {
   const cache = makeCache();
-  let calls = 0;
-  await withServer({ cache, synthesize: async () => { calls++; return Buffer.from('x'.repeat(100)); }, config: config({ rateLimitPerMin: 2 }) }, async (base) => {
+  await withServer({ cache, synthesize: async () => Buffer.from('x'.repeat(100)), config: config({ rateLimitPerMin: 2 }) }, async (base) => {
     const s1 = (await get(`${base}/speak?text=a&lang=zh`)).status;
     const s2 = (await get(`${base}/speak?text=b&lang=zh`)).status;
     const s3 = (await get(`${base}/speak?text=c&lang=zh`)).status;

@@ -4,7 +4,7 @@
 (function () {
     'use strict';
 
-    App.register('orderedRound', function (exports, App) {
+    App.register('orderedRound', function (exports, _App) {
         let _session = null;
         let _options = null;
 
@@ -74,7 +74,7 @@
             return { text: String(display || ''), tokens, pinyins: pinyinsFor(target, display, tokens, options) };
         }
 
-        function poemLines(target, display, options) {
+        function poemLines(target, display, _options) {
             const parts = String(display || '').split(/[。！？\n]+/).map(text => text.trim()).filter(Boolean);
             return target.lines.map((rawLine, index) => {
                 const text = parts[index] || String(rawLine || '').trim();

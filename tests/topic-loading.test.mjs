@@ -121,19 +121,19 @@ function createGameHarness(options = {}) {
         gameFlow: {
             runStartGame(ctx) {
                 if (ctx.topicSessionInvalidate) ctx.topicSessionInvalidate('start-game');
-                try { ctx.rushTimer && ctx.rushTimer.clear && ctx.rushTimer.clear(); } catch (e) {}
-                try { ctx.teardown && ctx.teardown.stopGameSurface && ctx.teardown.stopGameSurface({}); } catch (e) {}
-                try { ctx.newSession && ctx.newSession(); } catch (e) {}
-                try { ctx.ui && ctx.ui.cancelSettingsPause && ctx.ui.cancelSettingsPause(); } catch (e) {}
+                try { ctx.rushTimer && ctx.rushTimer.clear && ctx.rushTimer.clear(); } catch (_e) { /* ignore */ }
+                try { ctx.teardown && ctx.teardown.stopGameSurface && ctx.teardown.stopGameSurface({ /* ignore */ }); } catch (_e) { /* ignore */ }
+                try { ctx.newSession && ctx.newSession(); } catch (_e) { /* ignore */ }
+                try { ctx.ui && ctx.ui.cancelSettingsPause && ctx.ui.cancelSettingsPause(); } catch (_e) { /* ignore */ }
                 const _topic0 = ctx.state.get('currentTopic');
                 if (!_topic0 || !Array.isArray(_topic0.items) || _topic0.items.length === 0) {
                     if (ctx.exitForEmptyQuestions) ctx.exitForEmptyQuestions();
                     return false;
                 }
                 ctx.state.resetForGame();
-                try { ctx.App.get('orderedRound')?.clear?.(); } catch (e) {}
+                try { ctx.App.get('orderedRound')?.clear?.(); } catch (_e) { /* ignore */ }
                 ctx.state.set('fighterMode', false);
-                try { ctx.App.get('fighter')?.disable?.(); } catch (e) {}
+                try { ctx.App.get('fighter')?.disable?.(); } catch (_e) { /* ignore */ }
                 ctx.state.set('gameActive', true);
                 ctx.state.set('paused', false);
                 ctx.state.set('correctOnce', 0);
@@ -146,24 +146,24 @@ function createGameHarness(options = {}) {
                 const topic = ctx.state.get('currentTopic');
                 const isMathTopic = !!(topic && (topic.generator === 'math' || topic.type === 'math' || topic.playType === 'math'));
                 const math = ctx.App.get('math');
-                if (isMathTopic) { try { math && math.startSession && math.startSession(topic); } catch (e) {} }
-                else { try { math && math.teardown && math.teardown(); } catch (e) {} }
+                if (isMathTopic) { try { math && math.startSession && math.startSession(topic); } catch (_e) { /* ignore */ } }
+                else { try { math && math.teardown && math.teardown(); } catch (_e) { /* ignore */ } }
                 const items = Array.isArray(topic.items) ? [...topic.items] : [];
                 ctx.state.set('gameItems', items);
                 ctx.state.set('targetPool', [...items]);
-                try { ctx.teardown && ctx.teardown.hideOverlays && ctx.teardown.hideOverlays(); } catch (e) {}
-                try { ctx.teardown && ctx.teardown.clearPhraseUi && ctx.teardown.clearPhraseUi(); } catch (e) {}
-                try { ctx.App.get('gameFonts')?.applyRandomGameFont?.(); } catch (e) {}
-                try { ctx.modes && ctx.modes.beginVariantSession && ctx.modes.beginVariantSession(); } catch (e) {}
-                try { ctx.state.set('currentMode', ctx.modes && ctx.modes.resolveModeId ? ctx.modes.resolveModeId(topic) : 'find'); } catch (e) {}
-                try { if (ctx.applySkin) ctx.applySkin(null); } catch (e) {}
-                try { ctx.ui && ctx.ui.updateGameDisplay && ctx.ui.updateGameDisplay(); } catch (e) {}
-                try { ctx.ui && ctx.ui.showScreen && ctx.ui.showScreen('game-screen'); } catch (e) {}
-                try { ctx.ui && ctx.ui.updateCoinDisplay && ctx.ui.updateCoinDisplay(); } catch (e) {}
-                try { if (ctx.pickNewTarget) ctx.pickNewTarget(); } catch (e) {}
-                try { ctx.ui && ctx.ui.syncLevelSwitch && ctx.ui.syncLevelSwitch(); } catch (e) {}
-                try { ctx.hud && ctx.hud.sync && ctx.hud.sync(); } catch (e) {}
-                try { ctx.events && ctx.events.emit && ctx.events.emit(ctx.events.EVENTS && ctx.events.EVENTS.GAME_START); } catch (e) {}
+                try { ctx.teardown && ctx.teardown.hideOverlays && ctx.teardown.hideOverlays(); } catch (_e) { /* ignore */ }
+                try { ctx.teardown && ctx.teardown.clearPhraseUi && ctx.teardown.clearPhraseUi(); } catch (_e) { /* ignore */ }
+                try { ctx.App.get('gameFonts')?.applyRandomGameFont?.(); } catch (_e) { /* ignore */ }
+                try { ctx.modes && ctx.modes.beginVariantSession && ctx.modes.beginVariantSession(); } catch (_e) { /* ignore */ }
+                try { ctx.state.set('currentMode', ctx.modes && ctx.modes.resolveModeId ? ctx.modes.resolveModeId(topic) : 'find'); } catch (_e) { /* ignore */ }
+                try { if (ctx.applySkin) ctx.applySkin(null); } catch (_e) { /* ignore */ }
+                try { ctx.ui && ctx.ui.updateGameDisplay && ctx.ui.updateGameDisplay(); } catch (_e) { /* ignore */ }
+                try { ctx.ui && ctx.ui.showScreen && ctx.ui.showScreen('game-screen'); } catch (_e) { /* ignore */ }
+                try { ctx.ui && ctx.ui.updateCoinDisplay && ctx.ui.updateCoinDisplay(); } catch (_e) { /* ignore */ }
+                try { if (ctx.pickNewTarget) ctx.pickNewTarget(); } catch (_e) { /* ignore */ }
+                try { ctx.ui && ctx.ui.syncLevelSwitch && ctx.ui.syncLevelSwitch(); } catch (_e) { /* ignore */ }
+                try { ctx.hud && ctx.hud.sync && ctx.hud.sync(); } catch (_e) { /* ignore */ }
+                try { ctx.events && ctx.events.emit && ctx.events.emit(ctx.events.EVENTS && ctx.events.EVENTS.GAME_START); } catch (_e) { /* ignore */ }
                 return true;
             }
         }
@@ -173,7 +173,6 @@ function createGameHarness(options = {}) {
         register(name, factory) { factories[name] = factory; },
         get(name) { return modules[name] || null; }
     };
-    // eslint-disable-next-line no-eval
     eval(gameSource);
     const game = {};
     factories.game(game, App);
@@ -317,7 +316,6 @@ function loadMathTopics(reviewList) {
         register(name, factory) { factories[name] = factory; },
         get(name) { return modules[name] || null; }
     };
-    // eslint-disable-next-line no-eval
     eval(fs.readFileSync(path.join(ROOT, 'js', 'math.js'), 'utf8'));
     const math = {};
     factories.math(math, App);
