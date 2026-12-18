@@ -63,7 +63,7 @@ npm run build
 |---|---|---|
 | Node 单测 / 集成测试 | `npm test` | `tests/**/*.test.mjs`，由 `scripts/run-tests.mjs` 递归收集并调用 `node --test`；文件数与通过数以当次输出为准 |
 | 需求回归 | `npm run test:requirements` | `tests/requirements-regression.test.mjs` |
-| 领域层单测 | `npm run test:domain` | `vitest run`，配置见 `vitest.config.ts`：`tests/unit/**/*.test.ts`、`tests/parity/**/*.test.ts`，环境 node；当前 25 个文件、107 个用例，以当次输出为准 |
+| 领域层单测 | `npm run test:domain` | `vitest run`，配置见 `vitest.config.ts`：`tests/unit/**/*.test.ts`、`tests/parity/**/*.test.ts`，环境 node；当前 26 个文件、112 个用例，以当次输出为准 |
 | 浏览器 E2E | `npm run e2e` | `tests/static-modes-e2e.mjs`，需要本机 Chrome |
 | 英语对话 E2E | `npm run e2e:dialogue` | `tests/dialogue-e2e.mjs`，需要 `dist/`；已纳入 `verify` 和 CI 的 `e2e` job |
 | TTS 服务测试 | `npm run test:tts` | `services/tts-cache/src/*.test.mjs`，每次通过 `npm ci` 安装子服务依赖 |

@@ -129,6 +129,8 @@
 
         /** 固定点选的网格：只用 cols × rows 整矩阵，保证每行数量一致、整体对称；无整矩阵因子时回退通用网格 */
         function neatGrid(n, areaW, areaH) {
+            const calc = App.get('staticLayoutCalc');
+            if (calc && calc.neatGrid) return calc.neatGrid(n, areaW, areaH, chooseGrid);
             let best = null;
             for (let cols = 1; cols <= n; cols++) {
                 if (n % cols) continue;
@@ -144,6 +146,8 @@
 
         /** 文本宽度估算 → 单个泡泡/token 的文字缩放系数（下限 0.6，避免长词溢出） */
         function textFit(text, fontPx, availW, langFactor) {
+            const calc = App.get('staticLayoutCalc');
+            if (calc && calc.textFit) return calc.textFit(text, fontPx, availW, langFactor);
             const len = Math.max(1, String(text || '').length);
             const estimate = len * Math.max(1, fontPx) * langFactor;
             return Math.min(1, Math.max(0.6, availW / estimate));
@@ -406,6 +410,8 @@
          * 页面放不下整矩阵时，改选单格最大的那一种，保证泡泡不挤压。
          */
         function pickMatrixCount(requested, area) {
+            const calc = App.get('staticLayoutCalc');
+            if (calc && calc.pickMatrixCount) return calc.pickMatrixCount(requested, area, { minTouch: minTouchTarget(), findMin: FIND_MIN, findMax: FIND_MAX });
             const minTouch = minTouchTarget();
             const options = [];
             for (let cols = 2; cols <= FIND_MAX; cols++) {
