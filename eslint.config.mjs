@@ -58,7 +58,8 @@ export default [
             sourceType: 'script',
             globals: {
                 ...globals.browser,
-                ...globals.node
+                ...globals.node,
+                App: 'readonly'
             }
         },
         rules: { ...baseRules, ...boundaryRules }
