@@ -132,7 +132,7 @@ function cloneBaseline() {
 }
 
 function fileKey(repoDataRelativeFile) {
-    let p = String(repoDataRelativeFile).replace(/\\/g, '/').replace(/^\.\//, '');
+    const p = String(repoDataRelativeFile).replace(/\\/g, '/').replace(/^\.\//, '');
     if (p.startsWith('data/')) return p;
     return `data/${p.replace(/^\/+/, '')}`;
 }
@@ -1189,7 +1189,7 @@ test('item identity: applyRemoveNet optional compensationProof + separately vali
     const items = [a, b];
     const keyA = itemKey('', a); // unknown type key uses normalized text
 
-    let out = applyRemoveNet(items, keyA, checks); // pure canonical 3-arg
+    const out = applyRemoveNet(items, keyA, checks); // pure canonical 3-arg
     assert.equal(out.ok, true);
 
     // optional `compensationProof`, when supplied, gates removing.

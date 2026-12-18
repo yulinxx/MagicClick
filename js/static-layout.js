@@ -623,7 +623,7 @@
             if (chosen === null) {
                 chosen = lowest;
                 _layer.style.setProperty('--bubble-text-scale', String(lowest));
-                let grid = neatGrid(els.length, areaWidth, areaHeight);
+                const grid = neatGrid(els.length, areaWidth, areaHeight);
                 let size = utils.clamp(Math.min(grid.cellW * 0.86, grid.cellH * 0.58), minTouch, 140);
                 let fitted = false;
 

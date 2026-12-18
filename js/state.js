@@ -209,7 +209,7 @@
 
         /** 状态完整性检查（开发/调试用） */
         exports.validate = function () {
-            let errors = [];
+            const errors = [];
             Object.keys(_state).forEach(key => {
                 if (!validateKey(key, _state[key])) {
                     errors.push(`${key}: invalid type`);

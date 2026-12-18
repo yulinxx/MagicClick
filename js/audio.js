@@ -38,13 +38,13 @@
         let _alphabetManifest = null;
         let _alphabetManifestPromise = null;
         // 新增多目录 manifest（懒加载）
-        let _zhCharsManifest = null, _zhCharsManifestPromise = null;
-        let _zhWordsManifest = null, _zhWordsManifestPromise = null;
-        let _zhIdiomsManifest = null, _zhIdiomsManifestPromise = null;
-        let _zhPhrasesManifest = null, _zhPhrasesManifestPromise = null;
-        let _zhPoemsManifest = null, _zhPoemsManifestPromise = null;
-        let _zhNumbersManifest = null, _zhNumbersManifestPromise = null;
-        let _enWordPairsManifest = null, _enWordPairsManifestPromise = null;
+        const _zhCharsManifest = null, _zhCharsManifestPromise = null;
+        const _zhWordsManifest = null, _zhWordsManifestPromise = null;
+        const _zhIdiomsManifest = null, _zhIdiomsManifestPromise = null;
+        const _zhPhrasesManifest = null, _zhPhrasesManifestPromise = null;
+        const _zhPoemsManifest = null, _zhPoemsManifestPromise = null;
+        const _zhNumbersManifest = null, _zhNumbersManifestPromise = null;
+        const _enWordPairsManifest = null, _enWordPairsManifestPromise = null;
         const _speechTimers = new Set();
         // 浏览器语音合成兜底：本地录音缺失 / 播放失败时用系统 TTS 念出，
         // 保证每个模式都能出声（录音仍然优先）。_ttsUtterance 供 forceStop 取消。
@@ -264,7 +264,7 @@
         function loadAudioManifest(kind) {
             const sentence = kind === 'sentence';
             const pinyin = kind === 'pinyin';
-            let pending = sentence ? _sentenceManifestPromise : (pinyin ? _pinyinManifestPromise : _wordManifestPromise);
+            const pending = sentence ? _sentenceManifestPromise : (pinyin ? _pinyinManifestPromise : _wordManifestPromise);
             if (pending) return pending;
             const base = sentence ? SENTENCE_AUDIO_BASE : (pinyin ? PINYIN_AUDIO_BASE : WORD_AUDIO_BASE);
             const promise = fetch(base + 'manifest.json', { cache: 'force-cache' })
@@ -476,7 +476,7 @@
 
                 const value = lookupManifestValue(m, dirKey, text);
                 if (!value) continue;
-                let file = resolveRecordedFile(value, preferredGender);
+                const file = resolveRecordedFile(value, preferredGender);
                 if (!file) continue;
                 if (!/\.(mp3|m4a)$/i.test(file)) continue;
                 return entry.base + file;

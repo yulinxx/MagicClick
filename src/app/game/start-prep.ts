@@ -47,7 +47,7 @@ export function prepareRoundSetup(opts: {
   const currentLevelId = selectedLevelId || (level && level.levelId) || `${(topic && (topic as any).id) || 'level'}-lv1`;
   const soundPackId = level && (level as any).soundPackId ? String((level as any).soundPackId) : null;
 
-  let itemsForPool = Array.isArray(topic && (topic as any).items) ? [...(topic as any).items] : [];
+  const itemsForPool = Array.isArray(topic && (topic as any).items) ? [...(topic as any).items] : [];
   if (!isMathTopic && typeof utilsShuffle === 'function') {
     utilsShuffle(itemsForPool);
   }

@@ -45,7 +45,7 @@ export function planTopicEntry(opts: {
 
   // 解析级数：Random 跨级；否则用 level.manifestLevel / difficulty / level
   let levelNum = 1;
-  let random = !!(level && level.random);
+  const random = !!(level && level.random);
   let totalLevels = (level && level.totalLevels) || 1;
   try {
     const meta = repo.topicMeta(metaLang, metaKey);

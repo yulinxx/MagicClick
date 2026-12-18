@@ -16,8 +16,9 @@
 - 将主题题目解析（数学生成/每日题/错题复习池/普通题库加载与过期请求判断）提取到 `src/app/game/topic-items.ts`，通过 `src/main.ts` 注册 `topicItems`，并补充 8 个单元测试。
 - 统一 `game.js` 主题请求会话适配：无 `topicSession` 模块时使用同接口本地兜底，消除 `enterTopic`/诊断接口重复分支。
 - 将 `enterTopic` 尾段（过期请求检查、nextTopic 组装、状态/选关写入、starting/started 标记）提取到 `src/app/game/topic-entry.ts`（`finalizeTopicEntry`），并补充 3 个单元测试。
-- `npm run lint` 增加 `--max-warnings 391` 基线，防止新增 warning；后续清理 warning 时同步下调。
+- `npm run lint` 增加 `--max-warnings` 基线（当前 363），防止新增 warning；后续清理 warning 时同步下调。
 - 小批清理 `js/game.js` 安全 lint warning（unused catch/const），lint 基线从 403 下调到 391。
+- 小批清理全仓 `prefer-const` warning（28 处，含 `js/audio.js` manifest 缓存声明等），lint 基线从 391 下调到 363。
 - 为 `js/access.js`、`js/rush-timer.js`、`js/teardown.js`、`js/bubble-metrics.js`、`js/screen-probe.js`、`js/settings-schema.js` 与 `js/config.js` 补 `// @ts-check` 和最小 JSDoc，并从 `check-deps` 未检查白名单移除（白名单 56 → 49）。
 - 将 `js/static-layout.js` 的纯计算（`textFit` / `neatGrid` / `pickMatrixCount`）提取到 `src/app/game/static-layout-calc.ts`，通过 `src/main.ts` 注册 `staticLayoutCalc`；`static-layout.js` 保留 fallback 委托，并补充 5 个单元测试。
 - 将 `js/spawn.js` 的皮肤策略归一化纯函数 `resolveSkinPolicy` 提取到 `src/app/game/spawn-policy.ts`，通过 `src/main.ts` 注册 `spawnPolicy`；`spawn.js` 保留 fallback 委托，并补充 4 个单元测试。

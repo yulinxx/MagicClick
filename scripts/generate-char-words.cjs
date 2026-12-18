@@ -186,7 +186,7 @@ function main() {
         for (const it of j.items || []) {
             const cp = it.pinyin || charPinyinMap.get(it.text);
             const cands = idx.get(it.text) || [];
-            let words = pickWords(it.text, cp, cands, EXTRA);
+            const words = pickWords(it.text, cp, cands, EXTRA);
             // 兜底：极少数字在词表中确实找不到匹配词时，用「字+字」叠词等极简方式
             if (words.length < MIN_WORDS) {
                 const fallback = fallbackWords(it.text, cp);

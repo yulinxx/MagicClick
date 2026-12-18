@@ -25,7 +25,7 @@ function count(text) {
 
 const files = fs.readdirSync(ROOT).filter(f => f.endsWith('.css')).sort();
 const violations = [];
-let total = { important: 0, ids: 0 };
+const total = { important: 0, ids: 0 };
 
 for (const file of files) {
   const text = fs.readFileSync(path.join(ROOT, file), 'utf8');

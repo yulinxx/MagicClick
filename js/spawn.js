@@ -32,7 +32,7 @@
         let tickSpawn = null;
         // 仅保留调度计数和最后一次 tick 摘要，供 E2E 空场超时快照判断停在哪一步。
         let _lastTick = null;
-        let _diagnostics = { starts: 0, stops: 0, ticks: 0, spawned: 0, batches: 0 };
+        const _diagnostics = { starts: 0, stops: 0, ticks: 0, spawned: 0, batches: 0 };
         let _lastSpawnY = [];
         // 车道轮转游标：不同轨道错开出生，避免反复落在同一位置
         let _laneCursor = 0;
@@ -752,7 +752,7 @@
             const count = state.get('itemCount');
             const maxOnScreen = spawnPolicy().maxOnScreen;
             // 大字卡玩法通过自身密度上限减少同屏数量，避免叠在一起。
-            let effectiveCount = maxOnScreen ? Math.min(count, maxOnScreen) : count;
+            const effectiveCount = maxOnScreen ? Math.min(count, maxOnScreen) : count;
             // 屏上数 ≈ effectiveCount → spawnsPerSec = count / duration
             const spawnsPerSec = utils.clamp(effectiveCount / duration, 0.5, 15);
             return {
@@ -1178,7 +1178,7 @@
             // 不侵入题面，底部允许进入暂时不够用的区域，但下一轮字号收缩会继续降低高度。
             const minTop = topLimit;
             const maxTop = Math.max(minTop, bottomLimit - (b.bottom - b.top));
-            let nextTop = utils.clamp(b.top, minTop, maxTop);
+            const nextTop = utils.clamp(b.top, minTop, maxTop);
             if (Math.abs(nextTop - b.top) > 0.5) {
                 // 只修正布局 top，不能把当前 translateY 再写进 top；否则下一次
                 // 动画帧会在旧位移之上继续叠加，卡片会突然向上跳并穿过题面。
@@ -1424,7 +1424,7 @@
             }
             // 单次生成可带寿命系数：成批补发的干扰项寿命更短，避免快速作答时泡泡堆积
             const durFactor = options && Number(options.durationFactor);
-            let durSec = duration * (isFinite(durFactor) && durFactor > 0 ? durFactor : 1);
+            const durSec = duration * (isFinite(durFactor) && durFactor > 0 ? durFactor : 1);
             // 飞行轨道的 animationend 负责节点回收，不能被 reduced-motion 的全局 0.01ms 规则覆盖；
             // 否则泡泡刚出生就被判为“飞完”并移除。装饰性子动画仍遵循系统减少动态效果设置。
             flying.style.setProperty('animation-duration', durSec + 's', 'important');
